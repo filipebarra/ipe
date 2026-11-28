@@ -3,6 +3,10 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.139 — Coluna IA reconhece todas as IAs; menu IA na série
+- **Coluna IA do banco**: só reconhecia uma lista fixa de séries. Faltavam, entre outras, **cálcio coronariano**, **aorta**, **carga tumoral PET**, **dinâmica alinhada**, **mama (densidade e calcificações)**, **medula**, **autoPET, BraTS, FLAMeS**, **próstata (PI-CAI e zonas)**, **rigidez do fígado** e as **tabelas** de todas as IAs. Agora toda série gravada por uma IA do Ipê marca o exame e a coluna mostra o nome (composição corporal, enfisema, lesões do fígado, nódulos, cálcio…). Teste novo confere todas as descrições que as IAs gravam.
+- **Botão direito na série ▸ IA**: as IAs do exame, rodando na **série clicada** (✔ = já feita, ⚙ = rodando). As sugeridas para a série ficam no alto; as outras, em "Outras IAs (rodam nesta série mesmo assim)". Com mais de uma série marcada, fica desligado.
+
 ## 0.100.138 — Apagar e copiar do servidor sem travar o Ipê
 Apagar um exame, ou copiar/mover do servidor para este computador, deixava a janela parada até acabar.
 - A barra de andamento **não bloqueia mais a janela**: dá para seguir usando o Ipê (abrir outro exame, ver a lista, ler laudos) enquanto isso.

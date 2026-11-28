@@ -11220,5 +11220,11 @@
  "encostada no ar: parede de brônquio ou pulmão": "touching air: bronchial wall or lung",
  "isolada e de baixa densidade (provável ruído)": "isolated and low density (probable noise)",
  "Lesão isolada abaixo de:": "Isolated lesion below:",
- "Lesão de um só corte com HU máximo abaixo disto não entra no escore (provável ruído); 0 desliga": "A single-slice lesion with maximum HU below this is left out of the score (probable noise); 0 turns it off"
+ "Lesão de um só corte com HU máximo abaixo disto não entra no escore (provável ruído); 0 desliga": "A single-slice lesion with maximum HU below this is left out of the score (probable noise); 0 turns it off",
+ "Escolha uma série só para rodar uma IA nela.": "Choose a single series to run an AI on it.",
+ "Refazer nesta série": "Redo on this series",
+ "Rodar nesta série": "Run on this series",
+ "Nesta série: {}": "On this series: {}",
+ "Nenhuma IA sugerida para esta série": "No AI suggested for this series",
+ "Outras IAs (rodam nesta série mesmo assim)": "Other AIs (run on this series anyway)"
 }

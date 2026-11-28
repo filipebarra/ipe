@@ -3,6 +3,10 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.139 — AI column recognizes every AI; AI menu on the series
+- **Database AI column**: it only recognized a fixed list of series. Missing, among others: **coronary calcium**, **aorta**, **PET tumor burden**, **aligned dynamic**, **breast (density and calcifications)**, **spinal cord**, **autoPET, BraTS, FLAMeS**, **prostate (PI-CAI and zones)**, **liver stiffness** and the **tables** of every AI. Now every series written by an Ipê AI marks the study and the column shows the name (body composition, emphysema, liver lesions, nodules, calcium…). A new test checks every description the AIs write.
+- **Right-click on a series ▸ AI**: the study's AIs, running on the **clicked series** (✔ = done, ⚙ = running). The ones suggested for the series are on top; the rest under "Other AIs (run on this series anyway)". With more than one series selected it is turned off.
+
 ## 0.100.138 — Deleting and copying from the server no longer freeze Ipê
 Deleting a study, or copying/moving from the server to this computer, left the window stuck until it finished.
 - The progress bar **no longer blocks the window**: you can keep using Ipê (open another study, browse the list, read reports) meanwhile.

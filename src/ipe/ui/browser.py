@@ -1608,6 +1608,16 @@ class Browser(QWidget):
         a.setEnabled(len(uids) == 1 and bool(mods & {"CT", "MR"}))
         a.setToolTip("Dá nome a cada vértebra e disco (C2-C3 … L5-S1) numa série de TC ou RM da coluna. Os "
                      "nomes aparecem em qualquer série e plano do exame.")
+        # ---- IA ▸ (0.100.138): rodar uma IA nesta série, como o menu IA do exame
+        from ipe.auth import session as S0
+        from ipe.core.i18n import tr as tr0
+        ia = menu.addMenu(tr0("IA"))
+        ia.setToolTipsVisible(True)
+        ia.setEnabled(S0.can("ai") and len(uids) == 1)
+        if len(uids) != 1:
+            ia.setToolTip(tr0("Escolha uma série só para rodar uma IA nela."))
+        ia.aboutToShow.connect(lambda m=ia, su=study_uid, sr=(uids[0] if uids else ""):
+                               self._encher_menu_ia_serie(m, su, sr))
         menu.addSeparator()
         a = menu.addAction(f"Marcar as {len(uids)} séries como dinâmica…",
                            lambda: self._marcar_dinamica(study_uid, uids))
@@ -2029,6 +2039,43 @@ class Browser(QWidget):
             a.setEnabled(False)
             if aviso:
                 a.setToolTip(tr(aviso))
+
+    def _encher_menu_ia_serie(self, m: QMenu, uid: str, series_uid: str) -> None:
+        """0.100.138: botão direito na série ▸ IA: cada IA roda nesta série (mesmo caminho do menu IA do exame)."""
+        from ipe.core.i18n import tr
+        m.clear()
+        try:
+            lista = self.ferramentas_ia(uid)
+        except Exception as e:  # noqa: BLE001
+            log.exception("ferramentas de IA da série")
+            a = m.addAction(str(e))
+            a.setEnabled(False)
+            return
+        serie = next((x for x in self.repo.series_for_study(uid, ocultas=True) if x.series_uid == series_uid), None)
+        if serie is None:
+            return
+
+        def item(menu, f):
+            titulo = tr(f.get("titulo") or f.get("tipo") or "")
+            feita = f.get("ja_feita")
+            a = menu.addAction(titulo + (" ✔" if feita else "") + (" ⚙" if f.get("andando") else ""))
+            a.setEnabled(not f.get("andando"))
+            a.setToolTip(tr("Refazer nesta série") if feita else tr("Rodar nesta série"))
+            a.triggered.connect(lambda _=False, t=f["tipo"]: self.rodar_ia(uid, t, series_uid))
+
+        daqui = [f for f in lista if f.get("serie") == series_uid]
+        resto = [f for f in lista if f.get("serie") != series_uid]
+        if hasattr(m, "addSection"):
+            m.addSection(tr("Nesta série: {}").format(self._rotulo_serie(serie)))
+        for f in daqui:
+            item(m, f)
+        if not daqui:
+            a = m.addAction(tr("Nenhuma IA sugerida para esta série"))
+            a.setEnabled(False)
+        if resto:
+            sub = m.addMenu(tr("Outras IAs (rodam nesta série mesmo assim)"))
+            for f in resto:
+                item(sub, f)
 
     def _item_ia_do_banco(self, menu: QMenu, uid: str, f: dict, series) -> None:
         from ipe.core.i18n import tr

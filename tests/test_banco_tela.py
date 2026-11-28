@@ -251,3 +251,33 @@ def test_apagando_o_exame_some_da_lista_e_a_janela_nao_fica_travada(janela, monk
         time.sleep(0.05)
     assert not b.proxy.ocultos
     assert b.repo.study_info(uid) is None
+
+
+def test_menu_da_serie_tem_ia_que_roda_na_serie_marcada(janela, monkeypatch):
+    """0.100.138: botão direito na série ▸ IA: as IAs do exame, rodando na série clicada."""
+    app, w, b = janela
+    rows = b.selected_rows() or (b.table.selectRow(0) or b.selected_rows())
+    uid = rows[0].study_uid
+    series = [s for s in b.repo.series_for_study(uid) if (s.modality or "").upper() in ("CT", "MR")] \
+        or list(b.repo.series_for_study(uid))
+    su = series[0].series_uid
+    menu = b.series_menu(uid, [su])
+    ia = next(a for a in menu.actions() if a.text() == "IA")
+    assert ia.menu() is not None and ia.isEnabled() or not ia.isEnabled()          # existe (pode depender da permissão)
+    sub = ia.menu()
+    chamadas = []
+    monkeypatch.setattr(b, "ferramentas_ia", lambda u: [
+        {"tipo": "calcio", "titulo": "Escore de cálcio", "serie": su, "ja_feita": True},
+        {"tipo": "enfisema", "titulo": "Enfisema", "serie": "outra", "ja_feita": False}])
+    monkeypatch.setattr(b, "rodar_ia", lambda u, t, s, **k: chamadas.append((u, t, s)))
+    b._encher_menu_ia_serie(sub, uid, su)
+    textos = [a.text() for a in sub.actions() if a.text()]
+    assert "Escore de cálcio ✔" in textos
+    outras = next(a for a in sub.actions() if a.menu() is not None).menu()
+    assert [a.text() for a in outras.actions()] == ["Enfisema"]
+    next(a for a in sub.actions() if a.text() == "Escore de cálcio ✔").trigger()
+    outras.actions()[0].trigger()
+    assert chamadas == [(uid, "calcio", su), (uid, "enfisema", su)]
+    # mais de uma série marcada: o menu IA fica desligado
+    menu2 = b.series_menu(uid, [su, su])
+    assert not next(a for a in menu2.actions() if a.text() == "IA").isEnabled()

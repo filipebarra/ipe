@@ -198,17 +198,43 @@ MARCAS = (
     ("Níveis da coluna", "coluna"),
     ("medidas · TotalSegmentator", "coluna"),
     ("Cefalometria", "cefalometria"),
+    ("Composição corporal", "composição corporal"),
+    ("Enfisema", "enfisema"),
+    ("Lesões hepáticas", "lesões do fígado"),
+    ("Fígado na RM", "fígado na RM"),
+    ("Rigidez hepática", "rigidez do fígado"),
+    ("Vértebras (Genant)", "fratura vertebral"),
+    ("Nódulos pulmonares", "nódulos"),
+    ("Níveis linfonodais", "níveis linfonodais"),
+    ("Zonas da próstata", "próstata"),
+    ("Próstata", "próstata"),
+    ("PI-CAI", "próstata (PI-CAI)"),
+    ("Medula e canal", "medula"),
+    ("Aorta por segmento", "aorta"),
+    ("Calcio coronariano", "cálcio coronariano"),
+    ("Escore de cálcio", "cálcio coronariano"),
+    ("Carga tumoral PET", "carga tumoral PET"),
+    ("Dinâmica alinhada", "dinâmica alinhada"),
+    ("Subtração alinhada", "dinâmica alinhada"),
+    ("Densidade e calcificações", "mama: densidade e calcificações"),
+    ("Calcificações vasculares", "mama: densidade e calcificações"),
+    ("· autoPET", "lesões FDG"),
+    ("· BraTS", "glioma"),
+    ("· FLAMeS", "lesões no FLAIR"),
     ("· SynthSeg", "índices do crânio"),
     ("· SynthSR", "T1 sintético"),
-    ("Níveis linfonodais", "níveis linfonodais"),
     ("· sem implante", "implante"),
+    ("· MedSAM2", "segmentação pela caixa"),
     ("· TotalSegmentator", "segmentação"),
 )
 
 
 def ferramentas_da_serie(descricao: str) -> str:
+    """0.100.138: toda série que uma IA do Ipê grava dá nome à coluna IA do banco (antes, as do cálcio, da aorta, da
+    carga PET, da dinâmica alinhada, da mama, da medula… ficavam de fora e o exame não aparecia como "com IA")."""
     d = descricao or ""
     for trecho, nome in MARCAS:
         if trecho in d:
             return nome
-    return ""
+    from ipe.ai.series_ia import e_resultado
+    return "IA" if e_resultado("", d) else ""

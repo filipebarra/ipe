@@ -8356,7 +8356,13 @@
   "✔ ok",
   "➚ Seta",
   "📄 Documentos do exame…",
-  "📎 Anexar documento (PDF ou imagem)…"
+  "📎 Anexar documento (PDF ou imagem)…",
+  "Escolha uma série só para rodar uma IA nela.",
+  "Refazer nesta série",
+  "Rodar nesta série",
+  "Nesta série: {}",
+  "Nenhuma IA sugerida para esta série",
+  "Outras IAs (rodam nesta série mesmo assim)"
  ],
  "patterns": [
   "\n\nAs zonas vieram de um {} (série “{}”).",

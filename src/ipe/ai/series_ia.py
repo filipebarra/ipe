@@ -18,7 +18,10 @@ from pathlib import Path
 log = logging.getLogger(__name__)
 
 #: o fim da descrição das séries que as IAs do Ipê gravam
-MARCAS_IA = ("· TotalSegmentator", "· Ipê", "· Ipe", "· BraTS", "· autoPET", "· MedSAM2", "· SynthSeg", "· SynthSR", "· FLAMeS", "· TotalSpineSeg")
+MARCAS_IA = ("· TotalSegmentator", "· Ipê", "· Ipe", "· BraTS", "· autoPET", "· MedSAM2", "· SynthSeg", "· SynthSR", "· FLAMeS", "· TotalSpineSeg",
+            "(Ipê)", "(Ipe)")
+#: 0.100.138: séries de IA cuja descrição não termina com a marca da ferramenta
+TRECHOS_IA = ("PI-CAI", "Zonas da próstata", "Rigidez hepática: ROI automática", "Fígado na RM: resumo")
 
 _CACHE: dict[tuple, tuple[str, ...]] = {}
 _TRAVA = threading.Lock()
@@ -26,7 +29,7 @@ _TRAVA = threading.Lock()
 
 def e_resultado(modalidade: str, descricao: str) -> bool:
     d = descricao or ""
-    return (modalidade or "").upper() == "SEG" or any(m in d for m in MARCAS_IA)
+    return (modalidade or "").upper() == "SEG" or any(m in d for m in MARCAS_IA) or any(t in d for t in TRECHOS_IA)
 
 
 def nome_da_ferramenta(descricao: str) -> str:

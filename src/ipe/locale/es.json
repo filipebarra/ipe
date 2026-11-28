@@ -11220,5 +11220,11 @@
  "encostada no ar: parede de brônquio ou pulmão": "pegada al aire: pared de bronquio o pulmón",
  "isolada e de baixa densidade (provável ruído)": "aislada y de baja densidad (probable ruido)",
  "Lesão isolada abaixo de:": "Lesión aislada por debajo de:",
- "Lesão de um só corte com HU máximo abaixo disto não entra no escore (provável ruído); 0 desliga": "Una lesión de un solo corte con HU máximo por debajo de esto no entra en el escore (probable ruido); 0 lo apaga"
+ "Lesão de um só corte com HU máximo abaixo disto não entra no escore (provável ruído); 0 desliga": "Una lesión de un solo corte con HU máximo por debajo de esto no entra en el escore (probable ruido); 0 lo apaga",
+ "Escolha uma série só para rodar uma IA nela.": "Elija una sola serie para ejecutar una IA en ella.",
+ "Refazer nesta série": "Rehacer en esta serie",
+ "Rodar nesta série": "Ejecutar en esta serie",
+ "Nesta série: {}": "En esta serie: {}",
+ "Nenhuma IA sugerida para esta série": "Ninguna IA sugerida para esta serie",
+ "Outras IAs (rodam nesta série mesmo assim)": "Otras IA (se ejecutan en esta serie igualmente)"
 }
