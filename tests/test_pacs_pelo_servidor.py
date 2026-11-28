@@ -365,6 +365,43 @@ def test_direto_para_o_cliente_nao_apaga_o_que_ja_estava_no_servidor(servidor, t
         net.shutdown()
 
 
+def test_direto_para_o_cliente_com_serie_escolhida_traz_so_a_serie(servidor, tmp_path):
+    """0.100.140: baixar UMA série do PACS direto para o cliente não traz o exame inteiro, mesmo que o exame já
+    esteja inteiro no servidor."""
+    repo, net = _cliente(servidor, tmp_path)
+    try:
+        series = list(servidor.pacs.repo.series_for_study(servidor.estudo))
+        if len(series) < 2:                       # a amostra tem uma série só: junta uma segunda ao exame do PACS
+            import pydicom
+            from pydicom.uid import generate_uid
+
+            from ipe.importer.scanner import Importer
+            extra = tmp_path / "extra"
+            extra.mkdir()
+            nova = generate_uid()
+            for i, f in enumerate(servidor.pacs.repo.files_for_study(servidor.estudo)[:4]):
+                ds = pydicom.dcmread(f)
+                ds.SeriesInstanceUID, ds.SOPInstanceUID = nova, generate_uid()
+                ds.file_meta.MediaStorageSOPInstanceUID = ds.SOPInstanceUID
+                ds.SeriesNumber, ds.SeriesDescription, ds.InstanceNumber = 99, "SEGUNDA", i + 1
+                ds.save_as(extra / f"x{i}.dcm")
+            Importer(servidor.pacs.db, servidor.pacs.storage).import_paths([extra])
+            series = list(servidor.pacs.repo.series_for_study(servidor.estudo))
+        assert len(series) >= 2
+        no = repo.node(-servidor.no)
+        antes = net.retrieve(no, None, servidor.estudo, "TC no servidor")           # o exame inteiro já está lá
+        assert _esperar(servidor, lambda: not antes.active, 120) and antes.status == "done"
+        escolhida = series[0]
+        job = net.retrieve(no, None, servidor.estudo, "TC uma série", [escolhida.series_uid], para_cliente=True)
+        assert _esperar(servidor, lambda: not job.active, 120)
+        assert job.status == "done", job.message
+        locais = {s.series_uid: s.num_images for s in repo.local.series_for_study(servidor.estudo)}
+        assert list(locais) == [escolhida.series_uid]
+        assert locais[escolhida.series_uid] == escolhida.num_images
+    finally:
+        net.shutdown()
+
+
 def test_botao_direto_para_o_cliente_so_no_cliente(servidor, tmp_path):
     from ipe.ui.pacs_panel import PacsPanel
     repo, net = _cliente(servidor, tmp_path)

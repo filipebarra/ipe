@@ -3,6 +3,10 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.140 — PACS directo al cliente trae solo la serie elegida; la columna IA se actualiza al terminar
+- **Bajar directo al cliente con series marcadas**: el servidor bajaba solo las series elegidas, pero el cliente traía del servidor el **estudio entero** (todas las series que ya estuvieran allí). Ahora el cliente trae **solo las series elegidas** y solo ellas cuentan en la comprobación de «llegó entero». Vale también para la copia a la base local (disco externo).
+- **Columna IA**: cuando una IA termina, el «en curso» desaparece y la lista relee el estudio al instante, mostrando lo que quedó guardado (antes la columna seguía vacía hasta la siguiente actualización).
+
 ## 0.100.139 — La columna IA reconoce todas las IA; menú IA en la serie
 - **Columna IA de la base**: solo reconocía una lista fija de series. Faltaban, entre otras: **calcio coronario**, **aorta**, **carga tumoral PET**, **dinámica alineada**, **mama (densidad y calcificaciones)**, **médula**, **autoPET, BraTS, FLAMeS**, **próstata (PI-CAI y zonas)**, **rigidez del hígado** y las **tablas** de todas las IA. Ahora toda serie grabada por una IA de Ipê marca el estudio y la columna muestra el nombre (composición corporal, enfisema, lesiones del hígado, nódulos, calcio…). Una prueba nueva revisa todas las descripciones que graban las IA.
 - **Clic derecho en la serie ▸ IA**: las IA del estudio, ejecutándose en la **serie clicada** (✔ = hecha, ⚙ = en curso). Las sugeridas para la serie quedan arriba; las demás, en «Otras IA (se ejecutan en esta serie igualmente)». Con más de una serie marcada, queda desactivado.

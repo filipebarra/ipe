@@ -498,6 +498,7 @@ class NetworkService(QObject):
         computador e, só quando chegou **inteiro**, avisa o servidor — que apaga o dele se o exame não estava lá
         antes. Tenta de novo o que faltou, até 3 vezes; se não chegar inteiro, o exame fica no servidor."""
         uid = job.study_uids[0]
+        escolhidas = list(job.series_uids or []) or None     # 0.100.140: só as séries escolhidas na busca
         central = self.servidor_central()
         if central is None:
             raise DicomError("sem conexão com o servidor central: o exame ficou no servidor")
@@ -510,12 +511,12 @@ class NetworkService(QObject):
                 raise DicomError("cancelado: o exame ficou no servidor")
             if progress:
                 progress(0, 0, "trazendo do servidor para este computador…")
-            th, _primeiro, parar = repo.baixar_em_segundo_plano(uid)
+            th, _primeiro, parar = repo.baixar_em_segundo_plano(uid, series=escolhidas)
             while th.is_alive():
                 if job.cancel.is_set():
                     parar.set()
                 th.join(0.5)
-            faltam = repo.missing_series(uid)
+            faltam = repo.missing_series(uid, series=escolhidas)
             if not faltam:
                 break
             log.warning("direto para o cliente: %s chegou incompleto (%d série(s)), tentativa %d", uid, len(faltam),
@@ -541,7 +542,7 @@ class NetworkService(QObject):
             if progress:
                 progress(0, 0, "trazendo do servidor para este computador…")
             res = T.trazer(central, [uid], self.db, self.storage, S.get().username,
-                           cancel=job.cancel.is_set)
+                           cancel=job.cancel.is_set, series=list(job.series_uids or []) or None)
             if res.feitos:
                 break
             log.warning("direto para o cliente: %s não chegou (%s), tentativa %d", uid,

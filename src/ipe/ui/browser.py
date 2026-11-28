@@ -498,6 +498,13 @@ class Browser(QWidget):
         self.table.selectionModel().selectionChanged.connect(self._selection_changed)
         self.table.setContextMenuPolicy(Qt.CustomContextMenu)
         self.table.customContextMenuRequested.connect(self._study_menu)
+        # 0.100.138: quando uma IA acaba, a coluna IA relê o exame (antes ficava vazia até a próxima atualização)
+        from PySide6.QtCore import QTimer as _QT
+        self._ia_vistas: set[str] = set()
+        self._timer_ia = _QT(self)
+        self._timer_ia.setInterval(2000)
+        self._timer_ia.timeout.connect(self._vigiar_ia)
+        self._timer_ia.start()
         hh = self.table.horizontalHeader()
         colunas_ajustaveis(self.table)
         hh.setSectionsMovable(True)                   # arrastar o título muda a ordem
@@ -585,6 +592,18 @@ class Browser(QWidget):
         if days is None:
             return "", ""
         return (today - timedelta(days=days)).strftime("%Y%m%d"), today.strftime("%Y%m%d")
+
+    def _vigiar_ia(self) -> None:
+        """Alguma IA terminou desde a última olhada: relê a lista (a coluna IA mostra o que ficou gravado)."""
+        try:
+            from ipe.ai import tarefas as TA
+            agora = {t.study_uid for t in TA.REGISTRO.ativas() if t.study_uid}
+        except Exception:  # noqa: BLE001
+            return
+        acabaram = self._ia_vistas - agora
+        self._ia_vistas = agora
+        if acabaram and self.isVisible():
+            self.refresh()
 
     def refresh(self) -> None:
         """Relê a lista **sem tirar você do exame escolhido** (0.99.7).

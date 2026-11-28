@@ -3,6 +3,10 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.140 — PACS direto para o cliente traz só a série escolhida; coluna IA atualiza ao terminar
+- **Baixar direto para o cliente com séries marcadas**: o servidor baixava só as séries escolhidas, mas o cliente puxava do servidor o **exame inteiro** (todas as séries que já estivessem lá). Agora o cliente traz **só as séries escolhidas** e só elas entram na conferência de "chegou inteiro". Vale também para a cópia ao banco local (HD externo).
+- **Coluna IA**: quando uma IA termina, o "rodando" sai e a lista relê o exame na hora, mostrando o que ficou gravado (antes a coluna ficava vazia até a próxima atualização).
+
 ## 0.100.139 — Coluna IA reconhece todas as IAs; menu IA na série
 - **Coluna IA do banco**: só reconhecia uma lista fixa de séries. Faltavam, entre outras, **cálcio coronariano**, **aorta**, **carga tumoral PET**, **dinâmica alinhada**, **mama (densidade e calcificações)**, **medula**, **autoPET, BraTS, FLAMeS**, **próstata (PI-CAI e zonas)**, **rigidez do fígado** e as **tabelas** de todas as IAs. Agora toda série gravada por uma IA do Ipê marca o exame e a coluna mostra o nome (composição corporal, enfisema, lesões do fígado, nódulos, cálcio…). Teste novo confere todas as descrições que as IAs gravam.
 - **Botão direito na série ▸ IA**: as IAs do exame, rodando na **série clicada** (✔ = já feita, ⚙ = rodando). As sugeridas para a série ficam no alto; as outras, em "Outras IAs (rodam nesta série mesmo assim)". Com mais de uma série marcada, fica desligado.

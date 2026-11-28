@@ -281,3 +281,19 @@ def test_menu_da_serie_tem_ia_que_roda_na_serie_marcada(janela, monkeypatch):
     # mais de uma série marcada: o menu IA fica desligado
     menu2 = b.series_menu(uid, [su, su])
     assert not next(a for a in menu2.actions() if a.text() == "IA").isEnabled()
+
+
+def test_coluna_ia_se_atualiza_quando_a_ia_termina(janela, monkeypatch):
+    """0.100.138: some o "rodando" e a coluna IA já mostra o que a IA gravou (sem esperar outra atualização)."""
+    from ipe.ai import tarefas as TA
+    app, w, b = janela
+    uid = b.model.rows[0].study_uid
+    t = TA.REGISTRO.nova("calcio", uid, "teste", estado=TA.RODANDO)
+    b._vigiar_ia()
+    assert uid in b._ia_vistas
+    chamadas = []
+    monkeypatch.setattr(b, "refresh", lambda: chamadas.append(1))
+    monkeypatch.setattr(b, "isVisible", lambda: True)
+    TA.REGISTRO.mudar(t.id, estado="concluída")
+    b._vigiar_ia()
+    assert chamadas == [1] and uid not in b._ia_vistas

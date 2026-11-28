@@ -3,6 +3,10 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.140 — PACS direct to client brings only the chosen series; AI column refreshes when done
+- **Download straight to the client with series checked**: the server downloaded only the chosen series, but the client pulled the **whole study** from the server (every series already there). Now the client brings **only the chosen series**, and only those count in the "arrived whole" check. This also applies to the copy into the local database (external drive).
+- **AI column**: when an AI finishes, "running" goes away and the list rereads the study right away, showing what was saved (before, the column stayed empty until the next refresh).
+
 ## 0.100.139 — AI column recognizes every AI; AI menu on the series
 - **Database AI column**: it only recognized a fixed list of series. Missing, among others: **coronary calcium**, **aorta**, **PET tumor burden**, **aligned dynamic**, **breast (density and calcifications)**, **spinal cord**, **autoPET, BraTS, FLAMeS**, **prostate (PI-CAI and zones)**, **liver stiffness** and the **tables** of every AI. Now every series written by an Ipê AI marks the study and the column shows the name (body composition, emphysema, liver lesions, nodules, calcium…). A new test checks every description the AIs write.
 - **Right-click on a series ▸ AI**: the study's AIs, running on the **clicked series** (✔ = done, ⚙ = running). The ones suggested for the series are on top; the rest under "Other AIs (run on this series anyway)". With more than one series selected it is turned off.

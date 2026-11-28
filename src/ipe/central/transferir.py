@@ -71,8 +71,9 @@ def _importar_arquivos(db, storage, arquivos):
 
 
 def trazer(cliente, uids, destino_db, destino_storage, dono: str, mover: bool = False,
-           progress=None, cancel=None) -> Resultado:
-    """Do servidor para este computador. `cliente` é o ClientRepository (cache + servidor)."""
+           progress=None, cancel=None, series=None) -> Resultado:
+    """Do servidor para este computador. `cliente` é o ClientRepository (cache + servidor).
+    `series` (0.100.140): só estas séries (PACS direto para o cliente com séries escolhidas)."""
     from ipe.central.remote import RemoteError
     from ipe.db.repository import Repository
     destino = Repository(destino_db)
@@ -88,8 +89,9 @@ def trazer(cliente, uids, destino_db, destino_storage, dono: str, mover: bool = 
             res.recusados.append(uid) if "banco pessoal" in str(e) else res.erros.append(str(e))
             continue
         try:
-            cliente.download(uid)
-            arquivos = [f for f in cliente.local.files_for_study(uid) if Path(f).exists()]
+            cliente.download(uid, series=series)
+            arquivos = [f for f in (cliente.local.files_for_study(uid, list(series)) if series
+                                    else cliente.local.files_for_study(uid)) if Path(f).exists()]
             if not arquivos:
                 res.erros.append(f"{uid}: nenhuma imagem")
                 continue

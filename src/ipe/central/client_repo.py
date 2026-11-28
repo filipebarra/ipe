@@ -213,9 +213,10 @@ class ClientRepository:
             self.local.delete_study(study_uid, self.storage)
 
     # ------------------------------------------------------------------ cache
-    def missing_series(self, study_uid: str) -> list[str]:
-        """Séries do servidor que faltam (ou estão incompletas) no cache."""
-        remote = {s.series_uid: s.num_images for s in self.client.rpc("series_for_study", study_uid)}
+    def missing_series(self, study_uid: str, series=None) -> list[str]:
+        """Séries do servidor que faltam (ou estão incompletas) no cache (`series`: só entre estas)."""
+        remote = {s.series_uid: s.num_images for s in self.client.rpc("series_for_study", study_uid)
+                  if not series or s.series_uid in set(series)}
         local = {s.series_uid: s.num_images for s in self.local.series_for_study(study_uid)} \
             if self.is_cached(study_uid) else {}
         return [u for u, n in remote.items() if local.get(u, 0) < n]
@@ -257,7 +258,7 @@ class ClientRepository:
         log.info("servidor central: série %s passou para a frente", series_uid)
         return True
 
-    def download(self, study_uid: str, progress=None, cancel=None, primeiro_lote=None) -> int:
+    def download(self, study_uid: str, progress=None, cancel=None, primeiro_lote=None, series=None) -> int:
         """Baixa (WADO-RS) o que falta do estudo e importa no cache. Devolve arquivos baixados.
 
         0.99.85: série por série (na ordem do número da série), e o que chega entra no cache em
@@ -273,6 +274,8 @@ class ClientRepository:
         from ipe.importer.scanner import Importer
         from ipe.importer.thumbnails import generate_thumbnails
         remotas = list(self.client.rpc("series_for_study", study_uid) or [])
+        if series:                           # 0.100.140: só as séries pedidas (PACS direto para o cliente)
+            remotas = [s for s in remotas if s.series_uid in set(series)]
         local = {s.series_uid: s.num_images for s in self.local.series_for_study(study_uid)} \
             if self.is_cached(study_uid) else {}
         faltam = [s for s in remotas if local.get(s.series_uid, 0) < (s.num_images or 0)]
@@ -518,7 +521,7 @@ class ClientRepository:
         b = self._baixando.get(study_uid)
         return b is not None and b[0].is_alive()
 
-    def baixar_em_segundo_plano(self, study_uid: str):
+    def baixar_em_segundo_plano(self, study_uid: str, series=None):
         """Começa (ou reaproveita) o download do exame numa linha à parte; devolve (thread, primeiro_lote,
         parar). O andamento vai para `on_download_status(texto)`."""
         with self._baixar_lock:
@@ -542,7 +545,8 @@ class ClientRepository:
                 falha = ""
                 n = 0
                 try:
-                    n = self.download(study_uid, progress=andamento, cancel=parar.is_set, primeiro_lote=primeiro)
+                    n = self.download(study_uid, progress=andamento, cancel=parar.is_set, primeiro_lote=primeiro,
+                                      series=series)
                 except Exception as e:  # noqa: BLE001
                     log.exception("download do servidor central")
                     falha = f"{type(e).__name__}: {e}"
