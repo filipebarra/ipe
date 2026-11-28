@@ -3,6 +3,13 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.138 — Apagar e copiar do servidor sem travar o Ipê
+Apagar um exame, ou copiar/mover do servidor para este computador, deixava a janela parada até acabar.
+- A barra de andamento **não bloqueia mais a janela**: dá para seguir usando o Ipê (abrir outro exame, ver a lista, ler laudos) enquanto isso.
+- **Apagar**: os exames em andamento **somem da lista na hora** e, se algum não puder ser apagado (cadeado, permissão), voltam com o aviso.
+- **Copiar, mover e enviar ao servidor**: rodam à parte e a lista atualiza no fim. Uma cópia por vez; se pedir outra, o Ipê avisa para esperar.
+- O que **não** convém fazer enquanto roda: abrir de novo um exame que está sendo apagado ou movido, e fechar o Ipê (a operação para no meio; o que já foi feito fica feito).
+
 ## 0.100.137 — Cálcio coronariano: osso, brônquio e ruído saem do escore
 Dois exames reais (28/11/2026) deram escore bem acima do laudo (406 contra 27; 32 contra 0). Vistos lesão a lesão, o erro era o mesmo: o cálcio de **fora** da coronária passava pela região em volta do coração.
 - **OS**: cálcio **colado em osso, cartilagem costal ou parede de brônquio** (a ponta do xifoide e a cartilagem calcificada não estão na máscara de osso do TotalSegmentator) — a ilha ≥ 130 HU continua, fora da região, por 30 voxels ou mais.

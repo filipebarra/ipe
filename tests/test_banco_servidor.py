@@ -61,6 +61,19 @@ def _anotar(repo, uid):
 
 
 # ------------------------------------------------------------------ pacote do exame
+def _esperar(w, segundos: float = 30.0) -> None:
+    """0.100.138: a cópia roda em segundo plano; espera acabar (a tela segue viva enquanto isso)."""
+    import time
+
+    from PySide6.QtWidgets import QApplication
+    fim = time.monotonic() + segundos
+    while getattr(w, "_transferindo", False) and time.monotonic() < fim:
+        QApplication.processEvents()
+        time.sleep(0.02)
+    QApplication.processEvents()
+    assert not getattr(w, "_transferindo", False)
+
+
 def test_pacote_leva_laudo_medida_e_imagem_chave_sem_duplicar(env, sample_dir, tmp_path):
     paths, db, repo = env
     Importer(db, paths.storage).import_paths([sample_dir])
@@ -242,7 +255,9 @@ def test_janela_do_cliente_troca_entre_servidor_e_este_computador(grupo, tmp_pat
         mover = next(a for a in sub.actions() if a.text().startswith("Mover para este computador"))
         assert not mover.isEnabled()                                 # exame do compartilhado
         uid = rows[0].study_uid
-        res = w.trazer_do_servidor([uid])
+        assert w.trazer_do_servidor([uid])
+        _esperar(w)
+        res = w.ultima_transferencia
         assert res.exames == 1
         # Locais ▸ Banco deste computador
         assert w.switch_location("default")
@@ -253,7 +268,9 @@ def test_janela_do_cliente_troca_entre_servidor_e_este_computador(grupo, tmp_pat
         assert "Enviar ao servidor central…" in [a.text() for a in sub.actions()]
         monkeypatch.setattr(w, "_perguntar_banco_do_envio", lambda n, como_estao=False: True)
         repo.set_study_scope([uid], "")
-        r = w.enviar_local_ao_servidor("default")
+        assert w.enviar_local_ao_servidor("default")
+        _esperar(w)
+        r = w.ultima_transferencia
         assert r.exames == 1 and r.recusados == [uid]                # compartilhado → pessoal: precisa configurar
         assert "ficaram de fora" in avisos[-1]
         # de volta ao servidor, sem fechar o banco do cache

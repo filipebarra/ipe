@@ -221,3 +221,33 @@ def test_apagar_exames_roda_em_segundo_plano_e_atualiza_a_lista(janela, monkeypa
         time.sleep(0.05)
     assert not b._apagando
     assert b.repo.study_info(uid) is None
+
+
+def test_apagando_o_exame_some_da_lista_e_a_janela_nao_fica_travada(janela, monkeypatch):
+    """0.100.138: enquanto apaga, o exame já não aparece, a barra não é modal e o resto do Ipê responde."""
+    import threading
+    import time
+    app, w, b = janela
+    rows = b.selected_rows() or (b.table.selectRow(0) or b.selected_rows())
+    uid = rows[0].study_uid
+    solta = threading.Event()
+    original = b.repo.delete_study
+
+    def devagar(*a, **k):
+        solta.wait(10)                                         # apagar demora (HD, rede)
+        return original(*a, **k)
+    monkeypatch.setattr(b.repo, "delete_study", devagar)
+    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.Yes)
+    b._delete(rows)
+    app.processEvents()
+    visiveis = {b.model.rows[b.proxy.mapToSource(b.proxy.index(i, 0)).row()].study_uid
+                for i in range(b.proxy.rowCount())}
+    assert uid not in visiveis                                 # já saiu da vista
+    assert QApplication.activeModalWidget() is None            # nada bloqueia a janela
+    solta.set()
+    t0 = time.monotonic()
+    while getattr(b, "_apagando", False) and time.monotonic() - t0 < 30:
+        app.processEvents()
+        time.sleep(0.05)
+    assert not b.proxy.ocultos
+    assert b.repo.study_info(uid) is None

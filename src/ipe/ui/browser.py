@@ -2353,6 +2353,8 @@ class Browser(QWidget):
             QMessageBox.information(self, tr("Apagar"), tr("Já há exames sendo apagados; espere terminar."))
             return
         self._apagando = True
+        uids_apagando = [r.study_uid for r in rows]
+        self.proxy.ocultar(uids_apagando)             # 0.100.138: somem da lista já; voltam se der erro
         total = len(rows)
         estado = {"feitos": 0, "erros": [], "fim": False}
         parar = threading.Event()
@@ -2383,7 +2385,7 @@ class Browser(QWidget):
                 estado["fim"] = True
 
         prog = QProgressDialog(tr("Apagando os exames…"), tr("Cancelar"), 0, total, self)
-        prog.setWindowModality(Qt.WindowModal)
+        prog.setWindowModality(Qt.NonModal)           # 0.100.138: não trava mais a janela; dá para seguir usando o Ipê
         prog.setMinimumDuration(400)
         prog.setAutoClose(False)
         prog.setAutoReset(False)
@@ -2400,6 +2402,7 @@ class Browser(QWidget):
             timer.stop()
             prog.close()
             self._apagando = False
+            self.proxy.ocultar(uids_apagando, False)
             if estado["erros"]:
                 QMessageBox.warning(self, tr("Alguns estudos não foram apagados"), "\n".join(estado["erros"]))
             self.refresh_lists()

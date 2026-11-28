@@ -121,6 +121,14 @@ class FilterProxy(QSortFilterProxyModel):
         self.kinds = kinds
         self.text_filters: dict[int, str] = {}
         self.value_filters: dict[int, set[str]] = {}
+        self.ocultos: set[str] = set()          # 0.100.138: exames em andamento (apagando/passando) saem da vista
+
+    def ocultar(self, uids, ocultar: bool = True) -> None:
+        if ocultar:
+            self.ocultos |= set(uids)
+        else:
+            self.ocultos -= set(uids)
+        self._refilter()
 
     def set_text_filter(self, col: int, text: str) -> None:
         if text.strip():
@@ -156,6 +164,10 @@ class FilterProxy(QSortFilterProxyModel):
     def filterAcceptsRow(self, row, parent) -> bool:  # noqa: N802
         m = self.sourceModel()
         today = date.today()
+        if self.ocultos:
+            linhas = getattr(m, "rows", None)
+            if linhas is not None and 0 <= row < len(linhas) and getattr(linhas[row], "study_uid", None) in self.ocultos:
+                return False
         for col, vals in self.value_filters.items():
             if str(m.data(m.index(row, col, parent), Qt.DisplayRole) or "") not in vals:
                 return False

@@ -3,6 +3,13 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.138 — Borrar y copiar desde el servidor ya no traban Ipê
+Borrar un estudio, o copiar/mover del servidor a este ordenador, dejaba la ventana parada hasta terminar.
+- La barra de progreso **ya no bloquea la ventana**: puede seguir usando Ipê (abrir otro estudio, ver la lista, leer informes) mientras tanto.
+- **Borrar**: los estudios en curso **salen de la lista al instante** y, si alguno no se puede borrar (candado, permiso), vuelve con el aviso.
+- **Copiar, mover y enviar al servidor** corren aparte y la lista se actualiza al final. Una copia a la vez; si pide otra, Ipê avisa que espere.
+- Lo que **no** conviene hacer mientras corre: reabrir un estudio que se está borrando o moviendo, y cerrar Ipê (la operación se detiene a la mitad; lo ya hecho queda hecho).
+
 ## 0.100.137 — Calcio coronario: hueso, bronquio y ruido salen del escore
 Dos exámenes reales (28/11/2026) dieron un escore muy por encima del informe (406 contra 27; 32 contra 0). Vistos lesión por lesión, el error era el mismo: el calcio **fuera** de la coronaria pasaba por la región alrededor del corazón.
 - **OS**: calcio **pegado a hueso, cartílago costal o pared de bronquio** (la punta del xifoides y el cartílago calcificado no están en la máscara de hueso de TotalSegmentator) — la isla ≥ 130 HU sigue, fuera de la región, por 30 vóxeles o más.

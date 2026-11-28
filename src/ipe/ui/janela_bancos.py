@@ -239,39 +239,56 @@ class BancosMixin:
             f"{res.added} imagem(ns) copiada(s) para “{loc.name}”; {res.duplicates} já existiam.", 10000)
 
     # ------------------------------------------------------------ servidor ⇄ este computador (0.99.28)
-    def _em_segundo_plano(self, titulo: str, fn):
-        """Roda fn(progress, cancel) numa linha à parte, com barra de progresso; devolve o resultado."""
+    def _em_segundo_plano(self, titulo: str, fn, ao_fim) -> bool:
+        """0.100.138: roda fn(progress, cancel) numa linha à parte e chama ao_fim(resultado) na tela quando acabar.
+        A barra não é modal: dá para seguir usando o Ipê. Uma transferência por vez (False se já há uma)."""
         import threading
 
-        from PySide6.QtCore import QObject, Signal as _Sig
-
-        class _B(QObject):
-            prog = _Sig(int, int, str)
-        b = _B()
+        from PySide6.QtCore import QTimer
+        if getattr(self, "_transferindo", False):
+            QMessageBox.information(self, titulo, "Já há uma cópia em andamento; espere terminar.")
+            return False
+        self._transferindo = True
+        estado: dict = {"i": 0, "n": 0, "fim": False, "res": None}
+        parar = threading.Event()
         dlg = QProgressDialog(titulo + "…", "Cancelar", 0, 0, self)
         dlg.setWindowTitle(titulo)
-        dlg.setWindowModality(Qt.WindowModal)
+        dlg.setWindowModality(Qt.NonModal)
         dlg.setMinimumDuration(300)
-        parar = threading.Event()
+        dlg.setAutoClose(False)
+        dlg.setAutoReset(False)
         dlg.canceled.connect(parar.set)
-        b.prog.connect(lambda i, n, _t: (dlg.setMaximum(n), dlg.setValue(i),
-                                         dlg.setLabelText(f"{titulo}… exame {i + 1} de {n}")))
-        estado: dict = {}
+        timer = QTimer(self)
+        timer.setInterval(150)
+
+        def prog(i, n, _t=""):
+            estado["i"], estado["n"] = i, n
 
         def trabalho():
             try:
-                estado["res"] = fn(b.prog.emit, parar.is_set)
+                estado["res"] = fn(prog, parar.is_set)
             except Exception as e:  # noqa: BLE001
                 log.exception(titulo)
                 estado["res"] = e
-        th = threading.Thread(target=trabalho, daemon=True)
-        th.start()
-        while th.is_alive():
-            QApplication.processEvents()
-            th.join(0.03)
-        QApplication.processEvents()
-        dlg.close()
-        return estado.get("res")
+            finally:
+                estado["fim"] = True
+
+        def olhar():
+            if estado["n"]:
+                dlg.setMaximum(estado["n"])
+                dlg.setValue(min(estado["i"], estado["n"]))
+                dlg.setLabelText(f"{titulo}… exame {min(estado['i'] + 1, estado['n'])} de {estado['n']}")
+            if not estado["fim"]:
+                return
+            timer.stop()
+            dlg.close()
+            self._transferindo = False
+            ao_fim(estado["res"])
+
+        timer.timeout.connect(olhar)
+        threading.Thread(target=trabalho, name="ipe-transferir", daemon=True).start()
+        timer.start()
+        return True
 
     def _fim_da_transferencia(self, titulo: str, res, verbo: str) -> None:
         if isinstance(res, Exception) or res is None:
@@ -296,19 +313,23 @@ class BancosMixin:
         destino = Database(self.paths.database if loc.is_default else loc.database)
         storage = self.paths.storage if loc.is_default else loc.storage
         titulo = "Mover para este computador" if mover else "Copiar para este computador"
-        try:
-            res = self._em_segundo_plano(titulo, lambda prog, cancel: T.trazer(
-                cliente, list(study_uids), destino, storage, S.get().username, mover=mover,
-                progress=prog, cancel=cancel))
-        finally:
+
+        def fim(res):
             destino.close()
-        try:
-            S.audit(self.repo, "trouxe_do_servidor", f"{getattr(res, 'exames', 0)} exame(s) para {loc.name}"
-                    + (" (tirados do servidor)" if mover else ""))
-        except Exception:  # noqa: BLE001
-            pass
-        self._fim_da_transferencia(titulo, res, "no " + loc.name)
-        return res
+            try:
+                S.audit(self.repo, "trouxe_do_servidor", f"{getattr(res, 'exames', 0)} exame(s) para {loc.name}"
+                        + (" (tirados do servidor)" if mover else ""))
+            except Exception:  # noqa: BLE001
+                pass
+            self.ultima_transferencia = res
+            self._fim_da_transferencia(titulo, res, "no " + loc.name)
+
+        iniciou = self._em_segundo_plano(titulo, lambda prog, cancel: T.trazer(
+            cliente, list(study_uids), destino, storage, S.get().username, mover=mover,
+            progress=prog, cancel=cancel), fim)
+        if not iniciou:
+            destino.close()
+        return iniciou
 
     def _perguntar_banco_do_envio(self, n: int, como_estao: bool = False):
         """Compartilhado ou o meu banco no servidor? None = cancelou. `como_estao` (administrador):
@@ -330,7 +351,7 @@ class BancosMixin:
             return False
         return None
 
-    def enviar_ao_servidor(self, study_uids: list[str], origem=None, meu: bool | None = None):
+    def enviar_ao_servidor(self, study_uids: list[str], origem=None, meu: bool | None = None, ao_terminar=None):
         """De um banco deste computador (ou do local aberto) para o servidor do grupo."""
         from ipe.auth import session as S
         from ipe.central import transferir as T
@@ -344,15 +365,23 @@ class BancosMixin:
             if meu is None:
                 return None
         client = self._central[1].client
-        res = self._em_segundo_plano("Enviar ao servidor central", lambda prog, cancel: T.enviar(
-            client, origem, list(study_uids), meu, S.get().username, progress=prog, cancel=cancel))
-        try:
-            S.audit(self._central[1], "enviou_ao_servidor", f"{getattr(res, 'exames', 0)} exame(s) para o "
-                    + ("banco de cada dono" if meu == "como_estao" else "banco pessoal" if meu else "compartilhado"))
-        except Exception:  # noqa: BLE001
-            pass
-        self._fim_da_transferencia("Enviar ao servidor central", res, "no servidor")
-        return res
+
+        def fim(res):
+            try:
+                S.audit(self._central[1], "enviou_ao_servidor", f"{getattr(res, 'exames', 0)} exame(s) para o "
+                        + ("banco de cada dono" if meu == "como_estao" else "banco pessoal" if meu else "compartilhado"))
+            except Exception:  # noqa: BLE001
+                pass
+            self.ultima_transferencia = res
+            self._fim_da_transferencia("Enviar ao servidor central", res, "no servidor")
+            if ao_terminar is not None:
+                ao_terminar()
+
+        iniciou = self._em_segundo_plano("Enviar ao servidor central", lambda prog, cancel: T.enviar(
+            client, origem, list(study_uids), meu, S.get().username, progress=prog, cancel=cancel), fim)
+        if not iniciou and ao_terminar is not None:
+            ao_terminar()
+        return iniciou
 
     def enviar_local_ao_servidor(self, loc_id: str):
         """Locais ▸ botão direito ▸ Enviar este banco ao servidor central (migração do banco local)."""
@@ -362,6 +391,11 @@ class BancosMixin:
             return None
         db = self.db if loc.id == self.location.id else Database(self.paths.database if loc.is_default
                                                                  else loc.database)
+        def fechar():
+            if db is not self.db:
+                db.close()
+
+        enviando = False
         try:
             from ipe.auth import visibilidade as V
             repo = Repository(db)
@@ -375,10 +409,11 @@ class BancosMixin:
             meu = self._perguntar_banco_do_envio(len(uids), como_estao=admin)
             if meu is None:
                 return None
-            return self.enviar_ao_servidor(uids, origem=repo, meu=meu)
+            enviando = True                         # 0.100.138: o banco só fecha quando o envio acabar
+            return self.enviar_ao_servidor(uids, origem=repo, meu=meu, ao_terminar=fechar)
         finally:
-            if db is not self.db:
-                db.close()
+            if not enviando:
+                fechar()
 
     def _novos_para_este_computador(self, uids) -> set:
         """Importados no modo cliente com "o meu banco neste computador": do cache para o banco daqui."""

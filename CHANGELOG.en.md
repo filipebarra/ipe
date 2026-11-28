@@ -3,6 +3,13 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.138 — Deleting and copying from the server no longer freeze Ipê
+Deleting a study, or copying/moving from the server to this computer, left the window stuck until it finished.
+- The progress bar **no longer blocks the window**: you can keep using Ipê (open another study, browse the list, read reports) meanwhile.
+- **Delete**: studies in progress **leave the list right away** and, if one cannot be deleted (lock, permission), it comes back with the warning.
+- **Copy, move and send to the server** run in the background and the list refreshes at the end. One copy at a time; if you ask for another, Ipê tells you to wait.
+- What you should **not** do meanwhile: reopen a study that is being deleted or moved, and close Ipê (the operation stops midway; what was already done stays done).
+
 ## 0.100.137 — Coronary calcium: bone, bronchus and noise leave the score
 Two real exams (11/28/2026) scored far above the report (406 vs 27; 32 vs 0). Seen lesion by lesion, the error was the same: calcium **outside** the coronaries went through the region around the heart.
 - **OS**: calcium **attached to bone, costal cartilage or bronchial wall** (the xiphoid tip and calcified cartilage are not in TotalSegmentator's bone mask) — the ≥ 130 HU island goes on, outside the region, for 30 voxels or more.
