@@ -72,11 +72,18 @@ CONTRASTE_HU = 100.0                       # sangue (aorta, coração) acima dis
 VASOS = {"TCE": "tronco da coronária esquerda", "DA": "descendente anterior", "CX": "circunflexa",
          "CD": "coronária direita"}
 OUTROS = {"AO": "aorta torácica (inclui a raiz e a valva aórtica)",
-          "IC": "dentro do coração (valva ou anel mitral?)"}
-ORDEM = ("TCE", "DA", "CX", "CD", "AO", "IC")
+          "IC": "dentro do coração (valva ou anel mitral?)",
+          "OS": "osso, cartilagem costal ou parede de brônquio (colada em estrutura fora do coração)",
+          "VA": "encostada no ar: parede de brônquio ou pulmão",
+          "RU": "isolada e de baixa densidade (provável ruído)"}
+ORDEM = ("TCE", "DA", "CX", "CD", "AO", "IC", "OS", "VA", "RU")
 CODIGO = {s: i for i, s in enumerate(ORDEM, start=1)}
 CORES = {"TCE": (250, 220, 40), "DA": (240, 80, 80), "CX": (70, 150, 255), "CD": (70, 210, 110),
-         "AO": (190, 190, 190), "IC": (190, 110, 250)}
+         "AO": (190, 190, 190), "IC": (190, 110, 250), "OS": (150, 120, 90), "VA": (120, 200, 220),
+         "RU": (120, 120, 120)}
+AR_HU = -400.0                             # abaixo disto é ar (luz de brônquio, pulmão)
+AR_MM = 2.0                                # lesão a menos disto do ar: parede de brônquio, não coronária
+OSSO_FORA_VOXELS = 30                      # a mesma ilha ≥ limiar com mais disto fora da região: osso/cartilagem/brônquio
 _OSSO = re.compile(r"^(vertebrae_[TC]\d+|rib_|sternum|costal_cartilages|clavicula_|scapula_)")
 _GATED = ("CALCIO", "CALCIUM", "ESCORE", "SCORE", "CAC", "CARDIAC", "CARDIACA", "CORONAR", "CORACAO", "HEART",
           "SMARTSCORE", "ECG", "GATED", "SINCRONIZ")
@@ -91,6 +98,8 @@ CHAVE_DESTINOS = "calcio.destinos"
 CHAVE_LIMIAR = "calcio.limiar_hu"
 CHAVE_AREA = "calcio.area_min"
 CHAVE_SOMAR = "calcio.somar_3mm"
+CHAVE_RUIDO = "calcio.ruido_hu"
+RUIDO_HU = 200.0
 PADROES = {
     CHAVE_AUTO: False,
     CHAVE_EXAME_CONTEM: "CALCIO|CALCIUM|ESCORE|SCORE|CORONAR|CARDIAC|CORACAO|TORAX|TÓRAX|CHEST|THORAX",
@@ -103,11 +112,14 @@ PADROES = {
     CHAVE_LIMIAR: LIMIAR_HU,
     CHAVE_AREA: AREA_MIN_MM2,
     CHAVE_SOMAR: 1,
+    CHAVE_RUIDO: RUIDO_HU,
 }
 OPCOES = ((CHAVE_LIMIAR, "Limiar:", LIMIAR_MIN, 400, " HU", "O Agatston usa 130 HU (o SmartScore não deixa abaixo de 90)"),
           (CHAVE_AREA, "Menor lesão:", 0.1, 10, " mm²", "Lesões menores num corte não pontuam (ruído); o padrão é 1 mm²"),
           (CHAVE_SOMAR, "Somar cortes finos em 3 mm:", 0, 1, "",
-           "1 = cortes de até 2 mm viram fatias de ~3 mm (média), como o escore clássico; 0 = usa os cortes como vêm"))
+           "1 = cortes de até 2 mm viram fatias de ~3 mm (média), como o escore clássico; 0 = usa os cortes como vêm"),
+          (CHAVE_RUIDO, "Lesão isolada abaixo de:", 0, 400, " HU",
+           "Lesão de um só corte com HU máximo abaixo disto não entra no escore (provável ruído); 0 desliga"))
 PERFIL = {"modalidades": CHAVE_MODALIDADES, "exame_contem": CHAVE_EXAME_CONTEM, "prior_ct": CHAVE_PRIOR_CT,
           "prior_mr": CHAVE_PRIOR_CT, "espessura": CHAVE_ESPESSURA, "min_cortes": CHAVE_MIN_CORTES,
           "excluir": ("TOPO", "SCOUT", "LOCALIZER", "MIP", "DOSE", "SURVIEW", "PATIENT PROTOCOL", "PULMAO",
@@ -431,6 +443,25 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
                 centros[g] = (cj, ci)
         cj_all, ci_all = np.argwhere(cor.any(axis=0)).mean(axis=0)
         raiz = _raiz_da_aorta(ao_tor[sl], cor, grupos, vol, (k0, j0, i0))
+        # 0.100.137: o que não é coronária mas passou pela região — osso e cartilagem (a máscara do TotalSegmentator
+        # não pega a ponta do xifoide nem a cartilagem calcificada), parede de brônquio (calcificada e colada no ar)
+        lab_o = np.zeros(hu.shape, np.int32)
+        for g, (a, b) in enumerate(grupos):
+            lab_o[a:b] = np.where(hu[a:b] >= limiar, rot3[g][None], 0)
+        r_ar = _raios(AR_MM, esp)
+        perto_ar = _box(hu < AR_HU, (0, r_ar[1], r_ar[2]))
+        n_ar = np.bincount(lab_o[perto_ar & (lab_o > 0)], minlength=n3 + 1)
+        alto = hu >= limiar
+        rot_a, n_a = rotular(alto)
+        fora = np.bincount(rot_a[alto & ~regiao], minlength=n_a + 1)
+        sel = lab_o > 0
+        pares = np.unique(np.stack([lab_o[sel], rot_a[sel]]), axis=1)
+        fora_lesao = np.zeros(n3 + 1)
+        for c_, a_ in pares.T:
+            fora_lesao[c_] = max(fora_lesao[c_], fora[a_])
+        pos = flat > 0
+        n_cortes = np.bincount(np.unique(np.stack([flat[pos], gg.ravel()[pos]]), axis=1)[0], minlength=n3 + 1)
+        ruido = float(config(settings, CHAVE_RUIDO) or 0)
         codigo = np.zeros(n3 + 1, np.uint8)
         for c in range(1, n3 + 1):
             if cnt[c] == 0 or soma[c] <= 0:
@@ -441,6 +472,10 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
             x, y, z = (float(v) for v in vol.voxel_to_patient(i_c, j_c, k_c_))
             if n_ao[c] > 0:
                 sig = "AO"
+            elif fora_lesao[c] >= OSSO_FORA_VOXELS:
+                sig = "OS"
+            elif n_ar[c] > 0:
+                sig = "VA"
             elif n_dentro[c] / cnt[c] > 0.5:
                 sig = "IC"
             else:
@@ -448,6 +483,8 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
                 cj, ci = centros.get(g_i, (cj_all, ci_all))
                 cx, cy, _cz = (float(v) for v in vol.voxel_to_patient(i0 + ci, j0 + cj, k_c_))
                 sig = _vaso(x, y, z, cx, cy, raiz)
+                if ruido and n_cortes[c] == 1 and hmax3[c] < ruido:
+                    sig = "RU"
             res.lesoes.append(Lesao(sig, float(soma[c]), float(volume[c]), float(hmax3[c]), [x, y, z], int(cnt[c])))
             codigo[c] = CODIGO[sig]
         # na grade original: os pixels da lesão ≥ limiar em cada corte da fatia
@@ -487,6 +524,10 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
         res.avisos.append(f"cortes de {passo:.2f} mm sem somar: corte fino aumenta o escore (o clássico é de 3 mm)")
     if passo > 3.5:
         res.avisos.append(f"cortes a cada {passo:.1f} mm: corte grosso perde lesão pequena e subestima o escore")
+    fora_n = [x for x in res.lesoes if x.vaso in ("OS", "VA", "RU")]
+    if fora_n:
+        res.avisos.append(f"{len(fora_n)} foco(s) fora do escore: colados em osso, cartilagem ou parede de brônquio, "
+                          f"encostados no ar ou isolados de baixa densidade (segmentos OS, VA e RU)")
     if "IC" in res.vasos and "CX" in res.vasos:
         res.avisos.append("há cálcio dentro do coração (anel mitral?) perto da CX: confira o que é coronária")
     res.avisos.append("o vaso é sugerido pela posição em volta do coração (sem a árvore coronária): confira e "

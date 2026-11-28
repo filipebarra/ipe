@@ -3,6 +3,14 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.137 — Cálcio coronariano: osso, brônquio e ruído saem do escore
+Dois exames reais (28/11/2026) deram escore bem acima do laudo (406 contra 27; 32 contra 0). Vistos lesão a lesão, o erro era o mesmo: o cálcio de **fora** da coronária passava pela região em volta do coração.
+- **OS**: cálcio **colado em osso, cartilagem costal ou parede de brônquio** (a ponta do xifoide e a cartilagem calcificada não estão na máscara de osso do TotalSegmentator) — a ilha ≥ 130 HU continua, fora da região, por 30 voxels ou mais.
+- **VA**: cálcio **encostado no ar** (a menos de 2 mm de HU < −400): parede de brônquio calcificada, que caía na CX e na CD.
+- **RU**: foco **de um corte só com HU máximo abaixo de 200** (ajustável em Configurações ▸ CAD/IA ▸ Cálcio coronariano; 0 desliga): provável ruído.
+- Os três ficam em segmentos próprios na SEG e em achados à parte, **fora do escore e do CAC-DRS**, e um aviso conta quantos focos saíram. Nos dois exames, as regras tiram as lesões falsas; o que sobra é pequeno, perto do seu laudo.
+- Teste novo com fantoma: cálcio no esterno, no brônquio e isolado ficam fora, e as coronárias continuam iguais.
+
 ## 0.100.136 — Altura e peso nas colunas da lista do banco
 Pedido (28/11/2026): ver peso e altura nas colunas do banco; sem valor no DICOM, poder digitar; o digitado fica só no banco.
 - Duas colunas novas, **Altura (m)** e **Peso (kg)** (botão direito no título ▸ Colunas). Mostram o que vem do cabeçalho DICOM (PatientSize e PatientWeight) e, quando o arquivo não tem, ficam vazias.

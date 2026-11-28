@@ -11215,5 +11215,10 @@
  "Peso (kg)": "Weight (kg)",
  "Do cabeçalho DICOM": "From the DICOM header",
  "Digitado — fica só no banco, o arquivo DICOM não muda": "Typed — kept only in the database, the DICOM file is not changed",
- "Sem valor no DICOM — duplo clique para digitar (fica só no banco)": "No value in the DICOM — double-click to type it (kept only in the database)"
+ "Sem valor no DICOM — duplo clique para digitar (fica só no banco)": "No value in the DICOM — double-click to type it (kept only in the database)",
+ "osso, cartilagem costal ou parede de brônquio (colada em estrutura fora do coração)": "bone, costal cartilage or bronchial wall (attached to a structure outside the heart)",
+ "encostada no ar: parede de brônquio ou pulmão": "touching air: bronchial wall or lung",
+ "isolada e de baixa densidade (provável ruído)": "isolated and low density (probable noise)",
+ "Lesão isolada abaixo de:": "Isolated lesion below:",
+ "Lesão de um só corte com HU máximo abaixo disto não entra no escore (provável ruído); 0 desliga": "A single-slice lesion with maximum HU below this is left out of the score (probable noise); 0 turns it off"
 }

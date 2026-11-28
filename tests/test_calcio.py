@@ -47,13 +47,24 @@ def _fantoma(contraste=False):
     return v
 
 
-def _exame(tmp_path, env, nome, desc="ESCORE DE CALCIO", contraste=False, serie="CALCIUM SCORE 1.0"):
+def _fantoma_falsos():
+    """0.100.137: o fantoma com o que NÃO é coronária e passou pela região: cálcio colado no esterno, cálcio na
+    parede de um brônquio (encostado no ar) e um foco isolado de 170 HU."""
+    v = _fantoma()
+    v[40:43, 13:17, 30:33] = 450          # colado no esterno (j = 9..12) por uma ponte em j = 13
+    v[8:11, 20:23, 20:23] = 450           # parede de brônquio ...
+    v[8:11, 20:23, 17:20] = -800          # ... com a luz de ar ao lado
+    v[24:27, 40:43, 20:23] = 170          # isolado e fraco, de um corte só
+    return v
+
+
+def _exame(tmp_path, env, nome, desc="ESCORE DE CALCIO", contraste=False, serie="CALCIUM SCORE 1.0", fantoma=None):
     from ipe.importer.scanner import Importer
     paths, db, repo = env
     pat = {"name": f"CALCIO^{nome}", "id": f"CA{nome}", "birth": "19600101", "sex": "M"}
     study = {"uid": generate_uid(), "date": "20261108", "accession": f"CA{nome}", "description": desc,
              "for": generate_uid()}
-    _serie(tmp_path / nome, pat, study, serie, _fantoma(contraste), 2)
+    _serie(tmp_path / nome, pat, study, serie, fantoma if fantoma is not None else _fantoma(contraste), 2)
     Importer(db, paths.storage).import_paths([tmp_path / nome])
     return study["uid"]
 
@@ -176,3 +187,21 @@ def test_tela_calcio(env, tmp_path, monkeypatch):
         assert tab.achados_painel.isVisible()
     finally:
         w.close()
+
+
+def test_osso_bronquio_e_ruido_ficam_fora_do_escore(env, tmp_path):
+    """0.100.137: cálcio colado em osso/cartilagem, na parede de brônquio ou isolado e fraco não entra no escore;
+    o que é coronária continua igual. Veio de dois exames reais: DA falsa na ponta do xifoide, CX e CD nos brônquios."""
+    paths, db, repo = env
+    study = _exame(tmp_path, env, "F", fantoma=_fantoma_falsos())
+    _t, res, _v = _rodar(env, study)
+    ag = {s: round(v["agatston"], 3) for s, v in res.vasos.items()}
+    assert {s: ag[s] for s in ("TCE", "DA", "CX", "CD", "IC", "AO")} == {"TCE": 27, "DA": 54, "CX": 18, "CD": 36,
+                                                                      "IC": 36, "AO": 36}, ag
+    assert res.agatston == pytest.approx(135)                       # os falsos não somam
+    assert "OS" in res.vasos and "VA" in res.vasos and "RU" in res.vasos, \
+        [(x.vaso, x.agatston, [round(c) for c in x.centro]) for x in res.lesoes]
+    assert any("fora do escore" in a for a in res.avisos)
+    # desligar o limite do ruído devolve o foco fraco à coronária
+    _t2, res2, _v2 = _rodar(env, study, {CA.CHAVE_RUIDO: 0})
+    assert "RU" not in res2.vasos and res2.agatston > 135

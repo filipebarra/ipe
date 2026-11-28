@@ -3,6 +3,14 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.137 — Coronary calcium: bone, bronchus and noise leave the score
+Two real exams (11/28/2026) scored far above the report (406 vs 27; 32 vs 0). Seen lesion by lesion, the error was the same: calcium **outside** the coronaries went through the region around the heart.
+- **OS**: calcium **attached to bone, costal cartilage or bronchial wall** (the xiphoid tip and calcified cartilage are not in TotalSegmentator's bone mask) — the ≥ 130 HU island goes on, outside the region, for 30 voxels or more.
+- **VA**: calcium **touching air** (within 2 mm of HU < −400): calcified bronchial wall, which fell into the LCX and RCA.
+- **RU**: a **single-slice focus with maximum HU below 200** (adjustable in Settings ▸ CAD/AI ▸ Coronary calcium; 0 turns it off): probable noise.
+- The three go into their own SEG segments and separate findings, **outside the score and CAC-DRS**, and a warning says how many foci were left out. In both exams the rules remove the false lesions; what remains is small, close to your report.
+- New phantom test: calcium on the sternum, on the bronchus and isolated stay out, and the coronaries are unchanged.
+
 ## 0.100.136 — Height and weight columns in the database list
 Request (11/28/2026): see weight and height as database columns; if the DICOM has none, be able to type it; what is typed stays only in the database.
 - Two new columns, **Height (m)** and **Weight (kg)** (right-click the header ▸ Columns). They show what comes from the DICOM header (PatientSize and PatientWeight) and stay empty when the file has none.

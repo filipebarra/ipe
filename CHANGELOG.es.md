@@ -3,6 +3,14 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.137 — Calcio coronario: hueso, bronquio y ruido salen del escore
+Dos exámenes reales (28/11/2026) dieron un escore muy por encima del informe (406 contra 27; 32 contra 0). Vistos lesión por lesión, el error era el mismo: el calcio **fuera** de la coronaria pasaba por la región alrededor del corazón.
+- **OS**: calcio **pegado a hueso, cartílago costal o pared de bronquio** (la punta del xifoides y el cartílago calcificado no están en la máscara de hueso de TotalSegmentator) — la isla ≥ 130 HU sigue, fuera de la región, por 30 vóxeles o más.
+- **VA**: calcio **pegado al aire** (a menos de 2 mm de HU < −400): pared de bronquio calcificada, que caía en la CX y la CD.
+- **RU**: foco **de un solo corte con HU máximo por debajo de 200** (ajustable en Configuración ▸ CAD/IA ▸ Calcio coronario; 0 lo apaga): probable ruido.
+- Los tres van a segmentos propios de la SEG y a hallazgos aparte, **fuera del escore y del CAC-DRS**, y un aviso cuenta cuántos focos salieron. En los dos exámenes las reglas quitan las lesiones falsas; lo que queda es pequeño, cerca de su informe.
+- Prueba nueva con fantoma: calcio en el esternón, en el bronquio y aislado quedan fuera, y las coronarias no cambian.
+
 ## 0.100.136 — Altura y peso en las columnas de la lista de la base
 Pedido (28/11/2026): ver peso y altura como columnas de la base; si el DICOM no los trae, poder escribirlos; lo escrito queda solo en la base.
 - Dos columnas nuevas, **Altura (m)** y **Peso (kg)** (clic derecho en el título ▸ Columnas). Muestran lo que viene del encabezado DICOM (PatientSize y PatientWeight) y quedan vacías cuando el archivo no los tiene.
