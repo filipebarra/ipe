@@ -3,6 +3,11 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.143 — Coronary calcium: liver noise only near the liver; catheter and series edge leave the score
+- **Liver-dome diffuse noise** now counts only within 15 mm of the liver or stomach (mean < 175 HU, up to 20% of pixels ≥ 220 HU, ≥ 20 mm² in a slice) → **RU**. (Without the proximity condition, the 0.100.142 rule removed real weak plaque at the tip of the LAD and in the LCx.)
+- **Catheter**: a thin, dense (mean ≥ 600 HU) tube continuous over ≥ 6 slices → new **MT** segment, outside the score. The venae cavae join **FE**: in one exam the tip of an infusion catheter in the cava counted 474 in the RCA.
+- **Series edge**: a lesion only in the first or last slice with mean < 200 HU → **RU** (the last slice, at the diaphragm, is the noisiest; in one exam it counted 275 in the LCx).
+
 ## 0.100.142 — Coronary calcium: liver, oesophagus and diffuse noise leave the score; proximal LAD no longer goes to the LCx
 - Against 90 calcium-score reports, Ipê found calcium in 26 of 63 exams reported as 0, mostly in the LCx: liver-dome noise under the heart and dense oesophageal content behind the left atrium.
 - TotalSegmentator now also finds **liver, stomach and oesophagus**; lesions inside them go to the new **FE** segment, outside the score.

@@ -19,8 +19,11 @@ pesos de 1,2 GB num PyTorch antigo. O caminho é o do SmartScore, com a IA só p
    - mais de 5 mm para dentro do coração → **intracardíaca** (valva ou anel mitral, provavelmente; fora do escore);
    - até 20 mm da raiz da aorta, à esquerda dela e no máximo 8 mm abaixo → **TCE** (tronco da coronária esquerda);
    - dentro do fígado, estômago ou esôfago (2 mm de margem) → **FE** (fora do escore; 0.100.142);
-   - difusa e fraca (HU médio < 180, < 10% dos pixels ≥ 220, ≥ 10 mm² num corte) → **RU** (ruído; 0.100.142);
+   - difusa e fraca perto do fígado/estômago (HU médio < 175, < 20% dos pixels ≥ 220, ≥ 20 mm² num corte, a
+     ≤ 15 mm deles) → **RU** (ruído da cúpula; 0.100.142/143);
    - até 35 mm abaixo da raiz e à esquerda dela: na frente da raiz → **DA**, atrás → **CX** (0.100.142);
+   - tubo fino, denso (HU médio ≥ 600) e contínuo em ≥ 6 cortes → **MT** (cateter; 0.100.143);
+   - só no primeiro/último corte da série e com HU médio < 200 → **RU** (ruído da borda; 0.100.143);
    - no resto, o ângulo em volta do centro do coração naquele corte: anterior e à esquerda → **DA**; à esquerda e
      posterior → **CX**; à direita e posteroinferior → **CD**.
    É uma **sugestão** (sem a árvore coronária não há como ter certeza): o médico confere e corrige.
@@ -71,9 +74,17 @@ MARGEM_CORACAO_MM = 8.0
 DENTRO_MM = 5.0                            # mais fundo que isto, dentro do coração: valva/anel
 RAIZ_TCE_MM = 20.0
 PROXIMAL_MM = 35.0                         # 0.100.142: até isto abaixo da raiz, DA × CX pela frente/trás da raiz
-DIFUSO_HU = 180.0                          # 0.100.142: lesão com HU médio abaixo disto ...
-DIFUSO_P90_HU = 220.0                      # ... e 90% dos pixels abaixo disto ...
-DIFUSO_AREA_MM2 = 10.0                     # ... e área ≥ isto num corte: ruído difuso (fígado, diafragma), não placa
+DIFUSO_HU = 175.0                          # 0.100.142/143: lesão com HU médio abaixo disto ...
+DIFUSO_P90_HU = 220.0                      # ... e quase todos os pixels abaixo disto ...
+DIFUSO_P90_FRAC = 0.20                     # ... (no máximo esta fração acima; 0.100.143: 0,10 deixava passar o diafragma)
+DIFUSO_AREA_MM2 = 20.0                     # ... e área ≥ isto num corte ...
+DIFUSO_PERTO_MM = 15.0                     # ... e a até isto do fígado/estômago: ruído da cúpula, não placa (0.100.143:
+                                           # placa fraca de verdade na ponta da DA e na CX caía no ruído)
+BORDA_HU = 200.0                           # 0.100.143: lesão só no primeiro/último corte da série com HU médio abaixo
+                                           # disto: ruído da borda (o último corte, no diafragma, é o mais ruidoso)
+TUBO_CORTES = 6                            # 0.100.143: cateter — ≥ isto de cortes seguidos, ...
+TUBO_HU = 600.0                            # ... HU médio ≥ isto (metal/contraste do cateter; placa raramente) ...
+TUBO_AREA_MM2 = 40.0                       # ... e calibre fino e constante (área ≤ isto, maior ≤ 2,5× a menor)
 FORA_TORAX_MM = 2.0                        # 0.100.142: lesão dentro do fígado, estômago ou esôfago (com esta margem)
 CONTRASTE_HU = 100.0                       # sangue (aorta, coração) acima disto: contraste
 
@@ -84,16 +95,18 @@ OUTROS = {"AO": "aorta torácica (inclui a raiz e a valva aórtica)",
           "OS": "osso, cartilagem costal ou parede de brônquio (colada em estrutura fora do coração)",
           "VA": "encostada no ar: parede de brônquio ou pulmão",
           "RU": "isolada e de baixa densidade (provável ruído)",
-          "FE": "no fígado, estômago ou esôfago (fora do coração)"}
-ORDEM = ("TCE", "DA", "CX", "CD", "AO", "IC", "OS", "VA", "RU", "FE")
+          "FE": "no fígado, estômago, esôfago ou veia cava (fora do coração)",
+          "MT": "tubo fino, denso e contínuo (cateter, fio)"}
+ORDEM = ("TCE", "DA", "CX", "CD", "AO", "IC", "OS", "VA", "RU", "FE", "MT")
 CODIGO = {s: i for i, s in enumerate(ORDEM, start=1)}
 CORES = {"TCE": (250, 220, 40), "DA": (240, 80, 80), "CX": (70, 150, 255), "CD": (70, 210, 110),
          "AO": (190, 190, 190), "IC": (190, 110, 250), "OS": (150, 120, 90), "VA": (120, 200, 220),
-         "RU": (120, 120, 120), "FE": (200, 150, 60)}
+         "RU": (120, 120, 120), "FE": (200, 150, 60), "MT": (230, 230, 230)}
 AR_HU = -400.0                             # abaixo disto é ar (luz de brônquio, pulmão)
 AR_MM = 2.0                                # lesão a menos disto do ar: parede de brônquio, não coronária
 OSSO_FORA_VOXELS = 30                      # a mesma ilha ≥ limiar com mais disto fora da região: osso/cartilagem/brônquio
-_FORA = ("liver", "stomach", "esophagus")    # 0.100.142: vizinhos que não são coronária
+_FORA = ("liver", "stomach", "esophagus",     # 0.100.142: vizinhos que não são coronária
+         "superior_vena_cava", "inferior_vena_cava")    # 0.100.143: a ponta do cateter fica na cava
 _OSSO = re.compile(r"^(vertebrae_[TC]\d+|rib_|sternum|costal_cartilages|clavicula_|scapula_)")
 _GATED = ("CALCIO", "CALCIUM", "ESCORE", "SCORE", "CAC", "CARDIAC", "CARDIACA", "CORONAR", "CORACAO", "HEART",
           "SMARTSCORE", "ECG", "GATED", "SINCRONIZ")
@@ -388,6 +401,13 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
         m = ms.get(nome)
         if m is not None:
             fora_t |= m[sl]
+    perto_t = np.zeros(hu.shape, bool)
+    for nome in ("liver", "stomach"):
+        m = ms.get(nome)
+        if m is not None:
+            perto_t |= m[sl]
+    if perto_t.any():
+        perto_t = _box(perto_t, _raios(DIFUSO_PERTO_MM, esp))
     if fora_t.any():
         fora_t = _box(fora_t, (0,) + _raios(FORA_TORAX_MM, esp)[1:])
     regiao = (busca | ao) & ~osso
@@ -452,13 +472,25 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
         fat_fora = np.zeros(sh, bool)
         for g, (a, b) in enumerate(grupos):
             fat_fora[g] = fora_t[a:b].any(axis=0)
+        fat_perto = np.zeros(sh, bool)
+        for g, (a, b) in enumerate(grupos):
+            fat_perto[g] = perto_t[a:b].any(axis=0)
+        n_perto = np.bincount(flat, weights=fat_perto.ravel().astype(float), minlength=n3 + 1)
         n_fora = np.bincount(flat, weights=fat_fora.ravel().astype(float), minlength=n3 + 1)
         soma_hu = np.bincount(flat, weights=fat_hu.ravel().astype(float), minlength=n3 + 1)
         n_p90 = np.bincount(flat, weights=(fat_hu >= DIFUSO_P90_HU).ravel().astype(float), minlength=n3 + 1)
         area_g = np.zeros(n3 + 1)                 # a maior área num corte (mm²)
+        area_min = np.full(n3 + 1, np.inf)         # a menor (nos cortes em que a lesão está)
+        g_min = np.full(n3 + 1, G, int)
+        g_max = np.full(n3 + 1, -1, int)
         for g in range(G):
             cg = np.bincount(rot3[g].ravel(), minlength=n3 + 1)
             area_g = np.maximum(area_g, cg * px_mm2)
+            tem = cg > 0
+            area_min[tem] = np.minimum(area_min[tem], cg[tem] * px_mm2)
+            g_min[tem] = np.minimum(g_min[tem], g)
+            g_max[tem] = np.maximum(g_max[tem], g)
+        nz_total = dados.shape[0]
         hmax3 = np.full(n3 + 1, -np.inf)
         np.maximum.at(hmax3, flat, fat_hu.ravel())
         gg, jj, ii = np.indices(sh)
@@ -502,10 +534,17 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
             k_c_ = k0 + float(np.interp(g_c, np.arange(G), meio_g))
             j_c, i_c = j0 + sj[c] / cnt[c], i0 + si[c] / cnt[c]
             x, y, z = (float(v) for v in vol.voxel_to_patient(i_c, j_c, k_c_))
-            difuso = (soma_hu[c] / cnt[c] < DIFUSO_HU and n_p90[c] / cnt[c] < 0.10
-                      and area_g[c] >= DIFUSO_AREA_MM2)
+            hu_medio = soma_hu[c] / cnt[c]
+            difuso = (hu_medio < DIFUSO_HU and n_p90[c] / cnt[c] < DIFUSO_P90_FRAC
+                      and area_g[c] >= DIFUSO_AREA_MM2 and n_perto[c] / cnt[c] > 0.5)
+            borda = hu_medio < BORDA_HU and ((k0 == 0 and g_max[c] == 0)
+                                             or (k1 == nz_total and g_min[c] == G - 1))
+            tubo = (n_cortes[c] >= TUBO_CORTES and hu_medio >= TUBO_HU and area_g[c] <= TUBO_AREA_MM2
+                    and area_g[c] <= 2.5 * area_min[c])
             if n_ao[c] > 0:
                 sig = "AO"
+            elif tubo:
+                sig = "MT"
             elif n_fora[c] / cnt[c] > 0.5:
                 sig = "FE"
             elif fora_lesao[c] >= OSSO_FORA_VOXELS:
@@ -514,7 +553,7 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
                 sig = "VA"
             elif n_dentro[c] / cnt[c] > 0.5:
                 sig = "IC"
-            elif ruido and difuso:
+            elif ruido and (difuso or borda):
                 sig = "RU"
             else:
                 g_i = int(round(g_c))
@@ -562,11 +601,11 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
         res.avisos.append(f"cortes de {passo:.2f} mm sem somar: corte fino aumenta o escore (o clássico é de 3 mm)")
     if passo > 3.5:
         res.avisos.append(f"cortes a cada {passo:.1f} mm: corte grosso perde lesão pequena e subestima o escore")
-    fora_n = [x for x in res.lesoes if x.vaso in ("OS", "VA", "RU", "FE")]
+    fora_n = [x for x in res.lesoes if x.vaso in ("OS", "VA", "RU", "FE", "MT")]
     if fora_n:
         res.avisos.append(f"{len(fora_n)} foco(s) fora do escore: colados em osso, cartilagem ou parede de brônquio, "
-                          f"encostados no ar, de baixa densidade (isolados ou difusos) ou no fígado, estômago ou esôfago "
-                          f"(segmentos OS, VA, RU e FE)")
+                          f"encostados no ar, de baixa densidade (isolados, difusos ou na borda), no fígado, estômago, esôfago ou cava, "
+                          f"ou cateter (segmentos OS, VA, RU, FE e MT)")
     if "IC" in res.vasos and "CX" in res.vasos:
         res.avisos.append("há cálcio dentro do coração (anel mitral?) perto da CX: confira o que é coronária")
     res.avisos.append("o vaso é sugerido pela posição em volta do coração (sem a árvore coronária): confira e "

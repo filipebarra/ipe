@@ -346,10 +346,10 @@ def _simular(vol, tarefas: list, afim=None) -> dict:
             continue
         if t.get("calcio"):                  # 0.99.89: cálcio coronariano — coração 41 (e 451, cálcio dentro dele),
             classes = {1: "heart", 2: "aorta", 3: "sternum", 4: "vertebrae_T8", 5: "rib_left_5",
-                       6: "costal_cartilages", 7: "liver", 8: "esophagus"}  # aorta 43, ossos 701–704; com contraste:
+                       6: "costal_cartilages", 7: "liver", 8: "esophagus", 9: "superior_vena_cava"}  # aorta 43, ossos 701–704; com contraste:
             lab[np.isin(vol, (41, 451, 341))] = 1                            # 341 e 343; 0.100.142: fígado 60 (e 61,
             lab[np.isin(vol, (43, 343))] = 2                                 # o ruído nele), esôfago 62 (e 1500)
-            for cid, hu in ((3, 701), (4, 702), (5, 703), (6, 704), (7, 60), (7, 61), (8, 62), (8, 1500)):
+            for cid, hu in ((3, 701), (4, 702), (5, 703), (6, 704), (7, 60), (7, 61), (8, 62), (8, 1500), (9, 63)):
                 lab[vol == hu] = cid
             saida[nome] = (lab, classes)
             continue

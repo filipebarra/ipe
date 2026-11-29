@@ -3,6 +3,11 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.143 — Cálcio coronariano: ruído do fígado só perto do fígado, cateter e borda da série fora do escore
+- **Ruído difuso da cúpula do fígado**: só conta se a lesão está a até 15 mm do fígado ou do estômago, com HU médio < 175, até 20% dos pixels ≥ 220 HU e ≥ 20 mm² num corte → **RU**. (Sem a exigência de estar perto do fígado, a regra da 0.100.142 tirava placa fraca de verdade na ponta da DA e na CX.)
+- **Cateter**: tubo fino, denso (HU médio ≥ 600) e contínuo em 6 cortes ou mais → novo segmento **MT**, fora do escore. A veia cava (superior e inferior) entra no **FE**: num exame, a ponta do cateter de infusão na cava contava 474 na CD.
+- **Borda da série**: lesão só no primeiro ou último corte, com HU médio < 200 → **RU** (o último corte, no diafragma, é o mais ruidoso; num exame contava 275 na CX).
+
 ## 0.100.142 — Cálcio coronariano: fígado, esôfago e ruído difuso saem do escore; DA proximal deixa de ir para a CX
 - Comparado com 90 laudos de escore de cálcio, o Ipê dava cálcio em 26 de 63 exames com laudo 0, quase sempre na CX. Nas imagens: **ruído da cúpula do fígado** embaixo do coração (manchas largas de 135–175 HU, um ou dois cortes) e **conteúdo denso no esôfago** atrás do átrio esquerdo.
 - O TotalSegmentator agora acha também **fígado, estômago e esôfago**; a lesão dentro deles (com 2 mm de margem) vai para o novo segmento **FE**, fora do escore.

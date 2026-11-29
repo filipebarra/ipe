@@ -3,6 +3,11 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.143 — Calcio coronario: ruido del hígado solo cerca del hígado; catéter y borde de la serie salen del puntaje
+- **Ruido difuso de la cúpula hepática**: solo cuenta a ≤ 15 mm del hígado o estómago (media < 175 HU, hasta 20% de píxeles ≥ 220 HU, ≥ 20 mm² en un corte) → **RU**. (Sin la condición de cercanía, la regla de la 0.100.142 quitaba placa débil real en la punta de la DA y en la CX.)
+- **Catéter**: tubo fino, denso (media ≥ 600 HU) y continuo en ≥ 6 cortes → nuevo segmento **MT**, fuera del puntaje. Las venas cavas entran en **FE**: en un examen, la punta de un catéter de infusión en la cava contaba 474 en la CD.
+- **Borde de la serie**: lesión solo en el primer o último corte con media < 200 HU → **RU** (el último corte, en el diafragma, es el más ruidoso; en un examen contaba 275 en la CX).
+
 ## 0.100.142 — Calcio coronario: hígado, esófago y ruido difuso salen del puntaje; la DA proximal ya no va a la CX
 - Frente a 90 informes, el Ipê daba calcio en 26 de 63 exámenes con informe 0, casi siempre en la CX: ruido de la cúpula hepática y contenido denso del esófago.
 - El TotalSegmentator ahora también encuentra **hígado, estómago y esófago**; la lesión dentro de ellos va al nuevo segmento **FE**, fuera del puntaje.

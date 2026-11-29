@@ -223,7 +223,9 @@ def _fantoma_figado():
     v[6:9, 34:46, 34:48][nuvem] = 161                # ruído na cúpula: largo, fraco
     v[34:40, 50:53, 30:33] = 62                      # esôfago, atrás do coração ...
     v[35:39, 51:53, 31:33] = 1500                    # ... com conteúdo denso
-    v[12:15, 40:46, 24:30] = 150                     # ruído difuso dentro da margem do coração (36 mm², 150 HU)
+    v[12:18, 22:29, 21:28] = 150                     # ruído difuso logo acima do fígado (49 mm², 150 HU)
+    v[30:36, 20:26, 44:50] = 170                     # placa fraca e larga longe do fígado (36 mm², 170 HU, 2 cortes): fica
+    v[12:36, 28:30, 48:50] = 1600                    # 0.100.143: cateter — fino, denso, contínuo (fora da cava)
     return v
 
 
@@ -232,9 +234,13 @@ def test_figado_esofago_e_ruido_difuso_ficam_fora(env, tmp_path):
     study = _exame(tmp_path, env, "G", fantoma=_fantoma_figado())
     _t, res, _v = _rodar(env, study)
     ag = {s: round(v["agatston"], 3) for s, v in res.vasos.items()}
-    assert {s: ag.get(s) for s in ("TCE", "DA", "CX", "CD")} == {"TCE": 27, "DA": 54, "CX": 18, "CD": 36}, \
+    fraca = [x for x in res.lesoes if x.hu_max == 170]
+    assert fraca and fraca[0].vaso in ("DA", "CX", "TCE"), [(x.vaso, x.hu_max) for x in res.lesoes]
+    esperado = {"TCE": 27, "DA": 54, "CX": 18, "CD": 36}
+    esperado[fraca[0].vaso] += 72                    # a placa fraca longe do fígado continua no escore
+    assert {s: ag.get(s) for s in esperado} == esperado, \
         [(x.vaso, x.agatston, [round(c) for c in x.centro]) for x in res.lesoes]
-    assert res.agatston == pytest.approx(135)
-    assert "FE" in res.vasos and "RU" in res.vasos, [(x.vaso, x.agatston, [round(c) for c in x.centro])
+    assert res.agatston == pytest.approx(135 + 72)
+    assert "FE" in res.vasos and "RU" in res.vasos and "MT" in res.vasos, [(x.vaso, x.agatston, [round(c) for c in x.centro])
                                                      for x in res.lesoes]
-    assert any("fígado, estômago ou esôfago" in a for a in res.avisos)
+    assert any("fígado, estômago, esôfago ou cava" in a and "cateter" in a for a in res.avisos)

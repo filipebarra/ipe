@@ -8363,7 +8363,8 @@
   "Nesta série: {}",
   "Nenhuma IA sugerida para esta série",
   "Outras IAs (rodam nesta série mesmo assim)",
-  "no fígado, estômago ou esôfago (fora do coração)"
+  "no fígado, estômago, esôfago ou veia cava (fora do coração)",
+  "tubo fino, denso e contínuo (cateter, fio)"
  ],
  "patterns": [
   "\n\nAs zonas vieram de um {} (série “{}”).",
