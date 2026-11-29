@@ -3,6 +3,10 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.141 — PACS: la serie seleccionada vale como pedido de una sola serie
+- En la ventana PACS, **seleccionar la fila de una serie** (sin marcarla con ✔) o **hacer doble clic** descargaba el **estudio entero**. Ahora vale solo esa serie. Con ✔ en una o más series, valen las marcadas. Vale para descargar, mandar a otro destino y enviar.
+- Para comprobarlo: la descarga en la lista muestra «(1 serie(s))» en el nombre cuando solo se pidió una.
+
 ## 0.100.140 — PACS directo al cliente trae solo la serie elegida; la columna IA se actualiza al terminar
 - **Bajar directo al cliente con series marcadas**: el servidor bajaba solo las series elegidas, pero el cliente traía del servidor el **estudio entero** (todas las series que ya estuvieran allí). Ahora el cliente trae **solo las series elegidas** y solo ellas cuentan en la comprobación de «llegó entero». Vale también para la copia a la base local (disco externo).
 - **Columna IA**: cuando una IA termina, el «en curso» desaparece y la lista relee el estudio al instante, mostrando lo que quedó guardado (antes la columna seguía vacía hasta la siguiente actualización).

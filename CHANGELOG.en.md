@@ -3,6 +3,10 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.141 — PACS: a selected series counts as a request for that series only
+- In the PACS window, **selecting a series row** (without ticking it) or **double-clicking it** downloaded the **whole study**. Now it means only that series. With ✔ on one or more series, the ticked ones count. Applies to download, sending to another destination and send.
+- To check: the download in the list shows "(1 series)" in its name when only one was requested.
+
 ## 0.100.140 — PACS direct to client brings only the chosen series; AI column refreshes when done
 - **Download straight to the client with series checked**: the server downloaded only the chosen series, but the client pulled the **whole study** from the server (every series already there). Now the client brings **only the chosen series**, and only those count in the "arrived whole" check. This also applies to the copy into the local database (external drive).
 - **AI column**: when an AI finishes, "running" goes away and the list rereads the study right away, showing what was saved (before, the column stayed empty until the next refresh).

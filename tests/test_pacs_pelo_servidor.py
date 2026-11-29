@@ -402,6 +402,68 @@ def test_direto_para_o_cliente_com_serie_escolhida_traz_so_a_serie(servidor, tmp
         net.shutdown()
 
 
+def _exame_de_duas_series(servidor, tmp_path):
+    import pydicom
+    from pydicom.uid import generate_uid
+
+    from ipe.importer.scanner import Importer
+    series = list(servidor.pacs.repo.series_for_study(servidor.estudo))
+    if len(series) < 2:
+        extra = tmp_path / "extra"
+        extra.mkdir()
+        nova = generate_uid()
+        for i, f in enumerate(servidor.pacs.repo.files_for_study(servidor.estudo)[:4]):
+            ds = pydicom.dcmread(f)
+            ds.SeriesInstanceUID, ds.SOPInstanceUID = nova, generate_uid()
+            ds.file_meta.MediaStorageSOPInstanceUID = ds.SOPInstanceUID
+            ds.SeriesNumber, ds.SeriesDescription, ds.InstanceNumber = 99, "SEGUNDA", i + 1
+            ds.save_as(extra / f"x{i}.dcm")
+        Importer(servidor.pacs.db, servidor.pacs.storage).import_paths([extra])
+        series = list(servidor.pacs.repo.series_for_study(servidor.estudo))
+    return series
+
+
+def test_direto_para_o_cliente_exame_novo_baixa_so_a_serie_no_servidor_tambem(servidor, tmp_path):
+    """0.100.141: o servidor também baixa só a série escolhida (não o exame inteiro) quando é passagem."""
+    repo, net = _cliente(servidor, tmp_path)
+    try:
+        series = _exame_de_duas_series(servidor, tmp_path)
+        escolhida = series[-1]
+        no = repo.node(-servidor.no)
+        job = net.retrieve(no, None, servidor.estudo, "TC uma série", [escolhida.series_uid], para_cliente=True)
+        assert _esperar(servidor, lambda: not job.active, 120)
+        assert job.status == "done", job.message
+        srv_job = next(j for j in servidor.net.jobs if j.id == job.servidor_id)
+        assert list(srv_job.series_uids) == [escolhida.series_uid]
+        assert srv_job.done_series == {escolhida.series_uid}
+        assert [s.series_uid for s in repo.local.series_for_study(servidor.estudo)] == [escolhida.series_uid]
+    finally:
+        net.shutdown()
+
+
+def test_painel_serie_selecionada_sem_marca_baixa_so_ela(servidor, tmp_path):
+    """0.100.141: selecionar a linha da série (ou duplo clique) vale como pedir só aquela série."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtWidgets import QTreeWidget, QTreeWidgetItem
+
+    from ipe.ui.pacs_panel import PacsPanel
+    tree = QTreeWidget()
+    top = QTreeWidgetItem(tree)
+    filhos = []
+    for u in ("a", "b", "c"):
+        c = QTreeWidgetItem(top)
+        c.setData(0, Qt.UserRole + 1, {"series_uid": u})
+        c.setFlags(c.flags() | Qt.ItemIsUserCheckable)
+        c.setCheckState(0, Qt.Unchecked)
+        filhos.append(c)
+    f = PacsPanel._series_marcadas
+    assert f(None, top) == []                         # nada pedido = exame inteiro
+    filhos[1].setSelected(True)
+    assert [x["series_uid"] for x in f(None, top)] == ["b"]
+    filhos[2].setCheckState(0, Qt.Checked)            # com ✔, vale o ✔
+    assert [x["series_uid"] for x in f(None, top)] == ["c"]
+
+
 def test_botao_direto_para_o_cliente_so_no_cliente(servidor, tmp_path):
     from ipe.ui.pacs_panel import PacsPanel
     repo, net = _cliente(servidor, tmp_path)

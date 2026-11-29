@@ -390,6 +390,15 @@ class PacsPanel(QWidget):
                 out.append(top)
         return out
 
+    def _series_marcadas(self, top: QTreeWidgetItem) -> list[dict]:
+        """0.100.141: as séries pedidas deste exame: as com ✔; sem nenhuma ✔, as linhas de série que ele selecionou
+        (antes, selecionar a série sem pôr o ✔ baixava o exame inteiro)."""
+        filhos = [top.child(i) for i in range(top.childCount()) if top.child(i).data(0, Qt.UserRole + 1)]
+        marcados = [c for c in filhos if c.checkState(0) == Qt.Checked]
+        if not marcados:
+            marcados = [c for c in filhos if c.isSelected()]
+        return [c.data(0, Qt.UserRole + 1) for c in marcados]
+
     def e_cliente(self) -> bool:
         """Este Ipê é cliente de um servidor central?"""
         return getattr(self.repo, "client", None) is not None and hasattr(self.repo, "upload_study")
@@ -401,8 +410,7 @@ class PacsPanel(QWidget):
             return
         for it in items:
             r = it.data(0, Qt.UserRole)
-            checked = [it.child(i).data(0, Qt.UserRole + 1)["series_uid"] for i in range(it.childCount())
-                       if it.child(i).checkState(0) == Qt.Checked and it.child(i).data(0, Qt.UserRole + 1)]
+            checked = [x["series_uid"] for x in self._series_marcadas(it)]
             self.retrieve(r, checked or None, open_after and it is items[0], para_cliente)
 
     def retrieve(self, r: dict, series_uids: list[str] | None, open_after: bool,
@@ -463,7 +471,8 @@ class PacsPanel(QWidget):
         if self.repo.study_info(r["study_uid"]) and top.text(10).startswith("✓"):
             self.open_study.emit(r["study_uid"])
         else:
-            self.retrieve(r, None, True)
+            serie = item.data(0, Qt.UserRole + 1) if item.parent() is not None else None
+            self.retrieve(r, [serie["series_uid"]] if serie else None, True)     # duplo clique na série: só ela
 
     def _menu(self, pos) -> None:
         if not self._study_items():
@@ -524,8 +533,7 @@ class PacsPanel(QWidget):
             node = self.repo.node(r["node_id"])
             if node is None:
                 continue
-            checked = [it.child(i).data(0, Qt.UserRole + 1)["series_uid"] for i in range(it.childCount())
-                       if it.child(i).checkState(0) == Qt.Checked and it.child(i).data(0, Qt.UserRole + 1)]
+            checked = [x["series_uid"] for x in self._series_marcadas(it)]
             # o mesmo rótulo do "Baixar", e o destino junto (sem criar padrão de tradução genérico)
             label = f"{r['patient_name']} — {fmt_date(r['study_date'])} {r['modalities']} {r['description']}"
             label = label + "  ➜ " + (nome or destino_ae)
@@ -557,8 +565,7 @@ class PacsPanel(QWidget):
             r = it.data(0, Qt.UserRole)
             if not r:
                 continue
-            marcadas = [it.child(i).data(0, Qt.UserRole + 1) for i in range(it.childCount())
-                        if it.child(i).checkState(0) == Qt.Checked and it.child(i).data(0, Qt.UserRole + 1)]
+            marcadas = self._series_marcadas(it)
             series = [x["series_uid"] for x in marcadas] or None
             label = f"{r['patient_name']} — {fmt_date(r['study_date'])} {r['modalities']} {r['description']}"
             label = label + "  ➜ " + node["name"] + (f" ({ident['ae_title']})" if ident else "")
