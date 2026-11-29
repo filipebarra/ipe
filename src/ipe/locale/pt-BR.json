@@ -8364,7 +8364,15 @@
   "Nenhuma IA sugerida para esta série",
   "Outras IAs (rodam nesta série mesmo assim)",
   "no fígado, estômago, esôfago ou veia cava (fora do coração)",
-  "tubo fino, denso e contínuo (cateter, fio)"
+  "tubo fino, denso e contínuo (cateter, fio)",
+  "Limpeza do banco (política e lixeira)…",
+  "Automação (buscas agendadas, anteriores, roteamento)…",
+  "Apagando as séries",
+  "Apagando a imagem",
+  "Já há uma operação em andamento; espere terminar.",
+  "Limpando o banco",
+  "Esvaziando a lixeira",
+  "Restaurando da lixeira"
  ],
  "patterns": [
   "\n\nAs zonas vieram de um {} (série “{}”).",

@@ -335,10 +335,10 @@ class RouteRuleDialog(QDialog):
 
 # ---------------------------------------------------------------------------
 class AutomationDialog(QDialog):
-    def __init__(self, main, parent=None):
+    def __init__(self, main, parent=None, aba: str = ""):
         super().__init__(parent)
         self.main, self.repo, self.auto = main, main.repo, main.auto
-        self.setWindowTitle("Automação")
+        self.setWindowTitle("Automação" if not aba else aba)
         self.resize(1000, 640)
         self.tabs = QTabWidget()
         self.tabs.addTab(self._rules_tab("query"), "Buscas agendadas")
@@ -355,6 +355,9 @@ class AutomationDialog(QDialog):
         lay.addWidget(self.tabs)
         lay.addWidget(bb)
         self.auto.changed.connect(self._refresh_all)
+        for i in range(self.tabs.count()):                    # 0.100.144: abre numa aba (Limpeza)
+            if aba and self.tabs.tabText(i) == aba:
+                self.tabs.setCurrentIndex(i)
 
     # ------------------------------------------------------------ regras
     HEADERS = {
@@ -601,11 +604,17 @@ class AutomationDialog(QDialog):
             return
         if QMessageBox.question(self, "Limpeza", f"Mover {len(items)} estudo(s) para a lixeira?") != QMessageBox.Yes:
             return
-        n = self.auto.run_retention(force=True)
-        self.main.settings.save()
-        self._simulate()
-        self._fill_trash()
-        self.main.statusBar().showMessage(f"{n} estudo(s) movido(s) para a lixeira.", 8000)
+        from ipe.ui.segundo_plano import rodar            # 0.100.144: fora da tela (muitos exames = demora)
+
+        def fim(n, erro):
+            if erro is not None:
+                QMessageBox.warning(self, "Limpeza", str(erro))
+                return
+            self.main.settings.save()
+            self._simulate()
+            self._fill_trash()
+            self.main.statusBar().showMessage(f"{n} estudo(s) movido(s) para a lixeira.", 8000)
+        rodar(self, "Limpando o banco", lambda: self.auto.run_retention(force=True), fim)
 
     def _fill_trash(self) -> None:
         self._trash = retention.trash_entries(self.auto.trash_root)
@@ -616,15 +625,22 @@ class AutomationDialog(QDialog):
         i = _selected_id(self.t_trash)
         if i is None:
             return
-        n = retention.restore(self.repo, self.main.db, self.main.storage, self._trash[i])
-        self._fill_trash()
-        self.main.browser.refresh()
-        QMessageBox.information(self, "Lixeira", f"{n} imagem(ns) restaurada(s).")
+        from ipe.ui.segundo_plano import rodar            # 0.100.144
+        entrada = self._trash[i]
+
+        def fim(n, erro):
+            self._fill_trash()
+            self.main.browser.refresh()
+            QMessageBox.information(self, "Lixeira", str(erro) if erro is not None
+                                    else f"{n} imagem(ns) restaurada(s).")
+        rodar(self, "Restaurando da lixeira",
+              lambda: retention.restore(self.repo, self.main.db, self.main.storage, entrada), fim)
 
     def _empty_trash(self) -> None:
         if QMessageBox.question(self, "Lixeira", "Apagar de vez tudo o que está na lixeira?") == QMessageBox.Yes:
-            retention.purge(self.repo, self.auto.trash_root, -1)
-            self._fill_trash()
+            from ipe.ui.segundo_plano import rodar        # 0.100.144
+            rodar(self, "Esvaziando a lixeira", lambda: retention.purge(self.repo, self.auto.trash_root, -1),
+                  lambda _r, _e: self._fill_trash())
 
     # ------------------------------------------------------------ histórico
     def _history_tab(self) -> QWidget:

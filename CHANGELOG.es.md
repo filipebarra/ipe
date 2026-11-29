@@ -3,6 +3,10 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.144 — Borrar serie e imagen ya no congela; Limpieza en Configuración ▸ Base de datos
+- **Borrar serie, borrar imagen** (clic derecho), **Limpiar ahora**, **vaciar** y **restaurar de la papelera** corrían en la propia pantalla, y en el cliente cada paso va por la red: Ipê se congelaba hasta terminar. Ahora corren en segundo plano, con una barra que no bloquea la ventana. Una operación a la vez.
+- **Limpieza de la base** pasa a **Configuración ▸ Base de datos ▸ Limpieza de la base (política y papelera)…** (abre directo en la pestaña Limpieza). Configuración ▸ Red ▸ Automatización sigue, sin la palabra limpieza.
+
 ## 0.100.143 — Calcio coronario: ruido del hígado solo cerca del hígado; catéter y borde de la serie salen del puntaje
 - **Ruido difuso de la cúpula hepática**: solo cuenta a ≤ 15 mm del hígado o estómago (media < 175 HU, hasta 20% de píxeles ≥ 220 HU, ≥ 20 mm² en un corte) → **RU**. (Sin la condición de cercanía, la regla de la 0.100.142 quitaba placa débil real en la punta de la DA y en la CX.)
 - **Catéter**: tubo fino, denso (media ≥ 600 HU) y continuo en ≥ 6 cortes → nuevo segmento **MT**, fuera del puntaje. Las venas cavas entran en **FE**: en un examen, la punta de un catéter de infusión en la cava contaba 474 en la CD.

@@ -30,6 +30,17 @@ def _seleciona_primeiro(app, b):
 
 
 # ------------------------------------------------------------------ 1. Locais
+def _esperar_operacao(app, w, segundos: float = 30.0) -> None:
+    """0.100.144: apagar série/imagem roda em segundo plano; espera acabar (a tela segue viva)."""
+    import time
+    fim = time.monotonic() + segundos
+    while getattr(w, "_operacao_longa", False) and time.monotonic() < fim:
+        app.processEvents()
+        time.sleep(0.02)
+    app.processEvents()
+    assert not getattr(w, "_operacao_longa", False)
+
+
 def test_o_painel_de_locais_recolhe_e_lembra(janela):
     app, w, b = janela
     p = w.locations
@@ -114,7 +125,7 @@ def test_apagar_serie_apaga_os_arquivos_do_storage(janela, monkeypatch):
     assert all(Path(f).exists() for f in arquivos)
     monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.Yes)
     b._delete_series([alvo])
-    app.processEvents()
+    _esperar_operacao(app, b)
     assert alvo not in [s.series_uid for s in b.repo.series_for_study(r.study_uid, ocultas=True)]
     assert not any(Path(f).exists() for f in arquivos)
     assert len(b.repo.series_for_study(r.study_uid)) == len(series) - 1
@@ -297,3 +308,15 @@ def test_coluna_ia_se_atualiza_quando_a_ia_termina(janela, monkeypatch):
     TA.REGISTRO.mudar(t.id, estado="concluída")
     b._vigiar_ia()
     assert chamadas == [1] and uid not in b._ia_vistas
+
+
+def test_limpeza_do_banco_esta_em_configuracoes_banco_de_dados():
+    """0.100.144: Configurações ▸ Banco de dados ▸ Limpeza (e a Automação deixa de citar a limpeza)."""
+    from ipe.ui import configuracoes as C
+    grupos = dict(C.CATALOGO)
+    banco = [t for t, _a, _p in grupos["Banco de dados"]]
+    assert "Limpeza do banco (política e lixeira)…" in banco
+    rede = [t for t, _a, _p in grupos["Rede"]]
+    assert not any("limpeza" in t.lower() for t in rede)
+    alvo = next(a for t, a, _p in grupos["Banco de dados"] if t.startswith("Limpeza do banco"))
+    assert alvo == "f:abrir_limpeza"

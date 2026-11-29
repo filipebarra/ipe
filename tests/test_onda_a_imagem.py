@@ -117,6 +117,12 @@ def test_na_tela_apagar_imagem_perfil_e_fechar(env, sample_dir, monkeypatch):
         antes = len(vp.frames)
         monkeypatch.setattr(tab, "perguntar_apagar_imagem", lambda t: True)
         assert tab.apagar_imagem(vp)
+        import time
+        t0 = time.monotonic()
+        while getattr(tab, "_operacao_longa", False) and time.monotonic() - t0 < 30:   # 0.100.144: em segundo plano
+            QApplication.processEvents()
+            time.sleep(0.02)
+        QApplication.processEvents()
         assert len(vp.frames) == antes - 1
         # régua ▸ Perfil de intensidade
         ann = vp._new_annotation("line", [(5.5, 5.5), (40.5, 5.5)])

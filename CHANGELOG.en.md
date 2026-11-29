@@ -3,6 +3,10 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.144 — Deleting a series or image no longer freezes; Cleanup under Settings ▸ Database
+- **Delete series, delete image** (right-click), **Clean now**, **empty** and **restore from the trash** ran on the screen itself, and on a client each step goes over the network: Ipê froze until done. They now run in the background, with a progress bar that does not block the window. One operation at a time.
+- **Database cleanup** moves to **Settings ▸ Database ▸ Database cleanup (policy and trash)…** (it opens on the Cleanup tab). Settings ▸ Network ▸ Automation stays, without the word cleanup.
+
 ## 0.100.143 — Coronary calcium: liver noise only near the liver; catheter and series edge leave the score
 - **Liver-dome diffuse noise** now counts only within 15 mm of the liver or stomach (mean < 175 HU, up to 20% of pixels ≥ 220 HU, ≥ 20 mm² in a slice) → **RU**. (Without the proximity condition, the 0.100.142 rule removed real weak plaque at the tip of the LAD and in the LCx.)
 - **Catheter**: a thin, dense (mean ≥ 600 HU) tube continuous over ≥ 6 slices → new **MT** segment, outside the score. The venae cavae join **FE**: in one exam the tip of an infusion catheter in the cava counted 474 in the RCA.

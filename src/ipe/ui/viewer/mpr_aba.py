@@ -156,19 +156,27 @@ class MPRMixin:
                                         "Medidas e imagem-chave dela saem junto. O arquivo só é apagado se "
                                         "estiver no armazenamento do programa; fica no registro de acesso.") is False:
             return False
-        try:
-            self.repo.delete_instance(f.sop_uid, getattr(self, "storage_root", None))
-        except Exception as e:  # noqa: BLE001
-            QMessageBox.information(self, "Apagar imagem", str(e).split(": ", 1)[-1] if "Error:" in str(e) else str(e))
-            return False
-        S.audit(self.repo, "apagou_imagem", f"imagem nº {f.instance_number} — {f.sop_uid}", study_uid=vp.study_uid)
-        i = vp.index
-        restantes = [x for x in vp.frames if x.sop_uid != f.sop_uid]
-        vp.frames[:] = restantes
-        vp.index = min(i, len(restantes) - 1)
-        vp.go_to(vp.index)
-        self.status_message.emit(f"Imagem nº {f.instance_number} apagada.")
-        return True
+        repo, storage, study_uid = self.repo, getattr(self, "storage_root", None), vp.study_uid
+
+        def apagar():                                          # 0.100.144: fora da tela (no cliente é pela rede)
+            repo.delete_instance(f.sop_uid, storage)
+            S.audit(repo, "apagou_imagem", f"imagem nº {f.instance_number} — {f.sop_uid}", study_uid=study_uid)
+
+        def fim(_res, erro):
+            if erro is not None:
+                e = erro
+                QMessageBox.information(self, "Apagar imagem",
+                                        str(e).split(": ", 1)[-1] if "Error:" in str(e) else str(e))
+                return
+            i = vp.index
+            restantes = [x for x in vp.frames if x.sop_uid != f.sop_uid]
+            vp.frames[:] = restantes
+            vp.index = min(i, len(restantes) - 1)
+            vp.go_to(vp.index)
+            self.status_message.emit(f"Imagem nº {f.instance_number} apagada.")
+
+        from ipe.ui.segundo_plano import rodar
+        return rodar(self, "Apagando a imagem", apagar, fim)
 
     def perguntar_apagar_imagem(self, texto: str) -> bool:
         return QMessageBox.question(self, "Apagar imagem", texto) == QMessageBox.Yes

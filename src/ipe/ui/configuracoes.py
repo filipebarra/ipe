@@ -116,7 +116,7 @@ CATALOGO: list[tuple[str, list[tuple[str, object, str]]]] = [
     ]),
     ("Rede", [
         ("Nós DICOM (PACS, estações)…", "f:open_network_settings", "query"),
-        ("Automação (buscas agendadas, anteriores, roteamento, limpeza)…", "f:open_automation", "configure"),
+        ("Automação (buscas agendadas, anteriores, roteamento)…", "f:open_automation", "configure"),
         ("Servidor central (intranet)…", "f:open_central_settings", "configure"),
         ("Atualizações pelo servidor central…", "f:abrir_atualizacoes", "users"),
         ("Registrar link ipe:// neste computador", "f:_register_url", "configure"),
@@ -131,6 +131,7 @@ CATALOGO: list[tuple[str, list[tuple[str, object, str]]]] = [
         ("Mudar a pasta do banco deste computador…", "f:move_default_database", "configure"),
         ("Servidor de banco de dados (PostgreSQL)…", "f:abrir_banco_postgres", "configure"),
         ("Conferir e reconstruir o banco…", "f:abrir_reconstruir_banco", "configure"),      # 0.100.117
+        ("Limpeza do banco (política e lixeira)…", "f:abrir_limpeza", "configure"),         # 0.100.144
         ("Limpar o cache do Ipê…", "f:abrir_limpar_cache", ""),                            # 0.100.120
         ("Abrir a pasta de dados", "f:_open_data_folder", ""),
     ]),

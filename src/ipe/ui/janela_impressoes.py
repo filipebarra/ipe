@@ -458,6 +458,15 @@ class ImpressoesMixin:
         AutomationDialog(self, self).exec()
         self.browser.refresh()
 
+    def abrir_limpeza(self) -> None:
+        """0.100.144: Configurações ▸ Banco de dados ▸ Limpeza (a aba Limpeza da Automação, aberta direto)."""
+        from ipe.auth import session as S
+        if not S.require("configure", self):
+            return
+        from ipe.ui.automation_dialog import AutomationDialog
+        AutomationDialog(self, self, aba="Limpeza").exec()
+        self.browser.refresh()
+
     def show_notification(self, title: str, text: str) -> None:
         self.statusBar().showMessage(f"{title}: {text}", 12000)
         tray = getattr(self, "tray", None)

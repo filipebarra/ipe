@@ -3,6 +3,10 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.144 — Apagar série e imagem sem congelar; Limpeza em Configurações ▸ Banco de dados
+- **Apagar série, apagar imagem** (botão direito), **Limpeza agora**, **esvaziar** e **restaurar da lixeira** rodavam na própria tela, e no cliente cada passo vai pela rede: o Ipê congelava até acabar. Agora rodam em segundo plano, com uma barra que não bloqueia a janela. Uma operação por vez.
+- **Limpeza do banco** passa a ficar em **Configurações ▸ Banco de dados ▸ Limpeza do banco (política e lixeira)…** (abre direto na aba Limpeza). O item de Configurações ▸ Rede ▸ Automação continua, sem a palavra limpeza.
+
 ## 0.100.143 — Cálcio coronariano: ruído do fígado só perto do fígado, cateter e borda da série fora do escore
 - **Ruído difuso da cúpula do fígado**: só conta se a lesão está a até 15 mm do fígado ou do estômago, com HU médio < 175, até 20% dos pixels ≥ 220 HU e ≥ 20 mm² num corte → **RU**. (Sem a exigência de estar perto do fígado, a regra da 0.100.142 tirava placa fraca de verdade na ponta da DA e na CX.)
 - **Cateter**: tubo fino, denso (HU médio ≥ 600) e contínuo em 6 cortes ou mais → novo segmento **MT**, fora do escore. A veia cava (superior e inferior) entra no **FE**: num exame, a ponta do cateter de infusão na cava contava 474 na CD.

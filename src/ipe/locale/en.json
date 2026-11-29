@@ -11228,5 +11228,13 @@
  "Nenhuma IA sugerida para esta série": "No AI suggested for this series",
  "Outras IAs (rodam nesta série mesmo assim)": "Other AIs (run on this series anyway)",
  "no fígado, estômago, esôfago ou veia cava (fora do coração)": "in the liver, stomach, oesophagus or vena cava (outside the heart)",
- "tubo fino, denso e contínuo (cateter, fio)": "thin, dense, continuous tube (catheter, wire)"
+ "tubo fino, denso e contínuo (cateter, fio)": "thin, dense, continuous tube (catheter, wire)",
+ "Limpeza do banco (política e lixeira)…": "Database cleanup (policy and trash)…",
+ "Automação (buscas agendadas, anteriores, roteamento)…": "Automation (scheduled searches, priors, routing)…",
+ "Apagando as séries": "Deleting the series",
+ "Apagando a imagem": "Deleting the image",
+ "Já há uma operação em andamento; espere terminar.": "An operation is already in progress; wait for it to finish.",
+ "Limpando o banco": "Cleaning the database",
+ "Esvaziando a lixeira": "Emptying the trash",
+ "Restaurando da lixeira": "Restoring from the trash"
 }

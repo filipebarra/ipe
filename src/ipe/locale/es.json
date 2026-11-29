@@ -11228,5 +11228,13 @@
  "Nenhuma IA sugerida para esta série": "Ninguna IA sugerida para esta serie",
  "Outras IAs (rodam nesta série mesmo assim)": "Otras IA (se ejecutan en esta serie igualmente)",
  "no fígado, estômago, esôfago ou veia cava (fora do coração)": "en el hígado, estómago, esófago o vena cava (fuera del corazón)",
- "tubo fino, denso e contínuo (cateter, fio)": "tubo fino, denso y continuo (catéter, cable)"
+ "tubo fino, denso e contínuo (cateter, fio)": "tubo fino, denso y continuo (catéter, cable)",
+ "Limpeza do banco (política e lixeira)…": "Limpieza de la base (política y papelera)…",
+ "Automação (buscas agendadas, anteriores, roteamento)…": "Automatización (búsquedas programadas, previos, enrutamiento)…",
+ "Apagando as séries": "Borrando las series",
+ "Apagando a imagem": "Borrando la imagen",
+ "Já há uma operação em andamento; espere terminar.": "Ya hay una operación en curso; espere a que termine.",
+ "Limpando o banco": "Limpiando la base",
+ "Esvaziando a lixeira": "Vaciando la papelera",
+ "Restaurando da lixeira": "Restaurando de la papelera"
 }

@@ -1538,22 +1538,29 @@ class Browser(QWidget):
                                 f"Apagar {len(uids)} série(s) do exame?"
                                 + "\n\n" + "\n".join(nomes[:8]) + "\n\n" + aviso) != QMessageBox.Yes:
             return
-        erros = []
-        for u in uids:
-            try:
-                self.repo.delete_series(u, self.storage_root)
-                S.audit(self.repo, "apagar série", f"{rows[0].patient_name} — {u}",
-                        study_uid=rows[0].study_uid)
-            except PermissionError as e:
-                erros.append(str(e))
-            except Exception as e:  # noqa: BLE001
-                erros.append(str(e))
-        if erros:
-            QMessageBox.warning(self, "Nem tudo foi apagado", "\n".join(dict.fromkeys(erros)))
-        uid = rows[0].study_uid
-        self.series_changed.emit()
-        self.refresh()
-        self.select_study(uid)
+        repo, storage, r0 = self.repo, self.storage_root, rows[0]
+        uid = r0.study_uid
+
+        def apagar():                                          # 0.100.144: fora da tela (no cliente é pela rede)
+            erros = []
+            for u in uids:
+                try:
+                    repo.delete_series(u, storage)
+                    S.audit(repo, "apagar série", f"{r0.patient_name} — {u}", study_uid=uid)
+                except Exception as e:  # noqa: BLE001
+                    erros.append(str(e))
+            return erros
+
+        def fim(erros, erro):
+            erros = erros or ([str(erro)] if erro else [])
+            if erros:
+                QMessageBox.warning(self, "Nem tudo foi apagado", "\n".join(dict.fromkeys(erros)))
+            self.series_changed.emit()
+            self.refresh()
+            self.select_study(uid)
+
+        from ipe.ui.segundo_plano import rodar
+        rodar(self, "Apagando as séries", apagar, fim)
 
     def historico(self, row):
         from ipe.ui.historico_exame import HistoricoDialog
