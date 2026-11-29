@@ -3,6 +3,12 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.142 — Calcio coronario: hígado, esófago y ruido difuso salen del puntaje; la DA proximal ya no va a la CX
+- Frente a 90 informes, el Ipê daba calcio en 26 de 63 exámenes con informe 0, casi siempre en la CX: ruido de la cúpula hepática y contenido denso del esófago.
+- El TotalSegmentator ahora también encuentra **hígado, estómago y esófago**; la lesión dentro de ellos va al nuevo segmento **FE**, fuera del puntaje.
+- **Ruido difuso** (media < 180 HU, < 10% de píxeles ≥ 220 HU, ≥ 10 mm² en un corte) va a **RU**.
+- **DA × CX en la base**: hasta 35 mm por debajo de la raíz aórtica y a su izquierda, delante de la raíz es DA, detrás es CX.
+
 ## 0.100.141 — PACS: la serie seleccionada vale como pedido de una sola serie
 - En la ventana PACS, **seleccionar la fila de una serie** (sin marcarla con ✔) o **hacer doble clic** descargaba el **estudio entero**. Ahora vale solo esa serie. Con ✔ en una o más series, valen las marcadas. Vale para descargar, mandar a otro destino y enviar.
 - Para comprobarlo: la descarga en la lista muestra «(1 serie(s))» en el nombre cuando solo se pidió una.

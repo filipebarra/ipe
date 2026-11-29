@@ -3,6 +3,12 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.142 — Cálcio coronariano: fígado, esôfago e ruído difuso saem do escore; DA proximal deixa de ir para a CX
+- Comparado com 90 laudos de escore de cálcio, o Ipê dava cálcio em 26 de 63 exames com laudo 0, quase sempre na CX. Nas imagens: **ruído da cúpula do fígado** embaixo do coração (manchas largas de 135–175 HU, um ou dois cortes) e **conteúdo denso no esôfago** atrás do átrio esquerdo.
+- O TotalSegmentator agora acha também **fígado, estômago e esôfago**; a lesão dentro deles (com 2 mm de margem) vai para o novo segmento **FE**, fora do escore.
+- **Ruído difuso**: lesão com HU médio < 180, menos de 10% dos pixels ≥ 220 HU e ≥ 10 mm² num corte vai para **RU** (a placa de verdade, nos exames, tinha média ≥ 285 HU). Desliga junto com o limite de ruído.
+- **DA × CX na base**: em 16 de 26 exames com DA no laudo, o Ipê punha a DA na CX (o ângulo em volta do centro do coração erra na base, onde os átrios puxam o centro para trás). Até 35 mm abaixo da raiz da aorta e à esquerda dela, **na frente da raiz é DA, atrás é CX**.
+
 ## 0.100.141 — PACS: a série selecionada vale como pedido de uma série só
 - Na janela PACS, **selecionar a linha de uma série** (sem pôr o ✔) ou **dar duplo clique nela** baixava o **exame inteiro**. Agora vale só aquela série. Com ✔ em uma ou mais séries, valem as marcadas. Vale para baixar, mandar a outro destino e enviar.
 - Para conferir: o download na lista mostra "(1 série(s))" no nome quando só uma foi pedida.

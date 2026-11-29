@@ -149,6 +149,11 @@ def test_pesos_categorias_e_vaso_pela_posicao():
     assert CA._vaso(-16, -6, 0, *c, None) == "CD"          # à direita
     assert CA._vaso(-3, 16, 0, *c, None) == "CD"           # posteroinferior (descendente posterior)
     assert CA._vaso(10, -2, 30, *c, (0.0, 0.0, 32.0)) == "TCE"
+    # 0.100.142: na base, à esquerda da raiz e à esquerda do centro (o ângulo daria CX): a frente é DA, trás é CX
+    raiz = (0.0, 0.0, 40.0)
+    assert CA._vaso(30, -5, 15, 0.0, 10.0, raiz) == "DA"    # na frente da raiz (o ângulo daria CX)
+    assert CA._vaso(30, 8, 15, 0.0, 10.0, raiz) == "CX"     # atrás da raiz: sulco AV
+    assert CA._vaso(30, -5, -10, 0.0, 10.0, raiz) == "CX"   # longe da raiz, de novo pelo ângulo
 
 
 def test_tela_calcio(env, tmp_path, monkeypatch):
@@ -205,3 +210,31 @@ def test_osso_bronquio_e_ruido_ficam_fora_do_escore(env, tmp_path):
     # desligar o limite do ruído devolve o foco fraco à coronária
     _t2, res2, _v2 = _rodar(env, study, {CA.CHAVE_RUIDO: 0})
     assert "RU" not in res2.vasos and res2.agatston > 135
+
+
+def _fantoma_figado():
+    """0.100.142: o que vinha dos exames reais com laudo 0 e CX/CD do Ipê — a cúpula do fígado embaixo do
+    coração com ruído difuso de 130–180 HU (salpicado, largo e fraco) e conteúdo denso no esôfago, atrás do
+    coração. Mais um ruído difuso no coração (fora do fígado) e a DA proximal à esquerda do centro."""
+    v = _fantoma()
+    v[6:10, 20:46, 20:50] = 60                       # fígado, embaixo do coração (o coração começa em k = 10)
+    rng = np.random.default_rng(0)
+    nuvem = np.broadcast_to(rng.random((12, 14)) < 0.55, (3, 12, 14))
+    v[6:9, 34:46, 34:48][nuvem] = 161                # ruído na cúpula: largo, fraco
+    v[34:40, 50:53, 30:33] = 62                      # esôfago, atrás do coração ...
+    v[35:39, 51:53, 31:33] = 1500                    # ... com conteúdo denso
+    v[12:15, 40:46, 24:30] = 150                     # ruído difuso dentro da margem do coração (36 mm², 150 HU)
+    return v
+
+
+def test_figado_esofago_e_ruido_difuso_ficam_fora(env, tmp_path):
+    paths, db, repo = env
+    study = _exame(tmp_path, env, "G", fantoma=_fantoma_figado())
+    _t, res, _v = _rodar(env, study)
+    ag = {s: round(v["agatston"], 3) for s, v in res.vasos.items()}
+    assert {s: ag.get(s) for s in ("TCE", "DA", "CX", "CD")} == {"TCE": 27, "DA": 54, "CX": 18, "CD": 36}, \
+        [(x.vaso, x.agatston, [round(c) for c in x.centro]) for x in res.lesoes]
+    assert res.agatston == pytest.approx(135)
+    assert "FE" in res.vasos and "RU" in res.vasos, [(x.vaso, x.agatston, [round(c) for c in x.centro])
+                                                     for x in res.lesoes]
+    assert any("fígado, estômago ou esôfago" in a for a in res.avisos)

@@ -3,8 +3,8 @@
 Sem um modelo de coronária: a tarefa `coronary_arteries` do TotalSegmentator exige licença, e o AI-CAC (VA) tem
 pesos de 1,2 GB num PyTorch antigo. O caminho é o do SmartScore, com a IA só para tirar o que não é coronária:
 
-1. **Órgãos** (TotalSegmentator `total`, rápido): coração, aorta, esterno, cartilagens costais, costelas e
-   vértebras torácicas.
+1. **Órgãos** (TotalSegmentator `total`, rápido): coração, aorta, esterno, cartilagens costais, costelas,
+   vértebras torácicas e (0.100.142) fígado, estômago e esôfago.
 2. **Região de busca**: o coração com 8 mm de margem (as coronárias correm na gordura epicárdica, por fora da
    máscara do coração), sem o osso (1 voxel de margem). A aorta (com 2 voxels de margem), da altura do coração
    para cima, entra à parte.
@@ -18,6 +18,9 @@ pesos de 1,2 GB num PyTorch antigo. O caminho é o do SmartScore, com a IA só p
    - encostada na aorta → **aorta** (inclui a raiz e a valva aórtica; não entra no escore coronariano);
    - mais de 5 mm para dentro do coração → **intracardíaca** (valva ou anel mitral, provavelmente; fora do escore);
    - até 20 mm da raiz da aorta, à esquerda dela e no máximo 8 mm abaixo → **TCE** (tronco da coronária esquerda);
+   - dentro do fígado, estômago ou esôfago (2 mm de margem) → **FE** (fora do escore; 0.100.142);
+   - difusa e fraca (HU médio < 180, < 10% dos pixels ≥ 220, ≥ 10 mm² num corte) → **RU** (ruído; 0.100.142);
+   - até 35 mm abaixo da raiz e à esquerda dela: na frente da raiz → **DA**, atrás → **CX** (0.100.142);
    - no resto, o ângulo em volta do centro do coração naquele corte: anterior e à esquerda → **DA**; à esquerda e
      posterior → **CX**; à direita e posteroinferior → **CD**.
    É uma **sugestão** (sem a árvore coronária não há como ter certeza): o médico confere e corrige.
@@ -67,6 +70,11 @@ ALVO_MM = 3.0                              # a espessura do escore clássico
 MARGEM_CORACAO_MM = 8.0
 DENTRO_MM = 5.0                            # mais fundo que isto, dentro do coração: valva/anel
 RAIZ_TCE_MM = 20.0
+PROXIMAL_MM = 35.0                         # 0.100.142: até isto abaixo da raiz, DA × CX pela frente/trás da raiz
+DIFUSO_HU = 180.0                          # 0.100.142: lesão com HU médio abaixo disto ...
+DIFUSO_P90_HU = 220.0                      # ... e 90% dos pixels abaixo disto ...
+DIFUSO_AREA_MM2 = 10.0                     # ... e área ≥ isto num corte: ruído difuso (fígado, diafragma), não placa
+FORA_TORAX_MM = 2.0                        # 0.100.142: lesão dentro do fígado, estômago ou esôfago (com esta margem)
 CONTRASTE_HU = 100.0                       # sangue (aorta, coração) acima disto: contraste
 
 VASOS = {"TCE": "tronco da coronária esquerda", "DA": "descendente anterior", "CX": "circunflexa",
@@ -75,15 +83,17 @@ OUTROS = {"AO": "aorta torácica (inclui a raiz e a valva aórtica)",
           "IC": "dentro do coração (valva ou anel mitral?)",
           "OS": "osso, cartilagem costal ou parede de brônquio (colada em estrutura fora do coração)",
           "VA": "encostada no ar: parede de brônquio ou pulmão",
-          "RU": "isolada e de baixa densidade (provável ruído)"}
-ORDEM = ("TCE", "DA", "CX", "CD", "AO", "IC", "OS", "VA", "RU")
+          "RU": "isolada e de baixa densidade (provável ruído)",
+          "FE": "no fígado, estômago ou esôfago (fora do coração)"}
+ORDEM = ("TCE", "DA", "CX", "CD", "AO", "IC", "OS", "VA", "RU", "FE")
 CODIGO = {s: i for i, s in enumerate(ORDEM, start=1)}
 CORES = {"TCE": (250, 220, 40), "DA": (240, 80, 80), "CX": (70, 150, 255), "CD": (70, 210, 110),
          "AO": (190, 190, 190), "IC": (190, 110, 250), "OS": (150, 120, 90), "VA": (120, 200, 220),
-         "RU": (120, 120, 120)}
+         "RU": (120, 120, 120), "FE": (200, 150, 60)}
 AR_HU = -400.0                             # abaixo disto é ar (luz de brônquio, pulmão)
 AR_MM = 2.0                                # lesão a menos disto do ar: parede de brônquio, não coronária
 OSSO_FORA_VOXELS = 30                      # a mesma ilha ≥ limiar com mais disto fora da região: osso/cartilagem/brônquio
+_FORA = ("liver", "stomach", "esophagus")    # 0.100.142: vizinhos que não são coronária
 _OSSO = re.compile(r"^(vertebrae_[TC]\d+|rib_|sternum|costal_cartilages|clavicula_|scapula_)")
 _GATED = ("CALCIO", "CALCIUM", "ESCORE", "SCORE", "CAC", "CARDIAC", "CARDIACA", "CORONAR", "CORACAO", "HEART",
           "SMARTSCORE", "ECG", "GATED", "SINCRONIZ")
@@ -164,7 +174,7 @@ def ja_feita(repo, study_uid: str) -> bool:
     return TS.ja_segmentado(repo, study_uid, DESC_SEG)
 
 
-ORGAOS = (["heart", "aorta", "sternum", "costal_cartilages"] + [f"vertebrae_T{i}" for i in range(1, 13)]
+ORGAOS = (["heart", "aorta", "sternum", "costal_cartilages", *_FORA] + [f"vertebrae_T{i}" for i in range(1, 13)]
           + [f"rib_{lado}_{i}" for lado in ("left", "right") for i in range(1, 13)])
 
 
@@ -291,6 +301,10 @@ def _vaso(x, y, z, cx, cy, raiz) -> str:
         rx, ry, rz = raiz
         if math.dist((x, y, z), raiz) <= RAIZ_TCE_MM and x > rx and z >= rz - 8.0:
             return "TCE"
+        # 0.100.142: na base, à esquerda da raiz, a DA proximal vai para a frente e a CX para trás (sulco AV). O
+        # ângulo em volta do centro do coração erra aqui: os átrios puxam o centro para trás e a DA cai na CX.
+        if x > rx and z >= rz - PROXIMAL_MM:
+            return "DA" if y < ry else "CX"
     phi = math.degrees(math.atan2(-(y - cy), x - cx))     # 0 = esquerda, 90 = anterior, ±180 = direita
     if 30.0 <= phi < 120.0:
         return "DA"
@@ -368,6 +382,14 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
             if m is not None:
                 osso |= m[sl]
     osso = _box(osso, (1, 1, 1))
+    # 0.100.142: fígado, estômago e esôfago — o ruído da cúpula do fígado e o conteúdo do esôfago caíam na CX/CD
+    fora_t = np.zeros(hu.shape, bool)
+    for nome in _FORA:
+        m = ms.get(nome)
+        if m is not None:
+            fora_t |= m[sl]
+    if fora_t.any():
+        fora_t = _box(fora_t, (0,) + _raios(FORA_TORAX_MM, esp)[1:])
     regiao = (busca | ao) & ~osso
     # fatias de ~3 mm
     somar = int(config(settings, CHAVE_SOMAR) or 0) == 1
@@ -427,6 +449,16 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
         cnt = np.bincount(flat, minlength=n3 + 1)
         n_ao = np.bincount(flat, weights=fat_ao.ravel().astype(float), minlength=n3 + 1)
         n_dentro = np.bincount(flat, weights=fat_dentro.ravel().astype(float), minlength=n3 + 1)
+        fat_fora = np.zeros(sh, bool)
+        for g, (a, b) in enumerate(grupos):
+            fat_fora[g] = fora_t[a:b].any(axis=0)
+        n_fora = np.bincount(flat, weights=fat_fora.ravel().astype(float), minlength=n3 + 1)
+        soma_hu = np.bincount(flat, weights=fat_hu.ravel().astype(float), minlength=n3 + 1)
+        n_p90 = np.bincount(flat, weights=(fat_hu >= DIFUSO_P90_HU).ravel().astype(float), minlength=n3 + 1)
+        area_g = np.zeros(n3 + 1)                 # a maior área num corte (mm²)
+        for g in range(G):
+            cg = np.bincount(rot3[g].ravel(), minlength=n3 + 1)
+            area_g = np.maximum(area_g, cg * px_mm2)
         hmax3 = np.full(n3 + 1, -np.inf)
         np.maximum.at(hmax3, flat, fat_hu.ravel())
         gg, jj, ii = np.indices(sh)
@@ -470,14 +502,20 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
             k_c_ = k0 + float(np.interp(g_c, np.arange(G), meio_g))
             j_c, i_c = j0 + sj[c] / cnt[c], i0 + si[c] / cnt[c]
             x, y, z = (float(v) for v in vol.voxel_to_patient(i_c, j_c, k_c_))
+            difuso = (soma_hu[c] / cnt[c] < DIFUSO_HU and n_p90[c] / cnt[c] < 0.10
+                      and area_g[c] >= DIFUSO_AREA_MM2)
             if n_ao[c] > 0:
                 sig = "AO"
+            elif n_fora[c] / cnt[c] > 0.5:
+                sig = "FE"
             elif fora_lesao[c] >= OSSO_FORA_VOXELS:
                 sig = "OS"
             elif n_ar[c] > 0:
                 sig = "VA"
             elif n_dentro[c] / cnt[c] > 0.5:
                 sig = "IC"
+            elif ruido and difuso:
+                sig = "RU"
             else:
                 g_i = int(round(g_c))
                 cj, ci = centros.get(g_i, (cj_all, ci_all))
@@ -524,10 +562,11 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
         res.avisos.append(f"cortes de {passo:.2f} mm sem somar: corte fino aumenta o escore (o clássico é de 3 mm)")
     if passo > 3.5:
         res.avisos.append(f"cortes a cada {passo:.1f} mm: corte grosso perde lesão pequena e subestima o escore")
-    fora_n = [x for x in res.lesoes if x.vaso in ("OS", "VA", "RU")]
+    fora_n = [x for x in res.lesoes if x.vaso in ("OS", "VA", "RU", "FE")]
     if fora_n:
         res.avisos.append(f"{len(fora_n)} foco(s) fora do escore: colados em osso, cartilagem ou parede de brônquio, "
-                          f"encostados no ar ou isolados de baixa densidade (segmentos OS, VA e RU)")
+                          f"encostados no ar, de baixa densidade (isolados ou difusos) ou no fígado, estômago ou esôfago "
+                          f"(segmentos OS, VA, RU e FE)")
     if "IC" in res.vasos and "CX" in res.vasos:
         res.avisos.append("há cálcio dentro do coração (anel mitral?) perto da CX: confira o que é coronária")
     res.avisos.append("o vaso é sugerido pela posição em volta do coração (sem a árvore coronária): confira e "

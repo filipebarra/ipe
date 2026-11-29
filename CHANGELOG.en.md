@@ -3,6 +3,12 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.142 — Coronary calcium: liver, oesophagus and diffuse noise leave the score; proximal LAD no longer goes to the LCx
+- Against 90 calcium-score reports, Ipê found calcium in 26 of 63 exams reported as 0, mostly in the LCx: liver-dome noise under the heart and dense oesophageal content behind the left atrium.
+- TotalSegmentator now also finds **liver, stomach and oesophagus**; lesions inside them go to the new **FE** segment, outside the score.
+- **Diffuse noise** (mean < 180 HU, < 10% of pixels ≥ 220 HU, ≥ 10 mm² in a slice) goes to **RU**.
+- **LAD vs LCx at the base**: up to 35 mm below the aortic root and to its left, anterior to the root is LAD, posterior is LCx.
+
 ## 0.100.141 — PACS: a selected series counts as a request for that series only
 - In the PACS window, **selecting a series row** (without ticking it) or **double-clicking it** downloaded the **whole study**. Now it means only that series. With ✔ on one or more series, the ticked ones count. Applies to download, sending to another destination and send.
 - To check: the download in the list shows "(1 series)" in its name when only one was requested.
