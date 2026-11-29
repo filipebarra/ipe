@@ -3,6 +3,9 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.145 — Study list: Home, End, PgUp and PgDn
+In the study list, **Home** goes to the first study and **End** to the last; **PgUp** and **PgDn** move one page. With **Shift**, the selection extends there. Before, with the whole row selected, these keys only moved the column.
+
 ## 0.100.144 — Deleting a series or image no longer freezes; Cleanup under Settings ▸ Database
 - **Delete series, delete image** (right-click), **Clean now**, **empty** and **restore from the trash** ran on the screen itself, and on a client each step goes over the network: Ipê froze until done. They now run in the background, with a progress bar that does not block the window. One operation at a time.
 - **Database cleanup** moves to **Settings ▸ Database ▸ Database cleanup (policy and trash)…** (it opens on the Cleanup tab). Settings ▸ Network ▸ Automation stays, without the word cleanup.

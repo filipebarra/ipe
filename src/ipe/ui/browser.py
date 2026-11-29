@@ -363,6 +363,39 @@ class StudyTableModel(QAbstractTableModel):
         return md
 
 
+class TabelaDeExames(QTableView):
+    """0.100.144: Home/End vão ao primeiro/último exame da lista e PgUp/PgDn andam uma página (Shift estende a
+    seleção). O padrão do Qt, com a linha inteira selecionada, só mexia na coluna."""
+
+    def keyPressEvent(self, e) -> None:  # noqa: N802
+        k, mod = e.key(), e.modifiers()
+        if k in (Qt.Key_Home, Qt.Key_End, Qt.Key_PageUp, Qt.Key_PageDown) \
+                and not (mod & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) and self.model() is not None:
+            n = self.model().rowCount()
+            if n:
+                atual = self.currentIndex()
+                linha = atual.row() if atual.isValid() else (0 if k in (Qt.Key_PageDown, Qt.Key_Home) else n - 1)
+                coluna = atual.column() if atual.isValid() else 0
+                if self.isColumnHidden(coluna):
+                    coluna = next((c for c in range(self.model().columnCount()) if not self.isColumnHidden(c)), 0)
+                pagina = max(1, self.viewport().height() // max(1, self.rowHeight(max(0, linha))) - 1)
+                alvo = {Qt.Key_Home: 0, Qt.Key_End: n - 1, Qt.Key_PageUp: max(0, linha - pagina),
+                        Qt.Key_PageDown: min(n - 1, linha + pagina)}[k]
+                idx = self.model().index(alvo, coluna)
+                sm = self.selectionModel()
+                if mod & Qt.ShiftModifier and atual.isValid():
+                    from PySide6.QtCore import QItemSelection, QItemSelectionModel
+                    sm.setCurrentIndex(idx, QItemSelectionModel.NoUpdate)
+                    sm.select(QItemSelection(atual, idx), QItemSelectionModel.SelectCurrent | QItemSelectionModel.Rows)
+                else:
+                    from PySide6.QtCore import QItemSelectionModel
+                    sm.setCurrentIndex(idx, QItemSelectionModel.ClearAndSelect | QItemSelectionModel.Rows)
+                self.scrollTo(idx)
+                e.accept()
+                return
+        super().keyPressEvent(e)
+
+
 class Browser(QWidget):
     open_study = Signal(str)
     compare_studies = Signal(list)                 # abrir vários juntos, para comparar
@@ -480,7 +513,7 @@ class Browser(QWidget):
         self.proxy = FilterProxy([c[2] for c in COLUMNS])
         self.proxy.setSourceModel(self.model)
         self.proxy.setSortRole(Qt.UserRole)
-        self.table = QTableView()
+        self.table = TabelaDeExames()
         self.filter_header = FilterHeader(self.table)
         self.table.setHorizontalHeader(self.filter_header)
         self.table.setModel(self.proxy)

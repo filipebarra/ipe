@@ -3,6 +3,9 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.145 — Lista de estudios: Inicio, Fin, RePág y AvPág
+En la lista de estudios, **Inicio** va al primer estudio y **Fin** al último; **RePág** y **AvPág** avanzan una página. Con **Mayús**, la selección se extiende hasta allí. Antes, con la fila entera seleccionada, esas teclas solo movían la columna.
+
 ## 0.100.144 — Borrar serie e imagen ya no congela; Limpieza en Configuración ▸ Base de datos
 - **Borrar serie, borrar imagen** (clic derecho), **Limpiar ahora**, **vaciar** y **restaurar de la papelera** corrían en la propia pantalla, y en el cliente cada paso va por la red: Ipê se congelaba hasta terminar. Ahora corren en segundo plano, con una barra que no bloquea la ventana. Una operación a la vez.
 - **Limpieza de la base** pasa a **Configuración ▸ Base de datos ▸ Limpieza de la base (política y papelera)…** (abre directo en la pestaña Limpieza). Configuración ▸ Red ▸ Automatización sigue, sin la palabra limpieza.

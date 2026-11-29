@@ -320,3 +320,24 @@ def test_limpeza_do_banco_esta_em_configuracoes_banco_de_dados():
     assert not any("limpeza" in t.lower() for t in rede)
     alvo = next(a for t, a, _p in grupos["Banco de dados"] if t.startswith("Limpeza do banco"))
     assert alvo == "f:abrir_limpeza"
+
+
+def test_home_end_pgup_pgdn_na_lista_de_exames(janela):
+    """0.100.144: Home/End = primeiro/último exame; PgUp/PgDn andam uma página; Shift estende."""
+    from PySide6.QtTest import QTest
+    app, w, b = janela
+    t = b.table
+    n = t.model().rowCount()
+    assert n >= 3
+    t.setFocus()
+    t.selectRow(1)
+    QTest.keyClick(t, Qt.Key_End)
+    assert [i.row() for i in t.selectionModel().selectedRows()] == [n - 1]
+    QTest.keyClick(t, Qt.Key_Home)
+    assert [i.row() for i in t.selectionModel().selectedRows()] == [0]
+    QTest.keyClick(t, Qt.Key_PageDown)
+    assert t.currentIndex().row() > 0 or n == 1
+    QTest.keyClick(t, Qt.Key_PageUp)
+    assert t.currentIndex().row() == 0
+    QTest.keyClick(t, Qt.Key_End, Qt.ShiftModifier)
+    assert len(t.selectionModel().selectedRows()) == n

@@ -3,6 +3,9 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.145 — Lista de exames: Home, End, PgUp e PgDn
+Na lista de exames, **Home** vai ao primeiro exame e **End** ao último; **PgUp** e **PgDn** andam uma página. Com **Shift**, a seleção se estende até lá. Antes, com a linha inteira selecionada, essas teclas só mexiam na coluna.
+
 ## 0.100.144 — Apagar série e imagem sem congelar; Limpeza em Configurações ▸ Banco de dados
 - **Apagar série, apagar imagem** (botão direito), **Limpeza agora**, **esvaziar** e **restaurar da lixeira** rodavam na própria tela, e no cliente cada passo vai pela rede: o Ipê congelava até acabar. Agora rodam em segundo plano, com uma barra que não bloqueia a janela. Uma operação por vez.
 - **Limpeza do banco** passa a ficar em **Configurações ▸ Banco de dados ▸ Limpeza do banco (política e lixeira)…** (abre direto na aba Limpeza). O item de Configurações ▸ Rede ▸ Automação continua, sem a palavra limpeza.
