@@ -195,3 +195,55 @@ def test_arrastar_na_zona_do_pet(janela):  # noqa: F811
     QTest.mouseRelease(vp, Qt.LeftButton, Qt.NoModifier, c + QPoint(80, -40))
     assert (vp.state.width, vp.state.level) == wl0
     assert (fu.lo, fu.hi) != (lo, hi)
+
+
+def test_ultrassom_jpeg_ybr_nao_converte_duas_vezes(tmp_path):
+    """Samsung US: JPEG com PhotometricInterpretation YBR. O pydicom já entrega RGB; converter de novo = verde/magenta."""
+    import io
+
+    import pydicom
+    from PIL import Image
+    from pydicom.dataset import Dataset, FileMetaDataset
+    from pydicom.encaps import encapsulate
+    from pydicom.uid import JPEGBaseline8Bit, generate_uid
+
+    from ipe.imaging.series import Frame, read_frame
+    y, x = np.mgrid[0:128, 0:128]
+    rgb = np.stack([(x * 2) % 256, (y * 2) % 256, np.full_like(x, 90)], -1).astype(np.uint8)
+    rgb[40:80, 40:80] = [200, 60, 60]
+    for pi, sub in (("YBR_FULL_422", 2), ("YBR_FULL", 0)):
+        buf = io.BytesIO()
+        Image.fromarray(rgb).save(buf, "JPEG", quality=95, subsampling=sub)
+        ds = Dataset()
+        ds.file_meta = FileMetaDataset()
+        ds.file_meta.TransferSyntaxUID = JPEGBaseline8Bit
+        ds.file_meta.MediaStorageSOPClassUID = "1.2.840.10008.5.1.4.1.1.6.1"
+        ds.file_meta.MediaStorageSOPInstanceUID = generate_uid()
+        ds.SOPClassUID, ds.SOPInstanceUID = ds.file_meta.MediaStorageSOPClassUID, ds.file_meta.MediaStorageSOPInstanceUID
+        ds.Modality, ds.Rows, ds.Columns, ds.SamplesPerPixel = "US", 128, 128, 3
+        ds.PhotometricInterpretation, ds.PlanarConfiguration = pi, 0
+        ds.BitsAllocated = ds.BitsStored = 8
+        ds.HighBit, ds.PixelRepresentation = 7, 0
+        ds.PixelData = encapsulate([buf.getvalue()])
+        ds["PixelData"].is_undefined_length = True
+        p = tmp_path / f"{pi}.dcm"
+        ds.save_as(str(p), enforce_file_format=True)
+        out = read_frame(Frame(str(p), 0, str(ds.SOPInstanceUID), 1)).pixels
+        assert np.abs(out.astype(int) - rgb).mean() < 4, pi
+    # YBR nativo: o pydicom também já entrega RGB
+    nat = Dataset()
+    nat.file_meta = FileMetaDataset()
+    nat.file_meta.TransferSyntaxUID = pydicom.uid.ExplicitVRLittleEndian
+    nat.file_meta.MediaStorageSOPClassUID = "1.2.840.10008.5.1.4.1.1.6.1"
+    nat.file_meta.MediaStorageSOPInstanceUID = generate_uid()
+    nat.SOPClassUID, nat.SOPInstanceUID = nat.file_meta.MediaStorageSOPClassUID, nat.file_meta.MediaStorageSOPInstanceUID
+    nat.Modality, nat.Rows, nat.Columns, nat.SamplesPerPixel = "US", 128, 128, 3
+    nat.PhotometricInterpretation, nat.PlanarConfiguration = "YBR_FULL", 0
+    nat.BitsAllocated = nat.BitsStored = 8
+    nat.HighBit, nat.PixelRepresentation = 7, 0
+    from pydicom.pixels import convert_color_space
+    nat.PixelData = convert_color_space(rgb, "RGB", "YBR_FULL").tobytes()
+    q = tmp_path / "nat.dcm"
+    nat.save_as(str(q), enforce_file_format=True)
+    out = read_frame(Frame(str(q), 0, str(nat.SOPInstanceUID), 1)).pixels
+    assert np.abs(out.astype(int) - rgb).mean() < 4

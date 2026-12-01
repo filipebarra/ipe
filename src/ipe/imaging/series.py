@@ -205,9 +205,9 @@ def read_frame(frame: Frame) -> FrameImage:
         header["_modality_lut"] = "1"
 
     if spp == 3 or photometric.startswith(("RGB", "YBR")):
-        if photometric.startswith("YBR"):
-            from pydicom.pixels import convert_color_space
-            arr = convert_color_space(arr, photometric, "RGB")
+        # 0.100.152: o pydicom 3 já entrega RGB em todo YBR (JPEG, JPEG 2000, JPEG-LS, RLE e até o nativo): a conversão
+        # faz parte da decodificação. Converter de novo deixava o ultrassom da Samsung verde e magenta. Os decodificadores
+        # rápidos do Ipê (acima) são só de tons de cinza, então não há YBR cru por aqui.
         sp, fonte, regs = _escala(ds)
         return FrameImage(np.ascontiguousarray(arr.astype(np.uint8)), True, None,
                           sp, fonte, photometric, header, regs)

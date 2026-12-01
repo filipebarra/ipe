@@ -3,6 +3,9 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.152 — Colour ultrasound in JPEG is no longer green and magenta
+- Fixed: colour images (e.g. Samsung ultrasound, lossy JPEG, YBR colour) showed a green background and magenta tissue, because the colour was converted from YBR to RGB twice — the decoder already returns RGB. Applies to any YBR colour exam (JPEG, JPEG 2000, JPEG-LS, RLE or uncompressed).
+
 ## 0.100.151 — Archive compression in Settings: on arrival, per modality, HTJ2K
 - Automatic compression moved out of the Archive report into **Settings ▸ Database ▸ Archive compression…** (the report remains under File).
 - **When**: *as soon as the exam arrives* (the pass runs every 5 minutes and waits 2 minutes for reception) or *after N days* in the system (pass every 6 hours).

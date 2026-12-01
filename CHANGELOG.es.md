@@ -3,6 +3,9 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.152 — El ultrasonido en color con JPEG ya no sale verde y magenta
+- Corregido: las imágenes en color (p. ej., ultrasonido Samsung, JPEG con pérdida, color YBR) aparecían con el fondo verde y el tejido magenta, porque el color se convertía de YBR a RGB dos veces — el decodificador ya entrega RGB. Vale para cualquier examen en color YBR (JPEG, JPEG 2000, JPEG-LS, RLE o sin compresión).
+
 ## 0.100.151 — Compresión del archivo en Configuración: al llegar, por modalidad, HTJ2K
 - La compresión automática salió del Informe del archivo y pasó a **Configuración ▸ Base de datos ▸ Compresión del archivo…** (el informe sigue en Archivo).
 - **Cuándo**: *en cuanto llega el examen* (la pasada corre cada 5 minutos y espera 2 minutos de recepción) o *después de N días* en el sistema (pasada cada 6 horas).
