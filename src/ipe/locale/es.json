@@ -11259,7 +11259,7 @@
  "Trocar a palavra-chave…": "Cambiar la palabra clave…",
  "Tirar do ar": "Sacar del aire",
  "Publicar": "Publicar",
- "Para onde": "Adónde",
+ "Para onde": "Destino",
  "Quem pode abrir": "Quién puede abrir",
  "Palavra-chave": "Palabra clave",
  "palavra-chave": "palabra clave",
@@ -11289,5 +11289,9 @@
  "/{}/ — {} — {} caso(s), {} MB — acesso {} — {}": "/{}/ — {} — {} caso(s), {} MB — acceso {} — {}",
  "Já existe “{}” neste servidor. Substituir pelos casos desta lista?": "Ya existe “{}” en este servidor. ¿Sustituir por los casos de esta lista?",
  "Tirar “{}” do ar e apagar os arquivos publicados?": "¿Sacar “{}” del aire y borrar los archivos publicados?",
- "Uma pasta com o visualizador completo (o mesmo do Ipê Web) e os exames. Cada caso: a história clínica e as imagens; depois, com “Mostrar o resultado”, a resposta, o laudo/resultado, a biópsia, as notas de ensino, as séries do resultado e as marcações. Preencha em “Organizar lista”.\nOs exames vão anonimizados (nome “Caso N”, datas deslocadas, sem instituição e médicos; texto gravado tarjado nas capturas). PDFs e fotos anexados vão como estão — confira se não têm nomes.": "Una carpeta con el visor completo (el mismo del Ipê Web) y los estudios. Cada caso: la historia clínica y las imágenes; luego, con “Mostrar el resultado”, la respuesta, el informe/resultado, la biopsia, las notas de enseñanza, las series del resultado y las marcas. Complételo en “Organizar lista”.\nLos estudios van anonimizados (nombre “Caso N”, fechas desplazadas, sin institución ni médicos; texto grabado tachado en las capturas). Los PDF y fotos adjuntos van tal cual — compruebe que no tengan nombres."
+ "Uma pasta com o visualizador completo (o mesmo do Ipê Web) e os exames. Cada caso: a história clínica e as imagens; depois, com “Mostrar o resultado”, a resposta, o laudo/resultado, a biópsia, as notas de ensino, as séries do resultado e as marcações. Preencha em “Organizar lista”.\nOs exames vão anonimizados (nome “Caso N”, datas deslocadas, sem instituição e médicos; texto gravado tarjado nas capturas). PDFs e fotos anexados vão como estão — confira se não têm nomes.": "Una carpeta con el visor completo (el mismo del Ipê Web) y los estudios. Cada caso: la historia clínica y las imágenes; luego, con “Mostrar el resultado”, la respuesta, el informe/resultado, la biopsia, las notas de enseñanza, las series del resultado y las marcas. Complételo en “Organizar lista”.\nLos estudios van anonimizados (nombre “Caso N”, fechas desplazadas, sin institución ni médicos; texto grabado tachado en las capturas). Los PDF y fotos adjuntos van tal cual — compruebe que no tengan nombres.",
+ "SUVmáx {} · SUVméd {}": "SUVmáx {} · SUVmedio {}",
+ "SUVpeak {} · Esfera Ø {} mm · {} mL": "SUVpico {} · Esfera Ø {} mm · {} mL",
+ "SULmáx {} · SULméd {}": "SULmáx {} · SULmedio {}",
+ "SULpeak {} · Esfera Ø {} mm · {} mL": "SULpico {} · Esfera Ø {} mm · {} mL"
 }

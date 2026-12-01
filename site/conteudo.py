@@ -386,6 +386,9 @@ TAREFAS = [
         "clipe": "pet",
         "extras": [
             ("pet3d", T("PET MIP in 3D, rotating.", "MIP do PET em 3D, girando.", "MIP del PET en 3D, girando.")),
+            ("suv_esfera", T("SUV sphere: click on the lesion for SUVmax, SUVmean, SUVpeak, volume and TLG.",
+                             "Esfera de SUV: clique na lesão e veja SUVmáx, SUVmédio, SUVpeak, volume e TLG.",
+                             "Esfera de SUV: haga clic en la lesión y vea SUVmáx, SUVmedio, SUVpico, volumen y TLG.")),
         ],
         "passos": [
             T("Open the PET/CT. Drag the PET series onto the CT viewport to fuse them.",
@@ -395,6 +398,12 @@ TAREFAS = [
               "SUV por peso, massa magra ou com correção de glicose — o SUV máximo perto do cursor aparece na tela.",
               "SUV por peso, masa magra o con corrección de glucosa — el SUV máximo cerca del cursor aparece en "
               "pantalla."),
+            T("<b>Ruler ▸ SUV sphere</b>: click on the lesion on the PET and Ipê measures a 3D sphere around the point "
+              "(SUVmax, SUVmean, SUVpeak, volume, TLG). The radius is set under <b>Fusion ▸ SUV sphere</b>.",
+              "<b>Régua ▸ Esfera de SUV</b>: clique na lesão no PET e o Ipê mede uma esfera 3D em volta do ponto "
+              "(SUVmáx, SUVmédio, SUVpeak, volume, TLG). O raio se ajusta em <b>Fusão ▸ Esfera de SUV</b>.",
+              "<b>Regla ▸ Esfera de SUV</b>: haga clic en la lesión en el PET y Ipê mide una esfera 3D alrededor del "
+              "punto (SUVmáx, SUVmedio, SUVpico, volumen, TLG). El radio se ajusta en <b>Fusión ▸ Esfera de SUV</b>."),
             T("<b>3D</b> ▸ MIP turns the PET into a rotating projection.",
               "<b>3D</b> ▸ MIP transforma o PET numa projeção que gira.",
               "<b>3D</b> ▸ MIP convierte el PET en una proyección que gira."),
@@ -643,7 +652,20 @@ TAREFAS = [
                    "Listas de casos, modo reunião e pacotes de casos que abrem em qualquer navegador.",
                    "Listas de casos, modo reunión y paquetes de casos que abren en cualquier navegador."),
         "clipe": "web_caso",
-        "extras": [],
+        "extras": [
+            ("casos_rede", T("Case pack on the intranet: “Abrir casos” shows the network address; anyone opens it in the "
+                             "browser, with or without a keyword.",
+                             "Pacote de casos na intranet: o “Abrir casos” mostra o endereço da rede; qualquer um abre no "
+                             "navegador, com ou sem palavra-chave.",
+                             "Paquete de casos en la intranet: “Abrir casos” muestra la dirección de la red; cualquiera lo "
+                             "abre en el navegador, con o sin palabra clave.")),
+            ("casos_servidor", T("Publish on the server: the cases go online at the same address as Ipê Web, in an extra "
+                                 "folder (casosmama), open or with a keyword.",
+                                 "Publicar no servidor: os casos entram no ar no mesmo endereço do Ipê Web, numa pasta a mais "
+                                 "(casosmama), livre ou com palavra-chave.",
+                                 "Publicar en el servidor: los casos quedan en línea en la misma dirección del Ipê Web, en una "
+                                 "carpeta más (casosmama), libre o con palabra clave.")),
+        ],
         "passos": [
             T("Select the studies in the Database (Ctrl+click) ▸ right-click ▸ <b>Organize ▸ Add to list ▸ New "
               "list…</b>",
@@ -664,11 +686,14 @@ TAREFAS = [
               "Abra cada estudio y marque los hallazgos (flecha, texto, regla): solo aparecen cuando el alumno pide el "
               "resultado."),
             T("Right-click the list ▸ <b>Export case pack</b>: a folder with the anonymized cases and the viewer "
-              "inside. Hand it over on a USB stick or copy it to a website.",
+              "inside. Hand it over on a USB stick, let the intranet open it (with or without a keyword) or publish it on the "
+              "Ipê server.",
               "Botão direito na lista ▸ <b>Exportar pacote de casos</b>: uma pasta com os casos anonimizados e o "
-              "visualizador dentro. Entregue num pen drive ou copie para um site.",
+              "visualizador dentro. Entregue num pen drive, deixe a intranet abrir (com ou sem palavra-chave) ou publique no "
+              "servidor do Ipê.",
               "Botón derecho en la lista ▸ <b>Exportar paquete de casos</b>: una carpeta con los casos anonimizados y "
-              "el visor dentro. Entréguela en un pendrive o cópiela a un sitio web."),
+              "el visor dentro. Entréguela en un pendrive, deje que la intranet la abra (con o sin palabra clave) o publíquela "
+              "en el servidor del Ipê."),
         ],
         "recursos": [
             (T("Meeting mode", "Modo reunião", "Modo reunión"),
@@ -687,6 +712,23 @@ TAREFAS = [
                "O pacote tem lançadores para Windows, Mac e Linux; nada é instalado e nada sai do computador.",
                "El paquete tiene lanzadores para Windows, Mac y Linux; no se instala nada y nada sale del equipo."),
              T("“Abrir casos”", "“Abrir casos”", "“Abrir casos”")),
+            (T("On the intranet", "Na intranet", "En la intranet"),
+             T("“Abrir casos” can serve the pack to everyone on the same network, with no Ipê username and password: "
+               "open access or one keyword.",
+               "O “Abrir casos” pode servir o pacote a quem estiver na mesma rede, sem usuário e senha do Ipê: acesso livre "
+               "ou uma palavra-chave.",
+               "“Abrir casos” puede servir el paquete a quien esté en la misma red, sin usuario ni contraseña del Ipê: "
+               "acceso libre o una palabra clave."),
+             T("Case list ▸ Case pack", "Lista de casos ▸ Pacote de casos", "Lista de casos ▸ Paquete de casos")),
+            (T("Published on the server", "Publicado no servidor", "Publicado en el servidor"),
+             T("On the server computer, the pack goes online at the Ipê Web address plus a folder you choose "
+               "(http://ipe/casosmama). Manage, change the keyword or take it offline in Settings.",
+               "No computador servidor, o pacote entra no ar no endereço do Ipê Web mais uma pasta que você escolhe "
+               "(http://ipe/casosmama). Gerencie, troque a palavra-chave ou tire do ar nas Configurações.",
+               "En el equipo servidor, el paquete queda en línea en la dirección del Ipê Web más una carpeta que usted elige "
+               "(http://ipe/casosmama). Gestione, cambie la palabra clave o saque del aire en Configuración."),
+             T("Settings ▸ Network ▸ Published cases", "Configurações ▸ Rede ▸ Casos publicados",
+               "Configuración ▸ Red ▸ Casos publicados")),
         ],
         "videos": ["curso"],
     },

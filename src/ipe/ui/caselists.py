@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
     QPushButton, QSplitter, QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
+from ipe.core.i18n import tr
 log = logging.getLogger(__name__)
 
 STUDIES_MIME = "application/x-dicomviewer-studies"
@@ -859,7 +860,7 @@ class PacoteCasosDialog(QDialog):
         self.r_srv.setEnabled(pode)
         if not pode:
             self.r_srv.setToolTip("Este computador não está como servidor central (Configurações ▸ Rede ▸ Servidor central).")
-            self.r_srv.setText(self.r_srv.text() + " — indisponível: este computador não é o servidor")
+            self.r_srv.setText(self.r_srv.text() + tr(" — indisponível: este computador não é o servidor"))
         modo = str(settings.get("casos.modo", "pasta") if settings is not None else "pasta")
         (self.r_srv if (modo == "servidor" and pode) else self.r_pasta).setChecked(True)
         bt = QDialogButtonBox(self)
@@ -900,7 +901,7 @@ class PacoteCasosDialog(QDialog):
             n = self.nome()
             if n and self.srv is not None:
                 from ipe.central.casos_publicados import enderecos
-                self.l_url.setText("Endereço: " + "   ·   ".join(enderecos(self.srv, n)[:3]))
+                self.l_url.setText(tr("Endereço:") + " " + "   ·   ".join(enderecos(self.srv, n)[:3]))
             else:
                 self.l_url.setText("Escreva o nome da pasta (letras, números, hífen).")
 
@@ -1087,13 +1088,13 @@ def pacote_casos_dialog(parent, repo, list_id: int, settings=None) -> None:
     m.setText(f"{r.casos} caso(s), {r.series} série(s), {r.imagens} imagem(ns) — {r.bytes / 1e6:.0f} MB.")
     if publicar:
         from ipe.central.casos_publicados import enderecos
-        m.setInformativeText("No ar, no endereço:\n" + "\n".join(enderecos(srv, nome)[:3])
-                             + ("\n\nAcesso só com a palavra-chave." if palavra else "\n\nAcesso livre, sem senha.") + extra)
+        m.setInformativeText(tr("No ar, no endereço:") + "\n" + "\n".join(enderecos(srv, nome)[:3])
+                             + ("\n\n" + (tr("Acesso só com a palavra-chave.") if palavra else tr("Acesso livre, sem senha."))) + extra)
         b_abrir = m.addButton("Copiar o endereço", QMessageBox.AcceptRole)
     else:
-        como = ("Para abrir: “Abrir casos” do sistema, dentro da pasta (leia o LEIA-ME)."
-                + ("\nNa rede: a janela do “Abrir casos” mostra o endereço para passar a quem vai ver." if rede else "")
-                + (("\nCom palavra-chave." if palavra else "\nAcesso livre.") if rede or palavra else ""))
+        como = (tr("Para abrir: “Abrir casos” do sistema, dentro da pasta (leia o LEIA-ME).")
+                + ("\n" + tr("Na rede: a janela do “Abrir casos” mostra o endereço para passar a quem vai ver.") if rede else "")
+                + (("\n" + (tr("Com palavra-chave.") if palavra else tr("Acesso livre."))) if rede or palavra else ""))
         m.setInformativeText(f"{destino}\n\n{como}" + extra)
         b_abrir = m.addButton("Abrir a pasta", QMessageBox.AcceptRole)
     m.addButton("Fechar", QMessageBox.RejectRole)

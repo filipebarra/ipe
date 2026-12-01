@@ -10730,6 +10730,10 @@
   "Esfera Ø {} mm · {} mL",
   "/{}/ — {} — {} caso(s), {} MB — acesso {} — {}",
   "Já existe “{}” neste servidor. Substituir pelos casos desta lista?",
-  "Tirar “{}” do ar e apagar os arquivos publicados?"
+  "Tirar “{}” do ar e apagar os arquivos publicados?",
+  "SUVmáx {} · SUVméd {}",
+  "SUVpeak {} · Esfera Ø {} mm · {} mL",
+  "SULmáx {} · SULméd {}",
+  "SULpeak {} · Esfera Ø {} mm · {} mL"
  ]
 }
