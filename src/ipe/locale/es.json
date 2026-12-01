@@ -11303,5 +11303,21 @@
  "Desenhando o giro do 3D…": "Dibujando el giro del 3D…",
  "Salvar giro 3D como série": "Guardar giro 3D como serie",
  "Giro 3D salvo como série — já aparece na tira e entra nos casos.": "Giro 3D guardado como serie — ya aparece en la tira y entra en los casos.",
- "Fusão salva como série ({} imagens) — já aparece na tira e entra nos casos sem precisar fundir no navegador.": "Fusión guardada como serie ({} imágenes) — ya aparece en la tira y entra en los casos sin fusionar en el navegador."
+ "Fusão salva como série ({} imagens) — já aparece na tira e entra nos casos sem precisar fundir no navegador.": "Fusión guardada como serie ({} imágenes) — ya aparece en la tira y entra en los casos sin fusionar en el navegador.",
+ "Fusão por cima:": "Fusión por encima:",
+ "  janela · cor · opacidade:": "  ventana · color · opacidad:",
+ "Padrão (PET: quente)": "Predeterminado (PET: caliente)",
+ "Ex.: mod:PT AC|mod:PT   (vazio = sem fusão)": "Ej.: mod:PT AC|mod:PT   (vacío = sin fusión)",
+ "Ex.: 0/8  (SUV do PET; vazio = automática)": "Ej.: 0/8  (SUV del PET; vacío = automática)",
+ "Série que vai por cima deste quadro (ex.: o PET sobre a TC). \"mod:PT\" = a série daquela modalidade com mais cortes. Com |, alternativas em ordem de preferência.": "Serie que va encima de este cuadro (p. ej., PET sobre TC). \"mod:PT\" = la serie de esa modalidad con más cortes. Con |, alternativas por orden de preferencia.",
+ "Janela da sobreposição: mínimo/máximo na unidade dela (SUV no PET).": "Ventana de la superposición: mínimo/máximo en su unidad (SUV en el PET).",
+ "Opacidade da sobreposição": "Opacidad de la superposición",
+ "PET/CT": "PET/TC",
+ "Leitura: fusão, PET e MIP": "Lectura: fusión, PET y MIP",
+ "Coronal, sagital e axial": "Coronal, sagital y axial",
+ "PET sem correção (NAC)": "PET sin corrección (NAC)",
+ "Com o exame anterior": "Con el examen anterior",
+ "Janela da sobreposição ({})": "Ventana de la superposición ({})",
+ "SUV {} – {}": "SUV {} – {}",
+ "Até {}": "Hasta {}"
 }

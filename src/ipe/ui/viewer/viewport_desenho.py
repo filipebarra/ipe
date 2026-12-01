@@ -507,6 +507,8 @@ class VpDesenhoMixin:
                 nome_j = self.nome_da_janela()
                 br.append((f"W {self.state.width:.0f}  L {self.state.level:.0f}" + (f"  {nome_j}" if nome_j else ""),
                            "wl", "janela"))
+        if self.fusion is not None and not getattr(self.fusion, "modo", "cor") in self.fusion.MODOS_DE_CONFERIR:
+            br.append((self.fusion.janela_texto(), "wl_fusao", "janela"))      # 0.100.149: a janela do PET
         br.append((self._fov_text(), "zoom", "fov"))
         if self.is_4d():
             bl.insert(0, (self.cardiac_text(), "phase", "fase_cardiaca"))

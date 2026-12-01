@@ -81,7 +81,7 @@ def fase_texto(fase: str) -> str:
 
 QUADRO_PADRAO = {"series": "", "prior": False, "plane": "", "recon": "", "slab": 0.0, "window": "",
                  "cmap": "", "pos": "auto", "sync": 0, "monitor": 0, "fase": "", "metade": "",
-                 "vista": ""}
+                 "vista": "", "fusao": "", "fusao_janela": "", "fusao_cor": "", "fusao_alfa": 0}
 
 
 def quadro(d) -> dict:
@@ -108,6 +108,13 @@ def quadro(d) -> dict:
     q["fase"] = q["fase"] if q["fase"] in FASES else ""
     q["metade"] = q["metade"] if q["metade"] in METADES else ""
     q["vista"] = q["vista"] if q["vista"] in VISTAS else ""
+    q["fusao"] = str(q["fusao"] or "").strip()
+    q["fusao_janela"] = str(q["fusao_janela"] or "").strip()
+    q["fusao_cor"] = str(q["fusao_cor"] or "").strip()
+    try:
+        q["fusao_alfa"] = max(0, min(100, int(q["fusao_alfa"] or 0)))
+    except (TypeError, ValueError):
+        q["fusao_alfa"] = 0
     if q["metade"]:                       # meia mama: MIP sagital de espessura, ou o 3D da metade
         q["recon"] = q["recon"] if q["recon"] in ("mip", "minip", "avg", "mip3d", "vr") else "mip"
         if q["recon"] not in RECONS_3D:
@@ -185,6 +192,8 @@ def descrever_quadro(q: dict) -> str:
         partes.append(f"janela {q['window']}")
     if q["cmap"]:
         partes.append(q["cmap"])
+    if q["fusao"]:
+        partes.append(f"fusão {q['fusao'].split('|')[0]}")
     return " · ".join(partes)
 
 
@@ -214,11 +223,17 @@ def parte_da_tela(step: dict, quantos: int, indice: int) -> dict:
     return {"name": st["name"], "rows": pedaco["rows"], "cols": pedaco["cols"], "cells": cells}
 
 
-def escolher_serie(padrao: str, candidatos: list[tuple[str, set[str], str]], evitar: set[str] = frozenset()):
+def escolher_serie(padrao: str, candidatos: list[tuple[str, set[str], str]], evitar: set[str] = frozenset(),
+                   tamanho: dict | None = None):
     """A série do quadro: as alternativas valem **em ordem de preferência** ("T1 POS|T1 GD|T1" quer
-    a pós antes da simples). Dentro de cada alternativa, prefere uma série ainda não usada."""
+    a pós antes da simples). Dentro de cada alternativa, prefere uma série ainda não usada.
+    0.100.149: a alternativa com `mod:PT` (a modalidade) vale pela modalidade e prefere a série de mais cortes
+    (`tamanho`: {uid: nº de imagens}) — o topograma da TC não entra no lugar do volume."""
     for alt in [a for a in (padrao or "").split("|") if a.strip()]:
         achadas = [uid for uid, words, text in candidatos if pattern_match(alt, words, text)]
+        if achadas and tamanho and "MOD:" in alt.upper():
+            achadas = [u for u in achadas if tamanho.get(u, 0) >= 10]
+            achadas.sort(key=lambda u: -tamanho.get(u, 0))
         if achadas:
             livres = [u for u in achadas if u not in evitar]
             return (livres or achadas)[0]
@@ -281,7 +296,32 @@ DEFAULT_PROTOCOLS = [
              {"series": "MPRAGE|BRAVO|3D T1|T1 3D|T1 POS|GD", "plane": "Coronal"}]},
      ]},
 ]
-FABRICA_VERSAO = "0.94"
+# 0.100.149: protocolo de leitura do PET/CT. "mod:PT" = a série da modalidade com mais cortes; janela do PET em SUV
+_PET = "mod:PT AC|mod:PT CORRIG|mod:PT"
+_TC = "mod:CT"
+_PET_NAC = "mod:PT NAC|mod:PT NON|mod:PT UNCORR"
+_FUSAO = {"fusao": _PET, "fusao_janela": "0/8", "fusao_cor": "hot", "fusao_alfa": 55}
+DEFAULT_PROTOCOLS.append(
+    {"name": "PET/CT", "modality": "PT", "description": "", "enabled": True, "prior": False,
+     "steps": [
+         {"name": "Leitura: fusão, PET e MIP", "rows": 2, "cols": 2, "cells": [
+             dict({"series": _TC, "window": "2", "sync": 1}, **_FUSAO),
+             {"series": _PET, "window": "suv:0/8", "sync": 1},
+             dict({"series": _TC, "plane": "Coronal", "window": "2", "sync": 1}, **_FUSAO),
+             {"series": _PET, "recon": "mip3d"}]},
+         {"name": "Coronal, sagital e axial", "rows": 1, "cols": 3, "cells": [
+             dict({"series": _TC, "plane": "Coronal", "window": "2", "sync": 1}, **_FUSAO),
+             dict({"series": _TC, "plane": "Sagital", "window": "2", "sync": 1}, **_FUSAO),
+             dict({"series": _TC, "window": "2", "sync": 1}, **_FUSAO)]},
+         {"name": "PET sem correção (NAC)", "rows": 1, "cols": 2, "cells": [
+             {"series": _PET_NAC, "window": "suv:0/6", "sync": 1}, {"series": _PET, "window": "suv:0/8", "sync": 1}]},
+         {"name": "Com o exame anterior", "rows": 2, "cols": 2, "cells": [
+             dict({"series": _TC, "window": "2", "sync": 1}, **_FUSAO),
+             dict({"series": _TC, "window": "2", "sync": 1, "prior": True}, **_FUSAO, **{}),
+             {"series": _PET, "recon": "mip3d"},
+             {"series": _PET, "recon": "mip3d", "prior": True}]},
+     ]})
+FABRICA_VERSAO = "0.100.149"
 #: Etapas de fábrica que chegaram depois do protocolo: entram uma vez no protocolo dele de mesmo nome
 #: (se ele não tiver uma etapa com esse nome). As outras etapas dele ficam como estão.
 ETAPAS_NOVAS = {"0.90": {"RM de mama": [ETAPA_MIP_MEIA_MAMA]}, "0.94": {"RM de mama": [ETAPA_DINAMICA]}}
@@ -343,6 +383,7 @@ def _words(text: str) -> set[str]:
 def pattern_match(pattern: str, words: set[str], text: str) -> bool:
     """Todas as palavras de uma das alternativas precisam aparecer (palavra inteira ou prefixo ≥3)."""
     for alt in (pattern or "").upper().split("|"):
+        alt = re.sub(r"MOD:\s*([A-Z]+)", r"ZMOD\1", alt)
         need = [w for w in re.split(r"[^A-Z0-9▦]+", alt) if w]
         if need and all(w in words or (len(w) >= 3 and w in text) for w in need):
             return True
@@ -356,7 +397,10 @@ def find_protocol(settings, modalities: set[str], description: str) -> dict | No
     usava a versão antiga também é ignorado, senão ele voltaria a disputar com a aba Mamografia.
     """
     desc = (description or "").upper()
-    for p in protocols(settings):
+    lista = protocols(settings)
+    if "PT" in modalities:             # 0.100.149: PET/CT: o protocolo do PET vale antes do da TC
+        lista = sorted(lista, key=lambda x: str(x.get("modality", "")).upper() != "PT")
+    for p in lista:
         if not p.get("enabled", True) or p.get("modality", "").upper() not in modalities:
             continue
         if p.get("modality", "").upper() in SEM_PROTOCOLO_GENERICO:
@@ -398,7 +442,9 @@ def series_words(repo, series) -> tuple[set[str], str]:
             text += f" {lat} {view}"
     except Exception as e:  # noqa: BLE001
         log.debug("hanging: não leu cabeçalho: %s", e)
-    return _words(text), text.upper()
+    palavras = _words(text)
+    palavras.add("ZMOD" + str(getattr(series, "modality", "") or "").upper())      # padrão "mod:PT"
+    return palavras, text.upper()
 
 
 def assign(cells: list[str], candidates: list[tuple[str, set[str], str]]) -> list[str | None]:

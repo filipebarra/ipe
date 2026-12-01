@@ -11303,5 +11303,21 @@
  "Desenhando o giro do 3D…": "Drawing the 3D rotation…",
  "Salvar giro 3D como série": "Save 3D rotation as series",
  "Giro 3D salvo como série — já aparece na tira e entra nos casos.": "3D rotation saved as a series — it already shows in the strip and goes into cases.",
- "Fusão salva como série ({} imagens) — já aparece na tira e entra nos casos sem precisar fundir no navegador.": "Fusion saved as a series ({} images) — it already shows in the strip and goes into cases, no need to fuse in the browser."
+ "Fusão salva como série ({} imagens) — já aparece na tira e entra nos casos sem precisar fundir no navegador.": "Fusion saved as a series ({} images) — it already shows in the strip and goes into cases, no need to fuse in the browser.",
+ "Fusão por cima:": "Fusion on top:",
+ "  janela · cor · opacidade:": "  window · colour · opacity:",
+ "Padrão (PET: quente)": "Default (PET: hot)",
+ "Ex.: mod:PT AC|mod:PT   (vazio = sem fusão)": "E.g. mod:PT AC|mod:PT   (empty = no fusion)",
+ "Ex.: 0/8  (SUV do PET; vazio = automática)": "E.g. 0/8  (PET SUV; empty = automatic)",
+ "Série que vai por cima deste quadro (ex.: o PET sobre a TC). \"mod:PT\" = a série daquela modalidade com mais cortes. Com |, alternativas em ordem de preferência.": "Series laid over this pane (e.g. PET on CT). \"mod:PT\" = the series of that modality with the most slices. With |, alternatives in order of preference.",
+ "Janela da sobreposição: mínimo/máximo na unidade dela (SUV no PET).": "Overlay window: minimum/maximum in its own unit (SUV for PET).",
+ "Opacidade da sobreposição": "Overlay opacity",
+ "PET/CT": "PET/CT",
+ "Leitura: fusão, PET e MIP": "Reading: fusion, PET and MIP",
+ "Coronal, sagital e axial": "Coronal, sagittal and axial",
+ "PET sem correção (NAC)": "PET without correction (NAC)",
+ "Com o exame anterior": "With the previous exam",
+ "Janela da sobreposição ({})": "Overlay window ({})",
+ "SUV {} – {}": "SUV {} – {}",
+ "Até {}": "Up to {}"
 }

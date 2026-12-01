@@ -34,6 +34,7 @@ class Sessao:
         self._cand: dict[bool, list] = {}
         self.prior_uid: str | None = None
         self.prior_procurado = False
+        self.tamanho: dict[str, int] = {}       # uid → nº de imagens (para "mod:PT" preferir o volume)
 
     @property
     def nome(self) -> str:
@@ -56,6 +57,7 @@ class Sessao:
                 self._cand[anterior] = []
             else:
                 linhas = [s for s in tab.series if s.study_uid == alvo and s.num_images]
+                self.tamanho.update({s.series_uid: int(s.num_images or 0) for s in linhas})
                 self._cand[anterior] = [(s.series_uid, *H.series_words(tab.repo, s)) for s in linhas]
         return self._cand[anterior]
 
@@ -78,6 +80,16 @@ def iniciar(tab, proto: dict, monitor: int = 0, telas: int = 1) -> bool:
 def _janela(vp, valor: str, settings) -> None:
     valor = (valor or "").strip()
     if not valor:
+        return
+    if valor.lower().startswith("suv:"):            # 0.100.149: janela do PET em SUV ("suv:0/8")
+        f = getattr(vp, "suv_factor", None)
+        try:
+            lo, hi = (float(x.replace(",", ".")) for x in valor[4:].split("/", 1))
+        except ValueError:
+            log.info("janela %r do protocolo não entendida", valor)
+            return
+        if f:
+            vp.set_window((hi - lo) / f, (hi + lo) / 2 / f)
         return
     if "/" in valor:
         try:
@@ -143,6 +155,9 @@ def aplicar_etapa(tab, i: int, propagar: bool = True) -> bool:
     achados = 0
     for q, vp in zip(st["cells"], tab.viewports):
         vp.empty_note = ""
+        if vp.fusion is not None:                 # a fusão da etapa anterior não vai junto para esta
+            vp.fusion = None
+            vp._fusion_cache = None
         if not q["series"]:
             vp.clear()
             continue
@@ -161,7 +176,7 @@ def aplicar_etapa(tab, i: int, propagar: bool = True) -> bool:
             if q["sync"] and not nota:
                 grupos.setdefault(q["sync"], []).append(vp)
             continue
-        uid = H.escolher_serie(q["series"], sess.candidatos(tab, q["prior"]), usados)
+        uid = H.escolher_serie(q["series"], sess.candidatos(tab, q["prior"]), usados, sess.tamanho)
         if uid is None:
             vp.clear()
             onde = " no exame anterior" if q["prior"] else ""
@@ -175,6 +190,11 @@ def aplicar_etapa(tab, i: int, propagar: bool = True) -> bool:
             nota = _montar(tab, vp, q, uid, None, None, "", centro)
             if nota:
                 vp.empty_note = nota
+            _fundir(tab, sess, vp, q, faltaram)
+            row = tab._series_row(uid) if q["recon"] == "mip3d" else None
+            if row is not None and (row.modality or "").upper() == "PT" and getattr(vp, "render3d", None) is not None:
+                vp.state.invert = True              # MIP do PET como se lê: captação escura em fundo claro
+                vp.update()
         except Exception:  # noqa: BLE001 - um quadro que falha não derruba a etapa
             log.exception("quadro do protocolo %r, etapa %d", sess.nome, i + 1)
         if q["sync"]:
@@ -339,6 +359,33 @@ def _janela_do_mip(v) -> None:
             v.lo, v.hi = lo, hi
     except Exception:  # noqa: BLE001
         log.debug("janela do MIP 3D", exc_info=True)
+
+
+def _fundir(tab, sess, vp, q: dict, faltaram: list) -> None:
+    """0.100.149: a sobreposição do quadro (ex.: PET sobre a TC), com a janela (em SUV), a cor e a opacidade."""
+    if not q["fusao"] or getattr(vp, "render3d", None) is not None or not vp.frames:
+        return
+    uid = H.escolher_serie(q["fusao"], sess.candidatos(tab, q["prior"]), set(), sess.tamanho)
+    if uid is None:
+        faltaram.append("fusão " + q["fusao"].split("|")[0])
+        return
+    fu = tab.set_fusion(vp, uid)
+    if fu is None:
+        return
+    if q["fusao_cor"]:
+        fu.cmap = q["fusao_cor"]
+    if q["fusao_alfa"]:
+        fu.alpha = q["fusao_alfa"] / 100.0
+    if q["fusao_janela"]:
+        try:
+            lo, hi = (float(x.replace(",", ".")) for x in q["fusao_janela"].split("/", 1))
+            fu.set_janela(lo, hi)
+        except ValueError:
+            log.info("janela da fusão %r não entendida", q["fusao_janela"])
+    fu.changed()
+    vp._fusion_cache = None
+    vp.update()
+    tab._sync_fusion_bar()
 
 
 def _acabamento(tab, vp, q: dict, centro) -> None:

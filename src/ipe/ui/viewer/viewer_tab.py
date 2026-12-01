@@ -2323,6 +2323,9 @@ class ViewerTab(BarraMixin, MPRMixin, FusaoMixin, MamografiaMixin, IAMixin, Onco
                 w.update()
 
     def _on_view_changed(self, vp: Viewport, kind: str) -> None:
+        if kind == "fusao_janela":
+            self._sync_fusion_bar()
+            return
         if kind in ("zoom", "pan") and getattr(vp, "mg_spec", None) is not None \
                 and not getattr(self, "_mg_syncing", False):
             vp.relock_free()          # zoom/pan à mão: a tomo e a recombinada seguem este ponto

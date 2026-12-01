@@ -41,6 +41,27 @@ class Fusion:
     def changed(self) -> None:
         self.version += 1
 
+    # ---- janela da sobreposição (0.100.149): lo/hi na unidade de exibição (SUV no PET)
+    #: presets de SUV para o PET; sem SUV, frações do máximo da própria série
+    PRESETS_SUV = ((0.0, 3.0), (0.0, 5.0), (0.0, 8.0), (0.0, 10.0), (0.0, 15.0), (0.0, 20.0))
+
+    def janela_texto(self) -> str:
+        return f"{self.label}  {self.lo:.1f}–{self.hi:.1f}" + (f" {self.unit}" if self.unit else "")
+
+    def set_janela(self, lo: float, hi: float) -> None:
+        lo = max(lo, 0.0) if self.suv else lo
+        self.lo, self.hi = lo, max(hi, lo + 1e-3)
+        self.changed()
+
+    def arrastar_janela(self, dx: float, dy: float) -> None:
+        """Arrasto do mouse: ←→ muda a largura, ↑↓ o nível (como a janela da imagem)."""
+        largura = max(self.hi - self.lo, 1e-3)
+        nivel = (self.hi + self.lo) / 2
+        k = largura / 300.0
+        largura = max(largura + dx * k, 0.05)
+        nivel = nivel + dy * k
+        self.set_janela(nivel - largura / 2, nivel + largura / 2)
+
     def values(self, pos, row, col, rs: float, cs: float, h: int, w: int, max_side: int = 320):
         """Valores (unidade de exibição) numa grade reduzida sobre o plano; devolve (valores, passo)."""
         stride = max(1, int(np.ceil(max(h, w) / max_side)))

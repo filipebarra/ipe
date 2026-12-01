@@ -126,3 +126,50 @@ def test_salvar_giro_na_tela(janela):  # noqa: F811
         app.processEvents()
     novas = [s for s in repo.series_for_study(st) if (s.description or "").startswith("Giro 3D")]
     assert len(repo.series_for_study(st)) == antes + 1 and novas and novas[0].num_images == 6
+
+
+def test_janela_do_pet_separada(janela):  # noqa: F811
+    app, w, repo, st = janela
+    w.handle_external({"accession": "PET001"})
+    tab = w.tabs.currentWidget()
+    app.processEvents()
+    vp = tab.viewports[0]
+    pt = tab.series_da_leitura_pet()[1]
+    fu = tab.set_fusion(vp, pt)
+    assert fu is not None
+    lo, hi = fu.lo, fu.hi
+    wl0 = (vp.state.width, vp.state.level)
+    fu.arrastar_janela(30, 0)
+    assert fu.hi - fu.lo > hi - lo and (vp.state.width, vp.state.level) == wl0
+    fu.set_janela(0, 10)
+    assert (fu.lo, fu.hi) == (0.0, 10.0) or fu.suv is None
+    assert "–" in fu.janela_texto()
+    textos = [t for t, _h in vp._text_lines()["br"]]
+    assert any("–" in t for t in textos)
+    assert "wl_fusao" in [h for _t, h in vp._text_lines()["br"]]
+
+
+def test_protocolo_pet_ct_de_fabrica(janela):  # noqa: F811
+    from ipe.ui.viewer import etapas as ET
+    from ipe.ui.viewer import hanging as H
+    cands = [("a", {"PET", "ZMODPT", "AC"}, "PET AC"), ("b", {"PET", "NAC", "ZMODPT"}, "PET NAC"),
+             ("t", {"TOPOGRAMA", "ZMODCT"}, "TOPOGRAMA"), ("c", {"CORPO", "ZMODCT"}, "CORPO")]
+    tam = {"a": 300, "b": 300, "t": 2, "c": 400}
+    assert H.escolher_serie("mod:CT", cands, set(), tam) == "c"
+    assert H.escolher_serie("mod:PT AC|mod:PT", cands, set(), tam) == "a"
+    assert H.escolher_serie("mod:PT NAC", cands, set(), tam) == "b"
+    q = H.quadro({"series": "x", "fusao": " mod:PT ", "fusao_alfa": "300"})
+    assert q["fusao"] == "mod:PT" and q["fusao_alfa"] == 100 and "fusão" in H.descrever_quadro(q)
+    app, w, repo, st = janela
+    proto = next(p for p in H.DEFAULT_PROTOCOLS if p["name"] == "PET/CT")
+    assert H.find_protocol(None, {"PT", "CT"}, "PET CT TORAX") is not None
+    w.handle_external({"accession": "PET001"})
+    tab = w.tabs.currentWidget()
+    app.processEvents()
+    assert ET.iniciar(tab, proto)               # só há PET: os quadros sem série avisam e o resto monta
+    for _ in range(10):
+        app.processEvents()
+    assert any(v.frames for v in tab._shown())
+    for i in range(1, len(proto["steps"])):
+        ET.aplicar_etapa(tab, i)
+        app.processEvents()

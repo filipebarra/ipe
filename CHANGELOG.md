@@ -3,6 +3,11 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.149 — PET/CT: janela separada da fusão e protocolo de leitura
+- **Janela do PET separada da CT**: com a fusão ligada, o canto inferior direito do quadro ganha uma segunda zona com a janela da sobreposição (ex.: `PET Se 12  0.0–8.0 SUV`). **Clicar e arrastar** nela janela só o PET (← → largura, ↑ ↓ nível); a zona da CT continua janelando só a CT; **clicar sem arrastar** abre os presets (SUV 0–3, 0–5, 0–8, 0–10, 0–15, 0–20).
+- **Protocolo de leitura do PET/CT** (de fábrica, editável em Preferências ▸ Protocolos de exibição), com quatro etapas: *Leitura* (TC+PET fundidos axial e coronal, PET em SUV 0–8 e MIP 3D girando, invertido), *Coronal, sagital e axial* fundidos, *PET sem correção (NAC)* ao lado do corrigido e *Com o exame anterior* (fusão e MIP atual e anterior lado a lado). O PET/CT usa o protocolo do PET antes do da TC.
+- Os quadros dos protocolos ganharam **Fusão por cima** (série, janela, cor e opacidade) e o padrão `mod:PT` / `mod:CT` para escolher a série pela modalidade (a de mais cortes — o topograma não entra no lugar da TC). A janela do PET num quadro aceita SUV: `suv:0/8`.
+
 ## 0.100.148 — Casos: compressão máxima com perda mínima; fusão e giro 3D como séries prontas
 - **Todo pacote de casos sai com a maior compressão que mantém a perda mínima**: as imagens em tons de cinza vão em HTJ2K quase sem perda (erro máximo de 1 a 2 níveis em 1000 na TC, RM e mamografia, menor ainda no PET e na medicina nuclear; conferido na volta, e se a conferência falhar a imagem vai sem perda) e as coloridas em HTJ2K sem perda. Nos exemplos o pacote ficou de 3 a 16 vezes menor e abre bem mais rápido.
 - **Fusão e giro 3D prontos para o caso**: **Fusão ▸ Salvar a fusão do quadro ativo como série (para os casos)…** compõe a base com a sobreposição (ex.: PET na TC) corte a corte numa série comum; **Salvar o giro 3D do quadro ativo como série…** grava uma volta de 360° (36 imagens) do 3D. As duas entram no pacote como qualquer série, e o navegador só mostra as imagens prontas — sem fundir volumes, sem estourar a memória.

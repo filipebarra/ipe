@@ -205,13 +205,27 @@ class ProtocolosEditor(QWidget):
         self.q_sync = QSpinBox(minimum=0, maximum=9)
         self.q_sync.setSpecialValueText("Sozinho")
         self.q_sync.setToolTip("Quadros com o mesmo número rolam, ampliam e mudam de janela juntos")
+        self.q_fusao = QLineEdit(placeholderText="Ex.: mod:PT AC|mod:PT   (vazio = sem fusão)")
+        self.q_fusao.setToolTip("Série que vai por cima deste quadro (ex.: o PET sobre a TC). \"mod:PT\" = a série "
+                                "daquela modalidade com mais cortes. Com |, alternativas em ordem de preferência.")
+        self.q_fusao_janela = QLineEdit(placeholderText="Ex.: 0/8  (SUV do PET; vazio = automática)")
+        self.q_fusao_janela.setToolTip("Janela da sobreposição: mínimo/máximo na unidade dela (SUV no PET).")
+        self.q_fusao_cor = QComboBox()
+        self.q_fusao_cor.addItem("Padrão (PET: quente)", "")
+        for k, v in CM.COLORMAPS.items():
+            self.q_fusao_cor.addItem(v[0], k)
+        self.q_fusao_alfa = QSpinBox(minimum=0, maximum=100, suffix=" %")
+        self.q_fusao_alfa.setSpecialValueText("Padrão")
+        self.q_fusao_alfa.setToolTip("Opacidade da sobreposição")
         self.q_monitor = QComboBox()
         self.q_monitor.addItem("O programa reparte", 0)
         for k in (1, 2, 3, 4):
             self.q_monitor.addItem(f"Monitor {k}", k)
         self.q_monitor.setToolTip("Com o exame aberto em várias telas: em qual monitor este quadro fica")
-        for w in (self.q_serie,):
+        for w in (self.q_serie, self.q_fusao, self.q_fusao_janela):
             w.textEdited.connect(self._mudou_quadro)
+        self.q_fusao_cor.currentIndexChanged.connect(self._mudou_quadro)
+        self.q_fusao_alfa.valueChanged.connect(self._mudou_quadro)
         self.q_janela.lineEdit().textEdited.connect(self._mudou_quadro)
         for w in (self.q_plano, self.q_recon, self.q_janela, self.q_cor, self.q_pos, self.q_monitor,
                   self.q_fase, self.q_metade, self.q_vista):
@@ -237,6 +251,15 @@ class ProtocolosEditor(QWidget):
         form.addRow("Janela:", self.q_janela)
         form.addRow("Cor:", self.q_cor)
         form.addRow("Posição:", self.q_pos)
+        form.addRow("Fusão por cima:", self.q_fusao)
+        linha_f = QHBoxLayout()
+        linha_f.setContentsMargins(0, 0, 0, 0)
+        linha_f.addWidget(self.q_fusao_janela, 1)
+        linha_f.addWidget(self.q_fusao_cor)
+        linha_f.addWidget(self.q_fusao_alfa)
+        caixa_f = QWidget()
+        caixa_f.setLayout(linha_f)
+        form.addRow("  janela · cor · opacidade:", caixa_f)
         form.addRow("Sincronia (grupo):", self.q_sync)
         form.addRow("Com várias telas:", self.q_monitor)
         self.l_quadro = QLabel("<b>Quadro</b>")
@@ -590,6 +613,10 @@ class ProtocolosEditor(QWidget):
             self.q_fase.setCurrentIndex(max(0, self.q_fase.findData(q["fase"])))
             self.q_metade.setCurrentIndex(max(0, self.q_metade.findData(q["metade"])))
             self.q_vista.setCurrentIndex(max(0, self.q_vista.findData(q["vista"])))
+            self.q_fusao.setText(q["fusao"])
+            self.q_fusao_janela.setText(q["fusao_janela"])
+            self.q_fusao_cor.setCurrentIndex(max(0, self.q_fusao_cor.findData(q["fusao_cor"])))
+            self.q_fusao_alfa.setValue(int(q["fusao_alfa"]))
             self._habilitar(q)
         finally:
             self._enchendo = False
@@ -629,7 +656,10 @@ class ProtocolosEditor(QWidget):
                            "cmap": self.q_cor.currentData() or "", "pos": self.q_pos.currentData() or "auto",
                            "sync": self.q_sync.value(), "monitor": self.q_monitor.currentData() or 0,
                            "fase": self.q_fase.currentData() or "", "metade": metade,
-                           "vista": self.q_vista.currentData() or ""}))
+                           "vista": self.q_vista.currentData() or "",
+                           "fusao": self.q_fusao.text().strip(), "fusao_janela": self.q_fusao_janela.text().strip(),
+                           "fusao_cor": self.q_fusao_cor.currentData() or "",
+                           "fusao_alfa": self.q_fusao_alfa.value()}))
         self._habilitar(q)
         if 0 <= self._ci < len(self.botoes_quadro):
             self.botoes_quadro[self._ci].setText(self._texto_quadro(self._ci, q))

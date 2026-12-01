@@ -52,7 +52,7 @@ def test_os_de_fabrica_entram_uma_vez_para_quem_ja_tinha(env):
     s = Settings(paths.settings_file)
     s.set("hanging_protocols", [{"name": "RM de mama", "modality": "MR", "layout": [1, 1], "cells": ["T1"]}])
     # 0.90: a RM de mama dele também ganha a etapa nova dos MIPs de meia mama
-    assert set(H.acrescentar_os_de_fabrica(s)) == {"TC de tórax", "RM de crânio",
+    assert set(H.acrescentar_os_de_fabrica(s)) == {"TC de tórax", "RM de crânio", "PET/CT",
                                                    "RM de mama ▸ MIP das fases (meia mama)",
                                                    "RM de mama ▸ Avaliação dinâmica"}
     nomes = [p["name"] for p in H.protocols(s)]
@@ -162,7 +162,7 @@ def test_editor_monta_um_protocolo(env):
     s = Settings(paths.settings_file)
     from ipe.ui.viewer.protocolos_editor import ProtocolosEditor
     e = ProtocolosEditor(s)
-    assert [p["name"] for p in e.protocolos()] == ["RM de mama", "TC de tórax", "RM de crânio"]
+    assert [p["name"] for p in e.protocolos()] == ["RM de mama", "TC de tórax", "RM de crânio", "PET/CT"]
     e.novo_protocolo()
     i = len(e.protos) - 1
     assert e._pi == i and e.l_protos.currentRow() == i            # o novo fica escolhido na lista

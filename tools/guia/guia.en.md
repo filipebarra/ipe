@@ -979,6 +979,11 @@ It serves to go through the cases of a list one by one with the patient data hid
 
 The **Hide** button on the start screen does the same hiding of data outside a meeting.
 
+## PET/CT: fusion window and reading protocol (0.100.149)
+
+- **Window CT and PET separately**: with fusion on, the pane's lower-right corner has two window zones. The usual one (`W … L …`) windows the **CT**; the new one, with the series name and range (`PET Se 12  0.0–8.0 SUV`), windows only the **PET**. Click and hold, drag: ← → width, ↑ ↓ level. A click without dragging opens the presets (SUV 0–3 up to 0–20). The Fusion bar follows.
+- **PET/CT reading protocol**: built in, under Preferences ▸ Display protocols ▸ *PET/CT*, with the steps *Reading* (axial and coronal fusion, PET in SUV, rotating 3D MIP), *Coronal, sagittal and axial*, *PET without correction (NAC)* and *With the previous exam*. Change step with ← → or the protocol bar. Each pane in the editor has **Fusion on top** (series, window in SUV, colour and opacity); `mod:PT` and `mod:CT` pick the series by modality (the one with the most slices).
+
 ## Case package (opens in the browser)
 
 Starting with 0.100.56 a list becomes a **case package**: a folder with the complete viewer — the same as Ipê Web, with MPR, MIP, fusion, mammography and measurements — and the anonymized studies, for class, a congress or to send to colleagues. Whoever receives it installs nothing.

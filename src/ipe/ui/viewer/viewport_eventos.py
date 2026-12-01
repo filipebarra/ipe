@@ -278,6 +278,8 @@ class VpEventosMixin:
             return "zoom"
         if hot == "wl":
             return "wl"
+        if hot == "wl_fusao":
+            return "wl_fusao"
         if hot.startswith("pan_"):
             return "pan"
         return "none"
@@ -375,6 +377,10 @@ class VpEventosMixin:
             self.state.level = self.state.level + dy * k
             self.state.window_set = True
             self.sig.view_changed.emit(self, "window")
+        elif tool == "wl_fusao" and self.fusion is not None:
+            self.fusion.arrastar_janela(dx, dy)
+            self.update()
+            self.sig.view_changed.emit(self, "fusao_janela")
         elif tool == "zoom":
             old = self.state.zoom
             self.state.zoom = float(np.clip(old * math.exp(-dy * 0.01), 0.05, 40))
@@ -593,6 +599,8 @@ class VpEventosMixin:
             self.update()
         elif hot == "wl":
             self.show_preset_menu(e.globalPosition().toPoint())
+        elif hot == "wl_fusao":
+            self.menu_janela_fusao(e.globalPosition().toPoint())
         elif hot is None and e.button() == Qt.LeftButton:
             self.sig.maximize_requested.emit(self)
 

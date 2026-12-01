@@ -3,6 +3,11 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.149 — PET/CT: separate fusion window and reading protocol
+- **PET window separate from CT**: with fusion on, the pane's lower-right corner gets a second zone with the overlay window (e.g. `PET Se 12  0.0–8.0 SUV`). **Click and drag** on it to window only the PET (← → width, ↑ ↓ level); the CT zone still windows only the CT; **click without dragging** opens the presets (SUV 0–3, 0–5, 0–8, 0–10, 0–15, 0–20).
+- **PET/CT reading protocol** (built in, editable in Preferences ▸ Display protocols), with four steps: *Reading* (CT+PET fused axial and coronal, PET in SUV 0–8 and a rotating inverted 3D MIP), *Coronal, sagittal and axial* fused, *PET without correction (NAC)* beside the corrected one and *With the previous exam* (fusion and MIP, current and previous side by side). PET/CT uses the PET protocol before the CT one.
+- Protocol panes gained **Fusion on top** (series, window, colour and opacity) and the `mod:PT` / `mod:CT` pattern to pick the series by modality (the one with the most slices — the scout does not replace the CT). A PET window in a pane accepts SUV: `suv:0/8`.
+
 ## 0.100.148 — Cases: maximum compression with minimal loss; fusion and 3D rotation as ready-made series
 - **Every case package now uses the highest compression that keeps the loss minimal**: grayscale images go as near-lossless HTJ2K (maximum error of 1–2 levels in 1000 for CT, MR and mammography, even less for PET and nuclear medicine; checked on the way back, and if the check fails the image goes lossless) and colour images as lossless HTJ2K. In the samples the package got 3–16× smaller and opens much faster.
 - **Fusion and 3D rotation ready for the case**: **Fusion ▸ Save the active pane's fusion as a series (for cases)…** composes the base with the overlay (e.g. PET on CT) slice by slice into an ordinary series; **Save the active pane's 3D rotation as a series…** records a 360° turn (36 images) of the 3D. Both go into the package like any series, and the browser only shows ready images — no volume fusion, no running out of memory.

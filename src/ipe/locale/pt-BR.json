@@ -8427,7 +8427,20 @@
   "Salvar fusão como série",
   "Desenhando o giro do 3D…",
   "Salvar giro 3D como série",
-  "Giro 3D salvo como série — já aparece na tira e entra nos casos."
+  "Giro 3D salvo como série — já aparece na tira e entra nos casos.",
+  "Fusão por cima:",
+  "  janela · cor · opacidade:",
+  "Padrão (PET: quente)",
+  "Ex.: mod:PT AC|mod:PT   (vazio = sem fusão)",
+  "Ex.: 0/8  (SUV do PET; vazio = automática)",
+  "Série que vai por cima deste quadro (ex.: o PET sobre a TC). \"mod:PT\" = a série daquela modalidade com mais cortes. Com |, alternativas em ordem de preferência.",
+  "Janela da sobreposição: mínimo/máximo na unidade dela (SUV no PET).",
+  "Opacidade da sobreposição",
+  "PET/CT",
+  "Leitura: fusão, PET e MIP",
+  "Coronal, sagital e axial",
+  "PET sem correção (NAC)",
+  "Com o exame anterior"
  ],
  "patterns": [
   "\n\nAs zonas vieram de um {} (série “{}”).",
@@ -10744,6 +10757,9 @@
   "SUVpeak {} · Esfera Ø {} mm · {} mL",
   "SULmáx {} · SULméd {}",
   "SULpeak {} · Esfera Ø {} mm · {} mL",
-  "Fusão salva como série ({} imagens) — já aparece na tira e entra nos casos sem precisar fundir no navegador."
+  "Fusão salva como série ({} imagens) — já aparece na tira e entra nos casos sem precisar fundir no navegador.",
+  "Janela da sobreposição ({})",
+  "SUV {} – {}",
+  "Até {}"
  ]
 }

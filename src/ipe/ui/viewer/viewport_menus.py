@@ -103,6 +103,33 @@ class VpMenusMixin:
         PJ.guardar(self.settings, mod, tecla, nome.strip(), self.state.width, self.state.level)
         return True
 
+    def menu_janela_fusao(self, global_pos) -> None:
+        """Presets da janela da sobreposição (PET: SUV 0–5, 0–10…)."""
+        fu = self.fusion
+        if fu is None:
+            return
+        menu = QMenu(self)
+        tit = QAction(f"Janela da sobreposição ({fu.label})", menu)
+        tit.setEnabled(False)
+        menu.addAction(tit)
+
+        def pôr(lo: float, hi: float) -> None:
+            fu.set_janela(lo, hi)
+            self.update()
+            self.sig.view_changed.emit(self, "fusao_janela")
+        if fu.suv:
+            for lo, hi in fu.PRESETS_SUV:
+                a = QAction(f"SUV {lo:g} – {hi:g}", menu)
+                a.triggered.connect(lambda _=False, a_=lo, b_=hi: pôr(a_, b_))
+                menu.addAction(a)
+        else:
+            topo = max(fu.hi, 1e-3)
+            for f in (0.25, 0.5, 1.0, 2.0):
+                a = QAction(f"Até {topo * f:.1f}", menu)
+                a.triggered.connect(lambda _=False, b_=topo * f: pôr(0.08 * b_, b_))
+                menu.addAction(a)
+        menu.exec(global_pos)
+
     def show_preset_menu(self, global_pos) -> None:
         menu = QMenu(self)
         self._add_preset_actions(menu)
