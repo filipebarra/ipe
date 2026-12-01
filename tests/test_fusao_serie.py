@@ -144,9 +144,8 @@ def test_janela_do_pet_separada(janela):  # noqa: F811
     fu.set_janela(0, 10)
     assert (fu.lo, fu.hi) == (0.0, 10.0) or fu.suv is None
     assert "–" in fu.janela_texto()
-    textos = [t for t, _h in vp._text_lines()["br"]]
-    assert any("–" in t for t in textos)
-    assert "wl_fusao" in [h for _t, h in vp._text_lines()["br"]]
+    linhas = vp._text_lines()["bl"]
+    assert any(h == "wl_fusao" and t.startswith("Fusão:") and "–" in t for t, h in linhas), linhas
 
 
 def test_protocolo_pet_ct_de_fabrica(janela):  # noqa: F811
@@ -173,3 +172,26 @@ def test_protocolo_pet_ct_de_fabrica(janela):  # noqa: F811
     for i in range(1, len(proto["steps"])):
         ET.aplicar_etapa(tab, i)
         app.processEvents()
+
+
+def test_arrastar_na_zona_do_pet(janela):  # noqa: F811
+    from PySide6.QtCore import QPoint, Qt
+    from PySide6.QtTest import QTest
+    app, w, repo, st = janela
+    w.handle_external({"accession": "PET001"})
+    tab = w.tabs.currentWidget()
+    app.processEvents()
+    vp = tab.viewports[0]
+    fu = tab.set_fusion(vp, tab.series_da_leitura_pet()[1])
+    for _ in range(5):
+        app.processEvents()
+    vp.grab()
+    r = vp._hotspots["wl_fusao"]
+    wl0, (lo, hi) = (vp.state.width, vp.state.level), (fu.lo, fu.hi)
+    c = QPoint(int(r.center().x()), int(r.center().y()))
+    QTest.mousePress(vp, Qt.LeftButton, Qt.NoModifier, c)
+    QTest.mouseMove(vp, c + QPoint(40, -20))
+    QTest.mouseMove(vp, c + QPoint(80, -40))
+    QTest.mouseRelease(vp, Qt.LeftButton, Qt.NoModifier, c + QPoint(80, -40))
+    assert (vp.state.width, vp.state.level) == wl0
+    assert (fu.lo, fu.hi) != (lo, hi)

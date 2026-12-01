@@ -980,7 +980,7 @@ El botón **Ocultar** de la pantalla inicial hace lo mismo para ocultar los dato
 
 ## PET/TC: ventana de la fusión y protocolo de lectura (0.100.149)
 
-- **Ventanear TC y PET por separado**: con la fusión activa, en la esquina inferior derecha del cuadro hay dos zonas de ventana. La de siempre (`W … L …`) ventanea la **TC**; la nueva, con el nombre de la serie y el rango (`PET Se 12  0.0–8.0 SUV`), ventanea solo el **PET**. Clic y mantener, arrastrar: ← → ancho, ↑ ↓ nivel. Un clic sin arrastrar abre los presets (SUV 0–3 hasta 0–20). La barra de Fusión acompaña.
+- **Ventanear TC y PET por separado**: con la fusión activa, hay dos zonas de ventana en el cuadro. La de siempre (`W … L …`, abajo a la derecha) ventanea la **TC**; la línea **Fusión: PET Se 12 55%  0.0–8.0 SUV** (abajo a la izquierda) ventanea solo el **PET**. Clic y mantener, arrastrar: ← → ancho, ↑ ↓ nivel. Un clic sin arrastrar abre los presets (SUV 0–3 hasta 0–20). La barra de Fusión acompaña.
 - **Protocolo de lectura del PET/TC**: de fábrica, en Preferencias ▸ Protocolos de visualización ▸ *PET/TC*, con los pasos *Lectura* (fusión axial y coronal, PET en SUV, MIP 3D girando), *Coronal, sagital y axial*, *PET sin corrección (NAC)* y *Con el examen anterior*. Cambie de paso con ← → o la barra del protocolo. Cada cuadro del editor tiene **Fusión por encima** (serie, ventana en SUV, color y opacidad); `mod:PT` y `mod:CT` eligen la serie por modalidad (la de más cortes).
 
 ## Paquete de casos (se abre en el navegador)

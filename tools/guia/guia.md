@@ -980,7 +980,7 @@ O botão **Ocultar** da tela inicial faz o mesmo esconder dos dados fora de uma 
 
 ## PET/CT: janela da fusão e protocolo de leitura (0.100.149)
 
-- **Janelar a CT e o PET separados**: com a fusão ligada, no canto inferior direito do quadro há duas zonas de janela. A de sempre (`W … L …`) janela a **CT**; a nova, com o nome da série e o intervalo (`PET Se 12  0.0–8.0 SUV`), janela só o **PET**. Clique e segure, arraste: ← → largura, ↑ ↓ nível. Um clique sem arrastar abre os presets (SUV 0–3 até 0–20). A barra de Fusão acompanha.
+- **Janelar a CT e o PET separados**: com a fusão ligada, há duas zonas de janela no quadro. A de sempre (`W … L …`, canto inferior direito) janela a **CT**; a linha **Fusão: PET Se 12 55%  0.0–8.0 SUV** (canto inferior esquerdo) janela só o **PET**. Clique e segure, arraste: ← → largura, ↑ ↓ nível. Um clique sem arrastar abre os presets (SUV 0–3 até 0–20). A barra de Fusão acompanha.
 - **Protocolo de leitura do PET/CT**: de fábrica, em Preferências ▸ Protocolos de exibição ▸ *PET/CT*, com as etapas *Leitura* (fusão axial e coronal, PET em SUV, MIP 3D girando), *Coronal, sagital e axial*, *PET sem correção (NAC)* e *Com o exame anterior*. Passe de etapa com ← → ou pela barra do protocolo. Em cada quadro do editor há **Fusão por cima** (série, janela em SUV, cor e opacidade); `mod:PT` e `mod:CT` escolhem a série pela modalidade (a de mais cortes).
 
 ## Pacote de casos (abre no navegador)

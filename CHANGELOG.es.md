@@ -3,6 +3,9 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.150 — Ventana del PET en la línea de la fusión
+- La zona que ventanea solo el PET ahora es la propia línea **Fusión: PET Se … 55%  0.0–8.0 SUV** (esquina inferior izquierda del cuadro), y no una línea aparte a la derecha. Clic y arrastrar en ella; un clic sin arrastrar abre los presets de SUV.
+
 ## 0.100.149 — PET/TC: ventana separada de la fusión y protocolo de lectura
 - **Ventana del PET separada de la TC**: con la fusión activa, la esquina inferior derecha del cuadro tiene una segunda zona con la ventana de la superposición (p. ej., `PET Se 12  0.0–8.0 SUV`). **Clic y arrastrar** en ella ventanea solo el PET (← → ancho, ↑ ↓ nivel); la zona de la TC sigue ventaneando solo la TC; **clic sin arrastrar** abre los presets (SUV 0–3, 0–5, 0–8, 0–10, 0–15, 0–20).
 - **Protocolo de lectura del PET/TC** (de fábrica, editable en Preferencias ▸ Protocolos de visualización), con cuatro pasos: *Lectura* (TC+PET fusionados axial y coronal, PET en SUV 0–8 y MIP 3D girando, invertido), *Coronal, sagital y axial* fusionados, *PET sin corrección (NAC)* junto al corregido y *Con el examen anterior* (fusión y MIP, actual y anterior lado a lado). El PET/TC usa el protocolo del PET antes que el de la TC.

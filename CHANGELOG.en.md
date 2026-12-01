@@ -3,6 +3,9 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.150 — PET window on the fusion line
+- The zone that windows only the PET is now the **Fusion: PET Se … 55%  0.0–8.0 SUV** line itself (pane's lower-left corner), no longer a separate line on the right. Click and drag on it; a click without dragging opens the SUV presets.
+
 ## 0.100.149 — PET/CT: separate fusion window and reading protocol
 - **PET window separate from CT**: with fusion on, the pane's lower-right corner gets a second zone with the overlay window (e.g. `PET Se 12  0.0–8.0 SUV`). **Click and drag** on it to window only the PET (← → width, ↑ ↓ level); the CT zone still windows only the CT; **click without dragging** opens the presets (SUV 0–3, 0–5, 0–8, 0–10, 0–15, 0–20).
 - **PET/CT reading protocol** (built in, editable in Preferences ▸ Display protocols), with four steps: *Reading* (CT+PET fused axial and coronal, PET in SUV 0–8 and a rotating inverted 3D MIP), *Coronal, sagittal and axial* fused, *PET without correction (NAC)* beside the corrected one and *With the previous exam* (fusion and MIP, current and previous side by side). PET/CT uses the PET protocol before the CT one.

@@ -3,6 +3,9 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.150 — Janela do PET na linha da fusão
+- A zona que janela só o PET agora é a própria linha **Fusão: PET Se … 55%  0.0–8.0 SUV** (canto inferior esquerdo do quadro), e não mais uma linha no canto direito. Clique e arraste nela; clique sem arrastar abre os presets de SUV.
+
 ## 0.100.149 — PET/CT: janela separada da fusão e protocolo de leitura
 - **Janela do PET separada da CT**: com a fusão ligada, o canto inferior direito do quadro ganha uma segunda zona com a janela da sobreposição (ex.: `PET Se 12  0.0–8.0 SUV`). **Clicar e arrastar** nela janela só o PET (← → largura, ↑ ↓ nível); a zona da CT continua janelando só a CT; **clicar sem arrastar** abre os presets (SUV 0–3, 0–5, 0–8, 0–10, 0–15, 0–20).
 - **Protocolo de leitura do PET/CT** (de fábrica, editável em Preferências ▸ Protocolos de exibição), com quatro etapas: *Leitura* (TC+PET fundidos axial e coronal, PET em SUV 0–8 e MIP 3D girando, invertido), *Coronal, sagital e axial* fundidos, *PET sem correção (NAC)* ao lado do corrigido e *Com o exame anterior* (fusão e MIP atual e anterior lado a lado). O PET/CT usa o protocolo do PET antes do da TC.

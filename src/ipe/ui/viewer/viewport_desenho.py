@@ -507,8 +507,6 @@ class VpDesenhoMixin:
                 nome_j = self.nome_da_janela()
                 br.append((f"W {self.state.width:.0f}  L {self.state.level:.0f}" + (f"  {nome_j}" if nome_j else ""),
                            "wl", "janela"))
-        if self.fusion is not None and not getattr(self.fusion, "modo", "cor") in self.fusion.MODOS_DE_CONFERIR:
-            br.append((self.fusion.janela_texto(), "wl_fusao", "janela"))      # 0.100.149: a janela do PET
         br.append((self._fov_text(), "zoom", "fov"))
         if self.is_4d():
             bl.insert(0, (self.cardiac_text(), "phase", "fase_cardiaca"))
@@ -520,7 +518,10 @@ class VpDesenhoMixin:
         if self.fusion is not None and self.plane() is not None:
             fu = self.fusion
             val = "" if self.fusion_value is None else f"  {self.fusion_value:.2f} {fu.unit}".rstrip()
-            bl.append((f"Fusão: {fu.label} {fu.alpha * 100:.0f}%{val}", None, "processamento"))
+            # 0.100.149: esta linha é a zona da janela da sobreposição (arrastar = janelar só o PET)
+            zona = "wl_fusao" if fu.modo not in fu.MODOS_DE_CONFERIR else None
+            jan = f"  {fu.lo:.1f}–{fu.hi:.1f}{(' ' + fu.unit) if fu.unit else ''}" if zona else ""
+            bl.append((f"Fusão: {fu.label} {fu.alpha * 100:.0f}%{jan}{val}", zona, "processamento"))
 
         def filtra(linhas, vazio_sai: bool = True):
             return [(t, h) for t, h, k in linhas if self._mostra(k) and (t or not vazio_sai)]
