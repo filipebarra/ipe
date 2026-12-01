@@ -134,6 +134,7 @@ CATALOGO: list[tuple[str, list[tuple[str, object, str]]]] = [
         ("Conferir e reconstruir o banco…", "f:abrir_reconstruir_banco", "configure"),      # 0.100.117
         ("Limpeza do banco (política e lixeira)…", "f:abrir_limpeza", "configure"),         # 0.100.144
         ("Limpar o cache do Ipê…", "f:abrir_limpar_cache", ""),                            # 0.100.120
+        ("Gerenciar casos publicados (ver e apagar)…", "f:abrir_casos_publicados", "configure"),   # 0.100.147
         ("Abrir a pasta de dados", "f:_open_data_folder", ""),
     ]),
     ("Usuários", [

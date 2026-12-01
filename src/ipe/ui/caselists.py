@@ -968,7 +968,7 @@ def casos_publicados_dialog(parent, srv) -> None:
     lista.currentItemChanged.connect(lambda *_: mostrar())
     linha = QHBoxLayout()
     b_copiar, b_abrir = QPushButton("Copiar o endereço"), QPushButton("Abrir no navegador")
-    b_senha, b_tirar = QPushButton("Trocar a palavra-chave…"), QPushButton("Tirar do ar")
+    b_senha, b_tirar = QPushButton("Trocar a palavra-chave…"), QPushButton("Apagar (tirar do ar)")
     for b in (b_copiar, b_abrir, b_senha, b_tirar):
         linha.addWidget(b)
     lay.addLayout(linha)

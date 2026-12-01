@@ -8418,7 +8418,9 @@
   "Na rede: a janela do “Abrir casos” mostra o endereço para passar a quem vai ver.",
   "Nova palavra-chave (vazio = acesso livre, sem senha):",
   "Para abrir: “Abrir casos” do sistema, dentro da pasta (leia o LEIA-ME).",
-  "Uma pasta com o visualizador completo (o mesmo do Ipê Web) e os exames. Cada caso: a história clínica e as imagens; depois, com “Mostrar o resultado”, a resposta, o laudo/resultado, a biópsia, as notas de ensino, as séries do resultado e as marcações. Preencha em “Organizar lista”.\nOs exames vão anonimizados (nome “Caso N”, datas deslocadas, sem instituição e médicos; texto gravado tarjado nas capturas). PDFs e fotos anexados vão como estão — confira se não têm nomes."
+  "Uma pasta com o visualizador completo (o mesmo do Ipê Web) e os exames. Cada caso: a história clínica e as imagens; depois, com “Mostrar o resultado”, a resposta, o laudo/resultado, a biópsia, as notas de ensino, as séries do resultado e as marcações. Preencha em “Organizar lista”.\nOs exames vão anonimizados (nome “Caso N”, datas deslocadas, sem instituição e médicos; texto gravado tarjado nas capturas). PDFs e fotos anexados vão como estão — confira se não têm nomes.",
+  "Gerenciar casos publicados (ver e apagar)…",
+  "Apagar (tirar do ar)"
  ],
  "patterns": [
   "\n\nAs zonas vieram de um {} (série “{}”).",

@@ -3,6 +3,10 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.147 — Casos publicados: borrar desde Base de datos; textos traducidos
+- **Configuración ▸ Base de datos ▸ Gestionar los casos publicados (ver y borrar)…**: lista los paquetes en línea en este servidor; **Borrar (sacar del aire)** quita la dirección y los archivos publicados (la lista de casos y los estudios del Ipê se quedan). Detener el servidor no borra nada: al encenderlo de nuevo, los casos vuelven a estar en línea.
+- Traducciones que faltaban en inglés y español: la etiqueta de la esfera de SUV en la imagen y los avisos del paquete de casos.
+
 ## 0.100.146 — Esfera de SUV; paquete de casos en la red y publicado en el servidor
 - **Esfera de SUV** (herramienta del PET, en el menú de medidas y en Fusión): haga clic en la lesión y Ipê mide una esfera 3D alrededor del punto — **SUVmáx, SUVmedio, SUVpico** (mayor media de 1 cm³), volumen en mL y TLG — y deja el círculo con los números en la imagen (la medida queda guardada con el estudio). Radio ajustable (por defecto 10 mm) en **Fusión ▸ Esfera de SUV: elegir el radio…**.
 - **Paquete de casos en la red**: al exportar la lista, la opción **Dejar que quien esté en la misma red abra los casos** hace que "Abrir casos" (el `ipe.exe` del paquete) atienda la intranet; la ventana muestra la dirección para pasar a quien vaya a ver, sin usuario y contraseña del Ipê. Acceso libre o con **palabra clave** (guardada solo como hash; 5 errores bloquean 10 minutos).

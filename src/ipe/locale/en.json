@@ -11293,5 +11293,7 @@
  "SUVmáx {} · SUVméd {}": "SUVmax {} · SUVmean {}",
  "SUVpeak {} · Esfera Ø {} mm · {} mL": "SUVpeak {} · Sphere Ø {} mm · {} mL",
  "SULmáx {} · SULméd {}": "SULmax {} · SULmean {}",
- "SULpeak {} · Esfera Ø {} mm · {} mL": "SULpeak {} · Sphere Ø {} mm · {} mL"
+ "SULpeak {} · Esfera Ø {} mm · {} mL": "SULpeak {} · Sphere Ø {} mm · {} mL",
+ "Gerenciar casos publicados (ver e apagar)…": "Manage published cases (view and delete)…",
+ "Apagar (tirar do ar)": "Delete (take offline)"
 }

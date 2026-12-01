@@ -3,6 +3,10 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.147 — Published cases: delete from Database settings; translated texts
+- **Settings ▸ Database ▸ Manage published cases (view and delete)…**: lists the packs online on this server; **Delete (take offline)** removes the address and the published files (the case list and the Ipê studies stay). Stopping the server deletes nothing: when it starts again the cases are back online.
+- Missing English and Spanish translations: the SUV sphere label on the image and the case-pack messages.
+
 ## 0.100.146 — SUV sphere; case packages on the network and published on the server
 - **SUV sphere** (PET tool, in the measurement menu and under Fusion): click on the lesion and Ipê measures a 3D sphere around the point — **SUVmax, SUVmean, SUVpeak** (highest 1 cm³ mean), volume in mL and TLG — and leaves the circle with the numbers on the image (the measurement is saved with the study). Adjustable radius (default 10 mm) under **Fusion ▸ SUV sphere: choose the radius…**.
 - **Case package on the network**: when exporting the list, the option **Let anyone on the same network open the cases** makes "Abrir casos" (the package's `ipe.exe`) serve the intranet; the window shows the address to give to whoever will view, no Ipê username and password. Open access or a **keyword** (stored only as a hash; 5 wrong tries lock out for 10 minutes).
