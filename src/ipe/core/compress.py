@@ -29,9 +29,10 @@ log = logging.getLogger(__name__)
 JPEGLS = "1.2.840.10008.1.2.4.80"
 J2K = "1.2.840.10008.1.2.4.90"
 RLE = "1.2.840.10008.1.2.5"
+HTJ2K = "1.2.840.10008.1.2.4.202"        # 0.100.151: HTJ2K sem perda (RPCL), o mesmo que o Ipê Web e os casos usam
 
 #: as que este programa aceita usar para guardar — todas sem perda
-SINTAXES = (JPEGLS, J2K, RLE)
+SINTAXES = (JPEGLS, J2K, RLE, HTJ2K)
 
 PADROES = {
     "compress.enabled": False,      # desligada até o usuário ligar
@@ -40,6 +41,7 @@ PADROES = {
     "compress.skip_locked": True,   # exame protegido não é mexido
     "compress.min_bytes": 64 * 1024,
     "compress.max_per_run": 400,    # por passagem automática, para não ocupar o disco o dia todo
+    "compress.modalities": [],      # 0.100.151: quais modalidades comprimir ([] = todas)
 }
 
 
@@ -51,6 +53,12 @@ class Politica:
     pular_protegidos: bool = True
     minimo_bytes: int = 64 * 1024
     por_rodada: int = 400
+    modalidades: list = field(default_factory=list)      # [] = todas
+
+    @property
+    def ao_chegar(self) -> bool:
+        """Prazo 0: o exame é comprimido na passagem seguinte à chegada (a cada poucos minutos)."""
+        return self.dias == 0
 
     @staticmethod
     def from_settings(settings) -> Politica:
@@ -62,7 +70,8 @@ class Politica:
             sintaxe=sint if sint in SINTAXES else JPEGLS,
             pular_protegidos=bool(g("compress.skip_locked", True)),
             minimo_bytes=max(0, int(g("compress.min_bytes", 64 * 1024) or 0)),
-            por_rodada=max(1, int(g("compress.max_per_run", 400) or 1)))
+            por_rodada=max(1, int(g("compress.max_per_run", 400) or 1)),
+            modalidades=[str(m).upper() for m in (g("compress.modalities", []) or []) if str(m).strip()])
 
     def save(self, settings) -> None:
         settings.set("compress.enabled", self.ligada)
@@ -71,10 +80,13 @@ class Politica:
         settings.set("compress.skip_locked", self.pular_protegidos)
         settings.set("compress.min_bytes", int(self.minimo_bytes))
         settings.set("compress.max_per_run", int(self.por_rodada))
+        settings.set("compress.modalities", [str(m).upper() for m in self.modalidades])
         settings.save()
 
     def limite(self, agora: datetime | None = None) -> datetime:
         """Só entra exame guardado **antes** deste instante."""
+        if self.dias == 0:       # "assim que chega": espera 2 min, para não pegar exame ainda em recepção
+            return (agora or datetime.now()) - timedelta(minutes=2)
         return (agora or datetime.now()) - timedelta(days=self.dias)
 
 
@@ -109,6 +121,26 @@ def _sem_compressao(uid: str) -> bool:
     return A.sintaxe(str(uid or "")).tipo == A.SEM
 
 
+def _htj2k_no_dataset(ds, original) -> None:
+    """HTJ2K sem perda pelo codificador do Ipê (o mesmo da rede), quadro a quadro; só tons de cinza."""
+    from pydicom.encaps import encapsulate
+    from pydicom.uid import UID
+
+    from ipe.central import envio
+    if int(getattr(ds, "SamplesPerPixel", 1) or 1) != 1 or not envio._monocromatico(ds):
+        raise ValueError("HTJ2K aqui só para imagem em tons de cinza")
+    quadros = original if original.ndim == 3 else original[None]
+    partes = []
+    for q in quadros:
+        r = envio.codificar(q, "htj2k")
+        if r is None or r[1] != HTJ2K:
+            raise ValueError("o codificador HTJ2K não aceitou o quadro")
+        partes.append(r[0])
+    ds.PixelData = encapsulate(partes)
+    ds["PixelData"].is_undefined_length = True
+    ds.file_meta.TransferSyntaxUID = UID(HTJ2K)
+
+
 def compress_file(caminho: str | Path, sintaxe: str = JPEGLS,
                   minimo_bytes: int = 0) -> Resultado:
     """Comprime **um** arquivo no lugar, conferindo antes de trocar. Nunca levanta exceção."""
@@ -140,7 +172,10 @@ def compress_file(caminho: str | Path, sintaxe: str = JPEGLS,
 
     temp = caminho.with_name(caminho.name + ".comprimindo")
     try:
-        ds.compress(sintaxe)
+        if sintaxe == HTJ2K:
+            _htj2k_no_dataset(ds, original)
+        else:
+            ds.compress(sintaxe)
         # O `compress()` do pydicom **gera um SOP Instance UID novo**, mesmo sem perda. Aqui isso
         # seria um desastre silencioso: o banco indexa por SOP, e imagem-chave, lesão, laudo e
         # segmentação apontam para ele — todos ficariam órfãos. Sem perda os pixels são os mesmos,
@@ -211,7 +246,7 @@ def elegiveis(repo, politica: Politica, limite: int = 0, agora=None) -> list[dic
     return repo.instances_to_compress(
         antes_de=politica.limite(agora), minimo_bytes=politica.minimo_bytes,
         pular_protegidos=politica.pular_protegidos,
-        limite=limite or politica.por_rodada)
+        limite=limite or politica.por_rodada, modalidades=politica.modalidades)
 
 
 def run(repo, politica: Politica, limite: int = 0, stop=None, progresso=None,

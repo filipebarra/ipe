@@ -1554,6 +1554,8 @@ Al entrar en el modo cliente, el programa verifica su canal; si hay una versión
 
 **Archivo ▸ Informe del acervo (formato y compresión)…** muestra lo que el acervo tiene y cuánto ahorraría la compresión sin pérdida. La compresión cambia el archivo solo después de verificar píxel a píxel, leyendo de vuelta del disco, que la imagen es idéntica.
 
+**Configuración ▸ Base de datos ▸ Compresión del archivo…** activa y ajusta la compresión automática: **cuándo** (en cuanto llega el examen, o después de N días en el sistema), **formato** (JPEG-LS, JPEG 2000, RLE o HTJ2K, todos sin pérdida), **modalidades** (todas o solo las marcadas) y si los exámenes protegidos quedan fuera. *Comprimir ahora* trata lo que ya es elegible.
+
 # Gestión DICOM: ¿los estudios de las modalidades están en el PACS?
 
 La comprobación que se hace a mano (abrir cada modalidad, ver los estudios del día y comprobar en el PACS estudio por estudio y serie por serie) hecha con un botón. Botón **Gestión** en la pantalla de la base de datos.

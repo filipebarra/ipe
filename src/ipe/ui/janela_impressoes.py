@@ -402,6 +402,9 @@ class ImpressoesMixin:
         pol = K.Politica.from_settings(self.settings)
         if not pol.ligada or getattr(self.repo, "remote", False):
             return
+        t = getattr(self, "_compress_timer", None)
+        if t is not None and t.interval() != self._intervalo_compressao():
+            t.setInterval(self._intervalo_compressao())          # o usuário mudou o prazo
         if self._comprimindo:
             return
         self._comprimindo = True
@@ -465,6 +468,19 @@ class ImpressoesMixin:
             return
         from ipe.ui.automation_dialog import AutomationDialog
         AutomationDialog(self, self, aba="Limpeza").exec()
+        self.browser.refresh()
+
+    def abrir_compressao(self) -> None:
+        """0.100.151: Configurações ▸ Banco de dados ▸ Compressão do acervo."""
+        from ipe.auth import session as S
+        if not S.require("configure", self):
+            return
+        from ipe.ui.compressao_dialog import CompressaoDialog
+        CompressaoDialog(self.repo, self.settings, self.studies_in_use(), self).exec()
+        t = getattr(self, "_compress_timer", None)
+        if t is not None:
+            t.setInterval(self._intervalo_compressao())
+        self.compress_pass()
         self.browser.refresh()
 
     def abrir_casos_publicados(self) -> None:

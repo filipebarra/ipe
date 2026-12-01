@@ -264,14 +264,46 @@ def test_passagem_automatica_so_roda_se_estiver_ligada(env, tmp_path, monkeypatc
 
 
 def test_a_tela_mostra_a_fila_e_o_formato(env, tmp_path):
-    from ipe.ui.acervo_dialog import AcervoDialog
+    from ipe.ui.compressao_dialog import CompressaoDialog
     janela = _janela(env)
     repo = _importa(env, tmp_path)
     K.Politica(ligada=True, dias=5, minimo_bytes=0).save(janela.settings)
-    dlg = AcervoDialog(repo, janela.settings, [], janela)
+    dlg = CompressaoDialog(repo, janela.settings, [], janela)
     assert "3 arquivo(s)" in dlg.l_fila.text()
     assert dlg.b_comprimir.isEnabled()
     assert dlg.politica().sintaxe == K.JPEGLS
     dlg.s_dias.setValue(3650)                            # prazo enorme: fila vazia
     assert "Nenhum arquivo" in dlg.l_fila.text()
     assert not dlg.b_comprimir.isEnabled()
+
+
+def test_htj2k_sem_perda_confere_e_o_banco_acompanha(env, tmp_path):
+    repo = _importa(env, tmp_path)
+    caminho = repo.instances_to_compress(datetime.now(), 0)[0]["path"]
+    antes = pydicom.dcmread(caminho).pixel_array.copy()
+    b = K.run(repo, K.Politica(dias=5, minimo_bytes=0, sintaxe=K.HTJ2K))
+    assert b.feitos == 3 and b.economia > 0
+    ds = pydicom.dcmread(caminho)
+    assert str(ds.file_meta.TransferSyntaxUID) == K.HTJ2K and np.array_equal(ds.pixel_array, antes)
+
+
+def test_so_as_modalidades_escolhidas(env, tmp_path):
+    repo = _importa(env, tmp_path)
+    assert K.run(repo, K.Politica(dias=5, minimo_bytes=0, modalidades=["MG"])).arquivos == 0
+    assert K.run(repo, K.Politica(dias=5, minimo_bytes=0, modalidades=["CT", "MR"])).feitos == 3
+
+
+def test_prazo_zero_e_assim_que_chega(env, tmp_path):
+    p = K.Politica(dias=0)
+    assert p.ao_chegar and (datetime.now() - p.limite()).total_seconds() < 130
+    repo = _importa(env, tmp_path, dias_atras=0)
+    from ipe.db.models import Study
+    with repo.db.session() as s:
+        for st in s.query(Study).all():
+            st.date_added = datetime.now() - timedelta(minutes=10)
+    assert K.run(repo, K.Politica(dias=0, minimo_bytes=0)).feitos == 3
+    p2 = K.Politica(ligada=True, dias=0, modalidades=["ct"])
+    from ipe.core.config import Settings
+    paths = env[0]
+    p2.save(Settings(paths.settings_file))
+    assert K.Politica.from_settings(Settings(paths.settings_file)).modalidades == ["CT"]

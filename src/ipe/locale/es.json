@@ -11319,5 +11319,18 @@
  "Com o exame anterior": "Con el examen anterior",
  "Janela da sobreposição ({})": "Ventana de la superposición ({})",
  "SUV {} – {}": "SUV {} – {}",
- "Até {}": "Hasta {}"
+ "Até {}": "Hasta {}",
+ "Compressão do acervo": "Compresión del archivo",
+ "Compressão do acervo (quando, formato e modalidades)…": "Compresión del archivo (cuándo, formato y modalidades)…",
+ "Comprimir os exames automaticamente (sem perda)": "Comprimir los exámenes automáticamente (sin pérdida)",
+ "Assim que o exame chega (na passagem seguinte, a cada poucos minutos)": "En cuanto llega el examen (en la pasada siguiente, cada pocos minutos)",
+ "Depois de": "Después de",
+ " dias no sistema": " días en el sistema",
+ "Formato (todos sem perda)": "Formato (todos sin pérdida)",
+ "Comprimir agora o que já está elegível": "Comprimir ahora lo que ya es elegible",
+ "Nenhum arquivo elegível agora.": "Ningún archivo elegible ahora.",
+ " (a compressão automática está desligada)": " (la compresión automática está desactivada)",
+ "JPEG-LS: rápido e leve. JPEG 2000: o mais compatível com outros programas. RLE: antigo, ganha pouco. HTJ2K: o mesmo formato da rede e dos casos, o melhor equilíbrio entre tamanho e velocidade (só imagens em tons de cinza).": "JPEG-LS: rápido y ligero. JPEG 2000: el más compatible con otros programas. RLE: antiguo, gana poco. HTJ2K: el mismo formato de la red y de los casos, el mejor equilibrio entre tamaño y velocidad (solo imágenes en escala de grises).",
+ "Sem perda: os pixels voltam idênticos. Antes de trocar, o programa lê de volta o arquivo novo e compara pixel a pixel com o original — se não bater, não troca nada. Exame aberto agora fica de fora. O relatório do que está guardado fica em Arquivo ▸ Relatório do acervo.": "Sin pérdida: los píxeles vuelven idénticos. Antes de cambiar, el programa lee de vuelta el archivo nuevo y lo compara píxel a píxel con el original — si no coincide, no cambia nada. Un examen abierto ahora queda fuera. El informe de lo guardado está en Archivo ▸ Informe del archivo.",
+ "{} arquivo(s) elegíveis, somando {}.": "{} archivo(s) elegibles, sumando {}."
 }

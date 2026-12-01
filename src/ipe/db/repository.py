@@ -1624,8 +1624,9 @@ class Repository:
             return out
 
     def instances_to_compress(self, antes_de, minimo_bytes: int = 0,
-                              pular_protegidos: bool = True, limite: int = 400) -> list[dict]:
-        """Arquivos que o prazo já liberou para comprimir.
+                              pular_protegidos: bool = True, limite: int = 400,
+                              modalidades=()) -> list[dict]:
+        """Arquivos que o prazo já liberou para comprimir (`modalidades` vazio = todas).
 
         O prazo conta da **entrada do exame no sistema** (`study.date_added`), que é o que o
         usuário enxerga como "há quantos dias isso está aqui" — e não da data do exame, que pode
@@ -1644,6 +1645,8 @@ class Repository:
                         Study.date_added < antes_de))
             if pular_protegidos:
                 q = q.where(Study.locked.is_(False))
+            if modalidades:
+                q = q.where(Series.modality.in_([str(m).upper() for m in modalidades]))
             q = q.order_by(Instance.file_size.desc()).limit(max(1, int(limite)))
             return [{"sop_uid": sop, "path": caminho, "bytes": int(tam or 0),
                      "study_uid": st, "modality": mod or ""}

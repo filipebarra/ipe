@@ -11319,5 +11319,18 @@
  "Com o exame anterior": "With the previous exam",
  "Janela da sobreposição ({})": "Overlay window ({})",
  "SUV {} – {}": "SUV {} – {}",
- "Até {}": "Up to {}"
+ "Até {}": "Up to {}",
+ "Compressão do acervo": "Archive compression",
+ "Compressão do acervo (quando, formato e modalidades)…": "Archive compression (when, format and modalities)…",
+ "Comprimir os exames automaticamente (sem perda)": "Compress exams automatically (lossless)",
+ "Assim que o exame chega (na passagem seguinte, a cada poucos minutos)": "As soon as the exam arrives (on the next pass, every few minutes)",
+ "Depois de": "After",
+ " dias no sistema": " days in the system",
+ "Formato (todos sem perda)": "Format (all lossless)",
+ "Comprimir agora o que já está elegível": "Compress what is already eligible now",
+ "Nenhum arquivo elegível agora.": "No eligible files right now.",
+ " (a compressão automática está desligada)": " (automatic compression is off)",
+ "JPEG-LS: rápido e leve. JPEG 2000: o mais compatível com outros programas. RLE: antigo, ganha pouco. HTJ2K: o mesmo formato da rede e dos casos, o melhor equilíbrio entre tamanho e velocidade (só imagens em tons de cinza).": "JPEG-LS: fast and light. JPEG 2000: the most compatible with other programs. RLE: old, gains little. HTJ2K: the same format as the network and the cases, the best balance of size and speed (grayscale images only).",
+ "Sem perda: os pixels voltam idênticos. Antes de trocar, o programa lê de volta o arquivo novo e compara pixel a pixel com o original — se não bater, não troca nada. Exame aberto agora fica de fora. O relatório do que está guardado fica em Arquivo ▸ Relatório do acervo.": "Lossless: the pixels come back identical. Before swapping, the program reads the new file back and compares it pixel by pixel with the original — if it does not match, nothing is swapped. An exam open right now is left out. The report of what is stored is in File ▸ Archive report.",
+ "{} arquivo(s) elegíveis, somando {}.": "{} eligible file(s), totalling {}."
 }

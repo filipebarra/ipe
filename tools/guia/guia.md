@@ -1554,6 +1554,8 @@ Ao entrar no modo cliente, o programa confere o canal dele; havendo versão mais
 
 **Arquivo ▸ Relatório do acervo (formato e compressão)…** mostra o que o acervo tem e quanto a compressão sem perda economizaria. A compressão troca o arquivo só depois de conferir pixel a pixel, lendo de volta do disco, que a imagem é idêntica.
 
+**Configurações ▸ Banco de dados ▸ Compressão do acervo…** liga e ajusta a compressão automática: **quando** (assim que o exame chega, ou depois de N dias no sistema), **formato** (JPEG-LS, JPEG 2000, RLE ou HTJ2K, todos sem perda), **modalidades** (todas ou só as marcadas) e se exame protegido fica de fora. O botão *Comprimir agora* trata o que já está elegível.
+
 # Gestão DICOM: os exames das modalidades estão no PACS?
 
 A conferência que se faz à mão — abrir cada modalidade, ver os exames do dia e conferir no PACS exame por exame e série por série — feita num botão. Botão **Gestão** na tela do banco.

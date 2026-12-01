@@ -133,6 +133,7 @@ CATALOGO: list[tuple[str, list[tuple[str, object, str]]]] = [
         ("Servidor de banco de dados (PostgreSQL)…", "f:abrir_banco_postgres", "configure"),
         ("Conferir e reconstruir o banco…", "f:abrir_reconstruir_banco", "configure"),      # 0.100.117
         ("Limpeza do banco (política e lixeira)…", "f:abrir_limpeza", "configure"),         # 0.100.144
+        ("Compressão do acervo (quando, formato e modalidades)…", "f:abrir_compressao", "configure"),   # 0.100.151
         ("Limpar o cache do Ipê…", "f:abrir_limpar_cache", ""),                            # 0.100.120
         ("Gerenciar casos publicados (ver e apagar)…", "f:abrir_casos_publicados", "configure"),   # 0.100.147
         ("Abrir a pasta de dados", "f:_open_data_folder", ""),

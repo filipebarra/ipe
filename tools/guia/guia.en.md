@@ -1555,6 +1555,8 @@ On entering client mode, the program checks its channel; if there is a newer ver
 
 **File ▸ Archive report (format and compression)…** shows what the archive has and how much lossless compression would save. The compression replaces the file only after checking pixel by pixel, reading back from the disk, that the image is identical.
 
+**Settings ▸ Database ▸ Archive compression…** turns automatic compression on and adjusts it: **when** (as soon as the exam arrives, or after N days in the system), **format** (JPEG-LS, JPEG 2000, RLE or HTJ2K, all lossless), **modalities** (all or only the ticked ones) and whether protected exams are left out. *Compress now* handles whatever is already eligible.
+
 # DICOM Management: are the modalities' studies in the PACS?
 
 The check that is done by hand — opening each modality, looking at the day's studies and checking the PACS study by study and series by series — done with one button. **Management** button on the database screen.

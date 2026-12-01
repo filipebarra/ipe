@@ -8440,7 +8440,19 @@
   "Leitura: fusão, PET e MIP",
   "Coronal, sagital e axial",
   "PET sem correção (NAC)",
-  "Com o exame anterior"
+  "Com o exame anterior",
+  "Compressão do acervo",
+  "Compressão do acervo (quando, formato e modalidades)…",
+  "Comprimir os exames automaticamente (sem perda)",
+  "Assim que o exame chega (na passagem seguinte, a cada poucos minutos)",
+  "Depois de",
+  " dias no sistema",
+  "Formato (todos sem perda)",
+  "Comprimir agora o que já está elegível",
+  "Nenhum arquivo elegível agora.",
+  " (a compressão automática está desligada)",
+  "JPEG-LS: rápido e leve. JPEG 2000: o mais compatível com outros programas. RLE: antigo, ganha pouco. HTJ2K: o mesmo formato da rede e dos casos, o melhor equilíbrio entre tamanho e velocidade (só imagens em tons de cinza).",
+  "Sem perda: os pixels voltam idênticos. Antes de trocar, o programa lê de volta o arquivo novo e compara pixel a pixel com o original — se não bater, não troca nada. Exame aberto agora fica de fora. O relatório do que está guardado fica em Arquivo ▸ Relatório do acervo."
  ],
  "patterns": [
   "\n\nAs zonas vieram de um {} (série “{}”).",
@@ -10760,6 +10772,7 @@
   "Fusão salva como série ({} imagens) — já aparece na tira e entra nos casos sem precisar fundir no navegador.",
   "Janela da sobreposição ({})",
   "SUV {} – {}",
-  "Até {}"
+  "Até {}",
+  "{} arquivo(s) elegíveis, somando {}."
  ]
 }

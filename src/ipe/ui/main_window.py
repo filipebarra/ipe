@@ -2681,8 +2681,14 @@ class MainWindow(ImpressoesMixin, BancosMixin, FilmeUSMixin, DocumentosMixin, QM
         self._comprimindo = False
         self._compress_timer = QTimer(self)
         self._compress_timer.timeout.connect(self.compress_pass)
-        self._compress_timer.start(6 * 60 * 60 * 1000)
+        self._compress_timer.start(self._intervalo_compressao())
         QTimer.singleShot(90_000, self.compress_pass)   # depois que a abertura acalmar
+
+    def _intervalo_compressao(self) -> int:
+        """6 horas; com "assim que o exame chega" (prazo 0), a cada 5 minutos."""
+        from ipe.core import compress as K
+        pol = K.Politica.from_settings(self.settings)
+        return (5 * 60 if pol.ligada and pol.ao_chegar else 6 * 60 * 60) * 1000
 
     # ------------------------------------------------------------ retomar a sessão (0.100.8)
     def marcar_sessao(self) -> None:

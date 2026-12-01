@@ -3,6 +3,12 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.151 — Compressão do acervo em Configurações: ao chegar, por modalidade, HTJ2K
+- A compressão automática saiu do Relatório do acervo e foi para **Configurações ▸ Banco de dados ▸ Compressão do acervo…** (o relatório continua em Arquivo).
+- **Quando**: *assim que o exame chega* (a passagem roda a cada 5 minutos e espera 2 minutos de recepção) ou *depois de N dias* no sistema (passagem a cada 6 horas).
+- **Modalidades**: todas, ou só as marcadas (CT, MR, MG, DX, CR, US, PT, NM, XA, RF e as que existirem no banco).
+- **Formato**: além de JPEG-LS, JPEG 2000 e RLE, agora **HTJ2K sem perda** (o mesmo da rede e dos casos). Tudo continua sem perda, conferido pixel a pixel antes de trocar, com o mesmo SOP Instance UID.
+
 ## 0.100.150 — Janela do PET na linha da fusão
 - A zona que janela só o PET agora é a própria linha **Fusão: PET Se … 55%  0.0–8.0 SUV** (canto inferior esquerdo do quadro), e não mais uma linha no canto direito. Clique e arraste nela; clique sem arrastar abre os presets de SUV.
 

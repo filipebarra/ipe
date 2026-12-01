@@ -134,8 +134,6 @@ class AcervoDialog(QDialog):
         caixa.layout().addWidget(self.nota)
         v.addWidget(caixa)
 
-        if settings is not None:
-            v.addWidget(self._caixa_compressao())
         v.addStretch(1)
         rodape = QHBoxLayout()
         b_csv = QPushButton(tr("Exportar CSV…"))
@@ -150,116 +148,6 @@ class AcervoDialog(QDialog):
         self.preencher()
 
     # ------------------------------------------------------------------ compressão
-    def _caixa_compressao(self) -> QGroupBox:
-        pol = K.Politica.from_settings(self.settings)
-        g = QGroupBox(tr("Compressão automática (sem perda)"))
-        g.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
-        lay = QVBoxLayout(g)
-
-        linha = QHBoxLayout()
-        self.c_ligada = QCheckBox(tr("Comprimir sozinho os exames guardados há mais de"))
-        self.c_ligada.setChecked(pol.ligada)
-        self.s_dias = QSpinBox()
-        self.s_dias.setRange(0, 3650)
-        self.s_dias.setValue(pol.dias)
-        self.cb_formato = QComboBox()
-        for uid in K.SINTAXES:
-            self.cb_formato.addItem(A.sintaxe(uid).nome, uid)
-        self.cb_formato.setCurrentIndex(max(0, list(K.SINTAXES).index(pol.sintaxe)))
-        self.c_protegidos = QCheckBox(tr("Não mexer em exame protegido"))
-        self.c_protegidos.setChecked(pol.pular_protegidos)
-        linha.addWidget(self.c_ligada)
-        linha.addWidget(self.s_dias)
-        linha.addWidget(QLabel(tr("dias, em")))
-        linha.addWidget(self.cb_formato)
-        linha.addWidget(self.c_protegidos)
-        linha.addStretch(1)
-        lay.addLayout(linha)
-        for w, sinal in ((self.c_ligada, "toggled"), (self.s_dias, "valueChanged"),
-                         (self.cb_formato, "currentIndexChanged"),
-                         (self.c_protegidos, "toggled")):
-            getattr(w, sinal).connect(self.salvar_politica)
-
-        self.l_fila = QLabel()
-        self.l_fila.setWordWrap(True)
-        lay.addWidget(self.l_fila)
-
-        acao = QHBoxLayout()
-        self.b_comprimir = QPushButton(tr("Comprimir agora o que já passou do prazo"))
-        self.b_comprimir.clicked.connect(self.comprimir)
-        self.barra_c = QProgressBar()
-        self.barra_c.setVisible(False)
-        acao.addWidget(self.b_comprimir)
-        acao.addWidget(self.barra_c, 1)
-        lay.addLayout(acao)
-
-        aviso = QLabel(tr("Sem perda: os pixels voltam idênticos. Antes de trocar, o programa lê de volta o arquivo novo e compara pixel a pixel com o original — se não bater, não troca nada. Exame aberto agora fica de fora."))
-        aviso.setWordWrap(True)
-        lay.addWidget(aviso)
-        self.atualiza_fila()
-        return g
-
-    def politica(self) -> K.Politica:
-        pol = K.Politica.from_settings(self.settings)
-        pol.ligada = self.c_ligada.isChecked()
-        pol.dias = int(self.s_dias.value())
-        pol.sintaxe = self.cb_formato.currentData()
-        pol.pular_protegidos = self.c_protegidos.isChecked()
-        return pol
-
-    def salvar_politica(self) -> None:
-        self.politica().save(self.settings)
-        self.atualiza_fila()
-
-    def atualiza_fila(self) -> None:
-        pol = self.politica()
-        try:
-            fila = K.elegiveis(self.repo, pol, limite=100000)
-        except Exception:  # noqa: BLE001
-            fila = []
-        bytes_ = sum(int(a.get("bytes") or 0) for a in fila)
-        self.b_comprimir.setEnabled(bool(fila) and self._comprimidor is None)
-        if fila:
-            self.l_fila.setText(tr("{} arquivo(s) já passaram do prazo, somando {}.").format(
-                len(fila), A.tamanho(bytes_)))
-        else:
-            self.l_fila.setText(tr("Nenhum arquivo passou do prazo ainda."))
-
-    def comprimir(self) -> None:
-        if self._comprimidor is not None:
-            self._comprimidor.stop.set()
-            return
-        pol = self.politica()
-        fila = K.elegiveis(self.repo, pol, limite=100000)
-        if not fila:
-            return
-        resp = QMessageBox.question(
-            self, tr("Compressão automática (sem perda)"),
-            tr("Comprimir {} arquivo(s) agora? Cada um é conferido pixel a pixel antes de substituir o original.").format(len(fila)),
-            QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes)
-        if resp != QMessageBox.Yes:
-            return
-        self.barra_c.setVisible(True)
-        self.barra_c.setRange(0, len(fila))
-        self.b_comprimir.setText(tr("Parar"))
-        self._comprimidor = _Comprimidor(self.repo, pol, self.em_uso, self)
-        self._comprimidor.andamento.connect(lambda i, n: self.barra_c.setValue(i))
-        self._comprimidor.pronto.connect(self.comprimido)
-        self._comprimidor.start()
-
-    def comprimido(self, balanco) -> None:
-        self._comprimidor = None
-        self.barra_c.setVisible(False)
-        self.b_comprimir.setText(tr("Comprimir agora o que já passou do prazo"))
-        self.acervo = A.levantar(self.repo)
-        self.preencher()
-        self.atualiza_fila()
-        texto = K.resumo(balanco)
-        if balanco.falhas:
-            texto = tr("{} {} arquivo(s) não deram e continuam como estavam.").format(
-                texto, len(balanco.falhas))
-        QMessageBox.information(self, tr("Compressão automática (sem perda)"), texto)
-
     def _caixa(self, titulo: str, tabela: QTableWidget) -> QGroupBox:
         """A caixa acompanha a tabela: sobra vira espaço no fim da janela, não buraco no meio."""
         g = QGroupBox(titulo)
