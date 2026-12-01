@@ -70,3 +70,39 @@
     });
   } catch (e) { /* sem armazenamento: sem sugestão */ }
 })();
+
+// Página de download: acha a última versão pela API do GitHub e põe o link direto de cada arquivo (se falhar,
+// os botões continuam levando à página do release). Destaca o sistema de quem está vendo.
+(function () {
+  "use strict";
+  var cartoes = document.querySelectorAll(".so");
+  if (!cartoes.length) return;
+  var ua = (navigator.userAgent || "") + " " + (navigator.platform || "");
+  var so = /Android|iPhone|iPad|iPod/i.test(ua) ? "" : /Win/i.test(ua) ? "windows" : /Mac/i.test(ua) ? "macos" :
+    /Linux|X11|CrOS/i.test(ua) ? "linux" : "";
+  Array.prototype.forEach.call(cartoes, function (c) {
+    if (c.dataset.so === so) {
+      c.classList.add("sugerido");
+      c.querySelector(".so-sugerido").hidden = false;
+      c.parentNode.insertBefore(c, c.parentNode.firstChild);
+    }
+  });
+  function mb(n) { return (n / 1048576).toFixed(0) + " MB"; }
+  try {
+    fetch("https://api.github.com/repos/filipebarra/ipe/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+      .then(function (rel) {
+        var v = document.querySelector("[data-versao]");
+        if (v) v.textContent = (rel.tag_name || "").replace(/^v/, "");
+        Array.prototype.forEach.call(document.querySelectorAll("[data-sufixo]"), function (a) {
+          (rel.assets || []).forEach(function (x) {
+            if (x.name.slice(-a.dataset.sufixo.length) === a.dataset.sufixo) {
+              a.href = x.browser_download_url;
+              var t = a.querySelector("[data-tam]"); if (t) t.textContent = mb(x.size);
+            }
+          });
+        });
+      })
+      .catch(function () { var v = document.querySelector("[data-versao]"); if (v) v.textContent = "—"; });
+  } catch (e) { /* sem fetch: fica o link do release */ }
+})();

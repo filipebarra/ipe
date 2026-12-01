@@ -1042,3 +1042,153 @@ COMECAR = {
             "A parte de IA (segmentação de órgãos e outros modelos) é opcional e instalada à parte, de dentro do Ipê.",
             "La parte de IA (segmentación de órganos y otros modelos) es opcional y se instala aparte, desde Ipê."),
 }
+
+
+# --------------------------------------------------------------------------------------------------- baixar
+# `sufixo` casa com o fim do nome do arquivo no release (os nomes levam a versão: Ipe-<v>-windows-installer.exe).
+BAIXAR = {
+    "titulo": T("Download Ipê", "Baixar o Ipê", "Descargar Ipê"),
+    "texto": T("Free. Pick your system and click the big button. Nothing to create, no account.",
+               "Grátis. Escolha o seu sistema e clique no botão grande. Sem cadastro, sem conta.",
+               "Gratis. Elija su sistema y haga clic en el botón grande. Sin registro, sin cuenta."),
+    "versao": T("Latest version", "Última versão", "Última versión"),
+    "aviso_titulo": T("Read this first: your computer will show a security warning",
+                      "Leia antes: o seu computador vai mostrar um aviso de segurança",
+                      "Lea esto primero: su computadora mostrará un aviso de seguridad"),
+    "aviso_texto": T(
+        "Ipê is free and open source, and its installers are <b>not digitally signed</b> (the certificates cost "
+        "hundreds of dollars a year). So Windows, macOS and some browsers will say the file is \"unknown\" or "
+        "\"unsafe\". <b>This is expected.</b> You have to allow it yourself, once. The steps are right below, for "
+        "each system. If in doubt, compare the file with the checksum (SHA-256) or read the source code on GitHub.",
+        "O Ipê é livre e de código aberto, e os instaladores <b>não são assinados digitalmente</b> (os certificados "
+        "custam centenas de dólares por ano). Por isso o Windows, o macOS e alguns navegadores vão dizer que o "
+        "arquivo é \"desconhecido\" ou \"não seguro\". <b>Isso é esperado.</b> Você precisa liberar sozinho, uma "
+        "vez. Os passos estão logo abaixo, para cada sistema. Na dúvida, confira o arquivo pela soma de "
+        "verificação (SHA-256) ou leia o código-fonte no GitHub.",
+        "Ipê es libre y de código abierto, y sus instaladores <b>no están firmados digitalmente</b> (los "
+        "certificados cuestan cientos de dólares al año). Por eso Windows, macOS y algunos navegadores dirán que "
+        "el archivo es \"desconocido\" o \"no seguro\". <b>Es lo esperado.</b> Debe permitirlo usted mismo, una "
+        "vez. Los pasos están justo abajo, para cada sistema. Si duda, compare el archivo con la suma de "
+        "verificación (SHA-256) o lea el código fuente en GitHub."),
+    "sugerido": T("Recommended for your system", "Recomendado para o seu sistema", "Recomendado para su sistema"),
+    "baixar": T("Download", "Baixar", "Descargar"),
+    "abrir_release": T("Download page on GitHub", "Página de download no GitHub", "Página de descarga en GitHub"),
+    "liberar": T("How to allow it", "Como liberar", "Cómo permitirlo"),
+    "carregando": T("checking the latest version…", "verificando a última versão…", "comprobando la última versión…"),
+    "sistemas": [
+        {"id": "windows", "nome": "Windows", "req": T("Windows 10 or 11, 64-bit", "Windows 10 ou 11, 64 bits",
+                                                       "Windows 10 u 11, 64 bits"),
+         "botoes": [
+             ("windows-installer.exe", T("Installer", "Instalador", "Instalador"),
+              T("Recommended. Installs for your user, no administrator needed.",
+                "Recomendado. Instala só para você, sem pedir administrador.",
+                "Recomendado. Se instala solo para usted, sin pedir administrador."), True),
+             ("windows-portable.zip", T("Portable", "Portátil", "Portátil"),
+              T("No installation: extract the ZIP and run Ipe.exe. Good for a USB drive.",
+                "Sem instalar: extraia o ZIP e abra o Ipe.exe. Bom para pen drive.",
+                "Sin instalar: extraiga el ZIP y abra Ipe.exe. Bueno para una memoria USB."), False)],
+         "passos": [
+             T("Open the downloaded file. A blue window says <b>\"Windows protected your PC\"</b>.",
+               "Abra o arquivo baixado. Uma janela azul diz <b>\"O Windows protegeu o computador\"</b>.",
+               "Abra el archivo descargado. Una ventana azul dice <b>\"Windows protegió su PC\"</b>."),
+             T("Click <b>More info</b> (small link in the text), then <b>Run anyway</b>.",
+               "Clique em <b>Mais informações</b> (link pequeno no texto) e depois em <b>Executar assim mesmo</b>.",
+               "Haga clic en <b>Más información</b> (enlace pequeño en el texto) y luego en <b>Ejecutar de todas "
+               "formas</b>."),
+             T("Edge or Chrome may say the file \"is not commonly downloaded\": choose <b>Keep</b> (in the "
+               "downloads list, the three dots ▸ Keep ▸ Keep anyway).",
+               "O Edge ou o Chrome podem dizer que o arquivo \"não é baixado com frequência\": escolha "
+               "<b>Manter</b> (na lista de downloads, os três pontinhos ▸ Manter ▸ Manter mesmo assim).",
+               "Edge o Chrome pueden decir que el archivo \"no se descarga habitualmente\": elija <b>Conservar</b> "
+               "(en la lista de descargas, los tres puntos ▸ Conservar ▸ Conservar de todas formas)."),
+             T("Portable ZIP: right-click the ZIP ▸ <b>Properties</b> ▸ tick <b>Unblock</b> ▸ OK, and only then "
+               "extract.",
+               "ZIP portátil: botão direito no ZIP ▸ <b>Propriedades</b> ▸ marque <b>Desbloquear</b> ▸ OK, e só "
+               "depois extraia.",
+               "ZIP portátil: clic derecho en el ZIP ▸ <b>Propiedades</b> ▸ marque <b>Desbloquear</b> ▸ Aceptar, y "
+               "solo después extraiga."),
+             T("An antivirus may also complain. If it blocks the file, add an exception for it.",
+               "Um antivírus também pode reclamar. Se ele bloquear o arquivo, crie uma exceção para ele.",
+               "Un antivirus también puede quejarse. Si bloquea el archivo, cree una excepción para él.")]},
+        {"id": "macos", "nome": "macOS", "req": T("macOS 12 or newer", "macOS 12 ou mais novo",
+                                                   "macOS 12 o más nuevo"),
+         "botoes": [
+             ("macos-arm64.dmg", T("Apple Silicon (M1, M2, M3, M4…)", "Apple Silicon (M1, M2, M3, M4…)",
+                                   "Apple Silicon (M1, M2, M3, M4…)"),
+              T("Macs from 2020 onwards.", "Macs de 2020 em diante.", "Macs de 2020 en adelante."), True),
+             ("macos-x86_64.dmg", T("Intel", "Intel", "Intel"),
+              T("Older Macs.", "Macs mais antigos.", "Macs más antiguos."), False)],
+         "dica": T("Not sure which one? Apple menu ▸ <b>About This Mac</b>. \"Chip: Apple M…\" is Apple Silicon; "
+                   "\"Processor: Intel…\" is Intel.",
+                   "Não sabe qual? Menu Apple ▸ <b>Sobre Este Mac</b>. \"Chip: Apple M…\" é Apple Silicon; "
+                   "\"Processador: Intel…\" é Intel.",
+                   "¿No sabe cuál? Menú Apple ▸ <b>Acerca de este Mac</b>. \"Chip: Apple M…\" es Apple Silicon; "
+                   "\"Procesador: Intel…\" es Intel."),
+         "passos": [
+             T("Open the <code>.dmg</code> and drag <b>Ipe</b> to the <b>Applications</b> folder.",
+               "Abra o <code>.dmg</code> e arraste o <b>Ipe</b> para a pasta <b>Aplicativos</b>.",
+               "Abra el <code>.dmg</code> y arrastre <b>Ipe</b> a la carpeta <b>Aplicaciones</b>."),
+             T("Do <b>not</b> double-click the first time. Open Applications, <b>right-click Ipe ▸ Open</b>, and "
+               "click <b>Open</b> in the window that appears.",
+               "<b>Não</b> dê duplo clique na primeira vez. Abra Aplicativos, <b>botão direito no Ipe ▸ "
+               "Abrir</b>, e clique em <b>Abrir</b> na janela que aparecer.",
+               "<b>No</b> haga doble clic la primera vez. Abra Aplicaciones, <b>clic derecho en Ipe ▸ Abrir</b>, y "
+               "haga clic en <b>Abrir</b> en la ventana que aparezca."),
+             T("If there is no Open button: <b>System Settings ▸ Privacy &amp; Security</b>, scroll down to "
+               "\"Ipe was blocked\" and click <b>Open Anyway</b>.",
+               "Se não houver o botão Abrir: <b>Ajustes do Sistema ▸ Privacidade e Segurança</b>, role até "
+               "\"Ipe foi bloqueado\" e clique em <b>Abrir Mesmo Assim</b>.",
+               "Si no hay botón Abrir: <b>Ajustes del Sistema ▸ Privacidad y seguridad</b>, baje hasta \"Ipe fue "
+               "bloqueado\" y haga clic en <b>Abrir igualmente</b>."),
+             T("Still says \"damaged\"? In Terminal: <code>xattr -dr com.apple.quarantine /Applications/Ipe.app</code>",
+               "Ainda diz \"danificado\"? No Terminal: <code>xattr -dr com.apple.quarantine /Applications/Ipe.app</code>",
+               "¿Sigue diciendo \"dañado\"? En Terminal: <code>xattr -dr com.apple.quarantine /Applications/Ipe.app</code>"),
+             T("After this, it opens normally. The macOS version is still experimental.",
+               "Depois disso, abre normalmente. A versão para macOS ainda é experimental.",
+               "Después de esto, abre con normalidad. La versión para macOS aún es experimental.")]},
+        {"id": "linux", "nome": "Linux", "req": T("64-bit (x86_64)", "64 bits (x86_64)", "64 bits (x86_64)"),
+         "botoes": [
+             ("linux-amd64.deb", T(".deb package", "Pacote .deb", "Paquete .deb"),
+              T("Debian, Ubuntu, Mint and relatives. Recommended.",
+                "Debian, Ubuntu, Mint e parentes. Recomendado.",
+                "Debian, Ubuntu, Mint y afines. Recomendado."), True),
+             ("linux-portable.tar.gz", T("Portable", "Portátil", "Portátil"),
+              T("Any distribution. Extract and run.", "Qualquer distribuição. Extraia e execute.",
+                "Cualquier distribución. Extraiga y ejecute."), False)],
+         "passos": [
+             T("Linux shows no warning, but the file must be opened with a command. Open the <b>Terminal</b> in the "
+               "folder where you saved it (usually Downloads).",
+               "O Linux não mostra aviso, mas o arquivo precisa ser aberto por um comando. Abra o <b>Terminal</b> "
+               "na pasta onde salvou (normalmente Downloads).",
+               "Linux no muestra aviso, pero el archivo debe abrirse con un comando. Abra la <b>Terminal</b> en la "
+               "carpeta donde lo guardó (normalmente Descargas)."),
+             T(".deb: <code>sudo apt install ./Ipe-*-linux-amd64.deb</code> (asks your password). Then start "
+               "<b>Ipê</b> from the applications menu, or run <code>ipe-viewer</code>.",
+               ".deb: <code>sudo apt install ./Ipe-*-linux-amd64.deb</code> (pede a sua senha). Depois abra o "
+               "<b>Ipê</b> pelo menu de aplicativos, ou rode <code>ipe-viewer</code>.",
+               ".deb: <code>sudo apt install ./Ipe-*-linux-amd64.deb</code> (pide su contraseña). Luego abra "
+               "<b>Ipê</b> desde el menú de aplicaciones, o ejecute <code>ipe-viewer</code>."),
+             T("Portable: <code>tar xzf Ipe-*-linux-portable.tar.gz</code>, then <code>cd Ipe &amp;&amp; ./install.sh</code> "
+               "(installs for your user, no administrator) — or just run <code>./Ipe/Ipe</code>.",
+               "Portátil: <code>tar xzf Ipe-*-linux-portable.tar.gz</code>, depois <code>cd Ipe &amp;&amp; ./install.sh</code> "
+               "(instala para o seu usuário, sem administrador) — ou só execute <code>./Ipe/Ipe</code>.",
+               "Portátil: <code>tar xzf Ipe-*-linux-portable.tar.gz</code>, luego <code>cd Ipe &amp;&amp; ./install.sh</code> "
+               "(se instala para su usuario, sin administrador) — o solo ejecute <code>./Ipe/Ipe</code>.")]},
+    ],
+    "sha_titulo": T("Check the file (optional)", "Conferir o arquivo (opcional)", "Comprobar el archivo (opcional)"),
+    "sha_texto": T(
+        "Every version has a <a href=\"{sha}\">SHA256SUMS.txt</a> file. Windows: <code>certutil -hashfile file SHA256</code>. "
+        "macOS/Linux: <code>sha256sum file</code> (macOS: <code>shasum -a 256 file</code>). The result must match the line "
+        "for your file.",
+        "Cada versão tem um arquivo <a href=\"{sha}\">SHA256SUMS.txt</a>. Windows: <code>certutil -hashfile arquivo SHA256</code>. "
+        "macOS/Linux: <code>sha256sum arquivo</code> (macOS: <code>shasum -a 256 arquivo</code>). O resultado deve ser "
+        "igual à linha do seu arquivo.",
+        "Cada versión tiene un archivo <a href=\"{sha}\">SHA256SUMS.txt</a>. Windows: <code>certutil -hashfile archivo SHA256</code>. "
+        "macOS/Linux: <code>sha256sum archivo</code> (macOS: <code>shasum -a 256 archivo</code>). El resultado debe "
+        "coincidir con la línea de su archivo."),
+    "depois_titulo": T("After installing", "Depois de instalar", "Después de instalar"),
+    "depois_texto": T("Next: choose how Ipê will be used and bring in your studies.",
+                      "Próximo passo: escolher como o Ipê será usado e trazer seus exames.",
+                      "Siguiente: elegir cómo se usará Ipê y traer sus estudios."),
+    "depois_botao": T("Get started", "Começar", "Empezar"),
+}

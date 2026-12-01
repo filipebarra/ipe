@@ -27,6 +27,7 @@ ICONES = {   # traços simples, 24×24, herdam a cor
     "faisca": '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
     "folha": '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 12h7M9 16h7"/>',
     "capelo": '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/><path d="M22 9v6"/>',
+    "escudo": '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16v.5"/>',
     "nuvem": '<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"/>',
     "rede": '<rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5M5 17v-5h14v5"/>',
     "impressora": '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/>',
@@ -103,7 +104,7 @@ class Pagina:
     <a class="marca" href="{e(self.link('index.html'))}"><img src="{r}assets/ipe-64.png" alt="" width="32" height="32"><span>Ipê</span></a>
     <nav class="nav" aria-label="{e(self.t(G['menu_tarefas']))}">{nav}</nav>
     <div class="linguas" aria-label="Language">{linguas}</div>
-    <a class="botao botao-pequeno" href="{C.REPO}/releases/latest">{ic('baixar')}<span>{e(self.t(G['menu_baixar']))}</span></a>
+    <a class="botao botao-pequeno" href="{e(self.link('download.html'))}">{ic('baixar')}<span>{e(self.t(G['menu_baixar']))}</span></a>
   </div>
 </header>
 <div class="sugestao" id="sugestao" hidden></div>
@@ -192,7 +193,7 @@ def pagina_inicial(l: str) -> str:
       <h1>{e(titulo[0])}<br><span class="destaque">{e(titulo[1])}</span></h1>
       <p class="lead">{e(p.t(G['hero_texto']))}</p>
       <p class="acoes">
-        <a class="botao" href="{C.REPO}/releases/latest">{ic('baixar')}<span>{e(p.t(G['hero_baixar']))}</span></a>
+        <a class="botao" href="{e(p.link('download.html'))}">{ic('baixar')}<span>{e(p.t(G['hero_baixar']))}</span></a>
         <a class="botao botao-secundario" href="#tarefas"><span>{e(p.t(G['hero_ver']))}</span>{ic('seta')}</a>
       </p>
     </div>
@@ -336,7 +337,7 @@ def pagina_comecar(l: str) -> str:
   <div class="largura">
     <h1>{e(p.t(cc['titulo']))}</h1>
     <p class="secao-lead">{e(p.t(cc['texto']))}</p>
-    <p class="acoes"><a class="botao" href="{C.REPO}/releases/latest">{ic('baixar')}<span>{e(p.t(G['hero_baixar']))}</span></a></p>
+    <p class="acoes"><a class="botao" href="{e(p.link('download.html'))}">{ic('baixar')}<span>{e(p.t(G['hero_baixar']))}</span></a></p>
     <ul class="recursos sistemas">{sistemas}</ul>
   </div>
 </section>
@@ -347,6 +348,51 @@ def pagina_comecar(l: str) -> str:
   </div>
 </section>"""
     return p.documento(f"{p.t(cc['titulo'])} — Ipê", corpo)
+
+
+def pagina_baixar(l: str) -> str:
+    p = Pagina(l, "download.html")
+    b = C.BAIXAR
+    rel = f"{C.REPO}/releases/latest"
+    cartoes = ""
+    for sis in b["sistemas"]:
+        botoes = "".join(
+            f'<a class="botao-baixar{" principal" if princ else ""}" href="{rel}" data-sufixo="{e(suf)}">'
+            f'{ic("baixar")}<span class="bb-texto"><strong>{e(p.t(nome))}</strong>'
+            f'<small>{e(p.t(desc))}</small></span><span class="bb-tam" data-tam></span></a>'
+            for suf, nome, desc, princ in sis["botoes"])
+        dica = f'<p class="dica">{p.t(sis["dica"])}</p>' if "dica" in sis else ""
+        passos = "".join(f"<li>{p.t(x)}</li>" for x in sis["passos"])
+        cartoes += f"""
+<article class="so" id="{sis['id']}" data-so="{sis['id']}">
+  <span class="so-sugerido" hidden>{e(p.t(b['sugerido']))}</span>
+  <h2>{e(sis['nome'])}</h2>
+  <p class="so-req">{e(p.t(sis['req']))}</p>
+  <div class="so-botoes">{botoes}</div>{dica}
+  <details class="so-passos" open><summary>{ic('escudo')}{e(p.t(b['liberar']))}</summary><ol>{passos}</ol></details>
+</article>"""
+    sha = p.t(b["sha_texto"]).replace("{sha}", f"{rel}/download/SHA256SUMS.txt")
+    corpo = f"""
+<section class="secao baixar">
+  <div class="largura">
+    <h1>{e(p.t(b['titulo']))}</h1>
+    <p class="secao-lead">{e(p.t(b['texto']))} <span class="versao">{e(p.t(b['versao']))}: <b data-versao>{e(p.t(b['carregando']))}</b></span></p>
+    <div class="alerta" role="note">
+      <div class="alerta-icone">{ic('escudo')}</div>
+      <div><h2>{e(p.t(b['aviso_titulo']))}</h2><p>{p.t(b['aviso_texto'])}</p></div>
+    </div>
+    <div class="sos">{cartoes}</div>
+    <p class="nota"><a href="{rel}">{e(p.t(b['abrir_release']))}</a></p>
+  </div>
+</section>
+<section class="secao secao-alt">
+  <div class="largura duas">
+    <div><h2>{e(p.t(b['sha_titulo']))}</h2><p>{sha}</p></div>
+    <div><h2>{e(p.t(b['depois_titulo']))}</h2><p>{e(p.t(b['depois_texto']))}</p>
+      <p class="acoes"><a class="botao" href="{e(p.link('start.html'))}"><span>{e(p.t(b['depois_botao']))}</span>{ic('seta')}</a></p></div>
+  </div>
+</section>"""
+    return p.documento(f"{p.t(b['titulo'])} — Ipê", corpo)
 
 
 def gerar(saida: Path) -> None:
@@ -363,6 +409,7 @@ def gerar(saida: Path) -> None:
         (base / "tasks" / "index.html").write_text(pagina_tarefas(l), encoding="utf-8")
         (base / "videos.html").write_text(pagina_videos(l), encoding="utf-8")
         (base / "start.html").write_text(pagina_comecar(l), encoding="utf-8")
+        (base / "download.html").write_text(pagina_baixar(l), encoding="utf-8")
         for i, ta in enumerate(C.TAREFAS):
             (base / "tasks" / f"{ta['slug']}.html").write_text(pagina_tarefa(l, i), encoding="utf-8")
     (saida / ".nojekyll").write_text("", encoding="utf-8")
