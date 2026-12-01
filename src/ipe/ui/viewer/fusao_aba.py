@@ -55,7 +55,11 @@ class FusaoMixin:
             a = self._act("suv.esfera_raio", "Esfera de SUV: escolher o raio…", self.escolher_raio_esfera)
             m.addAction(a)
             m.addSeparator()
-        for text, fn, ok in (("Aplicar a fusão do quadro ativo a todos os quadros", self.fusion_to_all,
+        for text, fn, ok in (("Salvar a fusão do quadro ativo como série (para os casos)…", self.salvar_fusao_serie,
+                              vp is not None and vp.fusion is not None),
+                             ("Salvar o giro 3D do quadro ativo como série (para os casos)…", self.salvar_giro_serie,
+                              vp is not None and getattr(vp, "render3d", None) is not None),
+                             ("Aplicar a fusão do quadro ativo a todos os quadros", self.fusion_to_all,
                               vp is not None and vp.fusion is not None),
                              ("Remover a fusão do quadro ativo", lambda: self.remove_fusion(self.active),
                               vp is not None and vp.fusion is not None)):
@@ -63,6 +67,89 @@ class FusaoMixin:
             a.setEnabled(ok)
             a.triggered.connect(fn)
             m.addAction(a)
+
+    # ------------------------------------------------------------ séries prontas (0.100.148)
+    def _gravar_serie_pronta(self, itens: list, descricao: str, numero: int, parametros: str) -> bool:
+        from ipe.imaging.derived import save_secondary_capture_stack
+        storage = getattr(self, "storage_root", None)
+        if storage is None or not itens:
+            return False
+        save_secondary_capture_stack(itens, self.repo.db, storage, descricao, series_number=numero,
+                                     parametros=parametros)
+        from ipe.central.client_repo import upload_if_client
+        upload_if_client(self.repo, self.study_uid)
+        from ipe.ui.viewer.viewer_tab import _image_series
+        self.series = _image_series(self.repo.series_for_study(self.study_uid) + [
+            s for u in self.study_order[1:] for s in self.repo.series_for_study(u)])
+        self._fill_strip()
+        return True
+
+    def salvar_fusao_serie(self) -> None:
+        """A fusão do quadro ativo (base + sobreposição, com a janela da base) vira uma série de imagens RGB."""
+        vp = self.active
+        fu = getattr(vp, "fusion", None) if vp is not None else None
+        if fu is None:
+            return
+        uid = self._source_series(vp)
+        insts = self.repo.instances_for_series(uid) if uid else []
+        if not insts:
+            return
+        dlg = QProgressDialog("Compondo a fusão corte a corte…", "Cancelar", 0, len(insts), self)
+        dlg.setWindowTitle("Salvar fusão como série")
+        dlg.setWindowModality(Qt.WindowModal)
+        dlg.setMinimumDuration(200)
+        from ipe.imaging.fusao_serie import compor_serie
+
+        def prog(k: int, n: int) -> bool:
+            dlg.setValue(k)
+            QApplication.processEvents()
+            return not dlg.wasCanceled()
+        janela = (vp.state.level, vp.state.width) if vp.state.window_set else None
+        try:
+            itens = compor_serie(fu, insts, janela, prog)
+        except InterruptedError:
+            dlg.close()
+            self.status_message.emit("Gravação cancelada: nada foi salvo.")
+            return
+        dlg.close()
+        info = self.repo.series_info(uid) or {}
+        desc = f"Fusão {fu.label or ''} · {(info.get('description') or '')}".strip(" ·")[:60]
+        if self._gravar_serie_pronta(itens, desc, 992, f"fusão de {fu.label} sobre {info.get('description', '')}"):
+            self.status_message.emit(f"Fusão salva como série ({len(itens)} imagens) — já aparece na tira e "
+                                     "entra nos casos sem precisar fundir no navegador.")
+
+    def salvar_giro_serie(self, n: int = 36) -> None:
+        """Uma volta do 3D do quadro ativo (36 imagens, de 10 em 10 graus) vira uma série — roda como cine no caso."""
+        vp = self.active
+        v3 = getattr(vp, "render3d", None) if vp is not None else None
+        if v3 is None:
+            return
+        dlg = QProgressDialog("Desenhando o giro do 3D…", "Cancelar", 0, n, self)
+        dlg.setWindowTitle("Salvar giro 3D como série")
+        dlg.setWindowModality(Qt.WindowModal)
+        dlg.setMinimumDuration(200)
+
+        def prog(k: int, total: int) -> bool:
+            dlg.setValue(k)
+            QApplication.processEvents()
+            return not dlg.wasCanceled()
+        try:
+            quadros = v3.quadros_giro(n, prog)
+        except InterruptedError:
+            dlg.close()
+            self.status_message.emit("Gravação cancelada: nada foi salvo.")
+            return
+        dlg.close()
+        uid = v3.src_uid
+        insts = self.repo.instances_for_series(uid) if uid else []
+        if not insts:
+            return
+        ref = insts[len(insts) // 2]["path"]
+        info = self.repo.series_info(uid) or {}
+        from ipe.ui.viewer.render3d_view import MODES
+        desc = f"Giro 3D {dict(MODES).get(v3.mode, v3.mode)} · {(info.get('description') or '')}".strip(" ·")[:60]
+        if self._gravar_serie_pronta([(q, ref) for q in quadros], desc, 993, "giro 3D de 360° em 36 imagens"):
+            self.status_message.emit("Giro 3D salvo como série — já aparece na tira e entra nos casos.")
 
     # ------------------------------------------------------------ leitura PET (0.99.88)
     def series_da_leitura_pet(self) -> tuple[str | None, str | None]:

@@ -128,6 +128,37 @@ def codificar(arr: np.ndarray, qual: str) -> tuple[bytes, str] | None:
     return None
 
 
+HTJ2K_PERDA = "1.2.840.10008.1.2.4.203"
+
+#: 0.100.148: passo de quantização (fração da faixa de valores) do "quase sem perda" dos casos exportados, por
+#: modalidade — medido nos exames de exemplo: erro máximo de 1–2 níveis em 1000 (MG, CT, MR) e menor no PET/NM
+PASSO_CASOS = {"MG": 0.002, "DX": 0.002, "CR": 0.002, "CT": 5e-4, "MR": 5e-4, "PT": 2e-4, "NM": 2e-4}
+PASSO_PADRAO = 2e-4
+
+
+def codificar_quase(arr: np.ndarray, passo: float, bits: int) -> tuple[bytes, str] | None:
+    """HTJ2K com perda mínima (quantização fina), conferida: o erro máximo da volta tem de caber em
+    `passo`·2^bits·2,5 níveis; senão None (e quem chamou usa a cópia sem perda)."""
+    try:
+        import imagecodecs
+        b = bytes(imagecodecs.htj2k_encode(arr, level=passo, reversible=False, prog_order="RPCL",
+                                           bitspersample=bits, tlm=True))
+        volta = np.asarray(imagecodecs.htj2k_decode(b)).reshape(arr.shape)
+        erro = int(np.abs(volta.astype(np.int64) - arr.astype(np.int64)).max())
+        if erro > max(2, passo * (1 << bits) * 2.5):
+            return None
+        return b, HTJ2K_PERDA
+    except Exception:  # noqa: BLE001
+        log.exception("cópia quase sem perda")
+        return None
+
+
+def codificar_cor(arr: np.ndarray) -> tuple[bytes, str] | None:
+    """RGB 8 bits (fusão, giro 3D, capturas) em HTJ2K **sem perda** (a quantização fina estoura nos pixels saturados
+    — 255 volta como 0 —, e a imagem composta compacta bem do mesmo jeito)."""
+    return codificar(np.ascontiguousarray(arr), "htj2k")
+
+
 def quadro(ds, caminho: str, n: int, original: bytes, ts: str) -> tuple[bytes, str]:
     """O quadro n (1 = o primeiro) para a rede: a cópia comprimida (do cache ou feita agora) ou o original."""
     qual = codec()

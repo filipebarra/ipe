@@ -3,6 +3,10 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.148 — Casos: compressão máxima com perda mínima; fusão e giro 3D como séries prontas
+- **Todo pacote de casos sai com a maior compressão que mantém a perda mínima**: as imagens em tons de cinza vão em HTJ2K quase sem perda (erro máximo de 1 a 2 níveis em 1000 na TC, RM e mamografia, menor ainda no PET e na medicina nuclear; conferido na volta, e se a conferência falhar a imagem vai sem perda) e as coloridas em HTJ2K sem perda. Nos exemplos o pacote ficou de 3 a 16 vezes menor e abre bem mais rápido.
+- **Fusão e giro 3D prontos para o caso**: **Fusão ▸ Salvar a fusão do quadro ativo como série (para os casos)…** compõe a base com a sobreposição (ex.: PET na TC) corte a corte numa série comum; **Salvar o giro 3D do quadro ativo como série…** grava uma volta de 360° (36 imagens) do 3D. As duas entram no pacote como qualquer série, e o navegador só mostra as imagens prontas — sem fundir volumes, sem estourar a memória.
+
 ## 0.100.147 — Casos publicados: apagar pelo Banco de dados; textos traduzidos
 - **Configurações ▸ Banco de dados ▸ Gerenciar casos publicados (ver e apagar)…**: lista os pacotes no ar neste servidor e o botão **Apagar (tirar do ar)** remove o endereço e os arquivos publicados (a lista de casos e os exames do Ipê ficam). Parar o servidor não apaga nada: ao ligar de novo, os casos voltam ao ar.
 - Traduções que faltavam em inglês e espanhol: rótulo da esfera de SUV na imagem e avisos do pacote de casos.

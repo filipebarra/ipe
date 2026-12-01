@@ -1002,7 +1002,9 @@ Right-click on the list → **Export case package (opens in the browser)…** �
 - `LEIA-ME.txt` (in Portuguese, English and Spanish);
 - the site and the `casos` folder with the studies.
 
-The studies go out **anonymized**: name "Case N", no birth date, institution, physicians or accession, dates shifted (keeping the interval between studies), new UIDs with no way back, burned-in text blacked out on captures and on ultrasound (the **device's saved screens** — the color elastogram, graphs — lose the whole header and footer, where name, age and birth date sit, since 0.100.94). Attached PDFs and photos go as they are — check them. The images go compressed losslessly (HTJ2K).
+The studies go out **anonymized**: name "Case N", no birth date, institution, physicians or accession, dates shifted (keeping the interval between studies), new UIDs with no way back, burned-in text blacked out on captures and on ultrasound (the **device's saved screens** — the color elastogram, graphs — lose the whole header and footer, where name, age and birth date sit, since 0.100.94). Attached PDFs and photos go as they are — check them. The images go with the **highest compression and minimal loss** (near-lossless HTJ2K for grayscale — maximum error of 1–2 levels in 1000 —, lossless for colour; since 0.100.148), which makes the package much smaller and the case faster to open.
+
+**Fusion and 3D in the case**: the browser cannot fuse two volumes without using a lot of memory. For a case to carry the fusion (e.g. PET on CT) or the rotating 3D, save them first as a series: **Fusion ▸ Save the active pane's fusion as a series (for cases)…** and **Fusion ▸ Save the active pane's 3D rotation as a series (for cases)…** (36 images, 360°). The new series go into the package like any other.
 
 ### Opening
 

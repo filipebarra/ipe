@@ -1001,7 +1001,9 @@ Clic derecho en la lista → **Exportar paquete de casos (se abre en el navegado
 - `LEIA-ME.txt` (en portugués, inglés y español);
 - el sitio y la carpeta `casos` con los estudios.
 
-Los estudios salen **anonimizados**: nombre "Caso N", sin nacimiento, institución, médicos ni accession, fechas desplazadas (manteniendo el intervalo entre estudios), UID nuevos sin vuelta, texto grabado tachado en las capturas y en la ecografía (las **pantallas guardadas del aparato** —el elastograma en color, gráficos— pierden la cabecera y el pie enteros, donde están nombre, edad y nacimiento, desde la 0.100.94). Los PDF y las fotos adjuntos van como están: verifíquelos. Las imágenes van comprimidas sin pérdida (HTJ2K).
+Los estudios salen **anonimizados**: nombre "Caso N", sin nacimiento, institución, médicos ni accession, fechas desplazadas (manteniendo el intervalo entre estudios), UID nuevos sin vuelta, texto grabado tachado en las capturas y en la ecografía (las **pantallas guardadas del aparato** —el elastograma en color, gráficos— pierden la cabecera y el pie enteros, donde están nombre, edad y nacimiento, desde la 0.100.94). Los PDF y las fotos adjuntos van como están: verifíquelos. Las imágenes van con la **mayor compresión y pérdida mínima** (HTJ2K casi sin pérdida en escala de grises —error máximo de 1–2 niveles en 1000—, sin pérdida en las de color; desde la 0.100.148), lo que deja el paquete mucho menor y el caso más rápido de abrir.
+
+**Fusión y 3D en el caso**: el navegador no fusiona dos volúmenes sin gastar mucha memoria. Para que el caso lleve la fusión (p. ej., PET sobre TC) o el 3D girando, guárdelos antes como serie: **Fusión ▸ Guardar la fusión del cuadro activo como serie (para los casos)…** y **Fusión ▸ Guardar el giro 3D del cuadro activo como serie (para los casos)…** (36 imágenes, 360°). Las series nuevas entran en el paquete como cualquier otra.
 
 ### Abrir
 

@@ -8420,7 +8420,14 @@
   "Para abrir: “Abrir casos” do sistema, dentro da pasta (leia o LEIA-ME).",
   "Uma pasta com o visualizador completo (o mesmo do Ipê Web) e os exames. Cada caso: a história clínica e as imagens; depois, com “Mostrar o resultado”, a resposta, o laudo/resultado, a biópsia, as notas de ensino, as séries do resultado e as marcações. Preencha em “Organizar lista”.\nOs exames vão anonimizados (nome “Caso N”, datas deslocadas, sem instituição e médicos; texto gravado tarjado nas capturas). PDFs e fotos anexados vão como estão — confira se não têm nomes.",
   "Gerenciar casos publicados (ver e apagar)…",
-  "Apagar (tirar do ar)"
+  "Apagar (tirar do ar)",
+  "Salvar a fusão do quadro ativo como série (para os casos)…",
+  "Salvar o giro 3D do quadro ativo como série (para os casos)…",
+  "Compondo a fusão corte a corte…",
+  "Salvar fusão como série",
+  "Desenhando o giro do 3D…",
+  "Salvar giro 3D como série",
+  "Giro 3D salvo como série — já aparece na tira e entra nos casos."
  ],
  "patterns": [
   "\n\nAs zonas vieram de um {} (série “{}”).",
@@ -10736,6 +10743,7 @@
   "SUVmáx {} · SUVméd {}",
   "SUVpeak {} · Esfera Ø {} mm · {} mL",
   "SULmáx {} · SULméd {}",
-  "SULpeak {} · Esfera Ø {} mm · {} mL"
+  "SULpeak {} · Esfera Ø {} mm · {} mL",
+  "Fusão salva como série ({} imagens) — já aparece na tira e entra nos casos sem precisar fundir no navegador."
  ]
 }

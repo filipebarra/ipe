@@ -1914,7 +1914,7 @@
  "Gravar modelo…": "Guardar modelo…",
  "Gravar o filme dentro do exame, como a estação AW da GE: um SR com a montagem, as folhas prontas e as imagens soltas": "Guardar la película dentro del estudio, como la estación AW de GE: un SR con el montaje, las hojas listas y las imágenes sueltas",
  "Gravar uma cópia de {} imagem(ns) com:\n\n{}\n\n{}": "¿Guardar una copia de {} imagen(es) con:\n\n{}\n\n{}",
- "Gravação cancelada: nada foi salvo.": "Guardado cancelado: no se guardó nada.",
+ "Gravação cancelada: nada foi salvo.": "Grabación cancelada: no se guardó nada.",
  "Gravação interrompida.": "Guardado interrumpido.",
  "Grupo": "Grupo",
  "Grupo de sincronização (trocar)": "Grupo de sincronización (cambiar)",
@@ -11295,5 +11295,13 @@
  "SULmáx {} · SULméd {}": "SULmáx {} · SULmedio {}",
  "SULpeak {} · Esfera Ø {} mm · {} mL": "SULpico {} · Esfera Ø {} mm · {} mL",
  "Gerenciar casos publicados (ver e apagar)…": "Gestionar los casos publicados (ver y borrar)…",
- "Apagar (tirar do ar)": "Borrar (sacar del aire)"
+ "Apagar (tirar do ar)": "Borrar (sacar del aire)",
+ "Salvar a fusão do quadro ativo como série (para os casos)…": "Guardar la fusión del cuadro activo como serie (para los casos)…",
+ "Salvar o giro 3D do quadro ativo como série (para os casos)…": "Guardar el giro 3D del cuadro activo como serie (para los casos)…",
+ "Compondo a fusão corte a corte…": "Componiendo la fusión corte a corte…",
+ "Salvar fusão como série": "Guardar fusión como serie",
+ "Desenhando o giro do 3D…": "Dibujando el giro del 3D…",
+ "Salvar giro 3D como série": "Guardar giro 3D como serie",
+ "Giro 3D salvo como série — já aparece na tira e entra nos casos.": "Giro 3D guardado como serie — ya aparece en la tira y entra en los casos.",
+ "Fusão salva como série ({} imagens) — já aparece na tira e entra nos casos sem precisar fundir no navegador.": "Fusión guardada como serie ({} imágenes) — ya aparece en la tira y entra en los casos sin fusionar en el navegador."
 }

@@ -1,0 +1,128 @@
+"""0.100.148: série de fusão pronta e compressão quase sem perda dos casos."""
+import numpy as np
+
+from test_3d_fusion import vol  # noqa: F401
+from test_pacote_casos import pacote  # noqa: F401
+from test_pet_onco import janela  # noqa: F401
+
+
+def test_compor_serie(vol, env, sample_dir):  # noqa: F811
+    from ipe.imaging.fusion import Fusion
+    from ipe.imaging.fusao_serie import compor_serie
+    paths, db, repo = env
+    uid = repo.find_study_uids(accession="ACC1001")[0]
+    s = repo.series_for_study(uid)[0]
+    insts = repo.instances_for_series(s.series_uid)
+    fu = Fusion(vol, "CT", cmap="hot", alpha=0.6)
+    itens = compor_serie(fu, insts[:5])
+    assert itens and itens[0][0].ndim == 3 and itens[0][0].shape[2] == 3 and itens[0][0].dtype == np.uint8
+
+
+def test_quase_sem_perda():
+    from ipe.central import envio
+    rng = np.random.default_rng(1)
+    y, x = np.mgrid[0:256, 0:256]
+    arr = (1000 + 800 * np.sin(x / 20.) * np.cos(y / 17.) + rng.normal(0, 3, (256, 256))).astype(np.uint16)
+    sem = envio.codificar(arr, "htj2k")
+    perto = envio.codificar_quase(arr, 5e-4, 12)
+    assert perto is not None and perto[1] == envio.HTJ2K_PERDA and len(perto[0]) < len(sem[0])
+    import imagecodecs
+    volta = imagecodecs.htj2k_decode(perto[0]).reshape(arr.shape)
+    assert np.abs(volta.astype(int) - arr.astype(int)).max() <= 6
+    rgb = np.repeat((arr[..., None] // 16).astype(np.uint8), 3, 2)
+    c = envio.codificar_cor(rgb)
+    assert c is not None and len(c[0]) < rgb.nbytes
+
+
+def test_pacote_usa_perda_minima(pacote):
+    _repo, _lid, destino, _r, _x = pacote
+    tipos = set()
+    for f in (destino / "casos" / "dw").rglob("frames/*"):
+        cab = f.read_bytes()[:200].decode("latin-1")
+        tipos.add(cab.split("transfer-syntax=")[1].split("\r")[0])
+    assert tipos <= {"1.2.840.10008.1.2.4.203", "1.2.840.10008.1.2.4.202", "1.2.840.10008.1.2.1"}, tipos
+    print("sintaxes no pacote:", tipos)
+
+
+def test_serie_rgb_no_navegador(env, sample_dir, tmp_path):
+    """Uma série de fusão (RGB) no caso: comprimida em HTJ2K e aberta de verdade no navegador."""
+    import functools
+    import threading
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+    import pytest
+    pw = pytest.importorskip("playwright.sync_api")
+    from test_web_mpr import _esperar
+
+    from ipe.casos import pacote as PC
+    from ipe.imaging.derived import save_secondary_capture_stack
+    from ipe.importer.scanner import Importer
+    paths, db, repo = env
+    Importer(db, paths.storage).import_paths([sample_dir])
+    estudos = sorted(repo.search_studies(), key=lambda r: r.study_date)
+    a = estudos[0].study_uid
+    s0 = repo.series_for_study(a)[0]
+    insts = repo.instances_for_series(s0.series_uid)[:4]
+    y, x = np.mgrid[0:200, 0:200]
+    itens = []
+    for k, i in enumerate(insts):
+        g = (100 + 50 * np.sin(x / 15. + k)).astype(np.uint8)
+        rgb = np.stack([g, g, g], -1)
+        rgb[(x - 100) ** 2 + (y - 90) ** 2 < 30 ** 2] = [255, 180, 0]
+        itens.append((rgb, i["path"]))
+    save_secondary_capture_stack(itens, db, paths.storage, "FUSAO TESTE", series_number=992)
+    lid = repo.create_case_list("Fusão")
+    repo.add_to_case_list(lid, a, friendly_name="Caso com fusão")
+    destino = tmp_path / "pacote"
+    PC.exportar(repo, lid, destino, settings=None)
+    sint = set()
+    for f in (destino / "casos" / "dw").rglob("frames/*"):
+        sint.add(f.read_bytes()[:200].decode("latin-1").split("transfer-syntax=")[1].split("\r")[0])
+    assert "1.2.840.10008.1.2.4.202" in sint
+
+    class Quieto(SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quieto, directory=str(destino.parent)))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    erros = []
+    try:
+        with pw.sync_playwright() as p:
+            b = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
+            pg = b.new_page(viewport={"width": 1920, "height": 1080})
+            pg.on("pageerror", lambda e: erros.append(str(e)))
+            pg.goto(f"http://127.0.0.1:{srv.server_address[1]}/pacote/")
+            pg.wait_for_selector(".cartao-caso")
+            pg.click(".cartao-caso")
+            assert _esperar(lambda: pg.locator(".painel-caso").count() > 0, 30)
+            pg.locator(".tira .series button.serie", has_text="FUSAO TESTE").first.click()
+            assert _esperar(lambda: pg.evaluate(
+                "() => { const v = window.__ipeGrade.viewport(0); const d = v && v.getImageData && v.getImageData();"
+                " return !!d && !!d.scalarData && d.scalarData.length > 0 && v.getCurrentImageId().length > 0; }"), 30)
+            n = pg.evaluate("() => window.__ipeGrade.viewport(0).getImageData().dimensions.join('x')")
+            assert n.startswith("200x200"), n
+            b.close()
+    finally:
+        srv.shutdown()
+    assert not erros, erros
+
+
+def test_salvar_giro_na_tela(janela):  # noqa: F811
+    app, w, repo, st = janela
+    w.handle_external({"accession": "PET001"})
+    tab = w.tabs.currentWidget()
+    app.processEvents()
+    assert tab.leitura_pet()
+    for _ in range(10):
+        app.processEvents()
+    v3 = [v for v in tab._shown() if getattr(v, "render3d", None) is not None][-1]
+    v3.render3d.cine(False)
+    tab.active = v3
+    antes = len(repo.series_for_study(st))
+    quadros = v3.render3d.quadros_giro(6)
+    assert len(quadros) == 6 and quadros[0].ndim == 3 and quadros[0].shape[2] == 3
+    tab.salvar_giro_serie(6)
+    for _ in range(10):
+        app.processEvents()
+    novas = [s for s in repo.series_for_study(st) if (s.description or "").startswith("Giro 3D")]
+    assert len(repo.series_for_study(st)) == antes + 1 and novas and novas[0].num_images == 6

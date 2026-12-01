@@ -3,6 +3,10 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.148 — Cases: maximum compression with minimal loss; fusion and 3D rotation as ready-made series
+- **Every case package now uses the highest compression that keeps the loss minimal**: grayscale images go as near-lossless HTJ2K (maximum error of 1–2 levels in 1000 for CT, MR and mammography, even less for PET and nuclear medicine; checked on the way back, and if the check fails the image goes lossless) and colour images as lossless HTJ2K. In the samples the package got 3–16× smaller and opens much faster.
+- **Fusion and 3D rotation ready for the case**: **Fusion ▸ Save the active pane's fusion as a series (for cases)…** composes the base with the overlay (e.g. PET on CT) slice by slice into an ordinary series; **Save the active pane's 3D rotation as a series…** records a 360° turn (36 images) of the 3D. Both go into the package like any series, and the browser only shows ready images — no volume fusion, no running out of memory.
+
 ## 0.100.147 — Published cases: delete from Database settings; translated texts
 - **Settings ▸ Database ▸ Manage published cases (view and delete)…**: lists the packs online on this server; **Delete (take offline)** removes the address and the published files (the case list and the Ipê studies stay). Stopping the server deletes nothing: when it starts again the cases are back online.
 - Missing English and Spanish translations: the SUV sphere label on the image and the case-pack messages.

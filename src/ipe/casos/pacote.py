@@ -92,7 +92,11 @@ def _json(caminho: Path, obj) -> int:
 
 
 def _quadros_comprimidos(caminho: str) -> list[tuple[bytes, str]]:
-    """Todos os quadros da instância, comprimidos sem perda (HTJ2K, como o servidor manda) quando dá."""
+    """Todos os quadros da instância com a maior compressão que mantém a perda mínima (0.100.148): monocromático →
+    HTJ2K quase sem perda (erro máximo de 1–2 níveis em 1000; PET/NM ainda menor), conferido na volta, e sem perda se
+    a conferência falhar; colorido (fusão, giro 3D, capturas) → HTJ2K sem perda. Quando a cópia não fica menor
+    que o original, fica o original."""
+    import numpy as np
     import pydicom
 
     from ipe.central import envio
@@ -101,16 +105,30 @@ def _quadros_comprimidos(caminho: str) -> list[tuple[bytes, str]]:
     n = int(getattr(ds, "NumberOfFrames", 1) or 1)
     originais = WEB.quadros(caminho, list(range(1, n + 1)))
     qual = envio.codec()
+    mod = str(getattr(ds, "Modality", "") or "").upper()
     out = []
     for dados, ts in originais:
         r = None
-        if qual and ts in envio.CONVERTE and envio._monocromatico(ds) and not (ts == envio.JPEG_LS and qual != "htj2k"):
+        if qual == "htj2k" and ts in envio.CONVERTE:
+            try:
+                if envio._monocromatico(ds):
+                    arr = envio._array_jpegls(ds, dados) if ts == envio.JPEG_LS else envio._array_nativo(ds, dados)
+                    bits = int(getattr(ds, "BitsStored", 0) or arr.dtype.itemsize * 8)
+                    r = envio.codificar_quase(arr, envio.PASSO_CASOS.get(mod, envio.PASSO_PADRAO), bits) \
+                        or envio.codificar(arr, qual)
+                elif int(getattr(ds, "SamplesPerPixel", 1) or 1) == 3 and ts == pydicom.uid.ExplicitVRLittleEndian:
+                    h, w = int(ds.Rows), int(ds.Columns)
+                    arr = np.frombuffer(dados, np.uint8, count=h * w * 3).reshape(h, w, 3)
+                    r = envio.codificar_cor(arr)
+            except Exception:  # noqa: BLE001
+                r = None
+        elif qual and ts in envio.CONVERTE and envio._monocromatico(ds) and not (ts == envio.JPEG_LS and qual != "htj2k"):
             try:
                 arr = envio._array_jpegls(ds, dados) if ts == envio.JPEG_LS else envio._array_nativo(ds, dados)
                 r = envio.codificar(arr, qual)
             except Exception:  # noqa: BLE001
                 r = None
-        out.append(r if r else (dados, ts))
+        out.append(r if r and len(r[0]) < len(dados) else (dados, ts))
     return out
 
 

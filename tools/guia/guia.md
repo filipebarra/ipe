@@ -1001,7 +1001,9 @@ Botão direito na lista → **Exportar pacote de casos (abre no navegador)…** 
 - `LEIA-ME.txt` (em português, inglês e espanhol);
 - o site e a pasta `casos` com os exames.
 
-Os exames saem **anonimizados**: nome "Caso N", sem nascimento, instituição, médicos e accession, datas deslocadas (mantendo o intervalo entre exames), UIDs novas sem volta, texto gravado tarjado nas capturas e no ultrassom (as **telas salvas do aparelho** — o elastograma colorido, gráficos — perdem o cabeçalho e o rodapé inteiros, onde ficam nome, idade e nascimento, desde a 0.100.94). PDFs e fotos anexados vão como estão — confira. As imagens vão comprimidas sem perda (HTJ2K).
+Os exames saem **anonimizados**: nome "Caso N", sem nascimento, instituição, médicos e accession, datas deslocadas (mantendo o intervalo entre exames), UIDs novas sem volta, texto gravado tarjado nas capturas e no ultrassom (as **telas salvas do aparelho** — o elastograma colorido, gráficos — perdem o cabeçalho e o rodapé inteiros, onde ficam nome, idade e nascimento, desde a 0.100.94). PDFs e fotos anexados vão como estão — confira. As imagens vão com a **maior compressão e perda mínima** (HTJ2K quase sem perda nos tons de cinza — erro máximo de 1 a 2 níveis em 1000 —, sem perda nas coloridas; desde a 0.100.148), o que deixa o pacote bem menor e o caso mais rápido de abrir.
+
+**Fusão e 3D no caso**: o navegador não funde dois volumes sem gastar muita memória. Para o caso levar a fusão (ex.: PET sobre TC) ou o 3D girando, grave-os antes como série: **Fusão ▸ Salvar a fusão do quadro ativo como série (para os casos)…** e **Fusão ▸ Salvar o giro 3D do quadro ativo como série (para os casos)…** (36 imagens, 360°). As séries novas entram no pacote como qualquer outra.
 
 ### Abrir
 

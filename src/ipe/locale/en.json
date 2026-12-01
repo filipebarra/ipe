@@ -11295,5 +11295,13 @@
  "SULmáx {} · SULméd {}": "SULmax {} · SULmean {}",
  "SULpeak {} · Esfera Ø {} mm · {} mL": "SULpeak {} · Sphere Ø {} mm · {} mL",
  "Gerenciar casos publicados (ver e apagar)…": "Manage published cases (view and delete)…",
- "Apagar (tirar do ar)": "Delete (take offline)"
+ "Apagar (tirar do ar)": "Delete (take offline)",
+ "Salvar a fusão do quadro ativo como série (para os casos)…": "Save the active pane's fusion as a series (for cases)…",
+ "Salvar o giro 3D do quadro ativo como série (para os casos)…": "Save the active pane's 3D rotation as a series (for cases)…",
+ "Compondo a fusão corte a corte…": "Composing the fusion slice by slice…",
+ "Salvar fusão como série": "Save fusion as series",
+ "Desenhando o giro do 3D…": "Drawing the 3D rotation…",
+ "Salvar giro 3D como série": "Save 3D rotation as series",
+ "Giro 3D salvo como série — já aparece na tira e entra nos casos.": "3D rotation saved as a series — it already shows in the strip and goes into cases.",
+ "Fusão salva como série ({} imagens) — já aparece na tira e entra nos casos sem precisar fundir no navegador.": "Fusion saved as a series ({} images) — it already shows in the strip and goes into cases, no need to fuse in the browser."
 }

@@ -142,6 +142,31 @@ class View3D:
                               header=self.header())
         return FrameImage(np.ascontiguousarray(px), True, None, (ps, ps), header=self.header())
 
+    def quadros_giro(self, n: int = 36, progresso=None) -> list[np.ndarray]:
+        """0.100.148: uma volta completa em `n` imagens RGB (uint8), do ângulo atual, sem mexer na câmera."""
+        from ipe.imaging.windowing import to_display
+        az0, fast0 = self.az, self.fast
+        out = []
+        try:
+            self.fast = False
+            for k in range(n):
+                if progresso is not None and progresso(k, n) is False:
+                    raise InterruptedError("cancelado")
+                self.az = (az0 + 360.0 * k / n) % 360
+                img = self.image()
+                vp = self.vp
+                if img.is_color:
+                    rgb = np.asarray(img.pixels)[..., :3]
+                else:
+                    ww, wl = (vp.state.width, vp.state.level) if (vp is not None and vp.state.window_set) \
+                        else (img.window or (self.hi - self.lo, (self.hi + self.lo) / 2))
+                    g = to_display(img, ww, wl, bool(vp.state.invert) if vp is not None else False, None)
+                    rgb = np.repeat(np.asarray(g)[..., None], 3, 2) if g.ndim == 2 else g[..., :3]
+                out.append(np.ascontiguousarray(rgb, dtype=np.uint8))
+        finally:
+            self.az, self.fast = az0, fast0
+        return out
+
     def refresh(self, fast: bool = False) -> None:
         vp = self.vp
         if vp is None:
