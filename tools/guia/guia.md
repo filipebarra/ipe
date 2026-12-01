@@ -1010,6 +1010,14 @@ Os exames saem **anonimizados**: nome "Caso N", sem nascimento, instituição, m
 
 Abre a lista dos casos (com busca); cada caso abre no visualizador com a aba **Caso** à direita: a história e o botão **Mostrar o resultado**, que traz o diagnóstico, o laudo, a biópsia, as notas, as séries e os documentos do resultado e as marcações nas imagens (**Esconder o resultado** volta). **Anterior / Próximo** passam de caso. Laudo, IA, envio, PACS e filme ficam escondidos — o pacote não tem servidor. As medidas que se fizer ficam só naquela aba do navegador.
 
+### Entregar na rede ou publicar no servidor (0.100.146)
+
+Ao exportar, a janela pergunta **Para onde** e **Quem pode abrir**:
+
+- **Uma pasta (pen drive ou rede)**, com a opção **Deixar quem estiver na mesma rede (intranet) abrir os casos**: o "Abrir casos" passa a atender também os outros computadores. A janela preta mostra o endereço (`http://…:porta/`) para você passar a quem vai ver — ninguém precisa de usuário e senha do Ipê. Se o Windows perguntar sobre o firewall, permita (rede privada). Fechar a janela tira os casos do ar.
+- **Publicar neste servidor, no mesmo endereço do Ipê Web, numa pasta a mais**: só aparece quando este computador é o servidor central. Você escolhe o nome da pasta (por exemplo `casosmama`) e os casos ficam em `http://servidor/casosmama/`, sempre no ar enquanto o servidor estiver ligado, sem precisar de pen drive. Publicar de novo com o mesmo nome troca os casos. O que está publicado fica em **Configurações ▸ Rede ▸ Casos publicados neste servidor…** (copiar o endereço, abrir, trocar a palavra-chave, tirar do ar).
+- **Quem pode abrir**: **sem senha** (qualquer um que chegue ao endereço) ou **palavra-chave** — uma palavra só, que você passa a quem vai ver; a pessoa digita uma vez e o navegador lembra até fechar. Cinco erros seguidos do mesmo computador bloqueiam por 10 minutos. Quem tem só a palavra-chave **não** alcança o resto do servidor (banco, laudos, usuários): só os casos.
+
 ### Perfis de ocultação
 
 A seta do botão **Ocultar** (no visualizador) escolhe **o que** fica escondido. A escolha vale para todas as abas e para a lista do banco (botão Ocultar da tela inicial); a reunião usa sempre *Ocultar tudo*, com o nome do caso.
@@ -1952,6 +1960,8 @@ No botão **Fusão** dos exames de PET/CT:
 
 - **Leitura PET: fusão, PET e MIP girando…** monta três quadros: a TC com o PET fundido, o PET sozinho e o MIP do PET em 3D, invertido e girando. **Clique num foco do MIP** para levar os cortes dos outros quadros até ele. O PET corrigido por atenuação é preferido ao NAC.
 - **Ir ao SUV máximo perto do cursor (3 cm)** procura o voxel mais ávido numa esfera de 3 cm em volta do cursor de referência e leva os cortes até ele; a barra de status diz o SUV. Útil para cravar o SUVmáx de uma lesão sem caçar o pixel à mão.
+
+- **Esfera de SUV (0.100.146)**: escolha **Esfera SUV** no menu de medidas e **clique na lesão** num quadro do PET (a série original, não a reconstrução). O programa mede uma esfera 3D em volta do ponto e deixa na imagem um círculo com **SUVmáx, SUVmédio, SUVpeak** (maior média de uma esfera de 1 cm³), o diâmetro e o volume em mL; a medida fica guardada com o exame. O **raio** (padrão 10 mm) se muda em **Fusão ▸ Esfera de SUV: escolher o raio…**. Esfera menor que um voxel mede o voxel mais perto.
 
 ## Sessão preparada do PET/CT (0.100.32)
 

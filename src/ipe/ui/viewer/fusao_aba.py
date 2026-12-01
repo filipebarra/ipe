@@ -51,6 +51,9 @@ class FusaoMixin:
             m.addAction(a)
             a = self._act("pet.maximo", "Ir ao SUV máximo perto do cursor (3 cm)", self.ir_ao_maximo)
             m.addAction(a)
+            m.addAction(self.tool_actions["suvesfera"])
+            a = self._act("suv.esfera_raio", "Esfera de SUV: escolher o raio…", self.escolher_raio_esfera)
+            m.addAction(a)
             m.addSeparator()
         for text, fn, ok in (("Aplicar a fusão do quadro ativo a todos os quadros", self.fusion_to_all,
                               vp is not None and vp.fusion is not None),
@@ -148,6 +151,60 @@ class FusaoMixin:
         suv = float(vol.data[k, j, i]) * float(vp.suv_factor)
         self.status_message.emit(f"SUV máximo perto do cursor: {suv:.2f}.")
         return p
+
+    RAIOS_ESFERA = (5.0, 7.5, 10.0, 12.5, 15.0, 20.0, 25.0, 30.0)
+
+    def raio_esfera_mm(self) -> float:
+        try:
+            return max(1.0, min(60.0, float(self.settings.get("viewer.suv_esfera_raio_mm", 10.0))))
+        except (TypeError, ValueError, AttributeError):
+            return 10.0
+
+    def escolher_raio_esfera(self) -> None:
+        """Raio da esfera de SUV (mm). O diâmetro aparece junto: o médico pensa em "esfera de 2 cm"."""
+        from PySide6.QtWidgets import QInputDialog
+        atual = self.raio_esfera_mm()
+        r, ok = QInputDialog.getDouble(self, "Esfera de SUV", "Raio da esfera (mm) — o diâmetro é o dobro:",
+                                       atual, 1.0, 60.0, 1)
+        if ok:
+            self.settings.set("viewer.suv_esfera_raio_mm", float(r))
+            self.status_message.emit(f"Esfera de SUV: raio {r:g} mm (diâmetro {2 * r:g} mm).")
+
+    def suv_esfera_at(self, vp, u: float, v: float) -> None:
+        """Clique da ferramenta "Esfera de SUV": mede uma esfera no ponto e deixa uma medida (círculo + SUVmáx, médio e
+        peak) na imagem. É 3D: o círculo é o corte da esfera no plano clicado; os números vêm da esfera inteira."""
+        fator = getattr(vp, "suv_factor", None)
+        if not fator:
+            self.status_message.emit("A esfera de SUV é para o PET (o quadro precisa ter o fator de SUV).")
+            return
+        if vp.mpr_plane is not None or not vp.frames or vp.frames[0].is_virtual:
+            self.status_message.emit("Use a série original do PET (não a reconstrução) para a esfera de SUV.")
+            return
+        uid = self._source_series(vp)
+        vol = self._volume_for(vp, uid) if uid else None
+        if vol is None:
+            return
+        p = vp.pixel_to_patient(u - 0.5, v - 0.5)
+        if p is None:
+            return
+        from ipe.imaging import pet_onco as PO
+        raio = self.raio_esfera_mm()
+        r = PO.esfera_suv(vol, p, raio, float(fator))
+        if r is None:
+            self.status_message.emit("O ponto clicado caiu fora do volume do PET.")
+            return
+        r["unidade"] = "SUV"
+        # o círculo no plano do clique: raio em pixels da imagem do quadro (pixel_spacing: linha, coluna)
+        sp = vp.measure_spacing(None) if hasattr(vp, "measure_spacing") else None
+        rs, cs = (sp or (vol.dy, vol.dx))
+        rx, ry = raio / max(cs, 1e-6), raio / max(rs, 1e-6)
+        ann = vp._new_annotation("ellipse", [(u - rx, v - ry), (u + rx, v + ry)])
+        ann.meta = dict(ann.meta or {})
+        ann.meta["suv_esfera"] = r
+        vp._finish(ann)
+        self.status_message.emit(f"Esfera de SUV (Ø {2 * raio:g} mm): SUVmáx {r['suvmax']:.2f}, "
+                                 f"SUVmédio {r['suvmean']:.2f}"
+                                 + (f", SUVpeak {r['suvpeak']:.2f}" if r.get("suvpeak") is not None else "") + ".")
 
     def _fusion_volume(self, uid: str):
         cache = self.__dict__.setdefault("_fusion_vols", {})

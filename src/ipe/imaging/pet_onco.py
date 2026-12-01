@@ -430,3 +430,65 @@ def conferir_glicemia(mgdl) -> tuple[str, str, str]:
 
 def texto(itens: list[tuple[str, str, str]]) -> str:
     return "\n".join(f"{NIVEIS.get(n, n)} {item}: {t}" for n, item, t in itens)
+
+
+def esfera_suv(vol, centro_mm, raio_mm: float, fator: float) -> dict | None:
+    """0.100.146: esfera de SUV (como a do Nik DICOM Viewer). Os voxels cujo centro cai a até `raio_mm` do ponto
+    (mm do paciente); `fator` leva o valor do voxel a SUV (ou SUL). Devolve SUVmáx, SUVmédio, desvio-padrão,
+    SUVpeak (maior média de uma esfera de 1 cm³, de raio 6,2 mm, centrada num voxel de dentro), volume (mL) e
+    TLG; None se a esfera cai fora do volume. Esfera menor que um voxel mede o voxel mais perto (volume do voxel)."""
+    try:
+        ijk = np.asarray(vol.patient_to_voxel(np.asarray(centro_mm, float)), float)
+    except Exception:  # noqa: BLE001
+        return None
+    nz, ny, nx = vol.shape
+    sx, sy, sz = float(vol.dx), float(vol.dy), float(vol.dz)
+    raio = max(float(raio_mm), 0.5 * min(sx, sy, sz))
+    pad = 6.5                                            # a esfera do SUVpeak sai da esfera medida
+    ri, rj, rk = (max(1, int(np.ceil((raio + pad) / max(s, 1e-3)))) for s in (sx, sy, sz))
+    ci, cj, ck = (int(round(v)) for v in ijk)
+    if not (0 <= ci < nx and 0 <= cj < ny and 0 <= ck < nz):
+        return None
+    i0, i1 = max(0, ci - ri), min(nx, ci + ri + 1)
+    j0, j1 = max(0, cj - rj), min(ny, cj + rj + 1)
+    k0, k1 = max(0, ck - rk), min(nz, ck + rk + 1)
+    bloco = np.asarray(vol.data[k0:k1, j0:j1, i0:i1], float) * float(fator)
+    kk, jj, ii = np.meshgrid(np.arange(k0, k1), np.arange(j0, j1), np.arange(i0, i1), indexing="ij")
+    d2 = ((ii - ijk[0]) * sx) ** 2 + ((jj - ijk[1]) * sy) ** 2 + ((kk - ijk[2]) * sz) ** 2
+    dentro = d2 <= raio ** 2
+    if not dentro.any():                                 # menor que um voxel: o voxel mais perto
+        dentro = d2 <= d2.min() + 1e-9
+    v = bloco[dentro]
+    voxel_ml = sx * sy * sz / 1000.0
+    ml = float(v.size * voxel_ml)
+    media = float(v.mean())
+    out = {"suvmax": float(v.max()), "suvmean": media, "sd": float(v.std()),
+           "ml": ml, "tlg": media * ml, "n": int(v.size), "raio_mm": float(raio_mm),
+           "centro_mm": [float(x) for x in np.asarray(centro_mm, float)]}
+    # SUVpeak: maior média de uma esfera de 1 cm³ (raio 6,2 mm) centrada num voxel da esfera medida
+    r_pk = 6.2
+    pk_i, pk_j, pk_k = (max(1, int(np.ceil(r_pk / max(s, 1e-3)))) for s in (sx, sy, sz))
+    bi, bj, bk = np.meshgrid(np.arange(-pk_i, pk_i + 1), np.arange(-pk_j, pk_j + 1), np.arange(-pk_k, pk_k + 1),
+                             indexing="ij")
+    ponta = ((bi * sx) ** 2 + (bj * sy) ** 2 + (bk * sz) ** 2) <= r_pk ** 2
+    n_ponta = int(ponta.sum())
+    if n_ponta:
+        melhor = None
+        cand = np.argwhere(dentro)
+        if len(cand) > 4000:                             # esfera grande: só os mais quentes
+            ordem = np.argsort(bloco[dentro])[::-1][:4000]
+            cand = cand[ordem]
+        for dk, dj, di in cand:
+            k, j, i = int(dk) + k0, int(dj) + j0, int(di) + i0
+            ks, js, is_ = k + bk[ponta], j + bj[ponta], i + bi[ponta]
+            ok = (ks >= 0) & (ks < nz) & (js >= 0) & (js < ny) & (is_ >= 0) & (is_ < nx)
+            if ok.sum() < n_ponta:                       # esfera de pico cortada pela borda do volume
+                continue
+            m = float(np.asarray(vol.data[ks, js, is_], float).mean()) * float(fator)
+            if melhor is None or m > melhor:
+                melhor = m
+        if melhor is not None:
+            out["suvpeak"] = melhor
+    kmax = np.unravel_index(int(np.argmax(np.where(dentro, bloco, -np.inf))), bloco.shape)
+    out["ponto_max_mm"] = [float(x) for x in vol.voxel_to_patient(kmax[2] + i0, kmax[1] + j0, kmax[0] + k0)]
+    return out

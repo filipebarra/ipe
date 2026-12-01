@@ -119,6 +119,7 @@ CATALOGO: list[tuple[str, list[tuple[str, object, str]]]] = [
         ("Automação (buscas agendadas, anteriores, roteamento)…", "f:open_automation", "configure"),
         ("Servidor central (intranet)…", "f:open_central_settings", "configure"),
         ("Atualizações pelo servidor central…", "f:abrir_atualizacoes", "users"),
+        ("Casos publicados neste servidor (pacotes de casos no endereço do Ipê Web)…", "f:abrir_casos_publicados", "configure"),   # 0.100.146
         ("Registrar link ipe:// neste computador", "f:_register_url", "configure"),
     ]),
     ("Impressão", [

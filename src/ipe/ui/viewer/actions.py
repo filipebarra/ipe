@@ -109,6 +109,8 @@ CATALOGO: list[tuple[str, str, str]] = [
     ("film.keys", "Imagens-chave no filme", "Filme"),
     ("film.show", "Abrir o compositor de filmes", "Filme"),
     ("tool.grow", "Ferramenta: segmentar 3D (volume, SUV, TLG)", "Medidas"),
+    ("tool.suvesfera", "Ferramenta: esfera de SUV (SUVmáx, médio e peak)", "Medidas"),
+    ("suv.esfera_raio", "Esfera de SUV: escolher o raio…", "Medidas"),
     ("lesion.panel", "Acompanhamento de lesões (painel)", "Oncologia"),
     ("report.open", "Laudo do exame", "Laudo"),
     ("esquema.open", "Esquemas do exame (desenhar os achados num modelo)", "Laudo"),

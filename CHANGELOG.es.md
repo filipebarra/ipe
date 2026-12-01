@@ -3,6 +3,12 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.146 — Esfera de SUV; paquete de casos en la red y publicado en el servidor
+- **Esfera de SUV** (herramienta del PET, en el menú de medidas y en Fusión): haga clic en la lesión y Ipê mide una esfera 3D alrededor del punto — **SUVmáx, SUVmedio, SUVpico** (mayor media de 1 cm³), volumen en mL y TLG — y deja el círculo con los números en la imagen (la medida queda guardada con el estudio). Radio ajustable (por defecto 10 mm) en **Fusión ▸ Esfera de SUV: elegir el radio…**.
+- **Paquete de casos en la red**: al exportar la lista, la opción **Dejar que quien esté en la misma red abra los casos** hace que "Abrir casos" (el `ipe.exe` del paquete) atienda la intranet; la ventana muestra la dirección para pasar a quien vaya a ver, sin usuario y contraseña del Ipê. Acceso libre o con **palabra clave** (guardada solo como hash; 5 errores bloquean 10 minutos).
+- **Publicar en el servidor**: **Publicar en este servidor, en la misma dirección del Ipê Web, en una carpeta más** (p. ej. `http://servidor/casosmama/`), también libre o con palabra clave. Quien solo tiene la palabra clave llega únicamente a los casos, nunca al resto del servidor. Lista, copiar dirección, cambiar palabra clave y sacar del aire en **Configuración ▸ Red ▸ Casos publicados en este servidor…**.
+- *Sin resolver*: la densidad mamaria que no corría con el Ipê en portugués sigue en investigación (no la reproduje aquí; falta el mensaje de error).
+
 ## 0.100.145 — Lista de estudios: Inicio, Fin, RePág y AvPág
 En la lista de estudios, **Inicio** va al primer estudio y **Fin** al último; **RePág** y **AvPág** avanzan una página. Con **Mayús**, la selección se extiende hasta allí. Antes, con la fila entera seleccionada, esas teclas solo movían la columna.
 

@@ -292,6 +292,14 @@ def labels(ann: Annotation, pixels: np.ndarray | None, spacing: tuple[float, flo
         if suv:
             return [f"SUV {v * suv:.2f}", f"{_num(v)} Bq/ml"]
         return [f"{_num(v)}{' ' + u if u else ''}"]
+    if k == "ellipse" and (ann.meta or {}).get("suv_esfera"):          # 0.100.146: esfera de SUV (3D)
+        e = ann.meta["suv_esfera"]
+        un = e.get("unidade", "SUV")
+        l1 = f"{un}máx {e['suvmax']:.2f} · {un}méd {e['suvmean']:.2f}"
+        l2 = f"Esfera Ø {2 * float(e.get('raio_mm', 0)):.0f} mm · {e['ml']:.1f} mL"
+        if e.get("suvpeak") is not None:
+            l2 = f"{un}peak {e['suvpeak']:.2f} · " + l2
+        return [l1, l2]
     if k in ROI_KINDS and pixels is not None:
         key = (tuple(pts), id(pixels), spacing)
         st = ann.cache.get(key)

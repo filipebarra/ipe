@@ -353,7 +353,7 @@ class VpEventosMixin:
             self._loupe = pos
             self.update()
             return
-        if not pr["hot"] and pr["tool"] == "grow":
+        if not pr["hot"] and pr["tool"] in ("grow", "suvesfera"):
             return                      # crescer região é clique; arrastar com ela não faz nada
         if not pr["hot"] and pr["tool"] == "quadzoom":
             return
@@ -436,6 +436,11 @@ class VpEventosMixin:
             if not pr["moved"] and self._img is not None:
                 ip = self.widget_to_image(pos)
                 self.sig.segment_requested.emit(self, ip.x(), ip.y())
+            return
+        if not pr["hot"] and pr["tool"] == "suvesfera":
+            if not pr["moved"] and self._img is not None:
+                ip = self.widget_to_image(pos)
+                self.sig.suv_esfera_requested.emit(self, ip.x(), ip.y())
             return
         if not pr["hot"] and pr["tool"] == "loupe":
             self._loupe = None

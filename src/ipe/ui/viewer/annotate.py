@@ -61,20 +61,21 @@ TOOLS = {
     "quadzoom": "Zoom por quadrante (cada clique: próximo quadrante)",
     "loupe": "Lupa (segure o botão; roda muda o aumento)",
     "grow": "Segmentar 3D (clique na lesão: volume, SUV, TLG)",
+    "suvesfera": "Esfera de SUV (clique: SUVmáx, médio e peak numa esfera de raio ajustável)",
     "caixa_ia": "Segmentar pela caixa (IA, MedSAM2: desenhe uma caixa em volta da lesão)",
     "pincel": "Pincel de estruturas (pinta ou apaga a máscara; painel Estruturas)",
     "film": "Enviar ao filme (clique na imagem)",
     "pick": "Selecionar medida (clique para escolher; arraste as pontas para editar)",
 }
 # ferramentas de "clique" (não de arrastar): no botão direito/meio, o botão age como o esquerdo
-CLICK_TOOLS = {"cross", "film", "oblique", "curve", "quadzoom", "loupe", "grow"}
+CLICK_TOOLS = {"cross", "film", "oblique", "curve", "quadzoom", "loupe", "grow", "suvesfera"}
 
 # O menu do botão esquerdo tinha 31 itens numa lista só, e lista de 31 ninguém lê. Dividido em
 # dois: o que move a imagem (Mouse) e o que mede (Medidas). A ferramenta escolhida é a mesma coisa
 # nos dois casos — o que muda é onde ela está.
 FERRAMENTAS_DE_MEDIDA = ("pick", "measure", "polyline", "angle", "cobb", "ellipse", "rect",
                          "polygon", "probe", "ruler3d", "height", "ctr", "spine", "tic", "calibration",
-                         "grow", "caixa_ia", "pincel", "arrow", "text", "pencil")
+                         "grow", "suvesfera", "caixa_ia", "pincel", "arrow", "text", "pencil")
 #: as que só desenham (0.99.78): vão para "Desenhar" no menu do botão direito
 FERRAMENTAS_DE_DESENHO = ("arrow", "text", "pencil", "pincel")
 

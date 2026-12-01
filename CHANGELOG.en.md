@@ -3,6 +3,12 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.146 — SUV sphere; case packages on the network and published on the server
+- **SUV sphere** (PET tool, in the measurement menu and under Fusion): click on the lesion and Ipê measures a 3D sphere around the point — **SUVmax, SUVmean, SUVpeak** (highest 1 cm³ mean), volume in mL and TLG — and leaves the circle with the numbers on the image (the measurement is saved with the study). Adjustable radius (default 10 mm) under **Fusion ▸ SUV sphere: choose the radius…**.
+- **Case package on the network**: when exporting the list, the option **Let anyone on the same network open the cases** makes "Abrir casos" (the package's `ipe.exe`) serve the intranet; the window shows the address to give to whoever will view, no Ipê username and password. Open access or a **keyword** (stored only as a hash; 5 wrong tries lock out for 10 minutes).
+- **Publish on the server**: **Publish on this server, at the same address as Ipê Web, in an extra folder** (e.g. `http://server/casosmama/`), also open or with a keyword. Someone with only the keyword reaches just the cases, never the rest of the server. List, copy address, change keyword and take offline under **Settings ▸ Network ▸ Cases published on this server…**.
+- *Not resolved*: the breast density that did not run with Ipê in Portuguese is still under investigation (not reproduced here; the error message is missing).
+
 ## 0.100.145 — Study list: Home, End, PgUp and PgDn
 In the study list, **Home** goes to the first study and **End** to the last; **PgUp** and **PgDn** move one page. With **Shift**, the selection extends there. Before, with the whole row selected, these keys only moved the column.
 

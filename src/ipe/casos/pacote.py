@@ -115,10 +115,15 @@ def _quadros_comprimidos(caminho: str) -> list[tuple[bytes, str]]:
 
 
 def exportar(repo, list_id: int, destino: Path, titulo: str = "", settings=None, progresso=None,
-             cancelar=None) -> Resumo:
+             cancelar=None, lancadores: bool = True, rede: bool = False, palavra: str = "",
+             porta: int = 0) -> Resumo:
     """Monta o pacote em `destino` (pasta nova ou vazia). `progresso(feito, total, texto)`; `cancelar()` → True
     interrompe. Os exames saem anonimizados (nome "Caso N", datas deslocadas mantendo os intervalos, sem
-    instituição nem médicos, texto gravado tarjado nas capturas)."""
+    instituição nem médicos, texto gravado tarjado nas capturas).
+
+    0.100.146: `lancadores=False` não leva o "Abrir casos" nem o LEIA-ME (o pacote vai para o servidor do Ipê);
+    `rede=True` faz o lançador atender também a quem está na mesma rede, e `palavra` pede uma palavra-chave
+    (casos/servir.json — a palavra vai em hash, nunca às claras)."""
     import pydicom
 
     from ipe.central import web as WEB
@@ -319,8 +324,10 @@ def exportar(repo, list_id: int, destino: Path, titulo: str = "", settings=None,
             "formato": VERSAO_PACOTE, "versao_ipe": __version__,
             "titulo": titulo or info_lista.get("name") or "Casos", "casos": casos_json})
         _copiar_site(destino)
-        _copiar_lancadores(destino)
-        _leia_me(destino, titulo or info_lista.get("name") or "Casos")
+        if lancadores:
+            _copiar_lancadores(destino)
+            gravar_servir(destino, rede=rede, palavra=palavra, porta=porta)
+            _leia_me(destino, titulo or info_lista.get("name") or "Casos", rede=rede, palavra=bool(palavra))
         return res
     finally:
         shutil.rmtree(tmp_raiz, ignore_errors=True)
@@ -335,6 +342,23 @@ def _copiar_site(destino: Path) -> None:
             alvo = destino / p.relative_to(WEB.PASTA)
             alvo.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(p, alvo)
+
+
+def gravar_servir(destino: Path, rede: bool = False, palavra: str = "", porta: int = 0) -> None:
+    """`casos/servir.json`, que o lançador lê: atender à rede, a porta e a palavra-chave (sal + SHA-256)."""
+    import hashlib
+    destino = Path(destino)
+    arq = destino / "casos" / "servir.json"
+    if not (rede or palavra or porta):
+        arq.unlink(missing_ok=True)
+        return
+    d: dict = {"rede": bool(rede), "porta": int(porta or 0)}
+    if palavra:
+        sal = secrets.token_hex(8)
+        d["sal"] = sal
+        d["palavra_sha256"] = hashlib.sha256((sal + palavra).encode("utf-8")).hexdigest()
+    arq.parent.mkdir(parents=True, exist_ok=True)
+    arq.write_text(json.dumps(d, indent=1), encoding="utf-8")
 
 
 #: nome no pacote ← arquivo do lançador (feito no release; ver tools/lancador)
@@ -393,6 +417,31 @@ Ipê {versao}
 """
 
 
-def _leia_me(destino: Path, titulo: str) -> None:
+LEIA_ME_REDE = """
+PT — Na rede (intranet)
+Este pacote foi montado para ser aberto por outros computadores da mesma rede. Quem abrir o "Abrir casos" mostra, na
+janela preta, o endereço (http://…:porta/) — mande esse endereço para quem vai ver. {acesso_pt}
+Se o Windows perguntar sobre o firewall, permita (rede privada). Fechar a janela tira os casos do ar.
+
+EN — On the network (intranet)
+This package is set up to be opened from other computers on the same network. "Abrir casos" shows the address
+(http://…:port/) in the black window — send it to whoever will view. {acesso_en}
+If Windows asks about the firewall, allow it (private network). Closing the window takes the cases offline.
+
+ES — En la red (intranet)
+Este paquete está preparado para abrirse desde otros equipos de la misma red. "Abrir casos" muestra la dirección
+(http://…:puerto/) en la ventana negra — envíela a quien vaya a verlos. {acesso_es}
+Si Windows pregunta por el firewall, permítalo (red privada). Cerrar la ventana deja los casos fuera de línea.
+"""
+
+
+def _leia_me(destino: Path, titulo: str, rede: bool = False, palavra: bool = False) -> None:
     from ipe import __version__
-    (destino / "LEIA-ME.txt").write_text(LEIA_ME.format(titulo=titulo, versao=__version__), encoding="utf-8")
+    texto = LEIA_ME.format(titulo=titulo, versao=__version__)
+    if rede:
+        texto = texto.replace(f"\nIpê {__version__}\n", "") + LEIA_ME_REDE.format(
+            acesso_pt="Peça a palavra-chave a quem montou os casos." if palavra else "O acesso é livre, sem senha.",
+            acesso_en="Ask whoever set up the cases for the keyword." if palavra else "Access is open, no password.",
+            acesso_es="Pida la palabra clave a quien armó los casos." if palavra else "El acceso es libre, sin contraseña."
+        ) + f"\nIpê {__version__}\n"
+    (destino / "LEIA-ME.txt").write_text(texto, encoding="utf-8")

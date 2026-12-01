@@ -102,6 +102,8 @@ class CentralServer:
         self.settings = None             # 0.99.91: o visualizador web lê idioma, janelas e protocolos daqui
         self.net = None                  # 0.100.9: a fila de rede (enviar ao PACS pelo navegador)
         self.auto = None                 # 0.100.10: a fila de IA (CAD/IA pedida pelo navegador)
+        from ipe.central.casos_publicados import Publicados
+        self.casos = Publicados(self.storage.parent / "CasosPublicados")   # 0.100.146: pacotes de casos no mesmo endereço
         from ipe.central.ponte import Ponte
         self.ponte = Ponte()             # chamadas que precisam da linha do laço de eventos
 
@@ -792,6 +794,8 @@ class _Handler(BaseHTTPRequestHandler):
         parts = urlsplit(self.path)
         path = unquote(parts.path).rstrip("/")
         c = self.central
+        if c.casos.tratar(self, method):             # 0.100.146: pacote de casos publicado (/casosmama/…)
+            return
         if path == "/api/ping":
             return self._json(200, {"ok": True, "app": APP_NAME, "version": __version__, "name": c.name}, raw=True)
         if path == "/api/velocidade" and method == "GET":  # 0.100.1: o teste de rede do cliente (dados que não comprimem)

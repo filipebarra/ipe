@@ -467,6 +467,14 @@ class ImpressoesMixin:
         AutomationDialog(self, self, aba="Limpeza").exec()
         self.browser.refresh()
 
+    def abrir_casos_publicados(self) -> None:
+        """0.100.146: Configurações ▸ Rede ▸ Casos publicados neste servidor (endereço, palavra-chave, tirar do ar)."""
+        from ipe.auth import session as S
+        if not S.require("configure", self):
+            return
+        from ipe.ui.caselists import casos_publicados_dialog
+        casos_publicados_dialog(self, self.central if (self.central is not None and self.central.running) else None)
+
     def show_notification(self, title: str, text: str) -> None:
         self.statusBar().showMessage(f"{title}: {text}", 12000)
         tray = getattr(self, "tray", None)

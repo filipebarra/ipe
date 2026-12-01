@@ -2027,6 +2027,7 @@ class ViewerTab(BarraMixin, MPRMixin, FusaoMixin, MamografiaMixin, IAMixin, Onco
         vp.sig.clone_roi_requested.connect(self.clonar_roi)
         vp.referencial_da_sincronia = self.outros_referenciais_ligados
         vp.sig.segment_requested.connect(self.segment_at)
+        vp.sig.suv_esfera_requested.connect(self.suv_esfera_at)
         vp.sig.caixa_ia_requested.connect(self.caixa_ia)
         vp.sig.pincel.connect(self.pincel_estruturas)
         vp.sig.status_message.connect(self.status_message)

@@ -3,6 +3,12 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.146 — Esfera de SUV; pacote de casos na rede e publicado no servidor
+- **Esfera de SUV** (ferramenta do PET, no menu de medidas e em Fusão): clique na lesão e o Ipê mede uma esfera 3D em volta do ponto — **SUVmáx, SUVmédio, SUVpeak** (maior média de 1 cm³), volume em mL e TLG — e deixa o círculo com os números na imagem (a medida fica guardada com o exame). Raio ajustável (padrão 10 mm) em **Fusão ▸ Esfera de SUV: escolher o raio…**.
+- **Pacote de casos na rede**: ao exportar a lista, a opção **Deixar quem estiver na mesma rede abrir os casos** faz o "Abrir casos" (o `ipe.exe` do pacote) atender a intranet; a janela mostra o endereço para passar a quem vai ver, sem usuário e senha do Ipê. Acesso livre ou por **palavra-chave** (guardada só em hash; 5 erros bloqueiam por 10 minutos).
+- **Publicar no servidor**: **Publicar neste servidor, no mesmo endereço do Ipê Web, numa pasta a mais** (ex.: `http://servidor/casosmama/`), também livre ou com palavra-chave. Quem tem só a palavra-chave alcança apenas os casos, nunca o resto do servidor. Lista, copiar endereço, trocar palavra-chave e tirar do ar em **Configurações ▸ Rede ▸ Casos publicados neste servidor…**.
+- *Não resolvido*: a densidade mamária que não rodava com o Ipê em português ainda está em investigação (não reproduzi aqui; falta a mensagem de erro).
+
 ## 0.100.145 — Lista de exames: Home, End, PgUp e PgDn
 Na lista de exames, **Home** vai ao primeiro exame e **End** ao último; **PgUp** e **PgDn** andam uma página. Com **Shift**, a seleção se estende até lá. Antes, com a linha inteira selecionada, essas teclas só mexiam na coluna.
 

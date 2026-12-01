@@ -123,6 +123,7 @@ class ViewportSignals(QObject):
     anotacoes_requested = Signal(str)           # nível de anotação escolhido no botão direito (0.99.9)
     copy_requested = Signal(object)             # "Copiar imagem" no botão direito (0.99.9)
     segment_requested = Signal(object, float, float)   # viewport, ponto clicado (px da imagem)
+    suv_esfera_requested = Signal(object, float, float)   # 0.100.146: esfera de SUV no ponto clicado
     caixa_ia_requested = Signal(object, float, float, float, float)   # 0.99.83: caixa do MedSAM2 (px da imagem)
     pincel = Signal(object, float, float, str)  # viewport, ponto (px da imagem), "ini" | "meio" | "fim" (0.99.40)
     annotation_picked = Signal(object, object)  # viewport, medida escolhida (ou None)

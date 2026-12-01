@@ -1011,6 +1011,14 @@ The studies go out **anonymized**: name "Case N", no birth date, institution, ph
 
 It opens the list of cases (with search); each case opens in the viewer with the **Case** tab on the right: the history and the **Show the result** button, which brings the diagnosis, the report, the biopsy, the notes, the series and documents of the result and the markings on the images (**Hide the result** goes back). **Previous / Next** move between cases. Report, AI, sending, PACS and film are hidden — the package has no server. The measurements you make stay only in that browser tab.
 
+### Sharing over the network or publishing on the server (0.100.146)
+
+When exporting, the window asks **Where to** and **Who can open**:
+
+- **A folder (flash drive or network)**, with the option **Let anyone on the same network (intranet) open the cases**: "Abrir casos" then also serves the other computers. The black window shows the address (`http://…:port/`) to give to whoever will view — nobody needs an Ipê username and password. If Windows asks about the firewall, allow it (private network). Closing the window takes the cases offline.
+- **Publish on this server, at the same address as Ipê Web, in an extra folder**: only offered when this computer is the central server. You choose the folder name (for example `casosmama`) and the cases live at `http://server/casosmama/`, always online while the server is on, no flash drive needed. Publishing again with the same name replaces the cases. What is published is listed under **Settings ▸ Network ▸ Cases published on this server…** (copy the address, open, change the keyword, take offline).
+- **Who can open**: **no password** (anyone who reaches the address) or a **keyword** — a single word you give to whoever will view; they type it once and the browser remembers it until closed. Five wrong tries from the same computer lock it out for 10 minutes. Someone who has only the keyword does **not** reach the rest of the server (database, reports, users): only the cases.
+
 ### Hiding profiles
 
 The arrow on the **Hide** button (in the viewer) chooses **what** is hidden. The choice applies to all tabs and to the database list (the Hide button on the start screen); the meeting always uses *Hide everything*, with the case name.
@@ -1953,6 +1961,8 @@ In the **Fusion** button of PET/CT studies:
 
 - **PET reading: fusion, PET and rotating MIP…** assembles three frames: the CT with the PET fused, the PET alone and the 3D PET MIP, inverted and rotating. **Click on a focus of the MIP** to take the slices of the other frames to it. The attenuation-corrected PET is preferred over the NAC.
 - **Go to the maximum SUV near the cursor (3 cm)** looks for the most avid voxel within a 3 cm sphere around the reference cursor and takes the slices to it; the status bar says the SUV. Useful to pin down a lesion's SUVmax without hunting for the pixel by hand.
+
+- **SUV sphere (0.100.146)**: choose **SUV sphere** in the measurement menu and **click on the lesion** in a PET frame (the original series, not the reconstruction). The program measures a 3D sphere around the point and leaves on the image a circle with **SUVmax, SUVmean, SUVpeak** (highest mean of a 1 cm³ sphere), the diameter and the volume in mL; the measurement is saved with the study. The **radius** (default 10 mm) is changed under **Fusion ▸ SUV sphere: choose the radius…**. A sphere smaller than a voxel measures the nearest voxel.
 
 ## Prepared PET/CT session (0.100.32)
 

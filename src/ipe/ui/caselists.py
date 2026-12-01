@@ -790,40 +790,266 @@ def export_dialog(parent, repo, list_id: int) -> None:
                             + f".\n{path}{extra}")
 
 
+class PacoteCasosDialog(QDialog):
+    """0.100.146: como entregar o pacote de casos — numa pasta (pen drive, ou para servir na rede com o "Abrir casos")
+    ou publicado no servidor deste computador, no mesmo endereço do Ipê Web (http://servidor/casosmama/). Nos dois,
+    o acesso é livre ou por uma palavra-chave só (sem usuário e senha do Ipê)."""
+
+    def __init__(self, parent, info: dict, srv, settings=None):
+        from PySide6.QtWidgets import QButtonGroup, QCheckBox, QGroupBox, QRadioButton
+        super().__init__(parent)
+        self.setWindowTitle("Pacote de casos")
+        self.srv, self.settings = srv, settings
+        lay = QVBoxLayout(self)
+        t = QLabel(f"Exportar “{info.get('name', '')}” ({info.get('count', 0)} caso(s)) como pacote de casos.")
+        t.setWordWrap(True)
+        lay.addWidget(t)
+        d = QLabel("Uma pasta com o visualizador completo (o mesmo do Ipê Web) e os exames. Cada caso: a história clínica "
+                   "e as imagens; depois, com “Mostrar o resultado”, a resposta, o laudo/resultado, a biópsia, as notas de "
+                   "ensino, as séries do resultado e as marcações. Preencha em “Organizar lista”.\n"
+                   "Os exames vão anonimizados (nome “Caso N”, datas deslocadas, sem instituição e médicos; texto gravado "
+                   "tarjado nas capturas). PDFs e fotos anexados vão como estão — confira se não têm nomes.")
+        d.setWordWrap(True)
+        lay.addWidget(d)
+        g1 = QGroupBox("Para onde")
+        v1 = QVBoxLayout(g1)
+        self.r_pasta = QRadioButton("Uma pasta (pen drive ou rede): o usuário clica em “Abrir casos” e o navegador abre")
+        self.r_srv = QRadioButton("Publicar neste servidor, no mesmo endereço do Ipê Web, numa pasta a mais")
+        grupo = QButtonGroup(self)
+        grupo.addButton(self.r_pasta)
+        grupo.addButton(self.r_srv)
+        v1.addWidget(self.r_pasta)
+        self.c_rede = QCheckBox("Deixar quem estiver na mesma rede (intranet) abrir os casos, pelo endereço que a janela "
+                                "do “Abrir casos” mostra")
+        self.c_rede.setChecked(bool(settings.get("casos.rede", True)) if settings is not None else True)
+        row = QHBoxLayout()
+        row.addSpacing(24)
+        row.addWidget(self.c_rede, 1)
+        v1.addLayout(row)
+        v1.addWidget(self.r_srv)
+        self.e_nome = QLineEdit(str(settings.get("casos.nome_pasta", "") if settings is not None else ""))
+        self.e_nome.setPlaceholderText("nome da pasta no endereço, por exemplo: casosmama")
+        self.l_url = QLabel("")
+        self.l_url.setWordWrap(True)
+        self.l_url.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        row2 = QVBoxLayout()
+        row2.setContentsMargins(24, 0, 0, 0)
+        row2.addWidget(self.e_nome)
+        row2.addWidget(self.l_url)
+        v1.addLayout(row2)
+        lay.addWidget(g1)
+        g2 = QGroupBox("Quem pode abrir")
+        v2 = QVBoxLayout(g2)
+        self.r_livre = QRadioButton("Qualquer um que chegue ao endereço (sem senha)")
+        self.r_palavra = QRadioButton("Só quem souber a palavra-chave (sem usuário e senha do Ipê):")
+        g3 = QButtonGroup(self)
+        g3.addButton(self.r_livre)
+        g3.addButton(self.r_palavra)
+        self.e_palavra = QLineEdit()
+        self.e_palavra.setPlaceholderText("a palavra-chave que você vai passar a quem for ver os casos")
+        v2.addWidget(self.r_livre)
+        v2.addWidget(self.r_palavra)
+        row3 = QHBoxLayout()
+        row3.addSpacing(24)
+        row3.addWidget(self.e_palavra, 1)
+        v2.addLayout(row3)
+        lay.addWidget(g2)
+        self.r_livre.setChecked(True)
+        pode = srv is not None and getattr(srv, "running", False)
+        self.r_srv.setEnabled(pode)
+        if not pode:
+            self.r_srv.setToolTip("Este computador não está como servidor central (Configurações ▸ Rede ▸ Servidor central).")
+            self.r_srv.setText(self.r_srv.text() + " — indisponível: este computador não é o servidor")
+        modo = str(settings.get("casos.modo", "pasta") if settings is not None else "pasta")
+        (self.r_srv if (modo == "servidor" and pode) else self.r_pasta).setChecked(True)
+        bt = QDialogButtonBox(self)
+        self.b_ok = bt.addButton("Escolher a pasta…", QDialogButtonBox.AcceptRole)
+        self.b_pub = bt.addButton("Casos publicados…", QDialogButtonBox.ActionRole)
+        self.b_pub.setVisible(bool(pode))
+        self.b_pub.clicked.connect(lambda: casos_publicados_dialog(self, srv))
+        bt.addButton("Cancelar", QDialogButtonBox.RejectRole)
+        bt.accepted.connect(self._aceitar)
+        bt.rejected.connect(self.reject)
+        lay.addWidget(bt)
+        self.r_pasta.toggled.connect(self._atualizar)
+        self.r_palavra.toggled.connect(self._atualizar)
+        self.e_nome.textChanged.connect(self._atualizar)
+        self._atualizar()
+        self.resize(640, self.sizeHint().height())
+
+    def modo(self) -> str:
+        return "pasta" if self.r_pasta.isChecked() else "servidor"
+
+    def nome(self) -> str:
+        from ipe.central.casos_publicados import nome_valido
+        return nome_valido(self.e_nome.text())
+
+    def palavra(self) -> str:
+        return self.e_palavra.text().strip() if self.r_palavra.isChecked() else ""
+
+    def _atualizar(self) -> None:
+        pasta = self.r_pasta.isChecked()
+        self.c_rede.setEnabled(pasta)
+        self.e_nome.setEnabled(not pasta)
+        self.e_palavra.setEnabled(self.r_palavra.isChecked())
+        if pasta:
+            self.l_url.setText("")
+            self.b_ok.setText("Escolher a pasta…")
+        else:
+            self.b_ok.setText("Publicar")
+            n = self.nome()
+            if n and self.srv is not None:
+                from ipe.central.casos_publicados import enderecos
+                self.l_url.setText("Endereço: " + "   ·   ".join(enderecos(self.srv, n)[:3]))
+            else:
+                self.l_url.setText("Escreva o nome da pasta (letras, números, hífen).")
+
+    def _aceitar(self) -> None:
+        if self.r_palavra.isChecked() and not self.palavra():
+            QMessageBox.information(self, "Pacote de casos", "Escreva a palavra-chave, ou escolha o acesso sem senha.")
+            return
+        if self.modo() == "servidor":
+            if not self.nome():
+                QMessageBox.information(self, "Pacote de casos",
+                                        "Escreva o nome da pasta no endereço (por exemplo: casosmama).")
+                return
+            if self.srv.casos.existe(self.nome()):
+                if QMessageBox.question(self, "Pacote de casos", f"Já existe “{self.nome()}” neste servidor. "
+                                        "Substituir pelos casos desta lista?") != QMessageBox.Yes:
+                    return
+        if self.settings is not None:
+            self.settings.set("casos.modo", self.modo())
+            self.settings.set("casos.rede", self.c_rede.isChecked())
+            if self.modo() == "servidor":
+                self.settings.set("casos.nome_pasta", self.nome())
+        self.accept()
+
+
+def casos_publicados_dialog(parent, srv) -> None:
+    """Os pacotes de casos que estão no ar neste servidor: copiar o endereço, abrir, trocar a palavra-chave, tirar do ar."""
+    from PySide6.QtGui import QDesktopServices, QGuiApplication
+    from PySide6.QtCore import QUrl
+    if srv is None or not getattr(srv, "running", False):
+        QMessageBox.information(parent, "Casos publicados", "Este computador não está como servidor central "
+                                "(Configurações ▸ Rede ▸ Servidor central).")
+        return
+    dlg = QDialog(parent)
+    dlg.setWindowTitle("Casos publicados neste servidor")
+    lay = QVBoxLayout(dlg)
+    lista = QListWidget()
+    info = QLabel("")
+    info.setWordWrap(True)
+    info.setTextInteractionFlags(Qt.TextSelectableByMouse)
+    lay.addWidget(lista)
+    lay.addWidget(info)
+
+    def recarregar() -> None:
+        lista.clear()
+        for x in srv.casos.listar():
+            acesso = "palavra-chave" if x["com_palavra"] else "livre"
+            it = QListWidgetItem(f"/{x['nome']}/ — {x['titulo']} — {x['casos']} caso(s), {x['bytes'] / 1e6:.0f} MB — "
+                                 f"acesso {acesso} — {x['quando']}")
+            it.setData(Qt.UserRole, x["nome"])
+            lista.addItem(it)
+        if lista.count():
+            lista.setCurrentRow(0)
+        else:
+            info.setText("Nada publicado ainda. Use “Publicar neste servidor” ao exportar uma lista de casos.")
+
+    def atual() -> str:
+        it = lista.currentItem()
+        return it.data(Qt.UserRole) if it is not None else ""
+
+    def mostrar() -> None:
+        n = atual()
+        from ipe.central.casos_publicados import enderecos
+        info.setText("\n".join(enderecos(srv, n)[:4]) if n else info.text())
+    lista.currentItemChanged.connect(lambda *_: mostrar())
+    linha = QHBoxLayout()
+    b_copiar, b_abrir = QPushButton("Copiar o endereço"), QPushButton("Abrir no navegador")
+    b_senha, b_tirar = QPushButton("Trocar a palavra-chave…"), QPushButton("Tirar do ar")
+    for b in (b_copiar, b_abrir, b_senha, b_tirar):
+        linha.addWidget(b)
+    lay.addLayout(linha)
+
+    def copiar() -> None:
+        from ipe.central.casos_publicados import enderecos
+        n = atual()
+        if n:
+            QGuiApplication.clipboard().setText(enderecos(srv, n)[0])
+
+    def abrir() -> None:
+        from ipe.central.casos_publicados import enderecos
+        n = atual()
+        if n:
+            alvo = next((u for u in enderecos(srv, n) if "//127.0.0.1" in u or "//localhost" in u), enderecos(srv, n)[0])
+            QDesktopServices.openUrl(QUrl(alvo))
+
+    def trocar() -> None:
+        n = atual()
+        if not n:
+            return
+        txt, ok = QInputDialog.getText(dlg, "Palavra-chave", "Nova palavra-chave (vazio = acesso livre, sem senha):")
+        if ok:
+            srv.casos.trocar_palavra(n, txt.strip())
+            recarregar()
+
+    def tirar() -> None:
+        n = atual()
+        if n and QMessageBox.question(dlg, "Tirar do ar", f"Tirar “{n}” do ar e apagar os arquivos publicados?") == QMessageBox.Yes:
+            srv.casos.tirar(n)
+            recarregar()
+    b_copiar.clicked.connect(copiar)
+    b_abrir.clicked.connect(abrir)
+    b_senha.clicked.connect(trocar)
+    b_tirar.clicked.connect(tirar)
+    bt = QDialogButtonBox(QDialogButtonBox.Close)
+    bt.rejected.connect(dlg.reject)
+    bt.accepted.connect(dlg.accept)
+    lay.addWidget(bt)
+    recarregar()
+    dlg.resize(760, 380)
+    dlg.exec()
+
+
+def _servidor_deste_computador(parent):
+    """O servidor central que roda neste computador (ou None): a janela principal guarda em `central`."""
+    try:
+        srv = getattr(parent.window(), "central", None)
+    except Exception:  # noqa: BLE001
+        srv = None
+    return srv if srv is not None and getattr(srv, "running", False) else None
+
+
 def pacote_casos_dialog(parent, repo, list_id: int, settings=None) -> None:
     """0.100.56: a lista como um pacote de casos — uma pasta que abre no navegador (o Ipê Web em modo caso), pelo
-    lançador de cada sistema (pen drive) ou copiada para um site."""
+    lançador de cada sistema (pen drive) ou copiada para um site. 0.100.146: também servida na rede pelo lançador, ou
+    publicada no servidor deste computador (/casosmama/), com acesso livre ou palavra-chave."""
     from pathlib import Path
 
     from PySide6.QtWidgets import QApplication, QProgressDialog
 
     from ipe.casos import pacote as PC
     info = repo.case_list_info(list_id) or {}
-    box = QMessageBox(parent)
-    box.setWindowTitle("Pacote de casos")
-    box.setText(f"Exportar “{info.get('name', '')}” ({info.get('count', 0)} caso(s)) como pacote de casos.")
-    box.setInformativeText(
-        "Uma pasta com o visualizador completo (o mesmo do Ipê Web) e os exames, para abrir em qualquer computador "
-        "(Windows, Mac ou Linux, pelo “Abrir casos”) ou copiar para um site.\n\n"
-        "Cada caso: a história clínica e as imagens; depois, com “Mostrar o resultado”, a resposta, o laudo/resultado, "
-        "a biópsia, as notas de ensino, as séries do resultado e as marcações (setas, medidas). Preencha em "
-        "“Organizar lista”.\n\n"
-        "Os exames vão anonimizados (nome “Caso N”, datas deslocadas, sem instituição e médicos; texto gravado "
-        "tarjado nas capturas). PDFs e fotos anexados vão como estão — confira se não têm nomes.")
-    box.setStandardButtons(QMessageBox.Ok | QMessageBox.Cancel)
-    box.button(QMessageBox.Ok).setText("Escolher a pasta…")
-    box.button(QMessageBox.Cancel).setText("Cancelar")
-    if box.exec() != QMessageBox.Ok:
+    srv = _servidor_deste_computador(parent)
+    caixa = PacoteCasosDialog(parent, info, srv, settings)
+    if caixa.exec() != QDialog.Accepted:
         return
-    raiz = QFileDialog.getExistingDirectory(parent, "Onde criar o pacote de casos")
-    if not raiz:
-        return
-    safe = "".join(ch if ch.isalnum() or ch in " -_" else "_" for ch in info.get("name", "Casos")).strip() or "Casos"
-    destino = Path(raiz) / safe
-    k = 2
-    while destino.exists() and any(destino.iterdir()):
-        destino = Path(raiz) / f"{safe} ({k})"
-        k += 1
+    publicar = caixa.modo() == "servidor"
+    palavra, rede = caixa.palavra(), caixa.c_rede.isChecked()
+    nome = caixa.nome()
+    if publicar:
+        destino = srv.casos.pasta_nova(nome)
+    else:
+        raiz = QFileDialog.getExistingDirectory(parent, "Onde criar o pacote de casos")
+        if not raiz:
+            return
+        safe = "".join(ch if ch.isalnum() or ch in " -_" else "_" for ch in info.get("name", "Casos")).strip() or "Casos"
+        destino = Path(raiz) / safe
+        k = 2
+        while destino.exists() and any(destino.iterdir()):
+            destino = Path(raiz) / f"{safe} ({k})"
+            k += 1
     dlg = QProgressDialog("Montando o pacote de casos…", "Cancelar", 0, 100, parent)
     dlg.setWindowModality(Qt.WindowModal)
     dlg.setMinimumDuration(300)
@@ -836,13 +1062,22 @@ def pacote_casos_dialog(parent, repo, list_id: int, settings=None) -> None:
         QApplication.processEvents()
     try:
         r = PC.exportar(repo, list_id, destino, titulo=info.get("name", ""), settings=settings, progresso=prog,
-                        cancelar=dlg.wasCanceled)
+                        cancelar=dlg.wasCanceled, lancadores=not publicar, rede=rede and not publicar,
+                        palavra="" if publicar else palavra)
+        if publicar:
+            srv.casos.publicar(nome, destino, info.get("name", "") or nome, palavra, r.casos, r.bytes)
     except PC.Cancelado:
         dlg.close()
+        if publicar:
+            import shutil
+            shutil.rmtree(destino, ignore_errors=True)
         return
     except Exception as e:  # noqa: BLE001
         log.exception("pacote de casos")
         dlg.close()
+        if publicar:
+            import shutil
+            shutil.rmtree(destino, ignore_errors=True)
         QMessageBox.warning(parent, "Pacote de casos", f"Não deu para montar o pacote: {e}")
         return
     dlg.close()
@@ -850,15 +1085,28 @@ def pacote_casos_dialog(parent, repo, list_id: int, settings=None) -> None:
     m = QMessageBox(parent)
     m.setWindowTitle("Pacote de casos")
     m.setText(f"{r.casos} caso(s), {r.series} série(s), {r.imagens} imagem(ns) — {r.bytes / 1e6:.0f} MB.")
-    m.setInformativeText(f"{destino}\n\nPara abrir: “Abrir casos” do sistema, dentro da pasta (leia o LEIA-ME)."
-                         + extra)
-    b_abrir = m.addButton("Abrir a pasta", QMessageBox.AcceptRole)
+    if publicar:
+        from ipe.central.casos_publicados import enderecos
+        m.setInformativeText("No ar, no endereço:\n" + "\n".join(enderecos(srv, nome)[:3])
+                             + ("\n\nAcesso só com a palavra-chave." if palavra else "\n\nAcesso livre, sem senha.") + extra)
+        b_abrir = m.addButton("Copiar o endereço", QMessageBox.AcceptRole)
+    else:
+        como = ("Para abrir: “Abrir casos” do sistema, dentro da pasta (leia o LEIA-ME)."
+                + ("\nNa rede: a janela do “Abrir casos” mostra o endereço para passar a quem vai ver." if rede else "")
+                + (("\nCom palavra-chave." if palavra else "\nAcesso livre.") if rede or palavra else ""))
+        m.setInformativeText(f"{destino}\n\n{como}" + extra)
+        b_abrir = m.addButton("Abrir a pasta", QMessageBox.AcceptRole)
     m.addButton("Fechar", QMessageBox.RejectRole)
     m.exec()
     if m.clickedButton() is b_abrir:
-        from PySide6.QtCore import QUrl
-        from PySide6.QtGui import QDesktopServices
-        QDesktopServices.openUrl(QUrl.fromLocalFile(str(destino)))
+        if publicar:
+            from PySide6.QtGui import QGuiApplication
+            from ipe.central.casos_publicados import enderecos
+            QGuiApplication.clipboard().setText(enderecos(srv, nome)[0])
+        else:
+            from PySide6.QtCore import QUrl
+            from PySide6.QtGui import QDesktopServices
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(destino)))
 
 
 def import_dialog(parent, repo, db, storage_root, parent_folder: int | None = None) -> int | None:
