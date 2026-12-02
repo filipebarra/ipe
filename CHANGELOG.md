@@ -3,6 +3,9 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.153 — Ultrassom em tons de cinza gravado em cor aceita janela e tabelas de cores
+- Corrigido: o ultrassom que o aparelho grava em RGB/YBR (como o da Samsung) mas que só tem modo B em tons de cinza era tratado como imagem colorida, então não dava para mudar a janela, inverter nem aplicar tabelas de cores. Agora ele é aberto como imagem de 1 canal, igual aos outros ultrassons. Quadros com Doppler ou outra cor de verdade (mais de 0,1% dos pixels) continuam em cor.
+
 ## 0.100.152 — Ultrassom colorido em JPEG não fica mais verde e magenta
 - Corrigido: imagens coloridas (ex.: ultrassom Samsung, JPEG com perda, cor YBR) apareciam com o fundo verde e o tecido magenta, porque a cor era convertida de YBR para RGB duas vezes — o decodificador já entrega RGB. Vale para qualquer exame colorido em YBR (JPEG, JPEG 2000, JPEG-LS, RLE ou sem compressão).
 

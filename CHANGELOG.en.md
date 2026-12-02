@@ -3,6 +3,9 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.153 — Grayscale ultrasound stored as colour now takes windowing and colour tables
+- Fixed: ultrasound that the scanner stores as RGB/YBR (like Samsung's) but that is only grayscale B-mode was treated as a colour image, so you could not change the window, invert it or apply colour tables. It now opens as a single-channel image, like other ultrasound. Frames with Doppler or any real colour (more than 0.1% of the pixels) stay in colour.
+
 ## 0.100.152 — Colour ultrasound in JPEG is no longer green and magenta
 - Fixed: colour images (e.g. Samsung ultrasound, lossy JPEG, YBR colour) showed a green background and magenta tissue, because the colour was converted from YBR to RGB twice — the decoder already returns RGB. Applies to any YBR colour exam (JPEG, JPEG 2000, JPEG-LS, RLE or uncompressed).
 

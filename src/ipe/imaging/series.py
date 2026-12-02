@@ -152,6 +152,19 @@ def _escala(ds) -> tuple[tuple[float, float] | None, str, tuple]:
     return sp, fonte, regs
 
 
+def _cinza_do_rgb(arr: np.ndarray) -> np.ndarray | None:
+    """Quadro RGB em que os três canais são (quase) iguais -> tons de cinza float32 (0-255); senão None.
+
+    Tolera o ruído de croma da compressão JPEG: vale se menos de 0,1% dos pixels tem diferença entre canais maior
+    que 12 níveis (um Doppler ou um rótulo colorido passa disso e mantém o quadro em cor)."""
+    if arr.ndim != 3 or arr.shape[-1] != 3 or arr.dtype != np.uint8:
+        return None
+    mx, mn = arr.max(axis=-1), arr.min(axis=-1)
+    if np.count_nonzero((mx.astype(np.int16) - mn) > 12) > 0.001 * mx.size:
+        return None
+    return arr.mean(axis=-1, dtype=np.float32).round()
+
+
 def read_frame(frame: Frame) -> FrameImage:
     arr = None
     if frame.frame_index > 0 or frame.n_frames > 1 or (frame.n_frames == 0 and _is_multiframe(frame.path)):
@@ -209,6 +222,12 @@ def read_frame(frame: Frame) -> FrameImage:
         # faz parte da decodificação. Converter de novo deixava o ultrassom da Samsung verde e magenta. Os decodificadores
         # rápidos do Ipê (acima) são só de tons de cinza, então não há YBR cru por aqui.
         sp, fonte, regs = _escala(ds)
+        cinza = _cinza_do_rgb(arr) if str(ds.get("Modality", "")).upper() == "US" else None
+        if cinza is not None:
+            # 0.100.153: ultrassom só em modo B gravado em cor (RGB/YBR, como o da Samsung) é uma imagem de tons de
+            # cinza: vira de 1 canal, e janela, inversão e tabelas de cores funcionam como no resto. Com Doppler ou
+            # qualquer cor de verdade, continua RGB.
+            return FrameImage(cinza, False, (255.0, 127.5), sp, fonte, photometric, header, regs)
         return FrameImage(np.ascontiguousarray(arr.astype(np.uint8)), True, None,
                           sp, fonte, photometric, header, regs)
 

@@ -247,3 +247,48 @@ def test_ultrassom_jpeg_ybr_nao_converte_duas_vezes(tmp_path):
     nat.save_as(str(q), enforce_file_format=True)
     out = read_frame(Frame(str(q), 0, str(nat.SOPInstanceUID), 1)).pixels
     assert np.abs(out.astype(int) - rgb).mean() < 4
+
+
+def _us_ybr_jpeg(tmp_path, nome, rgb):
+    import io
+
+    from PIL import Image
+    from pydicom.dataset import Dataset, FileMetaDataset
+    from pydicom.encaps import encapsulate
+    from pydicom.uid import JPEGBaseline8Bit, generate_uid
+    buf = io.BytesIO()
+    Image.fromarray(rgb).save(buf, "JPEG", quality=95, subsampling=2)
+    ds = Dataset()
+    ds.file_meta = FileMetaDataset()
+    ds.file_meta.TransferSyntaxUID = JPEGBaseline8Bit
+    ds.file_meta.MediaStorageSOPClassUID = "1.2.840.10008.5.1.4.1.1.6.1"
+    ds.file_meta.MediaStorageSOPInstanceUID = generate_uid()
+    ds.SOPClassUID, ds.SOPInstanceUID = ds.file_meta.MediaStorageSOPClassUID, ds.file_meta.MediaStorageSOPInstanceUID
+    ds.Modality, ds.Rows, ds.Columns, ds.SamplesPerPixel = "US", rgb.shape[0], rgb.shape[1], 3
+    ds.PhotometricInterpretation, ds.PlanarConfiguration = "YBR_FULL_422", 0
+    ds.BitsAllocated = ds.BitsStored = 8
+    ds.HighBit, ds.PixelRepresentation = 7, 0
+    ds.PixelData = encapsulate([buf.getvalue()])
+    ds["PixelData"].is_undefined_length = True
+    p = tmp_path / nome
+    ds.save_as(str(p), enforce_file_format=True)
+    return p, str(ds.SOPInstanceUID)
+
+
+def test_ultrassom_modo_b_em_cor_vira_cinza_e_aceita_cores_e_janela(tmp_path):
+    """US só em modo B gravado em YBR/RGB vira 1 canal (janela, inversão e tabela de cores); com Doppler continua RGB."""
+    from ipe.imaging.series import Frame, read_frame
+    from ipe.imaging.windowing import to_display
+    y, x = np.mgrid[0:128, 0:128]
+    cinza = ((x + y) % 256).astype(np.uint8)
+    rgb = np.stack([cinza] * 3, -1)
+    p, uid = _us_ybr_jpeg(tmp_path, "b.dcm", rgb)
+    img = read_frame(Frame(str(p), 0, uid, 1))
+    assert not img.is_color and img.pixels.ndim == 2
+    assert np.abs(img.pixels - cinza).mean() < 4
+    w, l = img.window
+    assert to_display(img, w, l, cmap="hot").ndim == 3          # a tabela de cores se aplica
+    dop = rgb.copy()
+    dop[20:70, 20:70] = [220, 30, 30]                              # Doppler: bem mais de 0,1% dos pixels
+    p2, uid2 = _us_ybr_jpeg(tmp_path, "d.dcm", dop)
+    assert read_frame(Frame(str(p2), 0, uid2, 1)).is_color

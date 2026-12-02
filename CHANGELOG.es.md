@@ -3,6 +3,9 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.153 — Ecografía en escala de grises grabada en color admite ventana y tablas de color
+- Corregido: la ecografía que el equipo graba en RGB/YBR (como la de Samsung) pero que solo tiene modo B en escala de grises se trataba como imagen en color, por lo que no se podía cambiar la ventana, invertir ni aplicar tablas de color. Ahora se abre como imagen de un canal, igual que las demás ecografías. Los cuadros con Doppler u otro color real (más del 0,1% de los píxeles) siguen en color.
+
 ## 0.100.152 — El ultrasonido en color con JPEG ya no sale verde y magenta
 - Corregido: las imágenes en color (p. ej., ultrasonido Samsung, JPEG con pérdida, color YBR) aparecían con el fondo verde y el tejido magenta, porque el color se convertía de YBR a RGB dos veces — el decodificador ya entrega RGB. Vale para cualquier examen en color YBR (JPEG, JPEG 2000, JPEG-LS, RLE o sin compresión).
 
