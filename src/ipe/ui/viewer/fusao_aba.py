@@ -89,7 +89,7 @@ class FusaoMixin:
         for s in linhas:
             a = QAction(f"{s.modality:<3} Se {s.series_number}  {s.description}  ({s.num_images} im)", sub,
                         checkable=True, checked=(s.series_uid == atual))
-            a.triggered.connect(lambda _=False, u=s.series_uid: self.set_fusion(vp, u))
+            a.triggered.connect(lambda _=False, u=s.series_uid: self.fundir_e_lembrar(vp, u))
             sub.addAction(a)
         if not linhas:
             a = QAction("Este exame não tem outra série para fundir", sub)
@@ -98,6 +98,19 @@ class FusaoMixin:
         a = menu.addAction("Escolher várias fusões (TCs × PETs)…", self.escolher_fusoes)
         a.setEnabled(any((x.modality or "").upper() in ("PT", "NM") for x in self.series))
         menu.addSeparator()
+
+    def fundir_e_lembrar(self, vp: Viewport, uid: str, manter: bool = False):
+        """Sobrepõe `uid` ao quadro e guarda o PAR (série de base ↔ série sobreposta): as etapas do protocolo passam a
+        usar este par nos quadros daquela série (0.100.156 — a fusão deixou de ser automática)."""
+        base = self._source_series(vp)
+        fu = self.set_fusion(vp, uid)
+        if fu is not None and base:
+            pares = self.__dict__.setdefault("_pares_fusao", {})
+            if manter:
+                pares.setdefault(base, uid)           # a mesma base em vários pares: vale o primeiro
+            else:
+                pares[base] = uid
+        return fu
 
     def escolher_fusoes(self) -> None:
         """Janela em que se marcam as TCs/RMs e os PETs a fundir; monta um quadro para cada combinação."""
@@ -120,12 +133,13 @@ class FusaoMixin:
         except Exception:  # noqa: BLE001
             pass
         self.set_layout(lin, col)
+        self._pares_fusao = {}
         usados = []
         for vp, (base, sobre) in zip(self.viewports, pares):
             vp.fusion = None
             vp._fusion_cache = None
             self.load_series_into(vp, base)
-            fu = self.set_fusion(vp, sobre)
+            fu = self.fundir_e_lembrar(vp, sobre, manter=True)
             if fu is not None and (fu.unit or "").upper().startswith("SUV"):
                 fu.cmap, fu.alpha = "hot", 0.55
                 try:
@@ -481,6 +495,8 @@ class FusaoMixin:
     def remove_fusion(self, vp: Viewport | None) -> None:
         if vp is None:
             return
+        if vp.fusion is not None and vp.frames:
+            self.__dict__.get("_pares_fusao", {}).pop(self._source_series(vp), None)
         vp.fusion = None
         vp._fusion_cache = None
         vp.fusion_value = None

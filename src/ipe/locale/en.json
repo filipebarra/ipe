@@ -11354,5 +11354,8 @@
  "Marque pelo menos uma de cada lado.": "Tick at least one on each side.",
  "TC e PET separados (escolher as fusões)": "CT and PET separate (choose the fusions)",
  "{} quadro(s) de fusão": "{} fusion pane(s)",
- "{} fusão(ões) montada(s). Troque a série fundida no menu do canto do quadro (Fundir com…).": "{} fusion(s) built. Change the fused series in the pane's corner menu (Fuse with…)."
+ "{} fusão(ões) montada(s). Troque a série fundida no menu do canto do quadro (Fundir com…).": "{} fusion(s) built. Change the fused series in the pane's corner menu (Fuse with…).",
+ "Cada linha é uma fusão: escolha a série de base (TC, RM…) e a série que se sobrepõe a ela (PET…). Até 9 fusões, todas andando juntas.": "Each row is one fusion: choose the base series (CT, MR…) and the series overlaid on it (PET…). Up to 9 fusions, all moving together.",
+ "＋ Outra fusão": "＋ Another fusion",
+ ". Fusão: escolha o par no menu do canto do quadro (Fundir com…) ou em Fusão ▸ Escolher fusões": ". Fusion: choose the pair in the pane's corner menu (Fuse with…) or in Fusion ▸ Choose fusions"
 }

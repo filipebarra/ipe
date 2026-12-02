@@ -3,6 +3,11 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.157 — Fusión por pares elegidos y rueda que no mueve los otros planos
+- **Desplazar un plano no cambia los otros**: desplazar el axial solo cambia el axial; el coronal y el sagital quedan como están (antes su centro se movía con cada corte). Solo los planos paralelos se mueven juntos con la rueda; llevar los otros planos a un punto sigue siendo del cursor 3D (Shift).
+- **Sin fusión automática**: las etapas del protocolo PET/CT ya no fusionan solas. Cada cuadro usa el **par que usted eligió** (TC ↔ PET), por el menú de la esquina del cuadro (**Fusionar con…**) o en **Fusión ▸ Elegir varias fusiones…**. Sin elección, el cuadro abre sin fusión y la barra inferior avisa dónde elegir.
+- **Elegir varias fusiones por pares**: la ventana ahora tiene una fila por fusión, con la serie base y la serie superpuesta de cada una (por ejemplo, TC cuerpo entero + PET AC, y TC de pulmón + PET AC). **＋ Otra fusión** agrega filas, **Quitar** elimina. El par elegido también vale en las otras etapas del protocolo.
+
 ## 0.100.156 — PET/CT: cambio de etapa rápido, sincronía correcta y fusiones a su elección
 - **El cambio de etapa ya no rehace la TC**: el programa guardaba solo el último volumen en memoria y rehacía toda la TC en cada etapa. Ahora guarda los volúmenes recientes mientras quepan en el límite de memoria (Preferencias ▸ Rendimiento), así que ir y volver entre etapas es inmediato.
 - **Sincronía (Shift + ratón y rueda) correcta en PET/CT**: al enlazar los cuadros del protocolo, el programa guardaba la diferencia de dónde estaba cada uno (el medio de la TC y el medio del PET no son el mismo lugar) y la sincronía salía torcida. Ahora la TC y el PET del mismo examen van siempre al **mismo punto del paciente**. Una serie que no cubre el punto (TC de tórax con el cursor en el abdomen) se queda donde está en vez de saltar al corte del extremo. El modo manual sigue manteniendo la diferencia que usted dejó.

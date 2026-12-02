@@ -306,3 +306,51 @@ def test_menu_do_canto_oferece_fundir_com(janela):
     assert "Fundir com…" in textos and "Escolher várias fusões (TCs × PETs)…" in textos
     sub = next(a for a in menu.actions() if a.text() == "Fundir com…").menu()
     assert sub.actions()[0].text() == "Sem fusão" and sub.actions()[0].isChecked()
+
+
+def test_rolar_o_axial_nao_mexe_no_coronal():
+    """0.100.156: planos que se cruzam não andam pela rolagem um do outro (só os paralelos)."""
+    import numpy as np
+    from types import SimpleNamespace
+    from ipe.ui.viewer.sync import SyncHub
+
+    class Fake:
+        def __init__(self, normal, n=50):
+            normal = np.asarray(normal, float)
+            self.frames = [SimpleNamespace(position=normal * (3.0 * i), normal=normal, is_virtual=False)
+                           for i in range(n)]
+            self.index, self.for_uid, self.modality, self.series_uid = n // 2, "F1", "CT", "s"
+            self.study_uid, self.moveu = "E", 0
+
+        def plane(self):
+            return (self.frames[self.index].position, None, None, self.frames[0].normal)
+
+        def go_to_point(self, p, tolerance_mm=None):
+            self.moveu += 1
+            return True
+
+        def set_index_silently(self, i):
+            self.moveu += 1
+
+        def update(self):
+            pass
+
+    hub = SyncHub()
+    ax, cor, ax2 = Fake([0, 0, 1]), Fake([0, 1, 0]), Fake([0, 0, 1])
+
+    class _Aba:
+        viewports = [ax, cor, ax2]
+
+        def isVisible(self):
+            return True
+
+        def _shown(self):
+            return self.viewports
+
+        def reflect_sync_flags(self):
+            pass
+    hub.tabs.append(_Aba())
+    hub.link_all([ax, cor, ax2], mesmo_espaco=True)
+    ax.index = 30
+    hub.frame_changed(ax)
+    assert cor.moveu == 0 and ax2.moveu == 1

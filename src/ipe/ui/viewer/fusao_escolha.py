@@ -1,11 +1,11 @@
-"""0.100.156: janela "Escolher fusões" — marca as séries de base (TC, RM…) e as séries a sobrepor (PET…); cada
-combinação vira um quadro. Serve para fundir várias TCs (corpo todo, neuro, pulmão) com um ou mais PETs."""
+"""0.100.156: janela "Escolher fusões" — cada linha é UM par: a série de base (TC, RM…) e a série que se sobrepõe a
+ela (PET…). Serve para fundir a TC do corpo todo com um PET e a TC de pulmão com outro, por exemplo."""
 
 from __future__ import annotations
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QListWidget, QListWidgetItem,
-                               QVBoxLayout)
+from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QPushButton, QScrollArea,
+                               QVBoxLayout, QWidget)
 
 MAX_QUADROS = 9
 
@@ -14,69 +14,94 @@ def _texto(s) -> str:
     return f"{s.modality}  Se {s.series_number}  {s.description}  ({s.num_images} im)"
 
 
+def _tamanho(s) -> int:
+    t = (s.description or "").upper()
+    ruim = any(x in t for x in ("NAC", "NON", "UNCORR"))
+    return int(s.num_images or 0) + (0 if ruim else 100000)
+
+
 class FusoesDialog(QDialog):
     def __init__(self, parent, series: list):
         super().__init__(parent)
         self.setWindowTitle("Escolher fusões")
-        self.setMinimumSize(760, 420)
-        sobre = [s for s in series if (s.modality or "").upper() in ("PT", "NM")]
-        base = [s for s in series if (s.modality or "").upper() not in ("PT", "NM")]
+        self.setMinimumSize(820, 380)
+        self.sobre = [s for s in series if (s.modality or "").upper() in ("PT", "NM")]
+        self.base = [s for s in series if (s.modality or "").upper() not in ("PT", "NM")]
+        self.linhas: list[tuple[QWidget, QComboBox, QComboBox]] = []
         lay = QVBoxLayout(self)
-        lay.addWidget(QLabel("Marque as séries de base e as que vão sobrepor a elas. Cada combinação vira um "
-                             "quadro (até 9), todos andando juntos."))
-        cols = QHBoxLayout()
-        self.lista_base = self._lista("Base (TC, RM…)", base, cols)
-        self.lista_sobre = self._lista("Sobrepor (PET, medicina nuclear…)", sobre, cols)
-        lay.addLayout(cols)
-        self.resumo = QLabel("")
-        lay.addWidget(self.resumo)
+        lay.addWidget(QLabel("Cada linha é uma fusão: escolha a série de base (TC, RM…) e a série que se sobrepõe a "
+                             "ela (PET…). Até 9 fusões, todas andando juntas."))
+        cab = QHBoxLayout()
+        cab.addWidget(QLabel("Base (TC, RM…)"), 1)
+        cab.addWidget(QLabel("Sobrepor (PET, medicina nuclear…)"), 1)
+        cab.addSpacing(70)
+        lay.addLayout(cab)
+        self.corpo = QVBoxLayout()
+        miolo = QWidget()
+        miolo.setLayout(self.corpo)
+        rolagem = QScrollArea()
+        rolagem.setWidgetResizable(True)
+        rolagem.setWidget(miolo)
+        lay.addWidget(rolagem, 1)
+        self.corpo.addStretch(1)
+        self.mais = QPushButton("＋ Outra fusão")
+        self.mais.clicked.connect(lambda: self._nova())
+        lay.addWidget(self.mais, 0, Qt.AlignLeft)
         self.botoes = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         self.botoes.button(QDialogButtonBox.Ok).setText("Montar")
         self.botoes.accepted.connect(self.accept)
         self.botoes.rejected.connect(self.reject)
         lay.addWidget(self.botoes)
-        self._sugerir()
-        for lst in (self.lista_base, self.lista_sobre):
-            lst.itemChanged.connect(self._atualizar)
+        self._nova(sugerir=True)
         self._atualizar()
 
-    def _lista(self, titulo: str, series: list, onde) -> QListWidget:
-        col = QVBoxLayout()
-        col.addWidget(QLabel(titulo))
-        lst = QListWidget()
+    def _combo(self, series: list, escolhida=None) -> QComboBox:
+        c = QComboBox()
         for s in sorted(series, key=lambda x: x.series_number):
-            it = QListWidgetItem(_texto(s))
-            it.setFlags(it.flags() | Qt.ItemIsUserCheckable)
-            it.setCheckState(Qt.Unchecked)
-            it.setData(Qt.UserRole, s.series_uid)
-            lst.addItem(it)
-        col.addWidget(lst)
-        onde.addLayout(col)
-        return lst
+            c.addItem(_texto(s), s.series_uid)
+        if escolhida is not None:
+            i = c.findData(escolhida.series_uid)
+            if i >= 0:
+                c.setCurrentIndex(i)
+        return c
 
-    def _sugerir(self) -> None:
-        """Pré-marca só o óbvio: a TC com mais cortes e o PET corrigido (AC) — o resto é escolha dele."""
-        for lst, series_n in ((self.lista_base, None), (self.lista_sobre, None)):
-            melhor, n_melhor = None, -1
-            for i in range(lst.count()):
-                it = lst.item(i)
-                txt = it.text().upper()
-                n = int(txt.rsplit("(", 1)[-1].split(" ")[0]) if "(" in txt else 0
-                n += 100000 if ("NAC" not in txt and "NON" not in txt and "UNCORR" not in txt) else 0
-                if n > n_melhor:
-                    melhor, n_melhor = it, n
-            if melhor is not None:
-                melhor.setCheckState(Qt.Checked)
+    def _nova(self, sugerir: bool = False) -> None:
+        if len(self.linhas) >= MAX_QUADROS:
+            return
+        melhor_b = max(self.base, key=lambda s: int(s.num_images or 0), default=None) if sugerir else None
+        melhor_s = max(self.sobre, key=_tamanho, default=None) if sugerir else None
+        if not sugerir and self.linhas:                       # a linha nova começa igual à anterior (só troca o que quiser)
+            ant_b, ant_s = self.linhas[-1][1], self.linhas[-1][2]
+            melhor_b = next((s for s in self.base if s.series_uid == ant_b.currentData()), None)
+            melhor_s = next((s for s in self.sobre if s.series_uid == ant_s.currentData()), None)
+        linha = QWidget()
+        h = QHBoxLayout(linha)
+        h.setContentsMargins(0, 0, 0, 0)
+        cb, cs = self._combo(self.base, melhor_b), self._combo(self.sobre, melhor_s)
+        h.addWidget(cb, 1)
+        h.addWidget(QLabel("＋"))
+        h.addWidget(cs, 1)
+        tira = QPushButton("Tirar")
+        tira.clicked.connect(lambda _=False, w=linha: self._tirar(w))
+        h.addWidget(tira)
+        self.linhas.append((linha, cb, cs))
+        self.corpo.insertWidget(self.corpo.count() - 1, linha)
+        self._atualizar()
 
-    @staticmethod
-    def _marcadas(lst: QListWidget) -> list[str]:
-        return [lst.item(i).data(Qt.UserRole) for i in range(lst.count()) if lst.item(i).checkState() == Qt.Checked]
+    def _tirar(self, w: QWidget) -> None:
+        self.linhas = [x for x in self.linhas if x[0] is not w]
+        w.setParent(None)
+        w.deleteLater()
+        self._atualizar()
 
     def pares(self) -> list[tuple[str, str]]:
-        return [(b, s) for b in self._marcadas(self.lista_base) for s in self._marcadas(self.lista_sobre)][:MAX_QUADROS]
+        out: list[tuple[str, str]] = []
+        for _w, cb, cs in self.linhas:
+            par = (cb.currentData(), cs.currentData())
+            if par[0] and par[1] and par not in out:
+                out.append(par)
+        return out
 
-    def _atualizar(self, *_a) -> None:
-        n = len(self._marcadas(self.lista_base)) * len(self._marcadas(self.lista_sobre))
-        extra = f" (só os {MAX_QUADROS} primeiros cabem)" if n > MAX_QUADROS else ""
-        self.resumo.setText(f"{n} quadro(s) de fusão{extra}" if n else "Marque pelo menos uma de cada lado.")
-        self.botoes.button(QDialogButtonBox.Ok).setEnabled(n > 0)
+    def _atualizar(self) -> None:
+        self.mais.setEnabled(len(self.linhas) < MAX_QUADROS)
+        self.botoes.button(QDialogButtonBox.Ok).setEnabled(bool(self.base and self.sobre and self.linhas))

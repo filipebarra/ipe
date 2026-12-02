@@ -149,6 +149,7 @@ def aplicar_etapa(tab, i: int, propagar: bool = True) -> bool:
     except Exception:  # noqa: BLE001
         pass
     tab.set_layout(st["rows"], st["cols"])
+    tab._fusao_pendente = False
     usados: set[str] = set()
     grupos: dict[int, list] = {}
     faltaram: list[str] = []
@@ -217,6 +218,8 @@ def aplicar_etapa(tab, i: int, propagar: bool = True) -> bool:
     msg = f"Etapa {i + 1} de {len(sess.steps)} ({sess.steps[i]['name']}) — protocolo {sess.nome}"
     if faltaram:
         msg += f". Sem série para {len(faltaram)} quadro(s): {', '.join(faltaram[:3])}"
+    if getattr(tab, "_fusao_pendente", False):
+        msg += ". Fusão: escolha o par no menu do canto do quadro (Fundir com…) ou em Fusão ▸ Escolher fusões"
     tab.status_message.emit(msg)
     if propagar:
         for t in tab.irmaos():
@@ -365,9 +368,12 @@ def _fundir(tab, sess, vp, q: dict, faltaram: list) -> None:
     """0.100.149: a sobreposição do quadro (ex.: PET sobre a TC), com a janela (em SUV), a cor e a opacidade."""
     if not q["fusao"] or getattr(vp, "render3d", None) is not None or not vp.frames:
         return
-    uid = H.escolher_serie(q["fusao"], sess.candidatos(tab, q["prior"]), set(), sess.tamanho)
+    # 0.100.156: a fusão não é mais automática — vale o PAR que o usuário escolheu (menu do canto ▸ Fundir com…, ou
+    # Fusão ▸ Escolher fusões). Sem escolha para esta série de base, o quadro fica sem fusão e a etapa avisa.
+    base = tab._source_series(vp)
+    uid = (getattr(tab, "_pares_fusao", {}) or {}).get(base)
     if uid is None:
-        faltaram.append("fusão " + q["fusao"].split("|")[0])
+        tab._fusao_pendente = True
         return
     fu = tab.set_fusion(vp, uid)
     if fu is None:

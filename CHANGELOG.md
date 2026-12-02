@@ -3,6 +3,11 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.157 — Fusão por pares escolhidos e rolagem que não mexe nos outros planos
+- **Rolar um plano não muda os outros**: rolar o axial só muda o axial; o coronal e o sagital ficam como estão (antes o centro deles andava a cada corte). Só planos paralelos andam juntos pela rolagem; levar os outros planos a um ponto continua sendo o cursor 3D (Shift).
+- **Sem fusão automática**: as etapas do protocolo PET/CT não fundem mais sozinhas. Cada quadro usa o **par que você escolheu** (TC ↔ PET), pelo menu do canto do quadro (**Fundir com…**) ou em **Fusão ▸ Escolher várias fusões…**. Sem escolha, o quadro abre sem fusão e a barra de baixo avisa onde escolher.
+- **Escolher várias fusões por pares**: a janela agora tem uma linha por fusão, com a série de base e a série sobreposta de cada uma (por exemplo, TC corpo todo + PET AC, e TC de pulmão + PET AC). **＋ Outra fusão** acrescenta linhas, **Tirar** remove. O par escolhido vale também nas outras etapas do protocolo.
+
 ## 0.100.156 — PET/CT: troca de etapa rápida, sincronia correta e fusões à sua escolha
 - **Troca de etapa sem remontar a TC**: o Ipê guardava só o último volume na memória e refazia a TC inteira a cada etapa. Agora guarda os volumes recentes enquanto couberem no limite de memória (Preferências ▸ Desempenho), então ir e voltar entre as etapas é imediato.
 - **Sincronia (Shift + mouse e rolagem) certa no PET/CT**: ao ligar os quadros do protocolo, o Ipê gravava a diferença de onde cada um estava (o meio da TC e o meio do PET não são o mesmo lugar) e a sincronia saía torta. Agora TC e PET do mesmo exame vão sempre para o **mesmo ponto do paciente**. Uma série que não cobre o ponto (TC de tórax com o cursor no abdome) fica onde está, em vez de pular para o corte da ponta. O modo manual de sincronia continua mantendo a diferença que você deixou.

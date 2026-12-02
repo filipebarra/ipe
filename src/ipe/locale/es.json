@@ -11354,5 +11354,8 @@
  "Marque pelo menos uma de cada lado.": "Marque al menos una de cada lado.",
  "TC e PET separados (escolher as fusões)": "TC y PET separados (elegir las fusiones)",
  "{} quadro(s) de fusão": "{} cuadro(s) de fusión",
- "{} fusão(ões) montada(s). Troque a série fundida no menu do canto do quadro (Fundir com…).": "{} fusión(es) armada(s). Cambie la serie fusionada en el menú de la esquina del cuadro (Fusionar con…)."
+ "{} fusão(ões) montada(s). Troque a série fundida no menu do canto do quadro (Fundir com…).": "{} fusión(es) armada(s). Cambie la serie fusionada en el menú de la esquina del cuadro (Fusionar con…).",
+ "Cada linha é uma fusão: escolha a série de base (TC, RM…) e a série que se sobrepõe a ela (PET…). Até 9 fusões, todas andando juntas.": "Cada fila es una fusión: elija la serie base (TC, RM…) y la serie que se superpone a ella (PET…). Hasta 9 fusiones, todas moviéndose juntas.",
+ "＋ Outra fusão": "＋ Otra fusión",
+ ". Fusão: escolha o par no menu do canto do quadro (Fundir com…) ou em Fusão ▸ Escolher fusões": ". Fusión: elija el par en el menú de la esquina del cuadro (Fusionar con…) o en Fusión ▸ Elegir fusiones"
 }

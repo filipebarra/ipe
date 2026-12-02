@@ -396,8 +396,12 @@ class SyncHub(QObject):
         if self._linked(src, dst):
             ms, md = self.members[src], self.members[dst]
             ps = _pos(src)
-            if ps is not None and ms.geo is not None and md.geo is not None and _parallel(src, dst):
-                dst.go_to_point(ps - ms.geo + md.geo)
+            if ps is not None and ms.geo is not None and md.geo is not None:
+                # 0.100.156: planos que se cruzam (axial × coronal × sagital) NÃO andam pela rolagem um do outro:
+                # rolar o axial só muda o axial. Antes o coronal/sagital caía na regra da fração da pilha e o
+                # centro deles mudava a cada corte rolado. Quem leva os outros planos ao ponto é o cursor 3D.
+                if _parallel(src, dst):
+                    dst.go_to_point(ps - ms.geo + md.geo)
             else:
                 n = len(dst.frames)
                 r = _rel(src) - ms.rel + md.rel

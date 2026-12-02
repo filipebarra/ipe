@@ -3,6 +3,11 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.157 — Fusion by chosen pairs and scrolling that leaves the other planes alone
+- **Scrolling one plane does not move the others**: scrolling the axial only changes the axial; coronal and sagittal stay as they are (before, their centre moved with every slice). Only parallel planes move together when scrolling; taking the other planes to a point is still the job of the 3D cursor (Shift).
+- **No automatic fusion**: the PET/CT protocol steps no longer fuse on their own. Each pane uses the **pair you chose** (CT ↔ PET), through the pane's corner menu (**Fuse with…**) or **Fusion ▸ Choose several fusions…**. With no choice the pane opens without fusion and the bottom bar says where to choose.
+- **Choose several fusions as pairs**: the window now has one row per fusion, with each one's base series and overlay series (for example, whole-body CT + PET AC, and lung CT + PET AC). **＋ Another fusion** adds rows, **Remove** deletes one. The chosen pair also applies to the other steps of the protocol.
+
 ## 0.100.156 — PET/CT: fast step changes, correct sync and fusions of your choice
 - **Step changes no longer rebuild the CT**: the program kept only the last volume in memory and rebuilt the whole CT at every step. It now keeps the recent volumes while they fit in the memory limit (Preferences ▸ Performance), so going back and forth between steps is immediate.
 - **Correct sync (Shift + mouse and scrolling) on PET/CT**: when linking the protocol's panes, the program stored the difference of where each one happened to be (the middle of the CT and the middle of the PET are not the same place), so the sync came out crooked. CT and PET of the same exam now always go to the **same patient point**. A series that does not cover the point (chest CT with the cursor in the abdomen) stays where it is instead of jumping to the end slice. Manual sync mode still keeps the offset you left.

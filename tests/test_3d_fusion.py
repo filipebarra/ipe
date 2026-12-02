@@ -180,10 +180,9 @@ def test_giro_do_3d_guarda_os_quadros(vol):
 
 
 
-def test_janela_escolher_fusoes_combina_tcs_e_pets():
-    """0.100.156: cada TC marcada × cada PET marcado = um quadro."""
+def test_janela_escolher_fusoes_associa_o_par():
+    """0.100.156: cada linha é um par (base, sobreposta) escolhido por quem usa — não o produto de duas listas."""
     from types import SimpleNamespace as NS
-    from PySide6.QtCore import Qt
     from ipe.ui.viewer.fusao_escolha import FusoesDialog
     QApplication.instance() or QApplication([])
     series = [NS(series_uid="c1", modality="CT", series_number=2, description="Corpo todo", num_images=400),
@@ -192,9 +191,11 @@ def test_janela_escolher_fusoes_combina_tcs_e_pets():
               NS(series_uid="p1", modality="PT", series_number=5, description="PET AC", num_images=300),
               NS(series_uid="p2", modality="PT", series_number=6, description="PET NAC", num_images=300)]
     dlg = FusoesDialog(None, series)
-    assert dlg.pares() == [("c1", "p1")]                    # sugere só a TC maior e o PET corrigido
-    for lst in (dlg.lista_base, dlg.lista_sobre):
-        for i in range(lst.count()):
-            lst.item(i).setCheckState(Qt.Checked)
-    assert len(dlg.pares()) == 6 and ("c3", "p2") in dlg.pares()
-    assert "6 quadro" in dlg.resumo.text()
+    assert dlg.pares() == [("c1", "p1")]                    # sugere a TC maior com o PET corrigido
+    dlg._nova()
+    _w, cb, cs = dlg.linhas[1]
+    cb.setCurrentIndex(cb.findData("c3"))
+    cs.setCurrentIndex(cs.findData("p2"))
+    assert dlg.pares() == [("c1", "p1"), ("c3", "p2")]
+    dlg._tirar(dlg.linhas[0][0])
+    assert dlg.pares() == [("c3", "p2")]
