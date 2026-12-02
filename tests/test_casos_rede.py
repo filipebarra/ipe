@@ -246,3 +246,34 @@ def test_janela_do_pacote(env, monkeypatch):
     assert d.palavra() == ""
     d._aceitar()
     assert d.result() == 1
+
+
+def test_publicar_sem_servidor_avisa_em_vermelho_e_ativa_pela_janela(env):
+    from types import SimpleNamespace
+
+    from PySide6.QtWidgets import QApplication
+
+    from ipe.ui.caselists import PacoteCasosDialog
+    app = QApplication.instance() or QApplication([])
+    paths, db, repo = env
+    srv = SimpleNamespace(running=True, port=8043, scheme="http", casos=CP.Publicados(paths.storage.parent / "CP2"))
+    d = PacoteCasosDialog(None, {"name": "Aula", "count": 2}, None, None, ativar=lambda: srv)
+    d.show()
+    app.processEvents()
+    assert not d.r_srv.isEnabled() and "e05050" in d.r_srv.styleSheet()
+    assert "ativar o servidor central" in d.l_aviso_srv.text() and "e05050" in d.l_aviso_srv.styleSheet()
+    assert d.b_ativar.isVisible() and not d.b_pub.isVisible()
+    d.b_ativar.click()                                       # liga ali mesmo
+    app.processEvents()
+    assert d.r_srv.isEnabled() and d.r_srv.isChecked() and d.r_srv.styleSheet() == ""
+    assert not d.b_ativar.isVisible() and d.b_pub.isVisible() and d.b_ok.text() == "Publicar"
+    assert "enquanto o Ipê estiver aberto" in d.l_aviso_srv.text()
+    # desistir na confirmação: nada muda
+    d2 = PacoteCasosDialog(None, {"name": "Aula", "count": 2}, None, None, ativar=lambda: None)
+    d2.show()
+    d2.b_ativar.click()
+    assert not d2.r_srv.isEnabled() and d2.r_pasta.isChecked()
+    # cliente de outro servidor: avisa e não oferece o botão
+    d3 = PacoteCasosDialog(None, {"name": "Aula", "count": 2}, None, None, ativar=lambda: srv, cliente=True)
+    d3.show()
+    assert not d3.b_ativar.isVisible() and "cliente de outro servidor" in d3.l_aviso_srv.text()

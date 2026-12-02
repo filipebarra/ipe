@@ -796,11 +796,12 @@ class PacoteCasosDialog(QDialog):
     ou publicado no servidor deste computador, no mesmo endereço do Ipê Web (http://servidor/casosmama/). Nos dois,
     o acesso é livre ou por uma palavra-chave só (sem usuário e senha do Ipê)."""
 
-    def __init__(self, parent, info: dict, srv, settings=None):
-        from PySide6.QtWidgets import QButtonGroup, QCheckBox, QGroupBox, QRadioButton
+    def __init__(self, parent, info: dict, srv, settings=None, ativar=None, cliente: bool = False):
+        from PySide6.QtWidgets import QButtonGroup, QCheckBox, QGroupBox, QPushButton, QRadioButton
         super().__init__(parent)
         self.setWindowTitle("Pacote de casos")
         self.srv, self.settings = srv, settings
+        self._ativar, self._cliente = ativar, cliente
         lay = QVBoxLayout(self)
         t = QLabel(f"Exportar “{info.get('name', '')}” ({info.get('count', 0)} caso(s)) como pacote de casos.")
         t.setWordWrap(True)
@@ -828,6 +829,19 @@ class PacoteCasosDialog(QDialog):
         row.addWidget(self.c_rede, 1)
         v1.addLayout(row)
         v1.addWidget(self.r_srv)
+        # 0.100.154: publicar no servidor só vale com o servidor central ativo neste computador: a linha fica vermelha,
+        # com o aviso e, quando dá, o botão para ativar aqui mesmo
+        self.l_aviso_srv = QLabel("")
+        self.l_aviso_srv.setWordWrap(True)
+        self.l_aviso_srv.setContentsMargins(24, 0, 0, 0)
+        v1.addWidget(self.l_aviso_srv)
+        self.b_ativar = QPushButton("Ativar o servidor central deste computador")
+        self.b_ativar.clicked.connect(self._ativar_servidor)
+        rb = QHBoxLayout()
+        rb.addSpacing(24)
+        rb.addWidget(self.b_ativar)
+        rb.addStretch(1)
+        v1.addLayout(rb)
         self.e_nome = QLineEdit(str(settings.get("casos.nome_pasta", "") if settings is not None else ""))
         self.e_nome.setPlaceholderText("nome da pasta no endereço, por exemplo: casosmama")
         self.l_url = QLabel("")
@@ -856,18 +870,11 @@ class PacoteCasosDialog(QDialog):
         v2.addLayout(row3)
         lay.addWidget(g2)
         self.r_livre.setChecked(True)
-        pode = srv is not None and getattr(srv, "running", False)
-        self.r_srv.setEnabled(pode)
-        if not pode:
-            self.r_srv.setToolTip("Este computador não está como servidor central (Configurações ▸ Rede ▸ Servidor central).")
-            self.r_srv.setText(self.r_srv.text() + tr(" — indisponível: este computador não é o servidor"))
-        modo = str(settings.get("casos.modo", "pasta") if settings is not None else "pasta")
-        (self.r_srv if (modo == "servidor" and pode) else self.r_pasta).setChecked(True)
+        self._modo0 = str(settings.get("casos.modo", "pasta") if settings is not None else "pasta")
         bt = QDialogButtonBox(self)
         self.b_ok = bt.addButton("Escolher a pasta…", QDialogButtonBox.AcceptRole)
         self.b_pub = bt.addButton("Casos publicados…", QDialogButtonBox.ActionRole)
-        self.b_pub.setVisible(bool(pode))
-        self.b_pub.clicked.connect(lambda: casos_publicados_dialog(self, srv))
+        self.b_pub.clicked.connect(lambda: casos_publicados_dialog(self, self.srv))
         bt.addButton("Cancelar", QDialogButtonBox.RejectRole)
         bt.accepted.connect(self._aceitar)
         bt.rejected.connect(self.reject)
@@ -875,8 +882,44 @@ class PacoteCasosDialog(QDialog):
         self.r_pasta.toggled.connect(self._atualizar)
         self.r_palavra.toggled.connect(self._atualizar)
         self.e_nome.textChanged.connect(self._atualizar)
+        self._estado_servidor()
+        (self.r_srv if (self._modo0 == "servidor" and self.pode) else self.r_pasta).setChecked(True)
         self._atualizar()
         self.resize(640, self.sizeHint().height())
+
+    @property
+    def pode(self) -> bool:
+        return self.srv is not None and getattr(self.srv, "running", False)
+
+    def _estado_servidor(self) -> None:
+        """A linha "Publicar neste servidor" e o que fica embaixo dela, conforme o servidor central deste computador."""
+        pode = self.pode
+        self.r_srv.setEnabled(pode)
+        self.b_pub.setVisible(pode)
+        self.b_ativar.setVisible(not pode and not self._cliente and self._ativar is not None)
+        if pode:
+            self.r_srv.setStyleSheet("")
+            self.l_aviso_srv.setStyleSheet("color:#8a949e;")
+            self.l_aviso_srv.setText(tr("Os casos ficam no ar enquanto o Ipê estiver aberto neste computador com o "
+                                        "servidor central ativo."))
+            return
+        self.r_srv.setStyleSheet("QRadioButton, QRadioButton:disabled { color:#e05050; font-weight:600; }")
+        self.l_aviso_srv.setStyleSheet("color:#e05050;")
+        if self._cliente:
+            self.l_aviso_srv.setText(tr("Este computador é cliente de outro servidor. Para publicar, faça esta exportação "
+                                        "no computador que é o servidor."))
+        else:
+            self.l_aviso_srv.setText(tr("Para publicar é preciso ativar o servidor central deste computador. Clique abaixo "
+                                        "para ativar (para mudar depois: Configurações ▸ Rede ▸ Servidor central)."))
+
+    def _ativar_servidor(self) -> None:
+        srv = self._ativar() if self._ativar is not None else None
+        if srv is None:
+            return
+        self.srv = srv
+        self._estado_servidor()
+        self.r_srv.setChecked(True)
+        self._atualizar()
 
     def modo(self) -> str:
         return "pasta" if self.r_pasta.isChecked() else "servidor"
@@ -1022,6 +1065,30 @@ def _servidor_deste_computador(parent):
     return srv if srv is not None and getattr(srv, "running", False) else None
 
 
+def _ativar_servidor_local(parent):
+    """0.100.154: liga o servidor central deste computador pela própria tela de exportar casos (o mesmo que
+    Configurações ▸ Rede ▸ Servidor central ▸ "Servidor central"). Devolve o servidor, ou None se desistiu."""
+    from ipe.auth import session as S
+    win = parent.window()
+    if not S.require("configure", win):
+        return None
+    porta = int(win.settings.get("central.port", 8043) or 8043)
+    if QMessageBox.question(
+            win, "Servidor central",
+            f"Ativar o servidor central neste computador?\n\nOs outros computadores da rede poderão se conectar a ele "
+            f"(porta {porta}, com usuário e senha do Ipê) e os casos publicados ficam disponíveis enquanto o Ipê estiver "
+            "aberto aqui.\n\nPara desligar depois: Configurações ▸ Rede ▸ Servidor central.") != QMessageBox.Yes:
+        return None
+    win.settings.set("central.mode", "server")
+    win.settings.save()
+    win.start_central_server()
+    srv = _servidor_deste_computador(parent)
+    if srv is None:
+        win.settings.set("central.mode", "local")
+        win.settings.save()
+    return srv
+
+
 def pacote_casos_dialog(parent, repo, list_id: int, settings=None) -> None:
     """0.100.56: a lista como um pacote de casos — uma pasta que abre no navegador (o Ipê Web em modo caso), pelo
     lançador de cada sistema (pen drive) ou copiada para um site. 0.100.146: também servida na rede pelo lançador, ou
@@ -1033,9 +1100,11 @@ def pacote_casos_dialog(parent, repo, list_id: int, settings=None) -> None:
     from ipe.casos import pacote as PC
     info = repo.case_list_info(list_id) or {}
     srv = _servidor_deste_computador(parent)
-    caixa = PacoteCasosDialog(parent, info, srv, settings)
+    caixa = PacoteCasosDialog(parent, info, srv, settings, ativar=lambda: _ativar_servidor_local(parent),
+                              cliente=bool(getattr(getattr(parent.window(), "repo", None), "remote", False)))
     if caixa.exec() != QDialog.Accepted:
         return
+    srv = caixa.srv
     publicar = caixa.modo() == "servidor"
     palavra, rede = caixa.palavra(), caixa.c_rede.isChecked()
     nome = caixa.nome()

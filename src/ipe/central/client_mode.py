@@ -56,7 +56,7 @@ def open_client_window(paths, settings, login=True):
     from ipe.ui.rede_sinal import SinalRede
     sinal = SinalRede(client, win)
     win.sinal_rede = sinal
-    win.statusBar().insertPermanentWidget(0, sinal)
+    win.barra_inferior.colocar_sinal(sinal)
     repo.on_abrir_exame = lambda: sinal.medir(False)
     repo.on_vazao = sinal.vazao_do_download
     sinal.medir(True)

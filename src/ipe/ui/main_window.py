@@ -231,10 +231,10 @@ class MainWindow(ImpressoesMixin, BancosMixin, FilmeUSMixin, DocumentosMixin, QM
         self._refresh_other_locations()
         self._update_title()
         self.user_label = QLabel()
-        self.statusBar().addPermanentWidget(self.user_label)
+        # 0.100.154: a barra inferior: sinal da rede à esquerda, usuário no meio, ⓘ à direita (o resto aparece com o
+        # mouse em cima). Os rótulos abaixo guardam o texto que a lista usa; só não vão para a barra.
         self.net_label = QLabel()
-        self.statusBar().addPermanentWidget(self.net_label)
-        # 0.99.32: "IA: 1 rodando, 2 na fila" — clique abre a janela Tarefas de IA
+        self.cache_label = QLabel()
         from PySide6.QtWidgets import QPushButton as _QB
         self.ia_label = _QB()
         self.ia_label.setFlat(True)
@@ -242,17 +242,19 @@ class MainWindow(ImpressoesMixin, BancosMixin, FilmeUSMixin, DocumentosMixin, QM
         self.ia_label.setToolTip("Tarefas de IA: andamento e cancelar")
         self.ia_label.clicked.connect(self.abrir_tarefas_ia)
         self.ia_label.setVisible(False)
-        self.statusBar().addPermanentWidget(self.ia_label)
-        self.cache_label = QLabel()
-        self.statusBar().addPermanentWidget(self.cache_label)
-        self.statusBar().addPermanentWidget(QLabel(f"<i>{NOT_FOR_DIAGNOSIS}</i>"))
+        extras: list = []
         if is_elevated():
             warn = QLabel("<b style='color:#ffb040'>⚠ Aberto como administrador — arrastar do Explorer "
                           "não funciona</b>")
             warn.setToolTip("O Windows bloqueia arrastar arquivos do Explorer para programas abertos "
                             "como administrador. Abra o executar.bat normalmente (sem “Executar como "
                             "administrador”).")
-            self.statusBar().addPermanentWidget(warn)
+            extras.append(warn)
+        from ipe.ui.barra_inferior import BarraInferior
+        self.barra_inferior = BarraInferior(self, self.user_label, self.ia_label, extras)
+        self.barra_inferior.aviso = NOT_FOR_DIAGNOSIS
+        self.statusBar().addPermanentWidget(self.barra_inferior, 1)
+        self.statusBar().messageChanged.connect(self.barra_inferior.mensagem)
         timer = QTimer(self)
         timer.timeout.connect(self._update_status)
         timer.start(2000)

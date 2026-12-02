@@ -3,6 +3,10 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.154 — Slimmer bottom bar and server warning when publishing cases
+- **Bottom bar**: the network signal sits on the left, the user in the middle and, on the right, just an **ⓘ**. Hovering it raises a stacked list with the DICOM node, server, printer, API, memory, image cache and the not-for-diagnostic-use notice. The AI task badge and the Windows administrator warning stay on the bar. Passing messages (such as "Preferences saved.") replace the signal for a few seconds.
+- **Case package ▸ Publish on this server**: without the central server on this computer, the line turns red with a warning, and a **Turn on this computer's central server** button switches it on right there (asks for confirmation and the configure permission). To change it later: Settings ▸ Network ▸ Central server. Clients of another server see a note that publishing is done on the server computer.
+
 ## 0.100.153 — Grayscale ultrasound stored as colour now takes windowing and colour tables
 - Fixed: ultrasound that the scanner stores as RGB/YBR (like Samsung's) but that is only grayscale B-mode was treated as a colour image, so you could not change the window, invert it or apply colour tables. It now opens as a single-channel image, like other ultrasound. Frames with Doppler or any real colour (more than 0.1% of the pixels) stay in colour.
 

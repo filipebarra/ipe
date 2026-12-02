@@ -3,6 +3,10 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.154 — Barra inferior enxuta e aviso do servidor ao publicar casos
+- **Barra inferior**: o sinal da rede fica à esquerda, o usuário no meio e, à direita, só um **ⓘ**. Com o mouse em cima dele sobe uma lista empilhada com o nó DICOM, o servidor, a impressora, a API, a memória, o cache de imagens e o aviso de uso não diagnóstico. O selo das tarefas de IA e o aviso de administrador do Windows continuam na barra. As mensagens passageiras (como "Preferências salvas.") aparecem no lugar do sinal por alguns segundos.
+- **Pacote de casos ▸ Publicar neste servidor**: sem o servidor central ativo neste computador, a linha fica em vermelho com o aviso, e um botão **Ativar o servidor central deste computador** liga ali mesmo (pede confirmação e a permissão de configurar). Para mudar depois: Configurações ▸ Rede ▸ Servidor central. Quem é cliente de outro servidor vê o aviso de que a publicação é feita no computador servidor.
+
 ## 0.100.153 — Ultrassom em tons de cinza gravado em cor aceita janela e tabelas de cores
 - Corrigido: o ultrassom que o aparelho grava em RGB/YBR (como o da Samsung) mas que só tem modo B em tons de cinza era tratado como imagem colorida, então não dava para mudar a janela, inverter nem aplicar tabelas de cores. Agora ele é aberto como imagem de 1 canal, igual aos outros ultrassons. Quadros com Doppler ou outra cor de verdade (mais de 0,1% dos pixels) continuam em cor.
 

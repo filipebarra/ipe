@@ -11332,5 +11332,13 @@
  " (a compressão automática está desligada)": " (automatic compression is off)",
  "JPEG-LS: rápido e leve. JPEG 2000: o mais compatível com outros programas. RLE: antigo, ganha pouco. HTJ2K: o mesmo formato da rede e dos casos, o melhor equilíbrio entre tamanho e velocidade (só imagens em tons de cinza).": "JPEG-LS: fast and light. JPEG 2000: the most compatible with other programs. RLE: old, gains little. HTJ2K: the same format as the network and the cases, the best balance of size and speed (grayscale images only).",
  "Sem perda: os pixels voltam idênticos. Antes de trocar, o programa lê de volta o arquivo novo e compara pixel a pixel com o original — se não bater, não troca nada. Exame aberto agora fica de fora. O relatório do que está guardado fica em Arquivo ▸ Relatório do acervo.": "Lossless: the pixels come back identical. Before swapping, the program reads the new file back and compares it pixel by pixel with the original — if it does not match, nothing is swapped. An exam open right now is left out. The report of what is stored is in File ▸ Archive report.",
- "{} arquivo(s) elegíveis, somando {}.": "{} eligible file(s), totalling {}."
+ "{} arquivo(s) elegíveis, somando {}.": "{} eligible file(s), totalling {}.",
+ "Transferências": "Transfers",
+ "RAM do programa": "Program RAM",
+ "Cache de imagens": "Image cache",
+ "Volumes MPR": "MPR volumes",
+ "Os casos ficam no ar enquanto o Ipê estiver aberto neste computador com o servidor central ativo.": "The cases stay online while Ipê is open on this computer with the central server on.",
+ "Este computador é cliente de outro servidor. Para publicar, faça esta exportação no computador que é o servidor.": "This computer is a client of another server. To publish, do this export on the computer that is the server.",
+ "Para publicar é preciso ativar o servidor central deste computador. Clique abaixo para ativar (para mudar depois: Configurações ▸ Rede ▸ Servidor central).": "To publish, the central server on this computer must be on. Click below to turn it on (to change it later: Settings ▸ Network ▸ Central server).",
+ "Ativar o servidor central deste computador": "Turn on this computer's central server"
 }

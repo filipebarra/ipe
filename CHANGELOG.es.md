@@ -3,6 +3,10 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.154 — Barra inferior más limpia y aviso del servidor al publicar casos
+- **Barra inferior**: la señal de red queda a la izquierda, el usuario en el centro y, a la derecha, solo un **ⓘ**. Con el ratón encima sube una lista apilada con el nodo DICOM, el servidor, la impresora, la API, la memoria, la caché de imágenes y el aviso de uso no diagnóstico. La insignia de tareas de IA y el aviso de administrador de Windows siguen en la barra. Los mensajes pasajeros (como "Preferencias guardadas.") ocupan el lugar de la señal unos segundos.
+- **Paquete de casos ▸ Publicar en este servidor**: sin el servidor central activo en este equipo, la línea se pone en rojo con el aviso y un botón **Activar el servidor central de este equipo** lo enciende allí mismo (pide confirmación y el permiso de configurar). Para cambiarlo después: Configuración ▸ Red ▸ Servidor central. Quien es cliente de otro servidor ve el aviso de que la publicación se hace en el equipo servidor.
+
 ## 0.100.153 — Ecografía en escala de grises grabada en color admite ventana y tablas de color
 - Corregido: la ecografía que el equipo graba en RGB/YBR (como la de Samsung) pero que solo tiene modo B en escala de grises se trataba como imagen en color, por lo que no se podía cambiar la ventana, invertir ni aplicar tablas de color. Ahora se abre como imagen de un canal, igual que las demás ecografías. Los cuadros con Doppler u otro color real (más del 0,1% de los píxeles) siguen en color.
 
