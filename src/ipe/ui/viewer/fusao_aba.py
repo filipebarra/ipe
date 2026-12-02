@@ -49,6 +49,9 @@ class FusaoMixin:
             a = QAction("Leitura PET: fusão, PET e MIP girando (clique no MIP leva aos cortes)", m)
             a.triggered.connect(self.leitura_pet)
             m.addAction(a)
+            a = QAction("Escolher várias fusões (TCs × PETs)…", m)
+            a.triggered.connect(self.escolher_fusoes)
+            m.addAction(a)
             a = self._act("pet.maximo", "Ir ao SUV máximo perto do cursor (3 cm)", self.ir_ao_maximo)
             m.addAction(a)
             m.addAction(self.tool_actions["suvesfera"])
@@ -67,6 +70,82 @@ class FusaoMixin:
             a.setEnabled(ok)
             a.triggered.connect(fn)
             m.addAction(a)
+
+    # ------------------------------------------------------------ escolha da fusão no quadro (0.100.156)
+    def acoes_de_fusao_no_menu(self, menu, vp: Viewport) -> None:
+        """No menu de séries do canto do quadro: "Fundir com…" — a série que se sobrepõe a este quadro, escolhida do
+        mesmo jeito que se troca a série (PET e medicina nuclear primeiro), e "Escolher várias fusões…"."""
+        if vp is None or not vp.frames or getattr(vp, "render3d", None) is not None or vp.plane() is None:
+            return
+        src = self._source_series(vp)
+        atual = getattr(vp.fusion, "series_uid", "") if vp.fusion is not None else ""
+        sub = menu.addMenu("Fundir com…")
+        linhas = [s for s in self.series if s.series_uid != src and (s.num_images or 0) >= 3]
+        linhas.sort(key=lambda s: (s.modality not in ("PT", "NM"), s.study_uid != self.study_uid, s.series_number))
+        a = QAction("Sem fusão", sub, checkable=True, checked=vp.fusion is None)
+        a.triggered.connect(lambda _=False: self.remove_fusion(vp))
+        sub.addAction(a)
+        sub.addSeparator()
+        for s in linhas:
+            a = QAction(f"{s.modality:<3} Se {s.series_number}  {s.description}  ({s.num_images} im)", sub,
+                        checkable=True, checked=(s.series_uid == atual))
+            a.triggered.connect(lambda _=False, u=s.series_uid: self.set_fusion(vp, u))
+            sub.addAction(a)
+        if not linhas:
+            a = QAction("Este exame não tem outra série para fundir", sub)
+            a.setEnabled(False)
+            sub.addAction(a)
+        a = menu.addAction("Escolher várias fusões (TCs × PETs)…", self.escolher_fusoes)
+        a.setEnabled(any((x.modality or "").upper() in ("PT", "NM") for x in self.series))
+        menu.addSeparator()
+
+    def escolher_fusoes(self) -> None:
+        """Janela em que se marcam as TCs/RMs e os PETs a fundir; monta um quadro para cada combinação."""
+        from ipe.ui.viewer.fusao_escolha import FusoesDialog
+        dlg = FusoesDialog(self, [s for s in self.series if (s.num_images or 0) >= 3 and s.study_uid == self.study_uid])
+        if not dlg.exec():
+            return
+        pares = dlg.pares()
+        if not pares:
+            return
+        self.montar_fusoes(pares)
+
+    def montar_fusoes(self, pares: list[tuple[str, str]]) -> None:
+        """Um quadro para cada par (série de base, série a sobrepor), todos andando juntos."""
+        n = len(pares)
+        lin, col = (1, n) if n <= 2 else (2, 2) if n <= 4 else (2, 3) if n <= 6 else (3, 3)
+        pares = pares[:lin * col]
+        try:
+            self.hub.unlink(list(self.viewports))
+        except Exception:  # noqa: BLE001
+            pass
+        self.set_layout(lin, col)
+        usados = []
+        for vp, (base, sobre) in zip(self.viewports, pares):
+            vp.fusion = None
+            vp._fusion_cache = None
+            self.load_series_into(vp, base)
+            fu = self.set_fusion(vp, sobre)
+            if fu is not None and (fu.unit or "").upper().startswith("SUV"):
+                fu.cmap, fu.alpha = "hot", 0.55
+                try:
+                    fu.set_janela(0.0, 8.0)
+                except Exception:  # noqa: BLE001
+                    pass
+                fu.changed()
+            usados.append(vp)
+        for vp in self.viewports[len(pares):]:
+            vp.clear()
+        try:
+            self.hub.link_all(usados, mesmo_espaco=True)
+        except Exception:  # noqa: BLE001
+            log.debug("sincronia das fusões", exc_info=True)
+        if usados:
+            self._activate(usados[0])
+        self.update_reference_lines()
+        self._sync_fusion_bar()
+        self.status_message.emit(f"{len(usados)} fusão(ões) montada(s). Troque a série fundida no menu do canto do "
+                                 "quadro (Fundir com…).")
 
     # ------------------------------------------------------------ séries prontas (0.100.148)
     def _gravar_serie_pronta(self, itens: list, descricao: str, numero: int, parametros: str) -> bool:

@@ -225,3 +225,84 @@ def test_duas_telas_cada_uma_com_o_seu_pedaco_e_a_etapa_passa_nas_duas(janela, m
     a.mg_next(1)
     assert a.exib.indice == 1 and b.exib.indice == 1               # a etapa é da estação
     assert b.viewports[0].state.width == 1500
+
+
+def test_etapa_de_tc_e_pet_separados_entra_como_a_primeira(env):
+    """0.100.156: quem já tem o PET/CT ganha a etapa "TC e PET separados" na frente, uma vez, sem mexer nas dele."""
+    paths, _db, _repo = env
+    s = Settings(paths.settings_file)
+    s.set("hanging_fabrica", "0.100.149")
+    minha = {"name": "PET/CT", "modality": "PT", "steps": [{"name": "Minha", "rows": 1, "cols": 1,
+                                                            "cells": [{"series": "mod:CT"}]}]}
+    s.set("hanging_protocols", [minha])
+    novos = H.acrescentar_os_de_fabrica(s)
+    assert "PET/CT ▸ TC e PET separados (escolher as fusões)" in novos
+    p = next(x for x in H.protocols(s) if x["name"] == "PET/CT")
+    assert [e["name"] for e in p["steps"]] == ["TC e PET separados (escolher as fusões)", "Minha"]
+    assert all("inicio" not in e for e in p["steps"])
+    assert H.acrescentar_os_de_fabrica(s) == []
+    fab = next(x for x in H.DEFAULT_PROTOCOLS if x["name"] == "PET/CT")
+    primeira = H.etapa(fab["steps"][0])
+    assert primeira["cols"] == 2 and not any(c["fusao"] for c in primeira["cells"])
+
+
+def test_sincronia_do_mesmo_referencial_usa_a_posicao_do_paciente():
+    """0.100.156: TC e PET do mesmo exame, ligados em cortes diferentes, vão para o MESMO ponto em mm."""
+    import numpy as np
+    from types import SimpleNamespace
+    from ipe.ui.viewer.sync import SyncHub
+
+    class Fake:
+        def __init__(self, z, n, for_uid="F1"):
+            self.frames = [SimpleNamespace(position=np.array([0.0, 0.0, z + 3.0 * i]), normal=np.array([0, 0, 1.0]),
+                                           is_virtual=False) for i in range(n)]
+            self.index, self.for_uid, self.modality, self.series_uid = n // 2, for_uid, "CT", "s"
+            self.study_uid, self.visto = "E", []
+            self.cursor_point = None
+
+        def plane(self):
+            return (self.frames[self.index].position, None, None, np.array([0, 0, 1.0]))
+
+        def go_to_point(self, p, tolerance_mm=None):
+            self.visto.append((np.asarray(p, float), tolerance_mm))
+            return True
+
+        def update(self):
+            pass
+
+    hub = SyncHub()
+    tc, pet = Fake(-300.0, 200), Fake(-150.0, 90)          # o meio de um não é o meio do outro
+    outro = Fake(-100.0, 50, for_uid="F2")
+
+    class _Aba:
+        viewports = [tc, pet, outro]
+
+        def isVisible(self):
+            return True
+
+        def _shown(self):
+            return self.viewports
+
+        def reflect_sync_flags(self):
+            pass
+    hub.tabs.append(_Aba())
+    hub.link_all([tc, pet], mesmo_espaco=True)
+    assert np.allclose(hub.members[tc].geo, hub.members[pet].geo)
+    hub.cursor_moved(tc, np.array([1.0, 2.0, 77.0]))
+    ponto, tol = pet.visto[-1]
+    assert np.allclose(ponto, [1.0, 2.0, 77.0]) and tol is not None and tol >= 25.0
+    # outro referencial: o deslocamento continua o de antes (a posição ao ligar)
+    hub.join(outro, 1)
+    assert not np.allclose(hub.members[outro].geo, hub.members[tc].geo)
+
+
+def test_menu_do_canto_oferece_fundir_com(janela):
+    """0.100.156: o menu de séries do canto do quadro tem "Fundir com…" (e a janela das várias fusões)."""
+    app, w, repo = janela
+    t = _abrir(app, w, repo, "CT")
+    vp = t.viewports[0]
+    menu = t.menu_de_series(vp)
+    textos = [a.text() for a in menu.actions()]
+    assert "Fundir com…" in textos and "Escolher várias fusões (TCs × PETs)…" in textos
+    sub = next(a for a in menu.actions() if a.text() == "Fundir com…").menu()
+    assert sub.actions()[0].text() == "Sem fusão" and sub.actions()[0].isChecked()

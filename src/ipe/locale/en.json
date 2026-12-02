@@ -11341,5 +11341,18 @@
  "Este computador é cliente de outro servidor. Para publicar, faça esta exportação no computador que é o servidor.": "This computer is a client of another server. To publish, do this export on the computer that is the server.",
  "Para publicar é preciso ativar o servidor central deste computador. Clique abaixo para ativar (para mudar depois: Configurações ▸ Rede ▸ Servidor central).": "To publish, the central server on this computer must be on. Click below to turn it on (to change it later: Settings ▸ Network ▸ Central server).",
  "Ativar o servidor central deste computador": "Turn on this computer's central server",
- "Montando o volume 3D… {a}/{b} cortes": "Building the 3D volume… {a}/{b} slices"
+ "Montando o volume 3D… {a}/{b} cortes": "Building the 3D volume… {a}/{b} slices",
+ "Fundir com…": "Fuse with…",
+ "Sem fusão": "No fusion",
+ "Escolher várias fusões (TCs × PETs)…": "Choose several fusions (CTs × PETs)…",
+ "Este exame não tem outra série para fundir": "This exam has no other series to fuse",
+ "Escolher fusões": "Choose fusions",
+ "Marque as séries de base e as que vão sobrepor a elas. Cada combinação vira um quadro (até 9), todos andando juntos.": "Tick the base series and the ones that will overlay them. Each combination becomes a pane (up to 9), all moving together.",
+ "Base (TC, RM…)": "Base (CT, MR…)",
+ "Sobrepor (PET, medicina nuclear…)": "Overlay (PET, nuclear medicine…)",
+ "Montar": "Build",
+ "Marque pelo menos uma de cada lado.": "Tick at least one on each side.",
+ "TC e PET separados (escolher as fusões)": "CT and PET separate (choose the fusions)",
+ "{} quadro(s) de fusão": "{} fusion pane(s)",
+ "{} fusão(ões) montada(s). Troque a série fundida no menu do canto do quadro (Fundir com…).": "{} fusion(s) built. Change the fused series in the pane's corner menu (Fuse with…)."
 }

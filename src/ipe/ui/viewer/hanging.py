@@ -301,9 +301,15 @@ _PET = "mod:PT AC|mod:PT CORRIG|mod:PT"
 _TC = "mod:CT"
 _PET_NAC = "mod:PT NAC|mod:PT NON|mod:PT UNCORR"
 _FUSAO = {"fusao": _PET, "fusao_janela": "0/8", "fusao_cor": "hot", "fusao_alfa": 55}
+#: 0.100.156: a 1ª etapa: a TC e o PET lado a lado, SEM fusão automática — a fusão se escolhe no menu do canto de cada
+#: quadro (Fundir com…) ou em Fusão ▸ Escolher várias fusões…
+ETAPA_PET_SEPARADO = {"name": "TC e PET separados (escolher as fusões)", "rows": 1, "cols": 2, "inicio": True, "cells": [
+    {"series": _TC, "window": "2", "sync": 1},
+    {"series": _PET, "window": "suv:0/8", "sync": 1}]}
 DEFAULT_PROTOCOLS.append(
     {"name": "PET/CT", "modality": "PT", "description": "", "enabled": True, "prior": False,
      "steps": [
+         ETAPA_PET_SEPARADO,
          {"name": "Leitura: fusão, PET e MIP", "rows": 2, "cols": 2, "cells": [
              dict({"series": _TC, "window": "2", "sync": 1}, **_FUSAO),
              {"series": _PET, "window": "suv:0/8", "sync": 1},
@@ -321,10 +327,11 @@ DEFAULT_PROTOCOLS.append(
              {"series": _PET, "recon": "mip3d"},
              {"series": _PET, "recon": "mip3d", "prior": True}]},
      ]})
-FABRICA_VERSAO = "0.100.149"
+FABRICA_VERSAO = "0.100.156"
 #: Etapas de fábrica que chegaram depois do protocolo: entram uma vez no protocolo dele de mesmo nome
 #: (se ele não tiver uma etapa com esse nome). As outras etapas dele ficam como estão.
-ETAPAS_NOVAS = {"0.90": {"RM de mama": [ETAPA_MIP_MEIA_MAMA]}, "0.94": {"RM de mama": [ETAPA_DINAMICA]}}
+ETAPAS_NOVAS = {"0.90": {"RM de mama": [ETAPA_MIP_MEIA_MAMA]}, "0.94": {"RM de mama": [ETAPA_DINAMICA]},
+                "0.100.156": {"PET/CT": [ETAPA_PET_SEPARADO]}}
 
 
 def acrescentar_os_de_fabrica(settings) -> list[str]:
@@ -350,7 +357,10 @@ def acrescentar_os_de_fabrica(settings) -> list[str]:
                 ja = {str(st.get("name", "")).strip().lower() for st in proto.get("steps", [])}
                 mais = [dict(st) for st in extras if st["name"].lower() not in ja]
                 if mais:
-                    proto["steps"] = list(proto.get("steps", [])) + mais
+                    # etapa com "inicio": entra como a 1ª (as outras, no fim)
+                    na_frente = [{k: v for k, v in st.items() if k != "inicio"} for st in mais if st.get("inicio")]
+                    atras = [st for st in mais if not st.get("inicio")]
+                    proto["steps"] = na_frente + list(proto.get("steps", [])) + atras
                     gravados[i] = proto
                     novos += [f"{p['name']} ▸ {st['name']}" for st in mais]
         if faltam:

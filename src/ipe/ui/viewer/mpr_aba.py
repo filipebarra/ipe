@@ -74,6 +74,7 @@ class MPRMixin:
             chave = uid if not fase4d else f"{uid}#fase{fase4d}"
         vol = self._volumes.get(chave)
         if vol is not None:
+            self._volumes[chave] = self._volumes.pop(chave)       # o mais recente fica por último
             return vol
         if frames is None:
             frames = src.frames
@@ -138,10 +139,18 @@ class MPRMixin:
         dlg.close()
         if bool(self.settings.get("viewer.tirar_mesa", False)) and (src.modality or "").upper() == "CT":
             vol = self.tirar_a_mesa(vol)                    # 0.99.31 (onda A5)
-        # mantém só o volume atual na memória — o protocolo que pede duas fases guarda as duas,
-        # para a etapa de 4 MIPs (2 fases × 2 metades) não montar cada fase duas vezes
-        manter = {k: v for k, v in self._volumes.items() if k.startswith("etapa:")} if chave.startswith("etapa:") else {}
-        self._volumes = dict(list(manter.items())[-1:]) | {chave: vol}
+        # 0.100.156: guarda os volumes mais recentes enquanto couberem no limite de memória (antes só o último): trocar
+        # de etapa do protocolo (TC coronal ↔ MIP do PET ↔ TC axial) remontava a TC inteira a cada passo.
+        self._volumes.pop(chave, None)
+        self._volumes[chave] = vol
+        total = 0.0
+        manter: dict = {}
+        for k, v in reversed(list(self._volumes.items())):
+            total += float(getattr(v, "nbytes_mb", 0) or 0)
+            if manter and total > limit:
+                break
+            manter[k] = v
+        self._volumes = dict(reversed(list(manter.items())))
         return vol
 
     def tirar_a_mesa(self, vol):

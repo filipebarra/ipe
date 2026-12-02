@@ -11341,5 +11341,18 @@
  "Este computador é cliente de outro servidor. Para publicar, faça esta exportação no computador que é o servidor.": "Este equipo es cliente de otro servidor. Para publicar, haga esta exportación en el equipo que es el servidor.",
  "Para publicar é preciso ativar o servidor central deste computador. Clique abaixo para ativar (para mudar depois: Configurações ▸ Rede ▸ Servidor central).": "Para publicar hay que activar el servidor central de este equipo. Haga clic abajo para activarlo (para cambiarlo después: Configuración ▸ Red ▸ Servidor central).",
  "Ativar o servidor central deste computador": "Activar el servidor central de este equipo",
- "Montando o volume 3D… {a}/{b} cortes": "Armando el volumen 3D… {a}/{b} cortes"
+ "Montando o volume 3D… {a}/{b} cortes": "Armando el volumen 3D… {a}/{b} cortes",
+ "Fundir com…": "Fusionar con…",
+ "Sem fusão": "Sin fusión",
+ "Escolher várias fusões (TCs × PETs)…": "Elegir varias fusiones (TC × PET)…",
+ "Este exame não tem outra série para fundir": "Este examen no tiene otra serie para fusionar",
+ "Escolher fusões": "Elegir fusiones",
+ "Marque as séries de base e as que vão sobrepor a elas. Cada combinação vira um quadro (até 9), todos andando juntos.": "Marque las series base y las que se superpondrán a ellas. Cada combinación se vuelve un cuadro (hasta 9), todos moviéndose juntos.",
+ "Base (TC, RM…)": "Base (TC, RM…)",
+ "Sobrepor (PET, medicina nuclear…)": "Superponer (PET, medicina nuclear…)",
+ "Montar": "Armar",
+ "Marque pelo menos uma de cada lado.": "Marque al menos una de cada lado.",
+ "TC e PET separados (escolher as fusões)": "TC y PET separados (elegir las fusiones)",
+ "{} quadro(s) de fusão": "{} cuadro(s) de fusión",
+ "{} fusão(ões) montada(s). Troque a série fundida no menu do canto do quadro (Fundir com…).": "{} fusión(es) armada(s). Cambie la serie fusionada en el menú de la esquina del cuadro (Fusionar con…)."
 }

@@ -61,6 +61,18 @@ def _parallel(a, b) -> bool:
     return na is not None and nb is not None and float(np.linalg.norm(np.cross(na, nb))) < 0.1
 
 
+def _espessura(v) -> float:
+    """Distância média entre os cortes do quadro, em mm (0 se não der para saber)."""
+    try:
+        fs = v.frames
+        if len(fs) < 2 or fs[0].position is None or fs[-1].position is None:
+            return 0.0
+        return float(np.linalg.norm(np.asarray(fs[-1].position, float) - np.asarray(fs[0].position, float))
+                     / (len(fs) - 1))
+    except Exception:  # noqa: BLE001
+        return 0.0
+
+
 def alt_pressed() -> bool:
     return bool(QApplication.keyboardModifiers() & Qt.AltModifier)
 
@@ -234,7 +246,7 @@ class SyncHub(QObject):
                 rel = _rel(v) - m.rel
         return geo, rel
 
-    def join(self, v, group: int, geo_offset=None, rel_offset=None) -> None:
+    def join(self, v, group: int, geo_offset=None, rel_offset=None, mesmo_espaco: bool = False) -> None:
         """Põe o quadro no grupo mantendo o alinhamento atual (ou um deslocamento dado)."""
         self.members.pop(v, None)
         c_geo, c_rel = self._canonical(group)
@@ -245,6 +257,15 @@ class SyncHub(QObject):
             geo = None
         else:
             geo = p - c_geo if c_geo is not None else np.zeros(3)
+            # 0.100.156: (só com `mesmo_espaco`, que o protocolo e a fusão pedem — o modo manual do usuário mantém a
+            # diferença que ele deixou) quadros do mesmo referencial espacial (TC e PET do mesmo exame) são o mesmo espaço do
+            # paciente: entram com o mesmo deslocamento do colega que já está no grupo, e assim andam para o
+            # MESMO ponto em mm. Antes o deslocamento era a diferença de onde cada um por acaso estava ao ligar
+            # (o meio da TC e o meio do PET não são o mesmo lugar) e a sincronia saía torta para sempre.
+            for u, mu in (self.members.items() if mesmo_espaco else ()):
+                if u is not v and mu.group == group and mu.geo is not None and u.frames and self.same_space(u, v):
+                    geo = np.array(mu.geo, dtype=float)
+                    break
         if rel_offset is not None:
             rel = float(rel_offset)
         else:
@@ -268,13 +289,13 @@ class SyncHub(QObject):
             self.join(v, nxt)
         return nxt
 
-    def link_all(self, views: list, group: int | None = None) -> int | None:
+    def link_all(self, views: list, group: int | None = None, mesmo_espaco: bool = False) -> int | None:
         views = [v for v in views if v.frames]
         if len(views) < 2:
             return None
         g = group or self._free_group()
         for v in views:
-            self.join(v, g)
+            self.join(v, g, mesmo_espaco=mesmo_espaco)
         return g
 
     def unlink(self, views: list) -> None:
@@ -432,7 +453,9 @@ class SyncHub(QObject):
                     w.update()
                     continue
                 w.cursor_point = p
-                w.go_to_point(p)
+                # 0.100.156: série que não cobre o ponto (TC de tórax com o cursor no abdome) fica onde está, em vez
+                # de pular para o corte da ponta
+                w.go_to_point(p, tolerance_mm=max(25.0, 3.0 * _espessura(w)))
         finally:
             self._busy = False
         self.update_reference_lines(extra)

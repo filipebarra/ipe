@@ -177,3 +177,24 @@ def test_giro_do_3d_guarda_os_quadros(vol):
     v3.image()
     assert chamadas["n"] == 3
     v3._cine_timer.stop()
+
+
+
+def test_janela_escolher_fusoes_combina_tcs_e_pets():
+    """0.100.156: cada TC marcada × cada PET marcado = um quadro."""
+    from types import SimpleNamespace as NS
+    from PySide6.QtCore import Qt
+    from ipe.ui.viewer.fusao_escolha import FusoesDialog
+    QApplication.instance() or QApplication([])
+    series = [NS(series_uid="c1", modality="CT", series_number=2, description="Corpo todo", num_images=400),
+              NS(series_uid="c2", modality="CT", series_number=3, description="Neuro", num_images=120),
+              NS(series_uid="c3", modality="CT", series_number=4, description="Pulmão", num_images=300),
+              NS(series_uid="p1", modality="PT", series_number=5, description="PET AC", num_images=300),
+              NS(series_uid="p2", modality="PT", series_number=6, description="PET NAC", num_images=300)]
+    dlg = FusoesDialog(None, series)
+    assert dlg.pares() == [("c1", "p1")]                    # sugere só a TC maior e o PET corrigido
+    for lst in (dlg.lista_base, dlg.lista_sobre):
+        for i in range(lst.count()):
+            lst.item(i).setCheckState(Qt.Checked)
+    assert len(dlg.pares()) == 6 and ("c3", "p2") in dlg.pares()
+    assert "6 quadro" in dlg.resumo.text()

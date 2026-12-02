@@ -201,7 +201,7 @@ def aplicar_etapa(tab, i: int, propagar: bool = True) -> bool:
             grupos.setdefault(q["sync"], []).append(vp)
     for vs in grupos.values():
         try:
-            tab.hub.link_all(vs)
+            tab.hub.link_all(vs, mesmo_espaco=True)
         except Exception:  # noqa: BLE001
             log.debug("sincronia da etapa", exc_info=True)
     sess.indice = i

@@ -3,6 +3,13 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.156 — PET/CT: cambio de etapa rápido, sincronía correcta y fusiones a su elección
+- **El cambio de etapa ya no rehace la TC**: el programa guardaba solo el último volumen en memoria y rehacía toda la TC en cada etapa. Ahora guarda los volúmenes recientes mientras quepan en el límite de memoria (Preferencias ▸ Rendimiento), así que ir y volver entre etapas es inmediato.
+- **Sincronía (Shift + ratón y rueda) correcta en PET/CT**: al enlazar los cuadros del protocolo, el programa guardaba la diferencia de dónde estaba cada uno (el medio de la TC y el medio del PET no son el mismo lugar) y la sincronía salía torcida. Ahora la TC y el PET del mismo examen van siempre al **mismo punto del paciente**. Una serie que no cubre el punto (TC de tórax con el cursor en el abdomen) se queda donde está en vez de saltar al corte del extremo. El modo manual sigue manteniendo la diferencia que usted dejó.
+- **Elegir la serie de la fusión en el propio cuadro**: el menú de la esquina del cuadro (el mismo que cambia la serie) tiene **Fusionar con…** — elija el PET (u otra serie) que se superpone a ese cuadro, o **Sin fusión**.
+- **Elegir varias fusiones**: en **Fusión ▸ Elegir varias fusiones (TC × PET)…** (y en el menú de la esquina) marque las TC (cuerpo entero, neuro, pulmón…) y los PET; cada combinación se vuelve un cuadro, todos moviéndose juntos.
+- **Nueva 1.ª etapa del protocolo PET/CT: "TC y PET separados (elegir las fusiones)"**: abre la TC y el PET lado a lado, sin fusión automática, para que usted elija qué fusionar. Quien ya tiene el protocolo PET/CT recibe la etapa al frente, una vez, sin tocar las suyas.
+
 ## 0.100.155 — El PET/CT abre sin congelarse en un PC de 8 GB
 - **Volumen de la TC más ligero**: el volumen ahora se arma directo en 16 bits (antes pasaba por un temporal de 32 bits, el doble de memoria) y **sin llenar la caché de imágenes** con los cortes — el pico de memoria baja bastante. Los cortes se decodifican en paralelo y JPEG 2000 pasó a usar un decodificador que aprovecha todos los núcleos (una TC en JPEG 2000 se arma ~2× más rápido con 2 núcleos, más con 4 o más).
 - **Ya no se congela al abrir el PET/CT por el protocolo**: durante el armado aparece "Armando el volumen 3D… n/total" en la barra inferior y la ventana sigue repintándose. El PET que el MPR ya armó lo reutiliza la fusión (no se arma dos veces).

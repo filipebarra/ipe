@@ -1713,6 +1713,7 @@ class ViewerTab(BarraMixin, MPRMixin, FusaoMixin, MamografiaMixin, IAMixin, Onco
                 a.triggered.connect(lambda _=False, uid=s.series_uid: self.load_series_into(vp, uid))
                 menu.addAction(a)
         menu.addSeparator()
+        self.acoes_de_fusao_no_menu(menu, vp)
         self.acoes_de_documentos(menu, vp.study_uid or self.study_uid)
         return menu
 

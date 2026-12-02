@@ -3,6 +3,13 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.156 — PET/CT: fast step changes, correct sync and fusions of your choice
+- **Step changes no longer rebuild the CT**: the program kept only the last volume in memory and rebuilt the whole CT at every step. It now keeps the recent volumes while they fit in the memory limit (Preferences ▸ Performance), so going back and forth between steps is immediate.
+- **Correct sync (Shift + mouse and scrolling) on PET/CT**: when linking the protocol's panes, the program stored the difference of where each one happened to be (the middle of the CT and the middle of the PET are not the same place), so the sync came out crooked. CT and PET of the same exam now always go to the **same patient point**. A series that does not cover the point (chest CT with the cursor in the abdomen) stays where it is instead of jumping to the end slice. Manual sync mode still keeps the offset you left.
+- **Pick the fusion series in the pane itself**: the pane's corner menu (the same one used to change the series) has **Fuse with…** — choose the PET (or another series) overlaid on that pane, or **No fusion**.
+- **Pick several fusions**: in **Fusion ▸ Choose several fusions (CTs × PETs)…** (and in the corner menu) tick the CTs (whole body, neuro, lung…) and the PETs; each combination becomes a pane, all moving together.
+- **New 1st step of the PET/CT protocol: "CT and PET separate (choose the fusions)"**: opens the CT and the PET side by side with no automatic fusion, so you choose what to fuse. Those who already have the PET/CT protocol get the step in front, once, without touching their own.
+
 ## 0.100.155 — PET/CT opens without freezing on an 8 GB PC
 - **Lighter CT volume**: the volume is now built straight in 16 bits (it used to go through a 32-bit temporary, twice the memory) and **without filling the image cache** with the slices — peak memory drops a lot. Slices are decoded in parallel, and JPEG 2000 now uses a decoder that uses every core (a JPEG 2000 CT builds about 2× faster on 2 cores, more with 4 or more).
 - **No more freeze when the protocol opens a PET/CT**: while building, "Building the 3D volume… n/total" shows in the bottom bar and the window keeps repainting. The PET volume the MPR already built is reused by the fusion (no second build).
