@@ -62,6 +62,8 @@ class View3D:
         self._timer.timeout.connect(lambda: self.refresh(fast=False))
         self._cine_timer = QTimer(tab)
         self._cine_timer.timeout.connect(self._cine_tick)
+        self._cine_guarda: dict = {}
+        self._cine_t = 70
         self._init_ranges()
 
     # ------------------------------------------------------------------ faixas
@@ -116,6 +118,22 @@ class View3D:
                 "_render3d": "1"}
 
     def image(self) -> FrameImage:
+        # 0.100.155: durante o giro automático cada ângulo é desenhado uma vez só e guardado: da segunda volta em
+        # diante o giro não gasta processador (em PC fraco, o MIP por numpy levava ~0,5 s por quadro e prendia a
+        # tela). Qualquer mudança (refresh) esvazia a guarda.
+        vp0 = self.vp
+        if self._cine_timer.isActive() and vp0 is not None:
+            chave = (round(self.az) % 360, vp0.width(), vp0.height())
+            achou = self._cine_guarda.get(chave)
+            if achou is not None:
+                return achou
+            img = self._image_desenhar()
+            if len(self._cine_guarda) < 90:
+                self._cine_guarda[chave] = img
+            return img
+        return self._image_desenhar()
+
+    def _image_desenhar(self) -> FrameImage:
         vp = self.vp
         w = max(64, vp.width() if vp is not None else 512)
         h = max(64, vp.height() if vp is not None else 512)
@@ -172,6 +190,7 @@ class View3D:
         if vp is None:
             return
         self.fast = fast
+        self._cine_guarda.clear()      # 0.100.155: mudou algo (ângulo, janela, corte…): os quadros guardados do giro não valem
         vp._qimage_key = None          # a imagem muda a cada giro: o cache por id não serve aqui
         vp._load_current()
         vp.update()
@@ -262,7 +281,9 @@ class View3D:
 
     # ------------------------------------------------------------------ giro contínuo
     def cine(self, on: bool) -> None:
+        self._cine_guarda.clear()
         if on:
+            self._cine_t = 70
             self._cine_timer.start(70)
         else:
             self._cine_timer.stop()
@@ -272,14 +293,23 @@ class View3D:
         return self._cine_timer.isActive()
 
     def _cine_tick(self) -> None:
+        import time as _time
         self.az = (self.az + 6) % 360
         self.fast = True
         vp = self.vp
         if vp is None:
             return
+        t0 = _time.perf_counter()
         vp._qimage_key = None
         vp._load_current()
         vp.update()
+        # 0.100.155: o intervalo acompanha o tempo de desenhar — se um quadro leva 400 ms, o próximo só sai depois
+        # de ~1 s, e o resto do tempo a tela fica livre para o mouse, o scroll e as outras janelas.
+        gasto = (_time.perf_counter() - t0) * 1000
+        novo = int(min(1500, max(70, gasto * 2.5)))
+        if abs(novo - self._cine_t) > 25:
+            self._cine_t = novo
+            self._cine_timer.setInterval(novo)
 
     # ------------------------------------------------------------------ clique
     def point_at(self, vp, pos: QPointF):

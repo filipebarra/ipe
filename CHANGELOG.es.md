@@ -3,6 +3,11 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.155 — El PET/CT abre sin congelarse en un PC de 8 GB
+- **Volumen de la TC más ligero**: el volumen ahora se arma directo en 16 bits (antes pasaba por un temporal de 32 bits, el doble de memoria) y **sin llenar la caché de imágenes** con los cortes — el pico de memoria baja bastante. Los cortes se decodifican en paralelo y JPEG 2000 pasó a usar un decodificador que aprovecha todos los núcleos (una TC en JPEG 2000 se arma ~2× más rápido con 2 núcleos, más con 4 o más).
+- **Ya no se congela al abrir el PET/CT por el protocolo**: durante el armado aparece "Armando el volumen 3D… n/total" en la barra inferior y la ventana sigue repintándose. El PET que el MPR ya armó lo reutiliza la fusión (no se arma dos veces).
+- **MIP girando sin peso**: cada ángulo del giro automático se dibuja una sola vez y se guarda; desde la segunda vuelta el giro no gasta procesador. El intervalo entre cuadros sigue el tiempo de dibujo, así que en un PC débil el giro se vuelve más lento en vez de trabar la pantalla.
+
 ## 0.100.154 — Barra inferior más limpia y aviso del servidor al publicar casos
 - **Barra inferior**: la señal de red queda a la izquierda, el usuario en el centro y, a la derecha, solo un **ⓘ**. Con el ratón encima sube una lista apilada con el nodo DICOM, el servidor, la impresora, la API, la memoria, la caché de imágenes y el aviso de uso no diagnóstico. La insignia de tareas de IA y el aviso de administrador de Windows siguen en la barra. Los mensajes pasajeros (como "Preferencias guardadas.") ocupan el lugar de la señal unos segundos.
 - **Paquete de casos ▸ Publicar en este servidor**: sin el servidor central activo en este equipo, la línea se pone en rojo con el aviso y un botón **Activar el servidor central de este equipo** lo enciende allí mismo (pide confirmación y el permiso de configurar). Para cambiarlo después: Configuración ▸ Red ▸ Servidor central. Quien es cliente de otro servidor ve el aviso de que la publicación se hace en el equipo servidor.

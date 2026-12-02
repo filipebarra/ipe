@@ -165,7 +165,8 @@ def _cinza_do_rgb(arr: np.ndarray) -> np.ndarray | None:
     return arr.mean(axis=-1, dtype=np.float32).round()
 
 
-def read_frame(frame: Frame) -> FrameImage:
+def read_frame(frame: Frame, paralelo: bool = False) -> FrameImage:
+    """`paralelo=True`: quem chama vai decodificar vários cortes ao mesmo tempo em threads (montar volume)."""
     arr = None
     if frame.frame_index > 0 or frame.n_frames > 1 or (frame.n_frames == 0 and _is_multiframe(frame.path)):
         # multiframe (tomossíntese, cine…): decodifica só o quadro pedido, sem ler o arquivo todo
@@ -185,6 +186,8 @@ def read_frame(frame: Frame) -> FrameImage:
         arr = _htj2k_rapido(ds)
         if arr is None:
             arr = _jpegls_rapido(ds)
+        if arr is None and paralelo:
+            arr = _jpeg2k_paralelo(ds)
     if arr is None:
         plug = decodificador_preferido(_ts_de(ds))
         if plug:
@@ -383,6 +386,30 @@ def _htj2k_rapido(ds):
         from pydicom.encaps import generate_frames
         dados = next(generate_frames(ds.PixelData, number_of_frames=1))
         arr = np.asarray(imagecodecs.htj2k_decode(dados))
+        if arr.shape != (int(ds.Rows), int(ds.Columns)):
+            return None
+        if int(ds.get("PixelRepresentation", 0) or 0) == 1 and arr.dtype.kind == "u":
+            arr = arr.view(arr.dtype.str.replace("u", "i"))
+        return arr
+    except Exception:  # noqa: BLE001
+        return None
+
+
+JPEG2000 = {"1.2.840.10008.1.2.4.90", "1.2.840.10008.1.2.4.91"}
+
+
+def _jpeg2k_paralelo(ds):
+    """0.100.155: o corte em JPEG 2000 pelo imagecodecs (OpenJPEG que solta o GIL). Um corte sozinho é um pouco mais
+    lento que pelo pylibjpeg, mas vários cortes em paralelo (montar o volume de uma TC) escalam com os núcleos — pelo
+    pylibjpeg não: a trava do Python segura todos. Só para monocromático de quadro único; None → caminho de sempre."""
+    if _ts_de(ds) not in JPEG2000 or int(ds.get("NumberOfFrames", 1) or 1) != 1 \
+            or int(ds.get("SamplesPerPixel", 1) or 1) != 1 or "PixelData" not in ds:
+        return None
+    try:
+        import imagecodecs
+        from pydicom.encaps import generate_frames
+        dados = next(generate_frames(ds.PixelData, number_of_frames=1))
+        arr = np.asarray(imagecodecs.jpeg2k_decode(dados))
         if arr.shape != (int(ds.Rows), int(ds.Columns)):
             return None
         if int(ds.get("PixelRepresentation", 0) or 0) == 1 and arr.dtype.kind == "u":

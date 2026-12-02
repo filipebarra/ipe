@@ -3,6 +3,11 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.155 — PET/CT opens without freezing on an 8 GB PC
+- **Lighter CT volume**: the volume is now built straight in 16 bits (it used to go through a 32-bit temporary, twice the memory) and **without filling the image cache** with the slices — peak memory drops a lot. Slices are decoded in parallel, and JPEG 2000 now uses a decoder that uses every core (a JPEG 2000 CT builds about 2× faster on 2 cores, more with 4 or more).
+- **No more freeze when the protocol opens a PET/CT**: while building, "Building the 3D volume… n/total" shows in the bottom bar and the window keeps repainting. The PET volume the MPR already built is reused by the fusion (no second build).
+- **Rotating MIP without the load**: each angle of the automatic rotation is drawn once and kept; from the second turn on, rotating costs no CPU. The interval between frames follows the drawing time, so on a weak PC the rotation slows down instead of locking the screen.
+
 ## 0.100.154 — Slimmer bottom bar and server warning when publishing cases
 - **Bottom bar**: the network signal sits on the left, the user in the middle and, on the right, just an **ⓘ**. Hovering it raises a stacked list with the DICOM node, server, printer, API, memory, image cache and the not-for-diagnostic-use notice. The AI task badge and the Windows administrator warning stay on the bar. Passing messages (such as "Preferences saved.") replace the signal for a few seconds.
 - **Case package ▸ Publish on this server**: without the central server on this computer, the line turns red with a warning, and a **Turn on this computer's central server** button switches it on right there (asks for confirmation and the configure permission). To change it later: Settings ▸ Network ▸ Central server. Clients of another server see a note that publishing is done on the server computer.

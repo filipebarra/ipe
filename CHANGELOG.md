@@ -3,6 +3,11 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.155 — PET/CT abre sem congelar em PC de 8 GB
+- **Volume da TC mais leve**: o volume agora é montado direto em 16 bits (antes passava por um temporário de 32 bits, o dobro da memória) e **sem encher o cache de imagens** com os cortes — a memória no pico cai bastante. Os cortes são decodificados em paralelo, e o JPEG 2000 passou a usar um decodificador que aproveita todos os núcleos (TC comprimida em JPEG 2000 monta cerca de 2× mais rápido com 2 núcleos, mais ainda com 4 ou mais).
+- **Não congela mais ao abrir o PET/CT pelo protocolo**: durante a montagem aparece "Montando o volume 3D… n/total" na barra de baixo e a tela continua repintando. O PET que o MPR já montou é reaproveitado pela fusão (não monta duas vezes).
+- **MIP girando sem pesar**: cada ângulo do giro automático é desenhado uma vez só e guardado; da segunda volta em diante o giro não gasta processador. O intervalo entre quadros acompanha o tempo de desenho, então em PC fraco o giro fica mais lento em vez de prender a tela.
+
 ## 0.100.154 — Barra inferior enxuta e aviso do servidor ao publicar casos
 - **Barra inferior**: o sinal da rede fica à esquerda, o usuário no meio e, à direita, só um **ⓘ**. Com o mouse em cima dele sobe uma lista empilhada com o nó DICOM, o servidor, a impressora, a API, a memória, o cache de imagens e o aviso de uso não diagnóstico. O selo das tarefas de IA e o aviso de administrador do Windows continuam na barra. As mensagens passageiras (como "Preferências salvas.") aparecem no lugar do sinal por alguns segundos.
 - **Pacote de casos ▸ Publicar neste servidor**: sem o servidor central ativo neste computador, a linha fica em vermelho com o aviso, e um botão **Ativar o servidor central deste computador** liga ali mesmo (pede confirmação e a permissão de configurar). Para mudar depois: Configurações ▸ Rede ▸ Servidor central. Quem é cliente de outro servidor vê o aviso de que a publicação é feita no computador servidor.

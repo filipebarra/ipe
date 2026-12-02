@@ -122,3 +122,58 @@ def test_gui_fusion_3d_curved(env, sample_dir):
     tab.close_3d(a)
     assert a.render3d is None and a.frames
     w.close()
+
+
+def test_volume_nasce_em_int16_e_nao_enche_o_cache(env, sample_dir):
+    """0.100.155: o volume da TC é montado direto em int16 (sem o temporário float32) e, em paralelo, sai igual à
+    leitura corte a corte; o progresso é chamado do começo ao fim."""
+    paths, db, repo = env
+    Importer(db, paths.storage).import_paths([sample_dir])
+    uid = repo.find_study_uids(accession="ACC1001")[0]
+    s = repo.series_for_study(uid)[0]
+    frames = build_frames(repo.instances_for_series(s.series_uid), s.series_uid)
+    vistos = []
+    cache = FrameCache(4)                       # cache minúsculo: o volume não pode depender dele
+    v = build_volume(frames, cache, lambda a, b: vistos.append((a, b)) or True)
+    assert v.data.dtype == np.int16
+    assert vistos[0] == (1, len(frames)) and vistos[-1] == (len(frames), len(frames))
+    assert [a for a, _ in vistos] == list(range(1, len(frames) + 1))
+    from ipe.imaging.series import read_frame
+    for k in (0, len(frames) // 2, len(frames) - 1):
+        assert np.array_equal(v.data[k], read_frame(frames[k]).pixels.astype(np.int16))
+    assert cache.usado_bytes() <= 4 * 1024 * 1024
+
+
+def test_giro_do_3d_guarda_os_quadros(vol):
+    """0.100.155: no giro automático cada ângulo é desenhado uma só vez; refresh() esvazia a guarda."""
+    from PySide6.QtWidgets import QWidget
+    from ipe.ui.viewer.render3d_view import View3D
+    QApplication.instance() or QApplication([])
+    host = QWidget()
+    r = Renderer3D(vol, max_dim=64)
+    v3 = View3D(host, r, "t", "CT", mode="mip")
+    chamadas = {"n": 0}
+    original = v3._image_desenhar
+
+    def contado():
+        chamadas["n"] += 1
+        return original()
+    v3._image_desenhar = contado
+    class _Vp:
+        def width(self): return 96
+        def height(self): return 96
+    v3.vp = _Vp()
+    v3._cine_timer.start(10000)
+    a = v3.image()
+    b = v3.image()
+    assert a is b and chamadas["n"] == 1
+    v3.az = 6
+    v3.image()
+    assert chamadas["n"] == 2
+    v3.az = 0
+    v3.image()
+    assert chamadas["n"] == 2          # voltou ao ângulo 0: veio da guarda
+    v3._cine_guarda.clear()
+    v3.image()
+    assert chamadas["n"] == 3
+    v3._cine_timer.stop()

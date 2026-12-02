@@ -297,6 +297,10 @@ class FusaoMixin:
         cache = self.__dict__.setdefault("_fusion_vols", {})
         if uid in cache:
             return cache[uid]
+        ja = getattr(self, "_volumes", {}).get(uid)      # 0.100.155: o volume que o MPR já montou serve (não monta 2×)
+        if ja is not None:
+            cache[uid] = ja
+            return ja
         frames = build_frames(self.repo.instances_for_series(uid), uid)
         dlg = QProgressDialog("Montando o volume da fusão…", "Cancelar", 0, len(frames), self)
         dlg.setWindowTitle("Fusão")

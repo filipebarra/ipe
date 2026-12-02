@@ -11340,5 +11340,6 @@
  "Os casos ficam no ar enquanto o Ipê estiver aberto neste computador com o servidor central ativo.": "The cases stay online while Ipê is open on this computer with the central server on.",
  "Este computador é cliente de outro servidor. Para publicar, faça esta exportação no computador que é o servidor.": "This computer is a client of another server. To publish, do this export on the computer that is the server.",
  "Para publicar é preciso ativar o servidor central deste computador. Clique abaixo para ativar (para mudar depois: Configurações ▸ Rede ▸ Servidor central).": "To publish, the central server on this computer must be on. Click below to turn it on (to change it later: Settings ▸ Network ▸ Central server).",
- "Ativar o servidor central deste computador": "Turn on this computer's central server"
+ "Ativar o servidor central deste computador": "Turn on this computer's central server",
+ "Montando o volume 3D… {a}/{b} cortes": "Building the 3D volume… {a}/{b} slices"
 }

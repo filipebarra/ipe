@@ -100,6 +100,21 @@ class MPRMixin:
             dlg = _SemJanela()
 
             def progress(done: int, total: int) -> bool:
+                # 0.100.155: montar o volume de uma TC grande leva segundos; sem isto a janela ficava congelada
+                # (e o Windows a marcava "Não está respondendo"). Mostra o andamento na barra de baixo e deixa a
+                # tela repintar — sem eventos de teclado/mouse, que mexeriam no protocolo no meio da montagem.
+                if done % 6 == 0 or done == total:
+                    try:
+                        from PySide6.QtCore import QEventLoop
+                        from ipe.core.i18n import tr
+                        jan = self.window()
+                        if hasattr(jan, "statusBar"):
+                            jan.statusBar().showMessage(
+                                tr("Montando o volume 3D… {a}/{b} cortes").format(a=done, b=total)
+                                if done < total else "", 0)
+                        QApplication.processEvents(QEventLoop.ExcludeUserInputEvents, 15)
+                    except Exception:  # noqa: BLE001
+                        pass
                 return True
         else:
             dlg = QProgressDialog("Montando volume…", "Cancelar", 0, len(frames), self)

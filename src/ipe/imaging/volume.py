@@ -120,28 +120,73 @@ def build_volume(frames: list[Frame], cache: FrameCache,
         raise VolumeError("MPR de imagens coloridas ainda não é suportado.")
     h, w = first.pixels.shape
     rs, cs = first.pixel_spacing or (1.0, 1.0)
-    data = None
-    integral = True
     total = len(frames)
     from ipe.imaging import selos as SL
+    from ipe.imaging.series import read_frame
     perdas = None
-    for k, f in enumerate(frames):
-        img = first if k == 0 else cache.get(f)
-        if img.pixels.shape != (h, w):
-            raise VolumeError("As imagens da série têm tamanhos diferentes.")
-        px = img.pixels
-        if perdas is None and SL.com_perdas(img.header):
-            perdas = img.header                      # basta um corte com perdas para o volume ter
-        if data is None:
-            data = np.empty((total, h, w), dtype=np.float32)
-        data[k] = px
-        if integral and not np.all(np.equal(np.mod(px[:: max(1, h // 64), :: max(1, w // 64)], 1), 0)):
-            integral = False
-        if progress and not progress(k + 1, total):
-            raise VolumeError("Cancelado.")
-    assert data is not None
-    if integral and data.min() >= -32768 and data.max() <= 32767:
-        data = data.astype(np.int16)        # metade da memória
+    # 0.100.155: o volume nasce em int16 (sem o temporário float32 de 4 bytes/voxel, que em PC de 8 GB
+    # estourava a memória) e os cortes são decodificados em paralelo — o decodificador de JPEG2000/JPEG-LS
+    # solta a trava do Python. Só vira float32 se aparecer um corte com valor fracionário ou fora do int16.
+    data = np.empty((total, h, w), dtype=np.int16)
+    # não enche o cache com o volume inteiro: ele já está no volume, e o cache (1/4 da RAM) só faria
+    # a memória do PC dobrar. Cortes que já estavam no cache são aproveitados.
+    guardar = (total * h * w * 4) <= cache.max_bytes // 4
+
+    def _pegar(f: Frame):
+        if cache.contains(f):
+            return cache.get(f)
+        img = read_frame(f, paralelo=True)
+        if guardar:
+            cache.put((f.path, f.frame_index), img)
+        return img
+
+    import os
+    from concurrent.futures import ThreadPoolExecutor
+    n_thr = max(1, min(4, (os.cpu_count() or 2)))
+    janela = n_thr * 3
+
+    def _um(k: int):
+        return first if k == 0 else _pegar(frames[k])
+
+    with ThreadPoolExecutor(max_workers=n_thr, thread_name_prefix="ipe-vol") as ex:
+        k = 0
+        pend: list = []
+        proximo = 0
+        while k < total:
+            while proximo < total and len(pend) < janela:
+                pend.append(ex.submit(_um, proximo))
+                proximo += 1
+            fut = pend.pop(0)
+            try:
+                img = fut.result()
+            except BaseException:
+                for p_ in pend:
+                    p_.cancel()
+                raise
+            if img.pixels.shape != (h, w):
+                for p_ in pend:
+                    p_.cancel()
+                raise VolumeError("As imagens da série têm tamanhos diferentes.")
+            px = img.pixels
+            if perdas is None and SL.com_perdas(img.header):
+                perdas = img.header                  # basta um corte com perdas para o volume ter
+            if data.dtype == np.int16:
+                if px.dtype == np.int16:
+                    data[k] = px
+                else:
+                    if (not np.all(np.equal(np.mod(px[:: max(1, h // 64), :: max(1, w // 64)], 1), 0))
+                            or px.min() < -32768 or px.max() > 32767):
+                        data = data.astype(np.float32)       # raro: valores fracionários / fora da faixa
+                        data[k] = px
+                    else:
+                        data[k] = px
+            else:
+                data[k] = px
+            k += 1
+            if progress and not progress(k, total):
+                for p_ in pend:
+                    p_.cancel()
+                raise VolumeError("Cancelado.")
     return Volume(data=data, origin=positions[0].copy(),
                   row_dir=np.asarray(ori[:3], float), col_dir=np.asarray(ori[3:], float),
                   slice_vec=slice_vec, dx=float(cs), dy=float(rs), window=first.window,
