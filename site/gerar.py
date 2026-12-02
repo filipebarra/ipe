@@ -350,17 +350,57 @@ def pagina_comecar(l: str) -> str:
     return p.documento(f"{p.t(cc['titulo'])} — Ipê", corpo)
 
 
+_RELEASE_CACHE: dict = {}
+
+
+def _release_atual() -> dict:
+    """O release mais recente (versão e arquivos), lido da API do GitHub **na hora de gerar o site** — assim o botão
+    de baixar já nasce com o link direto do arquivo, sem depender do navegador de quem visita (bloqueador, limite da
+    API, JavaScript desligado). Sem rede, devolve {} e os botões levam à página do release, como antes."""
+    if "r" in _RELEASE_CACHE:
+        return _RELEASE_CACHE["r"]
+    import json
+    import os
+    import urllib.request
+    rel: dict = {}
+    try:
+        req = urllib.request.Request(
+            f"https://api.github.com/repos/{C.REPO.split('github.com/')[-1]}/releases/latest",
+            headers={"Accept": "application/vnd.github+json", "User-Agent": "ipe-site"})
+        tok = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+        if tok:
+            req.add_header("Authorization", f"Bearer {tok}")
+        with urllib.request.urlopen(req, timeout=20) as r:
+            rel = json.loads(r.read().decode("utf-8"))
+    except Exception as ex:  # noqa: BLE001
+        print(f"site: sem a API do GitHub ({ex}); os botões de baixar levam à página do release")
+    _RELEASE_CACHE["r"] = rel
+    return rel
+
+
+def _arquivo(sufixo: str) -> tuple[str, int] | None:
+    for x in _release_atual().get("assets", []) or []:
+        if str(x.get("name", "")).endswith(sufixo):
+            return str(x.get("browser_download_url", "")), int(x.get("size", 0) or 0)
+    return None
+
+
 def pagina_baixar(l: str) -> str:
     p = Pagina(l, "download.html")
     b = C.BAIXAR
     rel = f"{C.REPO}/releases/latest"
     cartoes = ""
+    versao = str(_release_atual().get("tag_name", "") or "").lstrip("v")
     for sis in b["sistemas"]:
-        botoes = "".join(
-            f'<a class="botao-baixar{" principal" if princ else ""}" href="{rel}" data-sufixo="{e(suf)}">'
-            f'{ic("baixar")}<span class="bb-texto"><strong>{e(p.t(nome))}</strong>'
-            f'<small>{e(p.t(desc))}</small></span><span class="bb-tam" data-tam></span></a>'
-            for suf, nome, desc, princ in sis["botoes"])
+        botoes = ""
+        for suf, nome, desc, princ in sis["botoes"]:
+            ach = _arquivo(suf)
+            href = ach[0] if ach and ach[0] else rel
+            tam = f"{ach[1] / 1048576:.0f} MB" if ach and ach[1] else ""
+            botoes += (
+                f'<a class="botao-baixar{" principal" if princ else ""}" href="{e(href)}" data-sufixo="{e(suf)}">'
+                f'{ic("baixar")}<span class="bb-texto"><strong>{e(p.t(nome))}</strong>'
+                f'<small>{e(p.t(desc))}</small></span><span class="bb-tam" data-tam>{tam}</span></a>')
         dica = f'<p class="dica">{p.t(sis["dica"])}</p>' if "dica" in sis else ""
         passos = "".join(f"<li>{p.t(x)}</li>" for x in sis["passos"])
         cartoes += f"""
@@ -376,7 +416,7 @@ def pagina_baixar(l: str) -> str:
 <section class="secao baixar">
   <div class="largura">
     <h1>{e(p.t(b['titulo']))}</h1>
-    <p class="secao-lead">{e(p.t(b['texto']))} <span class="versao">{e(p.t(b['versao']))}: <b data-versao>{e(p.t(b['carregando']))}</b></span></p>
+    <p class="secao-lead">{e(p.t(b['texto']))} <span class="versao">{e(p.t(b['versao']))}: <b data-versao>{e(versao or p.t(b['carregando']))}</b></span></p>
     <div class="alerta" role="note">
       <div class="alerta-icone">{ic('escudo')}</div>
       <div><h2>{e(p.t(b['aviso_titulo']))}</h2><p>{p.t(b['aviso_texto'])}</p></div>

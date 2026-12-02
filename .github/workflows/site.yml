@@ -7,6 +7,9 @@ on:
   push:
     branches: [main]
     paths: ["site/**", ".github/workflows/site.yml"]
+  workflow_run:                       # depois de cada release: os botões de baixar ganham o link direto do arquivo novo
+    workflows: ["Release"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -27,6 +30,8 @@ jobs:
         with:
           python-version: "3.12"
       - name: Gerar o site
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: python site/gerar.py _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
