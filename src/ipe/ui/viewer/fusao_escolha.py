@@ -21,9 +21,9 @@ def _tamanho(s) -> int:
 
 
 class FusoesDialog(QDialog):
-    def __init__(self, parent, series: list):
+    def __init__(self, parent, series: list, titulo: str = "Escolher fusões"):
         super().__init__(parent)
-        self.setWindowTitle("Escolher fusões")
+        self.setWindowTitle(titulo)
         self.setMinimumSize(820, 380)
         self.sobre = [s for s in series if (s.modality or "").upper() in ("PT", "NM")]
         self.base = [s for s in series if (s.modality or "").upper() not in ("PT", "NM")]

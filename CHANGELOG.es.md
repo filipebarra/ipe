@@ -3,6 +3,11 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.158 — El PET/CT fusiona solo, pero con las series que usted elija
+- **Al abrir el PET/CT por el protocolo, el programa pregunta los pares de la fusión** (TC ↔ PET), sugiriendo la TC mayor y el PET corregido; usted confirma o cambia, y puede agregar filas. Después el protocolo **fusiona automáticamente** con el par elegido, en todas las etapas. El programa no escoge la serie de la fusión por su cuenta. (Corrige la 0.100.157, que dejaba las etapas sin fusión.)
+- Con más de un par, las etapas del protocolo usan el **primero**; para verlos todos lado a lado use **Fusión ▸ Elegir varias fusiones…**. Si cancela la pregunta, las etapas abren sin fusión.
+- Las elecciones hechas después (menú de la esquina ▸ **Fusionar con…**) valen en las etapas siguientes.
+
 ## 0.100.157 — Fusión por pares elegidos y rueda que no mueve los otros planos
 - **Desplazar un plano no cambia los otros**: desplazar el axial solo cambia el axial; el coronal y el sagital quedan como están (antes su centro se movía con cada corte). Solo los planos paralelos se mueven juntos con la rueda; llevar los otros planos a un punto sigue siendo del cursor 3D (Shift).
 - **Sin fusión automática**: las etapas del protocolo PET/CT ya no fusionan solas. Cada cuadro usa el **par que usted eligió** (TC ↔ PET), por el menú de la esquina del cuadro (**Fusionar con…**) o en **Fusión ▸ Elegir varias fusiones…**. Sin elección, el cuadro abre sin fusión y la barra inferior avisa dónde elegir.

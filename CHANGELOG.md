@@ -3,6 +3,11 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.158 — O PET/CT funde sozinho, mas com as séries que você escolher
+- **Ao abrir o PET/CT pelo protocolo, o Ipê pergunta os pares da fusão** (TC ↔ PET), já sugerindo a TC maior e o PET corrigido; você confirma ou troca, e pode acrescentar mais linhas. Depois disso o protocolo **funde automaticamente** com o par escolhido, em todas as etapas. O Ipê não escolhe a série da fusão por conta própria. (Corrige a 0.100.157, que deixava as etapas sem fusão.)
+- Com mais de um par, as etapas do protocolo usam o **primeiro**; para ver todos lado a lado use **Fusão ▸ Escolher várias fusões…**. Cancelando a pergunta, as etapas abrem sem fusão.
+- Escolhas feitas depois (menu do canto ▸ **Fundir com…**) passam a valer nas etapas seguintes.
+
 ## 0.100.157 — Fusão por pares escolhidos e rolagem que não mexe nos outros planos
 - **Rolar um plano não muda os outros**: rolar o axial só muda o axial; o coronal e o sagital ficam como estão (antes o centro deles andava a cada corte). Só planos paralelos andam juntos pela rolagem; levar os outros planos a um ponto continua sendo o cursor 3D (Shift).
 - **Sem fusão automática**: as etapas do protocolo PET/CT não fundem mais sozinhas. Cada quadro usa o **par que você escolheu** (TC ↔ PET), pelo menu do canto do quadro (**Fundir com…**) ou em **Fusão ▸ Escolher várias fusões…**. Sem escolha, o quadro abre sem fusão e a barra de baixo avisa onde escolher.

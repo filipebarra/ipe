@@ -354,3 +354,22 @@ def test_rolar_o_axial_nao_mexe_no_coronal():
     ax.index = 30
     hub.frame_changed(ax)
     assert cor.moveu == 0 and ax2.moveu == 1
+
+
+def test_etapa_funde_com_o_par_escolhido_e_sem_escolha_nao_funde(janela):
+    """0.100.157: o protocolo funde sozinho, mas só com a série que o usuário escolheu."""
+    from ipe.ui.viewer import etapas as ET
+    app, w, repo = janela
+    proto = {"name": "Teste fusão", "modality": "CT", "enabled": True, "prior": False, "steps": [
+        {"name": "Fundida", "rows": 1, "cols": 1, "cells": [{"series": "mod:CT", "fusao": "mod:CT", "fusao_alfa": 50}]}]}
+    w.settings.set("hanging_protocols", [proto])
+    t = _abrir(app, w, repo, "CT")
+    assert t.exib is not None and t.exib.nome == "Teste fusão"
+    assert t.viewports[0].fusion is None                       # nada escolhido: não funde sozinho
+    uid = t.viewports[0].series_uid
+    t._pares_perguntados = True
+    t._pares_fusao, t._pares_ordem = {uid: uid}, [(uid, uid)]
+    ET.aplicar_etapa(t, 0)
+    app.processEvents()
+    fu = t.viewports[0].fusion
+    assert fu is not None and fu.alpha == pytest.approx(0.5) and fu.series_uid == uid

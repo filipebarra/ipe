@@ -3,6 +3,11 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.158 — PET/CT fuses on its own, but with the series you choose
+- **When the protocol opens a PET/CT, the program asks for the fusion pairs** (CT ↔ PET), suggesting the largest CT and the corrected PET; you confirm or change them, and can add rows. After that the protocol **fuses automatically** with the chosen pair, in every step. The program does not pick the fusion series by itself. (Fixes 0.100.157, which left the steps without fusion.)
+- With more than one pair, the protocol steps use the **first** one; to see all of them side by side use **Fusion ▸ Choose several fusions…**. Cancelling the question opens the steps without fusion.
+- Choices made later (corner menu ▸ **Fuse with…**) apply to the following steps.
+
 ## 0.100.157 — Fusion by chosen pairs and scrolling that leaves the other planes alone
 - **Scrolling one plane does not move the others**: scrolling the axial only changes the axial; coronal and sagittal stay as they are (before, their centre moved with every slice). Only parallel planes move together when scrolling; taking the other planes to a point is still the job of the 3D cursor (Shift).
 - **No automatic fusion**: the PET/CT protocol steps no longer fuse on their own. Each pane uses the **pair you chose** (CT ↔ PET), through the pane's corner menu (**Fuse with…**) or **Fusion ▸ Choose several fusions…**. With no choice the pane opens without fusion and the bottom bar says where to choose.

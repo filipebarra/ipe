@@ -110,7 +110,26 @@ class FusaoMixin:
                 pares.setdefault(base, uid)           # a mesma base em vários pares: vale o primeiro
             else:
                 pares[base] = uid
+            self._pares_ordem = list(pares.items())
         return fu
+
+    def perguntar_pares_fusao(self) -> bool:
+        """0.100.157: ao abrir o PET/CT pelo protocolo: o usuário escolhe os pares (TC ↔ PET); o Ipê só funde com o que
+        foi escolhido — nunca escolhe a série sozinho. Devolve True se escolheu."""
+        from ipe.ui.viewer.fusao_escolha import FusoesDialog
+        self._pares_perguntados = True
+        dlg = FusoesDialog(self, [s for s in self.series if (s.num_images or 0) >= 3 and s.study_uid == self.study_uid],
+                           titulo="Fusão do PET/CT: escolha as séries")
+        if not dlg.exec():
+            return False
+        ordem = dlg.pares()
+        if not ordem:
+            return False
+        self._pares_ordem = ordem
+        self._pares_fusao = {}
+        for base, pet in ordem:
+            self._pares_fusao.setdefault(base, pet)
+        return True
 
     def escolher_fusoes(self) -> None:
         """Janela em que se marcam as TCs/RMs e os PETs a fundir; monta um quadro para cada combinação."""
@@ -148,6 +167,7 @@ class FusaoMixin:
                     pass
                 fu.changed()
             usados.append(vp)
+        self._pares_ordem = list(pares)
         for vp in self.viewports[len(pares):]:
             vp.clear()
         try:
@@ -496,7 +516,9 @@ class FusaoMixin:
         if vp is None:
             return
         if vp.fusion is not None and vp.frames:
-            self.__dict__.get("_pares_fusao", {}).pop(self._source_series(vp), None)
+            pares = self.__dict__.get("_pares_fusao", {})
+            pares.pop(self._source_series(vp), None)
+            self._pares_ordem = list(pares.items())
         vp.fusion = None
         vp._fusion_cache = None
         vp.fusion_value = None

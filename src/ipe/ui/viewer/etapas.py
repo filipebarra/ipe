@@ -148,6 +148,13 @@ def aplicar_etapa(tab, i: int, propagar: bool = True) -> bool:
         tab.hub.unlink(list(tab.viewports))
     except Exception:  # noqa: BLE001
         pass
+    # 0.100.157: o protocolo funde sozinho, MAS com as séries que o usuário escolheu: na 1ª vez que uma etapa com fusão
+    # abre num exame com PET, pergunta os pares (TC ↔ PET). O Ipê não escolhe a série da fusão por conta própria.
+    if (propagar and not getattr(tab, "_pares_perguntados", False) and not getattr(tab, "_pares_fusao", None)
+            and any(c.get("fusao") for e_ in sess.steps for c in H.etapa(e_)["cells"])
+            and any((x.modality or "").upper() in ("PT", "NM") for x in tab.series if x.study_uid == tab.study_uid)
+            and hasattr(tab, "perguntar_pares_fusao")):
+        tab.perguntar_pares_fusao()
     tab.set_layout(st["rows"], st["cols"])
     tab._fusao_pendente = False
     usados: set[str] = set()
@@ -178,6 +185,10 @@ def aplicar_etapa(tab, i: int, propagar: bool = True) -> bool:
                 grupos.setdefault(q["sync"], []).append(vp)
             continue
         uid = H.escolher_serie(q["series"], sess.candidatos(tab, q["prior"]), usados, sess.tamanho)
+        if q["fusao"] and not q["prior"] and getattr(tab, "_pares_ordem", None):
+            base0 = tab._pares_ordem[0][0]           # o quadro com fusão usa a TC do 1º par que o usuário escolheu
+            if any(c[0] == base0 for c in sess.candidatos(tab, False)):
+                uid = base0
         if uid is None:
             vp.clear()
             onde = " no exame anterior" if q["prior"] else ""
@@ -224,6 +235,7 @@ def aplicar_etapa(tab, i: int, propagar: bool = True) -> bool:
     if propagar:
         for t in tab.irmaos():
             if getattr(t, "exib", None) is not None:
+                t.__dict__.update({k: v for k, v in tab.__dict__.items() if k in ("_pares_fusao", "_pares_ordem", "_pares_perguntados")})
                 aplicar_etapa(t, i, propagar=False)
     return achados > 0
 
