@@ -53,10 +53,12 @@ TOOLS = {
     "calibration": "Linha de calibração",
     "arrow": "Seta",
     "text": "Texto",
+    "dente": "Dente (número FDI): clique no dente",
     "pencil": "Lápis",
     "cross": "Cursor 3D",
     "oblique": "MPR oblíquo (desenhe uma linha)",
     "curve": "MPR curvo (clique os pontos; duplo clique termina)",
+    "arcada": "Arcada dentária (clique os pontos da arcada, de um molar ao outro; duplo clique termina)",
     "rotplane": "Girar plano (oblíquo: arraste para inclinar)",
     "quadzoom": "Zoom por quadrante (cada clique: próximo quadrante)",
     "loupe": "Lupa (segure o botão; roda muda o aumento)",
@@ -68,14 +70,14 @@ TOOLS = {
     "pick": "Selecionar medida (clique para escolher; arraste as pontas para editar)",
 }
 # ferramentas de "clique" (não de arrastar): no botão direito/meio, o botão age como o esquerdo
-CLICK_TOOLS = {"cross", "film", "oblique", "curve", "quadzoom", "loupe", "grow", "suvesfera"}
+CLICK_TOOLS = {"cross", "film", "oblique", "curve", "arcada", "quadzoom", "loupe", "grow", "suvesfera"}
 
 # O menu do botão esquerdo tinha 31 itens numa lista só, e lista de 31 ninguém lê. Dividido em
 # dois: o que move a imagem (Mouse) e o que mede (Medidas). A ferramenta escolhida é a mesma coisa
 # nos dois casos — o que muda é onde ela está.
 FERRAMENTAS_DE_MEDIDA = ("pick", "measure", "polyline", "angle", "cobb", "ellipse", "rect",
                          "polygon", "probe", "ruler3d", "height", "ctr", "spine", "tic", "calibration",
-                         "grow", "suvesfera", "caixa_ia", "pincel", "arrow", "text", "pencil")
+                         "grow", "suvesfera", "caixa_ia", "pincel", "arrow", "text", "dente", "pencil")
 #: as que só desenham (0.99.78): vão para "Desenhar" no menu do botão direito
 FERRAMENTAS_DE_DESENHO = ("arrow", "text", "pencil", "pincel")
 
@@ -92,7 +94,7 @@ RASCUNHAVEIS = {"line", "polyline", "angle", "cobb", "ellipse", "rect", "polygon
 ANNOT_TOOLS = {"measure": "line", "polyline": "polyline", "angle": "angle", "cobb": "cobb",
                "ellipse": "ellipse", "rect": "rect", "polygon": "polygon", "probe": "probe", "ruler3d": "ponto3d",
                "height": "height", "ctr": "ctr", "spine": "spine", "tic": "tic",
-               "calibration": "calibration", "arrow": "arrow", "text": "text", "pencil": "pencil",
+               "calibration": "calibration", "arrow": "arrow", "text": "text", "dente": "text", "pencil": "pencil",
                # "pick" passa pelo mesmo caminho das medidas, mas **não cria** nenhuma: só escolhe,
                # move e edita a que já está lá. Ferramenta que cria não serve para selecionar —
                # cada clique no vazio deixava uma medida nova para trás.
@@ -465,6 +467,22 @@ class AnnotationMixin:
 
     finish_polygon = finish_draft
 
+    def _pedir_dente(self, ip) -> tuple[str, bool]:
+        """Número FDI do dente clicado: o Ipê sugere (pela posição na panorâmica) e a pessoa confirma."""
+        from ipe.imaging import fdi
+        pl = self.mpr_plane
+        sug = ""
+        try:
+            from ipe.imaging.dental import PanoramicaArcada
+            if isinstance(pl, PanoramicaArcada):
+                sug = fdi.sugerir(pl.arco, ip[0], (pl.rows // 2 - ip[1]) * pl.arco.step)
+        except Exception:  # noqa: BLE001
+            sug = ""
+        itens = fdi.PERMANENTES + fdi.DECIDUOS
+        atual = itens.index(sug) if sug in itens else 0
+        num, ok = QInputDialog.getItem(self, "Dente (FDI)", "Número do dente:", itens, atual, True)
+        return num.strip(), ok
+
     def edit_text(self, ann: Annotation) -> None:
         text, ok = QInputDialog.getText(self, "Texto", "Texto da anotação:", text=ann.text)
         if ok:
@@ -687,6 +705,7 @@ class AnnotationMixin:
             return
         if kind == "text":
             pr["text_at"] = ip
+            pr["dente"] = (pr.get("tool") or self.left_tool) == "dente"
             return
         if kind == "spine":
             if hit is not None:
@@ -765,7 +784,10 @@ class AnnotationMixin:
             if cand is not None:
                 self.selected = cand
             elif not moved:
-                text, ok = QInputDialog.getText(self, "Texto", "Texto da anotação:")
+                if pr.get("dente"):
+                    text, ok = self._pedir_dente(pr["text_at"])
+                else:
+                    text, ok = QInputDialog.getText(self, "Texto", "Texto da anotação:")
                 if ok and text.strip():
                     a = self._new_annotation("text", [pr["text_at"]])
                     a.text = text.strip()

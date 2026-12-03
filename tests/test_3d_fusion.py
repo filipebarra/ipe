@@ -242,3 +242,128 @@ def test_pilha_com_espessura(env, sample_dir):
     vp.aplicar_espessura(0, "mip")
     assert np.allclose(vp._img.pixels, fino)
     w.close()
+
+
+def _arco_de_teste(vol):
+    from ipe.imaging.dental import Arcada
+    ax = MPRPlane(vol, 0)
+    z = ax.position(30)[2]
+    # arco em U, aberto para trás (+y), da direita (x−) à esquerda (x+) do paciente
+    t = np.linspace(np.pi, 0, 7)
+    pts = np.array([[40 * np.cos(a), -30 + 45 * np.sin(-a) * -1 * -1, z] for a in t])
+    pts[:, 1] = -40 * np.sin(np.linspace(0, np.pi, 7)) + 10
+    return Arcada(vol, pts, up=ax.normal), z
+
+
+def test_arcada_cortes_numerados(vol):
+    from ipe.imaging.dental import CortesTransversais, PanoramicaArcada
+    arco, z = _arco_de_teste(vol)
+    cts, pan = CortesTransversais(arco), PanoramicaArcada(arco)
+    assert cts.n == arco.k_min + arco.k_max + 1 and cts.numero(cts.idx0) == 0
+    # direita do paciente (x−) = números negativos; esquerda (x+) = positivos
+    assert cts.centro(0)[0] < cts.centro(cts.idx0)[0] < cts.centro(cts.n - 1)[0]
+    assert cts.numero(0) < 0 < cts.numero(cts.n - 1)
+    # linha média = ponto mais anterior da arcada (y mínimo, LPS)
+    assert arco.path[arco.i_med][1] == pytest.approx(arco.path[:, 1].min(), abs=3)
+    c = cts.image(cts.idx0)
+    assert c.pixels.shape == (cts.rows, cts.cols) and np.isfinite(c.pixels).all()
+    p = pan.image(pan.idx0)
+    assert p.pixels.shape == (pan.rows, pan.cols)
+    # espessura e MIP: >= média; folha deslocada é outra imagem
+    pan.set_slab(6.0, "mip")
+    mip = pan.image(pan.idx0).pixels.copy()
+    pan.set_slab(6.0, "avg")
+    assert (mip >= pan.image(pan.idx0).pixels - 1e-3).all()
+    assert not np.allclose(pan.image(pan.idx0 + 5).pixels, pan.image(pan.idx0).pixels)
+    assert len(cts.frames()) == cts.n and len(pan.frames()) == pan.n
+    seg = cts.segmento(cts.idx0)
+    assert seg.shape == (2, 3) and np.allclose(seg[:, 2], z)
+
+
+def test_arcada_poucos_pontos(vol):
+    from ipe.imaging.dental import Arcada
+    from ipe.imaging.volume import VolumeError
+    with pytest.raises(VolumeError):
+        Arcada(vol, [[0, 0, 0], [10, 0, 0]])
+
+
+def test_gui_arcada_dentaria(env, sample_dir):
+    """A ferramenta da arcada abre a panorâmica e os cortes transversais em quadros ao lado do axial."""
+    from ipe.imaging.dental import CortesTransversais, PanoramicaArcada
+    from ipe.ui.main_window import MainWindow
+    paths, db, repo = env
+    app = QApplication.instance() or QApplication([])
+    Importer(db, paths.storage).import_paths([sample_dir])
+    w = MainWindow(paths, Settings(paths.settings_file))
+    w.resize(1300, 800)
+    w.show()
+    w.browser.refresh()
+    assert w.handle_external({"accession": "ACC1001"}) == "aberto"
+    tab = w.tabs.currentWidget()
+    tab.set_layout(1, 1)
+    app.processEvents()
+    a = tab.viewports[0]
+    tab._activate(a)
+    h, wd = a._img.pixels.shape
+    pts = [a.pixel_to_patient(wd * fx, h * fy) for fx, fy in ((0.25, 0.7), (0.35, 0.4), (0.5, 0.3), (0.65, 0.4), (0.75, 0.7))]
+    assert tab.create_arch(a, np.array(pts)) is True
+    app.processEvents()
+    shown = tab._shown()
+    planos = [v.mpr_plane for v in shown]
+    assert any(isinstance(p, PanoramicaArcada) for p in planos) and any(isinstance(p, CortesTransversais) for p in planos)
+    cts_vp = next(v for v in shown if isinstance(v.mpr_plane, CortesTransversais))
+    assert cts_vp.series_label.startswith("Corte")
+    cts_vp.go_to(cts_vp.mpr_plane.idx0 + 3)
+    app.processEvents()
+    assert cts_vp.series_label == "Corte +3" and len(a.curve_paths) == 2
+    cts_vp.aplicar_espessura(5, "mip")
+    cts_vp.grab()
+    w.close()
+
+
+def test_arcada_reorientada(vol):
+    """Inclinar a vertical muda a panorâmica e os cortes, e o 'para cima' continua unitário."""
+    from ipe.imaging.dental import Arcada, PanoramicaArcada
+    arco, _ = _arco_de_teste(vol)
+    inclinado = Arcada(vol, arco_pts(arco), up=arco.up, pitch=15.0, roll=-8.0)
+    assert np.linalg.norm(inclinado.up) == pytest.approx(1.0) and inclinado.pitch == 15.0
+    assert not np.allclose(inclinado.up, arco.up)
+    a, b = PanoramicaArcada(inclinado).image(20).pixels, PanoramicaArcada(arco).image(20).pixels
+    assert a.shape != b.shape or not np.allclose(a, b)
+
+
+def arco_pts(arco):
+    return arco.path[::10]
+
+
+def test_fdi_sugestao(vol):
+    from ipe.imaging import fdi
+    arco, _ = _arco_de_teste(vol)
+    # perto da linha média, em cima: 11 (direita) ou 21 (esquerda); embaixo: 41 / 31
+    assert fdi.numero_por_distancia(2, True, True) == "11" and fdi.numero_por_distancia(2, False, True) == "21"
+    assert fdi.numero_por_distancia(2, True, False) == "41" and fdi.numero_por_distancia(2, False, False) == "31"
+    assert fdi.numero_por_distancia(200, False, False) == "38"            # além do fim: terceiro molar
+    assert fdi.numero_por_distancia(40, False, False).startswith("3")
+    # no começo do caminho (direita do paciente) em cima = quadrante 1; no fim (esquerda) = quadrante 2
+    assert fdi.sugerir(arco, 0, 5).startswith("1") and fdi.sugerir(arco, len(arco.path) - 1, 5).startswith("2")
+    assert fdi.sugerir(arco, 0, -5).startswith("4") and fdi.sugerir(arco, len(arco.path) - 1, -5).startswith("3")
+    assert fdi.lado_e_arcada("36") == "inferior esquerdo"
+
+
+def test_gui_ferramenta_dente(env, sample_dir, monkeypatch):
+    from PySide6.QtWidgets import QInputDialog
+    from ipe.ui.main_window import MainWindow
+    paths, db, repo = env
+    app = QApplication.instance() or QApplication([])
+    Importer(db, paths.storage).import_paths([sample_dir])
+    w = MainWindow(paths, Settings(paths.settings_file))
+    w.show()
+    w.browser.refresh()
+    assert w.handle_external({"accession": "ACC1001"}) == "aberto"
+    tab = w.tabs.currentWidget()
+    assert "dente" in tab.tool_actions and "arcada" in tab.tool_actions
+    vp = tab.viewports[0]
+    monkeypatch.setattr(QInputDialog, "getItem", staticmethod(lambda *a, **k: ("36", True)))
+    texto, ok = vp._pedir_dente((10.0, 10.0))
+    assert (texto, ok) == ("36", True)
+    w.close()

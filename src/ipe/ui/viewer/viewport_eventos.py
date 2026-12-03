@@ -457,11 +457,13 @@ class VpEventosMixin:
             if not pr["moved"] and self._img is not None:
                 self.sig.quadrant_cycle.emit(self, -1 if e.modifiers() & Qt.ShiftModifier else 1)
             return
-        if not pr["hot"] and pr["tool"] == "curve":
+        if not pr["hot"] and pr["tool"] in ("curve", "arcada"):
             if not pr["moved"] and self._img is not None:
                 ip = self.widget_to_image(pos)
                 pt = self.pixel_to_patient(ip.x(), ip.y())
                 if pt is not None and not (self._curve_pts and np.linalg.norm(pt - self._curve_pts[-1]) < 0.5):
+                    if not self._curve_pts:
+                        self._curve_modo = pr["tool"]
                     self._curve_pts.append(pt)
                     self.update()
             return
@@ -559,7 +561,10 @@ class VpEventosMixin:
         self.update()
         if len(pts) >= 2:
             self.curve_paths = [np.array(pts)]
-            self.sig.curved_requested.emit(self, np.array(pts))
+            if self._curve_modo == "arcada":
+                self.sig.arch_requested.emit(self, np.array(pts))
+            else:
+                self.sig.curved_requested.emit(self, np.array(pts))
             return True
         return False
 
@@ -572,7 +577,7 @@ class VpEventosMixin:
             return
         hot = self._hotspot_at(e.position())
         btool = self.button_tool(self._button_name(e.button()))
-        if hot is None and btool == "curve":
+        if hot is None and btool in ("curve", "arcada"):
             self.finish_curve()
             return
         if hot is None and btool in ANNOT_TOOLS and self._img is not None \

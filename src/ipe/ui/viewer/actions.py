@@ -75,6 +75,8 @@ CATALOGO: list[tuple[str, str, str]] = [
     ("mpr.toggle", "MPR liga/desliga", "MPR"),
     ("tool.oblique", "Ferramenta: MPR oblíquo (desenhe uma linha)", "MPR"),
     ("tool.curve", "Ferramenta: MPR curvo (clique os pontos)", "MPR"),
+    ("tool.dente", "Ferramenta: dente (número FDI)", "MPR"),
+    ("tool.arcada", "Ferramenta: arcada dentária (panorâmica e cortes transversais)", "MPR"),
     ("view.3d", "3D: renderização de volume", "MPR"),
     ("mpr.axial", "Reconstruir no quadro ativo: axial", "MPR"),
     ("mpr.coronal", "Reconstruir no quadro ativo: coronal", "MPR"),

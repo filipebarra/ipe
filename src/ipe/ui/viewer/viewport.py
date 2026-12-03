@@ -105,6 +105,7 @@ class ViewportSignals(QObject):
     reconstruction_save_requested = Signal(object, bool)   # viewport, só a imagem atual
     hover_moved = Signal(object, float, float)   # viewport, posição na imagem (px) sem botão
     curved_requested = Signal(object, object)   # viewport, pontos 3D (mm) do caminho
+    arch_requested = Signal(object, object)     # 0.100.164: arcada dentária — viewport, pontos 3D (mm)
     quadrant_cycle = Signal(object, int)            # viewport, +1 próximo quadrante / -1 anterior
     quadrant_requested = Signal(object, int)        # viewport, quadrante 0..3 (-1 = imagem inteira)
     implant_changed = Signal(object)                # o implante apagado mudou neste quadro
@@ -184,6 +185,7 @@ class Viewport(VpDesenhoMixin, VpEventosMixin, VpMenusMixin, VpMamaMixin, Annota
         self._fusion_cache: tuple | None = None
         self.fusion_value: float | None = None
         self._curve_pts: list = []             # pontos do MPR curvo sendo marcados (mm)
+        self._curve_modo = "curve"             # "curve" (MPR curvo) | "arcada" (panorâmica + cortes transversais)
         self.curve_paths: list = []            # caminhos já usados, para mostrar
         self.align_edge: str | None = None       # "left"/"right": encosta a imagem nessa borda da tela
         self.mg_cell = None                      # quadro de um protocolo de mamografia (coluna, colunas)
@@ -659,7 +661,7 @@ class Viewport(VpDesenhoMixin, VpEventosMixin, VpMenusMixin, VpMamaMixin, Annota
             from ipe.imaging.volume import SLAB_MODES
             pl.set_slab(mm, mode)
             suf = f"  {SLAB_MODES[mode]} {mm:.0f} mm" if mm else ""
-            if not self.series_label.startswith("MPR curvo"):
+            if self.series_label.startswith("MPR ") and not self.series_label.startswith("MPR curvo"):
                 self.series_label = f"MPR {pl.name}{suf}"
         else:
             self.pilha_slab_mm, self.pilha_slab_mode = mm, mode

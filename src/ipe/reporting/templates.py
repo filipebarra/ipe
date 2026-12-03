@@ -374,6 +374,45 @@ Classificação OIT: profusão ___ ; forma/tamanho ___ ; grandes opacidades ___ 
 Leitura conforme a Classificação Internacional de Radiografias de Pneumoconioses da OIT, comparada com as
 radiografias-padrão. Este modelo não substitui o formulário oficial de leitura.
 """},
+    {"id": "tc_odonto", "name": "TC de feixe cônico (CBCT) — odontológico", "modalities": ["CT", "CBCT", "DX"],
+     "keywords": ["cbct", "feixe cônico", "feixe conico", "cone beam", "odonto", "dental", "dentes", "mandíbula",
+                  "mandibula", "maxila", "arcada", "implante", "panorâmica", "panoramica", "atm"],
+     "text": """TOMOGRAFIA COMPUTADORIZADA DE FEIXE CÔNICO (CBCT) — REGIÃO MAXILOFACIAL
+
+Técnica: aquisição volumétrica por feixe cônico, com reconstruções multiplanares, panorâmica e cortes
+transversais ao longo das arcadas dentárias.
+
+Comparação: {comparacao}
+
+Relatório:
+Dentes (numeração FDI):
+   Ausências, restaurações, tratamentos endodônticos, coroas e implantes:
+   Lesões periapicais, cáries, reabsorções, fraturas:
+   Dentes inclusos ou retidos (relação com o canal mandibular, seio maxilar e dentes vizinhos):
+
+Osso alveolar: altura e espessura [ adequadas | reduzidas ] nas regiões:
+   Perda óssea periodontal (horizontal / vertical):
+   Densidade óssea (impressão visual; os valores de HU do CBCT não são calibrados):
+
+Estruturas anatômicas (distâncias medidas nos cortes transversais):
+   Canal mandibular: direito ___ mm da crista; esquerdo ___ mm.
+   Forame mentoniano e alça anterior do nervo:
+   Canal incisivo:
+   Assoalho do seio maxilar: altura óssea residual direita ___ mm; esquerda ___ mm.
+
+Seios maxilares: [ pneumatizados | espessamento mucoso | opacificação | cisto de retenção ]   direito [ ]  esquerdo [ ]
+Cavidade nasal e septo: 
+Articulações temporomandibulares: côndilos [ simétricos | alterações degenerativas | erosões | deslocamento ]
+   direita [ ]  esquerda [ ]
+Via aérea: menor área axial ___ mm²; volume ___ mL.
+Outros achados:
+
+Medidas feitas no exame:
+{medidas}
+{imagens_chave}
+
+IMPRESSÃO:
+"""},
 ]
 
 

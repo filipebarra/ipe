@@ -3,6 +3,12 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.164 — Odontología, etapa 1: arcada dental, panorámica y cortes transversales
+- **Herramienta "Arcada"**: marque los puntos de la arcada en un corte axial; se abren la **panorámica** y los **cortes transversales** (corte 0 = línea media; derecha del paciente negativa).
+- **Orientación de la arcada…**: inclina la vertical hasta quedar perpendicular al plano oclusal.
+- **Herramienta "Diente"**: sugiere el número **FDI** por la posición y usted confirma.
+- **Modelo de informe "TC de haz cónico (CBCT) — odontológico"**.
+
 ## 0.100.163 — Grosor del corte en cualquier cuadro (clic en "Esp")
 - En la esquina inferior izquierda, **"Esp 0.3 mm ▾"** ahora es un botón: abre el **grosor** (fino, 1 … 40 mm) y **cómo combinar** los cortes (**Promedio, MIP, MinIP**).
 - Sirve para **cualquier plano y serie**: pila común, MPR recto y oblicuo, y ahora también el **MPR curvo**.

@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
 from ipe.core.sysinfo import auto_volume_mb
 from ipe.imaging.series import build_frames
 from ipe.imaging.curved import CurvedPlane
+from ipe.imaging.dental import Arcada, CortesTransversais, PanoramicaArcada
 from ipe.imaging.volume import SLAB_MODES, MPRPlane, ObliquePlane, VolumeError, build_volume
 from ipe.ui.viewer.viewport import Viewport
 # LAYOUTS e as tabelas de ferramentas moram na barra (0.100.39); outros módulos ainda os importam daqui
@@ -692,6 +693,95 @@ class MPRMixin:
         self.update_reference_lines()
         self.status_message.emit(f"MPR curvo: {plane.length_mm:.0f} mm de caminho; role no quadro para girar "
                                  "o corte em volta do caminho (0–180°).")
+        return True
+
+    def create_arch(self, src: Viewport, pts, pitch: float = 0.0, roll: float = 0.0) -> bool:
+        """Arcada dentária (0.100.164): panorâmica e cortes transversais numerados, a partir da arcada
+        traçada no corte axial de `src`. O corte 0 é a linha média; a direita do paciente é negativa.
+        `pitch`/`roll` (graus) reorientam a vertical (plano oclusal) sem reamostrar o volume."""
+        uid = self._source_series(src)
+        pl = src.plane()
+        if uid is None or pl is None:
+            QMessageBox.information(self, "Arcada dentária", "Trace a arcada num corte axial da série (TC, CBCT).")
+            return False
+        vol = self._volume_for(src, uid)
+        if vol is None:
+            return False
+        try:
+            arco = Arcada(vol, pts, up=pl[3], pitch=pitch, roll=roll)
+        except VolumeError as e:
+            QMessageBox.information(self, "Arcada dentária", str(e))
+            return False
+        if self._maximized is not None:
+            self.toggle_maximize(self._maximized)
+        shown = self._shown()
+        antigos = [t for t in getattr(src, "oblique_targets", []) if t in shown and t is not src
+                   and isinstance(getattr(t, "mpr_plane", None), (PanoramicaArcada, CortesTransversais))]
+        if len(antigos) == 2:
+            alvo_pan = next(t for t in antigos if isinstance(t.mpr_plane, PanoramicaArcada))
+            alvo_cts = next(t for t in antigos if isinstance(t.mpr_plane, CortesTransversais))
+            idx_cts, idx_pan = alvo_cts.index, alvo_pan.index
+        else:
+            if len(shown) < 3:
+                self.set_layout(1, 3)
+                shown = self._shown()
+            i = shown.index(src) if src in shown else 0
+            alvo_pan, alvo_cts = shown[(i + 1) % len(shown)], shown[(i + 2) % len(shown)]
+            idx_cts = idx_pan = None
+        pan, cts = PanoramicaArcada(arco), CortesTransversais(arco)
+        s = self._series_row(uid)
+        study_uid = s.study_uid if s else self.study_uid
+        for alvo, plano, nome, ini in ((alvo_pan, pan, f"Panorâmica ({arco.length_mm:.0f} mm)", idx_pan),
+                                       (alvo_cts, cts, "Cortes transversais", idx_cts)):
+            alvo.mpr_plane = plano
+            alvo.for_uid = ""
+            alvo.study_uid = study_uid
+            alvo.modality = s.modality if s else ""
+            alvo.key_frames = self.key_set
+            alvo.set_series(f"mpr:{uid}:{plano.axis}", plano.frames(), nome,
+                            self.study_infos.get(study_uid, self.study_info),
+                            start_index=min(plano.idx0 if ini is None else ini, plano.n - 1))
+            if src.state.window_set:
+                alvo.set_window(src.state.width, src.state.level, emit=False)
+            alvo.state.cmap = src.state.cmap
+            alvo.anonymize = self.anonymize
+        src.oblique_targets = [alvo_pan, alvo_cts]
+        src._arcada, src._arcada_pts = arco, np.asarray(pts, float)
+        src._arcada_alvos = (alvo_pan, alvo_cts)
+
+        def _marca(vp=None):
+            """Número do corte no quadro dos cortes e a posição dele no axial."""
+            a_cts = alvo_cts.mpr_plane
+            if not isinstance(a_cts, CortesTransversais) or (vp is not None and vp is not alvo_cts):
+                return
+            n = a_cts.numero(alvo_cts.index)
+            alvo_cts.series_label = f"Corte {n:+d}" if n else "Corte 0 (linha média)"
+            src.curve_paths = [a_cts.arco.path, a_cts.segmento(alvo_cts.index)]
+            alvo_cts.update()
+            src.update()
+
+        if not getattr(alvo_cts, "_arcada_ligada", False):
+            alvo_cts.sig.frame_changed.connect(_marca)
+            alvo_cts._arcada_ligada = True
+        _marca()
+        self._update_mpr_bar()
+        self.update_reference_lines()
+        self.status_message.emit(
+            f"Arcada: {arco.length_mm:.0f} mm. Panorâmica: role para mover a folha (vestibular/lingual). "
+            "Cortes transversais: role para andar na arcada (0 = linha média; direita do paciente negativa).")
+        return True
+
+    def orientar_arcada(self) -> bool:
+        """Janela para inclinar a vertical da arcada (plano oclusal) e ver a panorâmica e os cortes mudarem."""
+        src = next((v for v in self.viewports if getattr(v, "_arcada", None) is not None), None)
+        if src is None:
+            QMessageBox.information(self, "Arcada dentária", "Trace a arcada primeiro (ferramenta Arcada).")
+            return False
+        from ipe.ui.arcada_orientacao import ArcadaOrientacaoDialog
+        dlg = ArcadaOrientacaoDialog(src._arcada.pitch, src._arcada.roll, self)
+        dlg.mudou.connect(lambda p, r: self.create_arch(src, src._arcada_pts, p, r))
+        dlg.show()
+        self._dlg_arcada = dlg
         return True
 
     def compare_phases(self, fase_a: int = 0, fase_b: int | None = None) -> bool:

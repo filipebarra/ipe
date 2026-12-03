@@ -3,6 +3,15 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.164 — Odontologia, etapa 1: arcada dentária, panorâmica e cortes transversais
+- **Ferramenta "Arcada"** (menu 3D/MPR): clique os pontos da arcada num corte axial (de um molar ao outro; duplo clique termina). O Ipê abre a **panorâmica** e os **cortes transversais** ao lado.
+- **Panorâmica:** rolar move a folha para vestibular/lingual (±20 mm); espessura e MIP/MinIP/média pelo botão "Esp".
+- **Cortes transversais:** um a cada 1 mm, perpendiculares à arcada. **Corte 0 = linha média**; **direita do paciente negativa**, esquerda positiva (como no i-CAT). O axial mostra onde está o corte.
+- **Orientação da arcada…** (mesmo menu): inclina a vertical (frente–trás e direita–esquerda) até ficar perpendicular ao plano oclusal; a panorâmica e os cortes acompanham, sem reamostrar o volume.
+- **Ferramenta "Dente"**: clique no dente na panorâmica; o Ipê **sugere o número FDI** (11–48, decíduos 51–85) pela posição e você confirma ou troca.
+- **Modelo de laudo "TC de feixe cônico (CBCT) — odontológico"** (dentes, osso alveolar, canal, seios, ATM, via aérea).
+- Próximas etapas (plano no projeto): canal mandibular, régua de implante, via aérea, ATM.
+
 ## 0.100.163 — Espessura do corte em qualquer quadro (clique em "Esp")
 - No canto inferior esquerdo, o **"Esp 0.3 mm ▾"** agora é um botão: abre a **espessura** (fino, 1, 2, 3, 5, 8, 10, 15, 20, 30, 40 mm) e **como combinar** os cortes (**Média, MIP, MinIP**).
 - Vale para **qualquer plano e série**: pilha comum (combina os cortes vizinhos), MPR reto e oblíquo, e agora também o **MPR curvo** (folhas paralelas ao corte curvo). O rótulo passa a mostrar a espessura e o modo.

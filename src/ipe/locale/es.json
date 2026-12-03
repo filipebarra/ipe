@@ -11366,5 +11366,16 @@
  "Combinar os cortes": "Combinar los cortes",
  "MinIP (mínimo)": "MinIP (mínimo)",
  "Este corte não aceita espessura": "Este corte no admite grosor",
- "média": "promedio"
+ "média": "promedio",
+ "Orientação da arcada": "Orientación de la arcada",
+ "Frente–trás (°)": "Adelante–atrás (°)",
+ "Direita–esquerda (°)": "Derecha–izquierda (°)",
+ "Arcada dentária: orientação…": "Arcada dental: orientación…",
+ "Dente (FDI)": "Diente (FDI)",
+ "Número do dente:": "Número del diente:",
+ "Arcada": "Arcada",
+ "Dente": "Diente",
+ "Arcada dentária": "Arcada dental",
+ "Dente (número FDI): clique no dente": "Diente (número FDI): clic en el diente",
+ "TC de feixe cônico (CBCT) — odontológico": "TC de haz cónico (CBCT) — odontológico"
 }

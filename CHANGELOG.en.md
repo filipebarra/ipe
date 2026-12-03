@@ -3,6 +3,14 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.164 — Dentistry, step 1: dental arch, panoramic and cross-sections
+- **"Arch" tool** (3D/MPR menu): click the arch points on an axial slice (from one molar to the other; double-click to finish). Ipê opens the **panoramic** and the **cross-sections** beside it.
+- **Panoramic:** scrolling moves the sheet buccally/lingually (±20 mm); thickness and MIP/MinIP/average from the "Esp" button.
+- **Cross-sections:** one every 1 mm, perpendicular to the arch. **Slice 0 = midline**; **patient's right is negative**, left positive (as in i-CAT). The axial view shows where the slice is.
+- **Arch orientation…** (same menu): tilts the vertical (front–back and right–left) until it is perpendicular to the occlusal plane; the panoramic and cross-sections follow, without resampling the volume.
+- **"Tooth" tool**: click the tooth on the panoramic; Ipê **suggests the FDI number** (11–48, deciduous 51–85) from the position and you confirm or change it.
+- **Report template "Cone-beam CT (CBCT) — dental"** (teeth, alveolar bone, canal, sinuses, TMJ, airway).
+
 ## 0.100.163 — Slice thickness in any viewport (click "Esp")
 - In the bottom-left corner, **"Esp 0.3 mm ▾"** is now a button: it opens the **thickness** (thin, 1, 2, 3, 5, 8, 10, 15, 20, 30, 40 mm) and **how to combine** the slices (**Average, MIP, MinIP**).
 - Works for **any plane and series**: plain stacks (combines neighbouring slices), straight and oblique MPR, and now also **curved MPR** (sheets parallel to the curved cut). The label shows the thickness and mode.
