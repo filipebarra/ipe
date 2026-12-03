@@ -279,3 +279,16 @@ def test_janela_do_cliente_troca_entre_servidor_e_este_computador(grupo, tmp_pat
     finally:
         w.close()
         cdb.close()
+
+
+def test_trazer_para_banco_com_outros_usuarios_fica_compartilhado(grupo, tmp_path):
+    """0.100.161: o exame baixado do servidor não some no modo local, cujo login tem outro nome."""
+    paths, _db, repo, srv = grupo
+    uid = repo.search_studies(banco="todos")[0].study_uid
+    repo.set_study_scope([uid], "ana")
+    cliente = ClientRepository(Repository(Database(tmp_path / "cache.sqlite")), _cli(srv, "ana"), tmp_path / "cache")
+    aqui_db = Database(tmp_path / "aqui.sqlite")
+    aqui = Repository(aqui_db)
+    aqui.save_user({"username": "filipe", "full_name": "Filipe", "role": "admin", "active": True, "password": "senha123"})
+    r = T.trazer(cliente, [uid], aqui_db, tmp_path / "aqui", "ana")
+    assert r.exames == 1 and aqui.study_info(uid)["dono"] == ""

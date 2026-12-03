@@ -3,6 +3,10 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.161 — Exams downloaded from the server show up in the local database
+- When **copying/moving from the server to this computer**, the exam went into the local database owned by the **server** username. If your local login had a different name, the database filter **hid** it. Now, if the local database has users and none with that name, the exam is stored as **shared** there and shows for every login on that computer.
+- Exams downloaded earlier: the administrator can see them by choosing the "User: <server name>" database and move them to shared.
+
 ## 0.100.160 — Name of the protocol in use, and 3D views in English
 - **"Save the screen as a step" opens on the protocol in use** (on a PET/CT it opened on "CT of chest"), and the **protocol bar shows its name prominently** ("Protocol: PET/CT").
 - **English:** the 3D views are now *Anterior / Posterior / Superior / Inferior* (they read "Prior" and "Upper/Lower"). "Prior" is kept only for the prior exam; the density-review button now reads "Previous".

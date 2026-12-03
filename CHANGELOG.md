@@ -3,6 +3,10 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.161 — Exame baixado do servidor aparece no banco local
+- Ao **copiar/mover do servidor para este computador**, o exame ia para o banco local com o usuário do **servidor** como dono. Se no modo local o seu login tinha outro nome, o filtro por banco **escondia** o exame. Agora, se o banco local tem usuários e nenhum com esse nome, o exame fica **compartilhado** nele e aparece para todos os logins daquele computador.
+- Exames já baixados antes: o administrador os vê escolhendo o banco "Usuário: <nome do servidor>" e pode movê-los para o compartilhado.
+
 ## 0.100.160 — Nome do protocolo em uso e vistas do 3D em inglês
 - **"Gravar a tela como etapa" abre no protocolo em uso** (num PET/CT abria em "TC de tórax"), e a **barra do protocolo mostra o nome dele em destaque** ("Protocolo: PET/CT").
 - **Inglês:** as vistas do 3D agora são *Anterior / Posterior / Superior / Inferior* (estavam "Prior" e "Upper/Lower"). "Prior" ficou só para o exame anterior; o botão da revisão de densidade virou "Previous".

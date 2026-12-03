@@ -78,6 +78,13 @@ def trazer(cliente, uids, destino_db, destino_storage, dono: str, mover: bool = 
     from ipe.db.repository import Repository
     destino = Repository(destino_db)
     res = Resultado()
+    # 0.100.161: o dono é o usuário do servidor — se o banco local não tem esse usuário, o exame fica
+    # compartilhado no banco local (só se esse banco tem usuários; antes ele sumia da lista ao voltar para o modo local, que filtra por dono)
+    try:
+        if dono and destino.user_count() and destino.user_by_name(dono) is None:
+            dono = ""
+    except Exception:  # noqa: BLE001
+        dono = ""
     for i, uid in enumerate(uids):
         if cancel and cancel():
             break

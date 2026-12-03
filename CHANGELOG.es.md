@@ -3,6 +3,9 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.161 — El examen bajado del servidor aparece en la base local
+- Al **copiar/mover del servidor a este equipo**, el examen quedaba en la base local con el usuario del **servidor** como dueño y el filtro de base lo **ocultaba** si el usuario local tenía otro nombre. Ahora, si la base local tiene usuarios y ninguno con ese nombre, el examen queda **compartido**.
+
 ## 0.100.160 — Nombre del protocolo en uso
 - **"Guardar la pantalla como paso" se abre en el protocolo en uso** (en un PET/CT se abría en "TC de tórax"), y la **barra del protocolo muestra su nombre en destacado** ("Protocolo: PET/CT").
 - Un botón de la revisión de densidad pasó a decir "Anterior" (paso anterior) y el examen previo conserva "Examen previo".
