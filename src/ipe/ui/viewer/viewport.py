@@ -204,6 +204,8 @@ class Viewport(VpDesenhoMixin, VpEventosMixin, VpMenusMixin, VpMamaMixin, Annota
         self.implant_seed = None               # ponto (linha, coluna) escolhido à mão dentro da prótese
         self.implant_motivo = ""               # por que não procurou sozinho (tag do aparelho, 0.95)
         self._implant_cache = None
+        self.pilha_slab_mm = 0.0               # 0.100.163: espessura (mm) da pilha comum; 0 = fino
+        self.pilha_slab_mode = "mip"          # "avg" | "mip" | "minip"
         self.tomo_slab = 1                     # tomossíntese: espessura em cortes (1 = fino)
         self.tomo_range: tuple[int, int] | None = None   # mamografia: índices [início, fim) dos cortes da tomo
         self.tomo_slab_mode = "mip"            # "mip" | "avg"
@@ -251,6 +253,7 @@ class Viewport(VpDesenhoMixin, VpEventosMixin, VpMenusMixin, VpMamaMixin, Annota
         self.mg_tomo = False
         self.cine_bounce = False
         self.tomo_slab = 1
+        self.pilha_slab_mm = 0.0
         self.tomo_range = None
         self._win_seg = None
         self._seg_windows = {}
@@ -419,6 +422,9 @@ class Viewport(VpDesenhoMixin, VpEventosMixin, VpMenusMixin, VpMamaMixin, Annota
                 self._img = self._dsa_image(self._img)
             if self.tomo_slab > 1 and self.in_tomo() and not self._img.is_color and len(self.frames) > 1:
                 self._img = self._slab_image()
+            elif (self.pilha_slab_mm > 0 and self.mpr_plane is None and not self._img.is_color
+                  and len(self.frames) > 1 and not self.frames[self.index].is_virtual):
+                self._img = self._pilha_image()
         except Exception as e:  # noqa: BLE001
             log.error("Erro lendo %s: %s", self.frames[self.index].path, e)
             self._img = None
@@ -598,6 +604,74 @@ class Viewport(VpDesenhoMixin, VpEventosMixin, VpMenusMixin, VpMamaMixin, Annota
         else:
             out = arr.min(axis=0) if mono1 else arr.max(axis=0)
         return replace(self._img, pixels=out.astype(np.float32))
+
+    def _passo_da_pilha_mm(self) -> float:
+        """Distância entre cortes vizinhos (mm): pela posição; senão pela espessura do corte; senão 1."""
+        i = self.index
+        j = i + 1 if i + 1 < len(self.frames) else i - 1
+        a, b = self.frames[i], self.frames[j]
+        if a.position is not None and b.position is not None:
+            d = float(np.linalg.norm(np.asarray(a.position, float) - np.asarray(b.position, float)))
+            if d > 1e-3:
+                return d
+        try:
+            return float(self._img.header.get("SliceThickness") or 1.0) or 1.0
+        except (TypeError, ValueError):
+            return 1.0
+
+    def _pilha_image(self):
+        """Pilha comum com espessura: média / MIP / MinIP dos cortes em volta do atual (0.100.163)."""
+        from dataclasses import replace
+        passo = self._passo_da_pilha_mm()
+        half = int(round(self.pilha_slab_mm / passo / 2))
+        cab = {**self._img.header, "SliceThickness": f"{max(self.pilha_slab_mm, passo):.2f}"}
+        if half < 1:
+            return replace(self._img, header=cab)
+        lo, hi = max(0, self.index - half), min(len(self.frames), self.index + half + 1)
+        acc, n = None, 0
+        for i in range(lo, hi):
+            px = self._img.pixels if i == self.index else self.cache.get(self.frames[i]).pixels
+            if px.shape != self._img.pixels.shape:
+                continue
+            px = px.astype(np.float32)
+            if acc is None:
+                acc = px.copy()
+            elif self.pilha_slab_mode == "mip":
+                np.maximum(acc, px, out=acc)
+            elif self.pilha_slab_mode == "minip":
+                np.minimum(acc, px, out=acc)
+            else:
+                acc += px
+            n += 1
+        if acc is None or n < 2:
+            return replace(self._img, header=cab)
+        if self.pilha_slab_mode not in ("mip", "minip"):
+            acc /= n
+        return replace(self._img, pixels=acc, header=cab)
+
+    def aplicar_espessura(self, mm: float, mode: str) -> None:
+        """Espessura do corte em qualquer quadro: plano do MPR (reto, oblíquo, curvo) ou pilha comum."""
+        mm = max(0.0, float(mm))
+        pl = self.mpr_plane
+        if pl is not None:
+            if not getattr(pl, "supports_slab", True):
+                return
+            from ipe.imaging.volume import SLAB_MODES
+            pl.set_slab(mm, mode)
+            suf = f"  {SLAB_MODES[mode]} {mm:.0f} mm" if mm else ""
+            if not self.series_label.startswith("MPR curvo"):
+                self.series_label = f"MPR {pl.name}{suf}"
+        else:
+            self.pilha_slab_mm, self.pilha_slab_mode = mm, mode
+        self._qimage_key = None
+        self._load_current()
+        self.update()
+
+    def espessura_atual(self) -> tuple[float, str]:
+        pl = self.mpr_plane
+        if pl is not None:
+            return float(getattr(pl, "slab_mm", 0.0) or 0.0), getattr(pl, "mode", "avg")
+        return self.pilha_slab_mm, self.pilha_slab_mode
 
     def in_tomo(self, index: int | None = None) -> bool:
         """O quadro mostra um corte de tomossíntese? (na mamografia, 2D e tomo ficam na mesma lista)"""

@@ -11361,5 +11361,10 @@
  "Fusão do PET/CT: escolha as séries": "PET/CT fusion: choose the series",
  "Item anterior": "Previous",
  "Exame anterior": "Prior exam",
- "Protocolo de exibição em uso": "Display protocol in use"
+ "Protocolo de exibição em uso": "Display protocol in use",
+ "Fino (original)": "Thin (original)",
+ "Combinar os cortes": "Combine slices",
+ "MinIP (mínimo)": "MinIP (minimum)",
+ "Este corte não aceita espessura": "This slice does not support thickness",
+ "média": "average"
 }

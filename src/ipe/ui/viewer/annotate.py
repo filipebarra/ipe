@@ -22,7 +22,7 @@ import math
 import numpy as np
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen, QPolygonF
+from PySide6.QtGui import QAction, QColor, QFont, QFontMetrics, QPainter, QPen, QPolygonF
 from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout,
                                QInputDialog, QMenu, QRadioButton, QVBoxLayout)
 
@@ -518,6 +518,31 @@ class AnnotationMixin:
                 lab = f"“{a.text}”"
             out.append((i, f"Im {i + 1}: {M.KINDS.get(a.kind, a.kind)}" + (f" — {lab}" if lab else "")))
         return sorted(out)
+
+    def menu_da_espessura(self, global_pos) -> None:
+        """Clique em "Esp": espessura do corte (qualquer plano ou série) e como combinar os cortes."""
+        pl = self.mpr_plane
+        if pl is not None and not getattr(pl, "supports_slab", True):
+            aviso = QMenu(self)
+            aviso.addAction("Este corte não aceita espessura").setEnabled(False)
+            aviso.exec(global_pos)
+            return
+        mm_atual, modo_atual = self.espessura_atual()
+        menu = QMenu(self)
+        menu.addAction("Espessura do corte").setEnabled(False)
+        for mm in (0, 1, 2, 3, 5, 8, 10, 15, 20, 30, 40):
+            a = QAction("Fino (original)" if mm == 0 else f"{mm} mm", menu, checkable=True,
+                        checked=abs(mm - mm_atual) < 0.05)
+            a.triggered.connect(lambda _=False, m=mm: self.aplicar_espessura(m, modo_atual if modo_atual else "mip"))
+            menu.addAction(a)
+        menu.addSeparator()
+        menu.addAction("Combinar os cortes").setEnabled(False)
+        for chave, nome in (("avg", "Média"), ("mip", "MIP (máximo)"), ("minip", "MinIP (mínimo)")):
+            a = QAction(nome, menu, checkable=True, checked=(chave == modo_atual))
+            a.triggered.connect(lambda _=False, c=chave: self.aplicar_espessura(
+                mm_atual if mm_atual > 0 else 5, c))
+            menu.addAction(a)
+        menu.exec(global_pos)
 
     def menu_da_escala(self, global_pos) -> None:
         """Clique na linha da escala: dizer de onde ela vem e deixar trocar na hora."""

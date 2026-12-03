@@ -490,8 +490,11 @@ class VpDesenhoMixin:
         pos_txt = self._position_text()
         if pos_txt:
             bl.append((pos_txt, "scroll", "posicao"))
-        if hdr.get("SliceThickness"):
-            bl.append((f"Esp {float(hdr['SliceThickness']):.1f} mm", None, "espessura"))
+        if hdr.get("SliceThickness") and not (self.tomo_slab > 1 and self.in_tomo()):
+            esp_mm, esp_modo = self.espessura_atual()
+            nome_modo = {"avg": "média", "mip": "MIP", "minip": "MinIP"}.get(esp_modo, "")
+            bl.append((f"Esp {float(hdr['SliceThickness']):.1f} mm" + (f" {nome_modo}" if esp_mm > 0 else "") + "  ▾",
+                       "espessura", "espessura"))
         esc = self.escala_texto() if hasattr(self, "escala_texto") else ""
         if esc:
             bl.append((esc, "escala", "escala"))

@@ -506,6 +506,9 @@ class VpEventosMixin:
         if hot == "escala":
             self.menu_da_escala(global_pos)
             return
+        if hot == "espessura":
+            self.menu_da_espessura(global_pos)
+            return
         if hot == "selos":
             self.explicar_selos()
             return

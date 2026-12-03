@@ -199,3 +199,46 @@ def test_janela_escolher_fusoes_associa_o_par():
     assert dlg.pares() == [("c1", "p1"), ("c3", "p2")]
     dlg._tirar(dlg.linhas[0][0])
     assert dlg.pares() == [("c3", "p2")]
+
+
+def test_curvo_com_espessura(vol):
+    """0.100.163: o MPR curvo aceita espessura; MIP >= média >= MinIP e fino fica como era."""
+    ax = MPRPlane(vol, 0)
+    z = ax.position(30)[2]
+    p0, p1 = np.array([-100.0, 0.0, z]), np.array([100.0, 0.0, z])
+    cpr = CurvedPlane(vol, [p0, (p0 + p1) / 2, p1], ax.normal)
+    fino = cpr.image(0).pixels.copy()
+    cpr.set_slab(10.0, "mip")
+    mip = cpr.image(0).pixels.copy()
+    cpr.set_slab(10.0, "minip")
+    mn = cpr.image(0).pixels.copy()
+    cpr.set_slab(10.0, "avg")
+    med = cpr.image(0).pixels.copy()
+    assert cpr.image(0).header["SliceThickness"] == "10.00"
+    assert (mip >= med - 1e-3).all() and (med >= mn - 1e-3).all() and (mip > mn).any()
+    cpr.set_slab(0.0, "avg")
+    assert np.allclose(cpr.image(0).pixels, fino)
+
+
+def test_pilha_com_espessura(env, sample_dir):
+    """A pilha comum (sem MPR) também espessa: o MIP de N cortes é >= ao corte fino."""
+    from ipe.ui.main_window import MainWindow
+    paths, db, repo = env
+    app = QApplication.instance() or QApplication([])
+    Importer(db, paths.storage).import_paths([sample_dir])
+    w = MainWindow(paths, Settings(paths.settings_file))
+    w.show()
+    w.browser.refresh()
+    assert w.handle_external({"accession": "ACC1001"}) == "aberto"
+    tab = w.tabs.currentWidget()
+    tab.set_layout(1, 1)
+    app.processEvents()
+    vp = tab.viewports[0]
+    vp.index = len(vp.frames) // 2
+    vp._load_current()
+    fino = vp._img.pixels.copy()
+    vp.aplicar_espessura(10, "mip")
+    assert float(vp._img.header["SliceThickness"]) >= 10 and (vp._img.pixels >= fino - 1e-3).all()
+    vp.aplicar_espessura(0, "mip")
+    assert np.allclose(vp._img.pixels, fino)
+    w.close()

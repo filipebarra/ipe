@@ -3,6 +3,11 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.163 — Slice thickness in any viewport (click "Esp")
+- In the bottom-left corner, **"Esp 0.3 mm ▾"** is now a button: it opens the **thickness** (thin, 1, 2, 3, 5, 8, 10, 15, 20, 30, 40 mm) and **how to combine** the slices (**Average, MIP, MinIP**).
+- Works for **any plane and series**: plain stacks (combines neighbouring slices), straight and oblique MPR, and now also **curved MPR** (sheets parallel to the curved cut). The label shows the thickness and mode.
+- The MPR thickness bar stays; the corner button does the same in any viewport.
+
 ## 0.100.162 — Ipê Web: large series (PET/CT) open in MPR instead of a memory error
 - Series over 1.5 GB (computed at 4 bytes per pixel) were refused when reformatting (MPR/MIP). They now load with **1 slice in every 2, 3 or 4** (just enough to fit), with an on-screen notice. The MPR is a little coarser along the slice direction; the normal stack keeps every slice.
 - Beyond 1 in 4 it still refuses, with the previous message.

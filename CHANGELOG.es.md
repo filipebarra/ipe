@@ -3,6 +3,10 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.163 — Grosor del corte en cualquier cuadro (clic en "Esp")
+- En la esquina inferior izquierda, **"Esp 0.3 mm ▾"** ahora es un botón: abre el **grosor** (fino, 1 … 40 mm) y **cómo combinar** los cortes (**Promedio, MIP, MinIP**).
+- Sirve para **cualquier plano y serie**: pila común, MPR recto y oblicuo, y ahora también el **MPR curvo**.
+
 ## 0.100.162 — Ipê Web: las series grandes (PET/CT) abren en MPR en vez de dar error de memoria
 - Las series de más de 1,5 GB se rechazaban al reformatear. Ahora entran con **1 corte de cada 2, 3 o 4**, con un aviso en pantalla.
 

@@ -11361,5 +11361,10 @@
  "Fusão do PET/CT: escolha as séries": "Fusión del PET/CT: elija las series",
  "Item anterior": "Anterior",
  "Exame anterior": "Examen previo",
- "Protocolo de exibição em uso": "Protocolo de visualización en uso"
+ "Protocolo de exibição em uso": "Protocolo de visualización en uso",
+ "Fino (original)": "Fino (original)",
+ "Combinar os cortes": "Combinar los cortes",
+ "MinIP (mínimo)": "MinIP (mínimo)",
+ "Este corte não aceita espessura": "Este corte no admite grosor",
+ "média": "promedio"
 }

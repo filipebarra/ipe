@@ -3,6 +3,11 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.163 — Espessura do corte em qualquer quadro (clique em "Esp")
+- No canto inferior esquerdo, o **"Esp 0.3 mm ▾"** agora é um botão: abre a **espessura** (fino, 1, 2, 3, 5, 8, 10, 15, 20, 30, 40 mm) e **como combinar** os cortes (**Média, MIP, MinIP**).
+- Vale para **qualquer plano e série**: pilha comum (combina os cortes vizinhos), MPR reto e oblíquo, e agora também o **MPR curvo** (folhas paralelas ao corte curvo). O rótulo passa a mostrar a espessura e o modo.
+- A barra de espessura do MPR continua; o botão do canto faz o mesmo em qualquer quadro.
+
 ## 0.100.162 — Ipê Web: séries grandes (PET/CT) abrem em MPR em vez de dar erro de memória
 - Séries que passavam de 1,5 GB (cálculo com 4 bytes por pixel) eram recusadas ao reformatar (MPR/MIP). Agora entram com **1 corte a cada 2, 3 ou 4** (o suficiente para caber), com um aviso na tela. O MPR sai um pouco mais grosso na direção dos cortes; a pilha normal continua com todos os cortes.
 - Acima de 1 a cada 4, continua recusando, com o aviso de antes.
