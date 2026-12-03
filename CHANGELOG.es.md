@@ -3,6 +3,9 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.162 — Ipê Web: las series grandes (PET/CT) abren en MPR en vez de dar error de memoria
+- Las series de más de 1,5 GB se rechazaban al reformatear. Ahora entran con **1 corte de cada 2, 3 o 4**, con un aviso en pantalla.
+
 ## 0.100.161 — El examen bajado del servidor aparece en la base local
 - Al **copiar/mover del servidor a este equipo**, el examen quedaba en la base local con el usuario del **servidor** como dueño y el filtro de base lo **ocultaba** si el usuario local tenía otro nombre. Ahora, si la base local tiene usuarios y ninguno con ese nombre, el examen queda **compartido**.
 

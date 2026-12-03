@@ -3,6 +3,10 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.162 — Ipê Web: séries grandes (PET/CT) abrem em MPR em vez de dar erro de memória
+- Séries que passavam de 1,5 GB (cálculo com 4 bytes por pixel) eram recusadas ao reformatar (MPR/MIP). Agora entram com **1 corte a cada 2, 3 ou 4** (o suficiente para caber), com um aviso na tela. O MPR sai um pouco mais grosso na direção dos cortes; a pilha normal continua com todos os cortes.
+- Acima de 1 a cada 4, continua recusando, com o aviso de antes.
+
 ## 0.100.161 — Exame baixado do servidor aparece no banco local
 - Ao **copiar/mover do servidor para este computador**, o exame ia para o banco local com o usuário do **servidor** como dono. Se no modo local o seu login tinha outro nome, o filtro por banco **escondia** o exame. Agora, se o banco local tem usuários e nenhum com esse nome, o exame fica **compartilhado** nele e aparece para todos os logins daquele computador.
 - Exames já baixados antes: o administrador os vê escolhendo o banco "Usuário: <nome do servidor>" e pode movê-los para o compartilhado.

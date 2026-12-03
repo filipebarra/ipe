@@ -878,6 +878,8 @@ const T: Trad = {
   "MIP girando (clique leva os cortes ao ponto mais claro)": ["Rotating MIP (a click takes the slices to the brightest point)", "MIP girando (un clic lleva los cortes al punto más claro)"],
   "Os cortes como foram adquiridos": ["The slices as acquired", "Los cortes como fueron adquiridos"],
   "Sem volume:": ["No volume:", "Sin volumen:"],
+  "Série grande: volume com 1 corte a cada": ["Large series: volume with 1 slice in every", "Serie grande: volumen con 1 corte de cada"],
+  "para caber na memória do navegador": ["to fit in browser memory", "para caber en la memoria del navegador"],
   "Série grande demais para o volume no navegador (mais de 1,5 GB).": ["Series too large for a volume in the browser (over 1.5 GB).", "Serie demasiado grande para el volumen en el navegador (más de 1,5 GB)."],
   "A espessura vale nos quadros de volume (A, C, S).": ["Thickness applies to volume viewports (A, C, S).", "El espesor vale en los cuadros de volumen (A, C, S)."],
   "O oblíquo por dois pontos parte de um quadro de volume (A, C, S).": ["The two-point oblique starts from a volume viewport (A, C, S).", "El oblicuo por dos puntos parte de un cuadro de volumen (A, C, S)."],

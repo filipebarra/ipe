@@ -347,10 +347,22 @@ export async function carregarSerie(study: string, series: string, fresco = fals
   };
 }
 
+/** 0.100.162: de quantos em quantos cortes o volume é montado — 1 = todos. Série acima do limite (que antes era
+ * recusada, "erro de memória") entra com 1 corte a cada 2, 3 ou 4: o MPR/MIP sai um pouco mais grosso, mas sai. */
+export function passoDoVolume(s: { bytes: number }): number {
+  return Math.max(1, Math.ceil(s.bytes / LIMITE_VOLUME));
+}
+/** Dá para montar (até 1 corte a cada 4)? */
+export function cabeNoVolume(s: { bytes: number }): boolean {
+  return passoDoVolume(s) <= 4;
+}
+
 export async function volumeDa(s: SerieCarregada): Promise<string> {
   const id = `cornerstoneStreamingImageVolume:${s.series}`;
   if (!cache.getVolume(id)) {
-    const v = await volumeLoader.createAndCacheVolume(id, { imageIds: s.imageIds });
+    const passo = passoDoVolume(s);
+    const ids = passo > 1 ? s.imageIds.filter((_, k) => k % passo === 0) : s.imageIds;
+    const v = await volumeLoader.createAndCacheVolume(id, { imageIds: ids });
     (v as unknown as { load: () => void }).load();
   }
   return id;
@@ -986,9 +998,13 @@ export class Grade {
       this.aviso(`${tr("Sem volume:")} ${s.semVolume}.`);
       return false;
     }
-    if (s.bytes > LIMITE_VOLUME) {
+    if (!cabeNoVolume(s)) {
       this.aviso(tr("Série grande demais para o volume no navegador (mais de 1,5 GB)."));
       return false;
+    }
+    const passo = passoDoVolume(s);
+    if (passo > 1) {
+      this.aviso(`${tr("Série grande: volume com 1 corte a cada")} ${passo} (${tr("para caber na memória do navegador")}).`);
     }
     return true;
   }

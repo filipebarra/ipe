@@ -3,6 +3,10 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.162 — Ipê Web: large series (PET/CT) open in MPR instead of a memory error
+- Series over 1.5 GB (computed at 4 bytes per pixel) were refused when reformatting (MPR/MIP). They now load with **1 slice in every 2, 3 or 4** (just enough to fit), with an on-screen notice. The MPR is a little coarser along the slice direction; the normal stack keeps every slice.
+- Beyond 1 in 4 it still refuses, with the previous message.
+
 ## 0.100.161 — Exams downloaded from the server show up in the local database
 - When **copying/moving from the server to this computer**, the exam went into the local database owned by the **server** username. If your local login had a different name, the database filter **hid** it. Now, if the local database has users and none with that name, the exam is stored as **shared** there and shows for every login on that computer.
 - Exams downloaded earlier: the administrator can see them by choosing the "User: <server name>" database and move them to shared.
