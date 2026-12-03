@@ -695,7 +695,7 @@ class MPRMixin:
                                  "o corte em volta do caminho (0–180°).")
         return True
 
-    def create_arch(self, src: Viewport, pts, pitch: float = 0.0, roll: float = 0.0) -> bool:
+    def create_arch(self, src: Viewport, pts, pitch: float = 0.0, roll: float = 0.0, canais=None) -> bool:
         """Arcada dentária (0.100.164): panorâmica e cortes transversais numerados, a partir da arcada
         traçada no corte axial de `src`. O corte 0 é a linha média; a direita do paciente é negativa.
         `pitch`/`roll` (graus) reorientam a vertical (plano oclusal) sem reamostrar o volume."""
@@ -728,6 +728,11 @@ class MPRMixin:
             i = shown.index(src) if src in shown else 0
             alvo_pan, alvo_cts = shown[(i + 1) % len(shown)], shown[(i + 2) % len(shown)]
             idx_cts = idx_pan = None
+        anterior = getattr(src, "_arcada", None)
+        if canais is not None:
+            arco.canais = {k: np.asarray(v, float) for k, v in canais.items()}
+        elif anterior is not None and anterior.vol is vol:
+            arco.canais = dict(anterior.canais)            # os canais são 3D: sobrevivem à reorientação
         pan, cts = PanoramicaArcada(arco), CortesTransversais(arco)
         s = self._series_row(uid)
         study_uid = s.study_uid if s else self.study_uid
@@ -748,6 +753,7 @@ class MPRMixin:
         src.oblique_targets = [alvo_pan, alvo_cts]
         src._arcada, src._arcada_pts = arco, np.asarray(pts, float)
         src._arcada_alvos = (alvo_pan, alvo_cts)
+        src._arcada_uid = uid
 
         def _marca(vp=None):
             """Número do corte no quadro dos cortes e a posição dele no axial."""
@@ -757,6 +763,7 @@ class MPRMixin:
             n = a_cts.numero(alvo_cts.index)
             alvo_cts.series_label = f"Corte {n:+d}" if n else "Corte 0 (linha média)"
             src.curve_paths = [a_cts.arco.path, a_cts.segmento(alvo_cts.index)]
+            self._marcas_da_arcada(src)
             alvo_cts.update()
             src.update()
 
@@ -764,12 +771,93 @@ class MPRMixin:
             alvo_cts.sig.frame_changed.connect(_marca)
             alvo_cts._arcada_ligada = True
         _marca()
+        self._salvar_arcada(src)
         self._update_mpr_bar()
         self.update_reference_lines()
         self.status_message.emit(
             f"Arcada: {arco.length_mm:.0f} mm. Panorâmica: role para mover a folha (vestibular/lingual). "
             "Cortes transversais: role para andar na arcada (0 = linha média; direita do paciente negativa).")
         return True
+
+    # ------------------------------------------------------------ canal mandibular e arcada salva (0.100.165)
+    def _marcas_da_arcada(self, src: Viewport) -> None:
+        """Linha do corte atual e canais na panorâmica; círculos dos canais no corte transversal."""
+        alvos = getattr(src, "_arcada_alvos", None)
+        arco = getattr(src, "_arcada", None)
+        if not alvos or arco is None:
+            return
+        alvo_pan, alvo_cts = alvos
+        pan, cts = alvo_pan.mpr_plane, alvo_cts.mpr_plane
+        if not (isinstance(pan, PanoramicaArcada) and isinstance(cts, CortesTransversais)):
+            return
+        marcas_pan = []
+        col = arco.indice_no_caminho(cts.numero(alvo_cts.index))
+        marcas_pan.append({"tipo": "linha", "pts": [(col, 0), (col, pan.rows)], "cor": (255, 160, 40), "larg": 1})
+        marcas_cts = []
+        for lado, caminho in arco.canais.items():
+            q = [pan.projetar(P) for P in caminho]
+            marcas_pan.append({"tipo": "linha", "pts": [(c, r) for c, r, _d in q], "cor": (255, 230, 60)})
+            onde = cts.no_corte(alvo_cts.index, caminho)
+            if onde is not None:
+                marcas_cts.append({"tipo": "circulo", "c": onde, "r": 1.5 / arco.step, "cor": (255, 230, 60),
+                                   "texto": f"Canal {lado}"})
+        alvo_pan.marcas_img = marcas_pan
+        alvo_cts.marcas_img = marcas_cts
+        alvo_pan.update()
+
+    def adicionar_canal(self, vp: Viewport, pts) -> bool:
+        """Canal mandibular marcado na panorâmica: fica no lado (D/E) dos pontos e aparece nos cortes."""
+        src = next((v for v in self.viewports if getattr(v, "_arcada_alvos", None) and vp in v._arcada_alvos), None)
+        if src is None:
+            QMessageBox.information(self, "Canal mandibular", "Trace a arcada primeiro (ferramenta Arcada).")
+            return False
+        pts = np.asarray(pts, float)
+        if len(pts) < 2:
+            return False
+        arco = src._arcada
+        lado = arco.lado_do_ponto(pts.mean(axis=0))
+        from ipe.imaging.curved import smooth_path
+        arco.canais[lado] = smooth_path(pts, 0.5)
+        self._marcas_da_arcada(src)
+        self._salvar_arcada(src)
+        self.status_message.emit(
+            f"Canal {'direito' if lado == 'D' else 'esquerdo'} marcado ({len(pts)} pontos). "
+            "Role os cortes transversais: o círculo amarelo mostra onde o canal passa.")
+        return True
+
+    def _chave_arcada(self, src: Viewport) -> str:
+        return f"arcada.{getattr(src, '_arcada_uid', '')}"
+
+    def _salvar_arcada(self, src: Viewport) -> None:
+        """Grava a arcada (pontos, inclinação e canais) para reabrir depois."""
+        arco = getattr(src, "_arcada", None)
+        if arco is None or not getattr(src, "_arcada_uid", ""):
+            return
+        dados = {"pts": np.asarray(src._arcada_pts, float).round(3).tolist(), "pitch": arco.pitch, "roll": arco.roll,
+                 "canais": {k: np.asarray(v, float).round(3).tolist() for k, v in arco.canais.items()}}
+        try:
+            self.repo.set_app_setting(self._chave_arcada(src), dados)
+        except Exception:  # noqa: BLE001
+            log.exception("gravar a arcada")
+
+    def abrir_arcada_salva(self) -> bool:
+        """Reabre a arcada gravada para a série do quadro ativo (panorâmica, cortes e canais)."""
+        src = self.active or (self.viewports[0] if self.viewports else None)
+        # se o quadro ativo é a panorâmica ou os cortes da arcada, volta ao quadro de origem
+        origem = next((v for v in self.viewports if getattr(v, "_arcada_alvos", None) and src in v._arcada_alvos), None)
+        if origem is not None:
+            src = origem
+        uid = self._source_series(src) if src is not None else None
+        if uid is None or src.plane() is None:
+            QMessageBox.information(self, "Arcada dentária", "Selecione um quadro com a série de cortes (CBCT, TC).")
+            return False
+        dados = self.repo.get_app_setting(f"arcada.{uid}", None)
+        if not isinstance(dados, dict) or not dados.get("pts"):
+            QMessageBox.information(self, "Arcada dentária", "Não há arcada salva para esta série.")
+            return False
+        src._arcada_uid = uid
+        return self.create_arch(src, np.asarray(dados["pts"], float), float(dados.get("pitch", 0.0)),
+                                float(dados.get("roll", 0.0)), canais=dados.get("canais") or {})
 
     def orientar_arcada(self) -> bool:
         """Janela para inclinar a vertical da arcada (plano oclusal) e ver a panorâmica e os cortes mudarem."""

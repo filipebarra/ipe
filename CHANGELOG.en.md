@@ -3,6 +3,12 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.165 — Dentistry, step 2: mandibular canal, panoramic marker and saved arch
+- **Marker on the panoramic:** an orange line shows where the cross-section you are viewing sits.
+- **"Canal" tool** (3D/MPR menu): click the mandibular canal points on the panoramic; double-click to finish. The side (R/L) is recognised automatically. On the cross-sections a **yellow circle "Canal R/L"** shows where the canal runs; scroll to follow it. Measure the distance to the crest with the ruler.
+- The canal **stays marked** when you reorient the arch.
+- **The arch is saved in the database** (points, tilt and canals) and reopens with "Dental arch: open the saved one".
+
 ## 0.100.164 — Dentistry, step 1: dental arch, panoramic and cross-sections
 - **"Arch" tool** (3D/MPR menu): click the arch points on an axial slice (from one molar to the other; double-click to finish). Ipê opens the **panoramic** and the **cross-sections** beside it.
 - **Panoramic:** scrolling moves the sheet buccally/lingually (±20 mm); thickness and MIP/MinIP/average from the "Esp" button.

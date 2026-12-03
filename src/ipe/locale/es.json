@@ -11377,5 +11377,13 @@
  "Dente": "Diente",
  "Arcada dentária": "Arcada dental",
  "Dente (número FDI): clique no dente": "Diente (número FDI): clic en el diente",
- "TC de feixe cônico (CBCT) — odontológico": "TC de haz cónico (CBCT) — odontológico"
+ "TC de feixe cônico (CBCT) — odontológico": "TC de haz cónico (CBCT) — odontológico",
+ "Canal mandibular (clique os pontos na panorâmica; duplo clique termina)": "Canal mandibular (clic en los puntos de la panorámica; doble clic termina)",
+ "Canal": "Canal",
+ "Arcada dentária: abrir a salva": "Arcada dental: abrir la guardada",
+ "Ferramenta: canal mandibular (pontos na panorâmica)": "Herramienta: canal mandibular (puntos en la panorámica)",
+ "Canal mandibular": "Canal mandibular",
+ "Trace a arcada primeiro (ferramenta Arcada).": "Trace primero la arcada (herramienta Arcada).",
+ "Selecione um quadro com a série de cortes (CBCT, TC).": "Seleccione un cuadro con la serie de cortes (CBCT, TC).",
+ "Não há arcada salva para esta série.": "No hay arcada guardada para esta serie."
 }

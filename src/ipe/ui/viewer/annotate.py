@@ -54,6 +54,7 @@ TOOLS = {
     "arrow": "Seta",
     "text": "Texto",
     "dente": "Dente (número FDI): clique no dente",
+    "canal": "Canal mandibular (clique os pontos na panorâmica; duplo clique termina)",
     "pencil": "Lápis",
     "cross": "Cursor 3D",
     "oblique": "MPR oblíquo (desenhe uma linha)",
@@ -70,7 +71,7 @@ TOOLS = {
     "pick": "Selecionar medida (clique para escolher; arraste as pontas para editar)",
 }
 # ferramentas de "clique" (não de arrastar): no botão direito/meio, o botão age como o esquerdo
-CLICK_TOOLS = {"cross", "film", "oblique", "curve", "arcada", "quadzoom", "loupe", "grow", "suvesfera"}
+CLICK_TOOLS = {"cross", "film", "oblique", "curve", "arcada", "canal", "quadzoom", "loupe", "grow", "suvesfera"}
 
 # O menu do botão esquerdo tinha 31 itens numa lista só, e lista de 31 ninguém lê. Dividido em
 # dois: o que move a imagem (Mouse) e o que mede (Medidas). A ferramenta escolhida é a mesma coisa

@@ -34,7 +34,7 @@ SLAB_CHOICES = [0, 2, 5, 10, 20, 40]
 MEASURE_TOOLS = ("pick", "measure", "polyline", "angle", "cobb", "height", "ellipse", "rect", "polygon",
                  "probe", "ruler3d", "tic", "grow", "suvesfera", "caixa_ia", "pincel", "ctr", "spine", "calibration", "text", "arrow",
                  "pencil")
-TOOL_ICONS = {"measure": "measure", "ruler3d": "measure", "oblique": "mpr", "curve": "mpr", "arcada": "mpr", "dente": "pick", "rotplane": "mpr",
+TOOL_ICONS = {"measure": "measure", "ruler3d": "measure", "oblique": "mpr", "curve": "mpr", "arcada": "mpr", "dente": "pick", "canal": "mpr", "rotplane": "mpr",
               "quadzoom": "quad", "loupe": "loupe",
               "grow": "segment", "suvesfera": "segment", "caixa_ia": "segment", "pick": "pick", "pincel": "pencil"}
 TOOL_SHORT = {"film": "Filme", "wl": "Janela", "zoom": "Zoom", "pan": "Pan", "scroll": "Rolar", "measure": "Régua",
@@ -42,7 +42,7 @@ TOOL_SHORT = {"film": "Filme", "wl": "Janela", "zoom": "Zoom", "pan": "Pan", "sc
               "rect": "Retângulo", "polygon": "Polígono", "probe": "Intensidade", "ruler3d": "Régua 3D", "height": "Altura",
               "ctr": "ICT", "spine": "Coluna", "tic": "Curva", "calibration": "Calibrar",
               "arrow": "Seta", "text": "Texto", "pencil": "Lápis", "cross": "Cursor 3D",
-              "oblique": "Oblíquo", "curve": "Curvo", "arcada": "Arcada", "dente": "Dente", "quadzoom": "Quadrante", "loupe": "Lupa",
+              "oblique": "Oblíquo", "curve": "Curvo", "arcada": "Arcada", "dente": "Dente", "canal": "Canal", "quadzoom": "Quadrante", "loupe": "Lupa",
               "grow": "Segmentar", "suvesfera": "Esfera SUV", "caixa_ia": "Caixa IA", "pick": "Selecionar", "pincel": "Pincel"}
 
 
@@ -801,6 +801,10 @@ class BarraMixin:
         menu3d.addAction(self.tool_actions["curve"])
         menu3d.addAction(self.tool_actions["arcada"])
         menu3d.addAction(self.tool_actions["dente"])
+        menu3d.addAction(self.tool_actions["canal"])
+        a_ab = QAction("Arcada dentária: abrir a salva", self)
+        a_ab.triggered.connect(self.abrir_arcada_salva)
+        menu3d.addAction(a_ab)
         a_or = QAction("Arcada dentária: orientação…", self)
         a_or.triggered.connect(self.orientar_arcada)
         menu3d.addAction(a_or)

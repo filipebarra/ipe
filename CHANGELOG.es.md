@@ -3,6 +3,12 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.165 — Odontología, etapa 2: canal mandibular, marcador en la panorámica y arcada guardada
+- **Marcador en la panorámica:** una línea naranja muestra dónde está el corte transversal que se ve.
+- **Herramienta "Canal"**: marque los puntos del canal mandibular en la panorámica; doble clic termina. En los cortes aparece un **círculo amarillo "Canal D/E"**. Mida la distancia a la cresta con la regla.
+- El canal **sigue marcado** al reorientar la arcada.
+- **La arcada se guarda en la base** (puntos, inclinación y canales) y se reabre con "Arcada dental: abrir la guardada".
+
 ## 0.100.164 — Odontología, etapa 1: arcada dental, panorámica y cortes transversales
 - **Herramienta "Arcada"**: marque los puntos de la arcada en un corte axial; se abren la **panorámica** y los **cortes transversales** (corte 0 = línea media; derecha del paciente negativa).
 - **Orientación de la arcada…**: inclina la vertical hasta quedar perpendicular al plano oclusal.

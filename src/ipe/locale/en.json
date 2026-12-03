@@ -11384,5 +11384,12 @@
  "Marque pelo menos 3 pontos para a arcada (do último molar de um lado ao do outro).": "Mark at least 3 points for the arch (from the last molar on one side to the other).",
  "TC de feixe cônico (CBCT) — odontológico": "Cone-beam CT (CBCT) — dental",
  "Ferramenta: arcada dentária (panorâmica e cortes transversais)": "Tool: dental arch (panoramic and cross-sections)",
- "Ferramenta: dente (número FDI)": "Tool: tooth (FDI number)"
+ "Ferramenta: dente (número FDI)": "Tool: tooth (FDI number)",
+ "Canal mandibular (clique os pontos na panorâmica; duplo clique termina)": "Mandibular canal (click the points on the panoramic; double-click to finish)",
+ "Canal": "Canal",
+ "Arcada dentária: abrir a salva": "Dental arch: open the saved one",
+ "Ferramenta: canal mandibular (pontos na panorâmica)": "Tool: mandibular canal (points on the panoramic)",
+ "Canal mandibular": "Mandibular canal",
+ "Selecione um quadro com a série de cortes (CBCT, TC).": "Select a frame with the slice series (CBCT, CT).",
+ "Não há arcada salva para esta série.": "There is no saved arch for this series."
 }

@@ -2016,6 +2016,7 @@ class ViewerTab(BarraMixin, MPRMixin, FusaoMixin, MamografiaMixin, IAMixin, Onco
         vp.sig.plane_rotate_requested.connect(self.girar_plano)
         vp.sig.curved_requested.connect(self.create_curved)
         vp.sig.arch_requested.connect(self.create_arch)
+        vp.sig.canal_requested.connect(self.adicionar_canal)
         vp.sig.quadrant_requested.connect(self.mg_quadrant)
         vp.sig.quadrant_cycle.connect(self.mg_quadrant_cycle)
         vp.sig.implant_changed.connect(self._implant_changed)

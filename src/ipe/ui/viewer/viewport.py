@@ -106,6 +106,7 @@ class ViewportSignals(QObject):
     hover_moved = Signal(object, float, float)   # viewport, posição na imagem (px) sem botão
     curved_requested = Signal(object, object)   # viewport, pontos 3D (mm) do caminho
     arch_requested = Signal(object, object)     # 0.100.164: arcada dentária — viewport, pontos 3D (mm)
+    canal_requested = Signal(object, object)    # 0.100.165: canal mandibular marcado na panorâmica — viewport, pontos 3D (mm)
     quadrant_cycle = Signal(object, int)            # viewport, +1 próximo quadrante / -1 anterior
     quadrant_requested = Signal(object, int)        # viewport, quadrante 0..3 (-1 = imagem inteira)
     implant_changed = Signal(object)                # o implante apagado mudou neste quadro
@@ -187,6 +188,8 @@ class Viewport(VpDesenhoMixin, VpEventosMixin, VpMenusMixin, VpMamaMixin, Annota
         self._curve_pts: list = []             # pontos do MPR curvo sendo marcados (mm)
         self._curve_modo = "curve"             # "curve" (MPR curvo) | "arcada" (panorâmica + cortes transversais)
         self.curve_paths: list = []            # caminhos já usados, para mostrar
+        self.marcas_img: list = []             # 0.100.165: marcas em pixels da imagem ({"tipo": "linha"|"circulo", ...})
+        self.canal_vivo: list = []             # pontos (u, v) do canal sendo marcado na panorâmica
         self.align_edge: str | None = None       # "left"/"right": encosta a imagem nessa borda da tela
         self.mg_cell = None                      # quadro de um protocolo de mamografia (coluna, colunas)
         self._loupe: QPointF | None = None
@@ -246,6 +249,7 @@ class Viewport(VpDesenhoMixin, VpEventosMixin, VpMenusMixin, VpMamaMixin, Annota
                    start_index: int | None = None) -> None:
         self._prefetch_token[0] = False
         self.render3d = None
+        self.marcas_img = []
         keep = self.state.cmap if _source_uid(series_uid) == _source_uid(self.series_uid or "") else ""
         self.align_edge = None
         self.empty_note = ""

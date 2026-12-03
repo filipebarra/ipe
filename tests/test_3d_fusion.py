@@ -367,3 +367,83 @@ def test_gui_ferramenta_dente(env, sample_dir, monkeypatch):
     texto, ok = vp._pedir_dente((10.0, 10.0))
     assert (texto, ok) == ("36", True)
     w.close()
+
+
+def test_canal_projecao_e_corte(vol):
+    """0.100.165: o canal marcado na panorâmica reaparece, no mesmo lugar, nos cortes transversais."""
+    from ipe.imaging.dental import CortesTransversais, PanoramicaArcada
+    arco, _ = _arco_de_teste(vol)
+    pan, cts = PanoramicaArcada(arco), CortesTransversais(arco)
+    # ida e volta: pixel da panorâmica -> ponto 3D -> pixel
+    P = pan.ponto3d(pan.idx0 + 4, 30.0, 10.0)
+    c, r, d = pan.projetar(P)
+    assert c == pytest.approx(30.0, abs=1.5) and r == pytest.approx(10.0, abs=0.5) and d == pytest.approx(4.0, abs=0.2)
+    # um canal ao longo da arcada, 4 mm para lingual e 12 mm abaixo do plano da arcada
+    v_canal = pan.rows // 2 + 12 / arco.step
+    caminho = np.array([pan.ponto3d(pan.idx0 - 4, c, v_canal) for c in range(10, 60, 2)])
+    arco.canais["D"] = caminho
+    idx = cts.idx0 - 10
+    onde = cts.no_corte(idx, caminho)
+    assert onde is not None
+    col, lin = onde
+    # esquerda da imagem = vestibular: 4 mm para lingual cai à direita do centro; 12 mm abaixo cai abaixo dele
+    assert (col - cts.cols // 2) * arco.step == pytest.approx(4.0, abs=0.5)
+    assert (lin - cts.rows // 2) * arco.step == pytest.approx(12.0, abs=0.5)
+    # um pedaço do canal que não chega nesse corte não deixa marca
+    assert cts.no_corte(cts.n - 1, caminho[:3]) is None
+    assert arco.lado_do_ponto(caminho.mean(axis=0)) in ("D", "E")
+
+
+def test_gui_canal_e_arcada_salva(env, sample_dir):
+    from ipe.imaging.dental import CortesTransversais, PanoramicaArcada
+    from ipe.ui.main_window import MainWindow
+    paths, db, repo = env
+    app = QApplication.instance() or QApplication([])
+    Importer(db, paths.storage).import_paths([sample_dir])
+    w = MainWindow(paths, Settings(paths.settings_file))
+    w.resize(1300, 800)
+    w.show()
+    w.browser.refresh()
+    assert w.handle_external({"accession": "ACC1001"}) == "aberto"
+    tab = w.tabs.currentWidget()
+    tab.set_layout(1, 1)
+    app.processEvents()
+    a = tab.viewports[0]
+    tab._activate(a)
+    h, wd = a._img.pixels.shape
+    pts = [a.pixel_to_patient(wd * fx, h * fy) for fx, fy in ((0.25, 0.7), (0.35, 0.4), (0.5, 0.3), (0.65, 0.4), (0.75, 0.7))]
+    assert tab.create_arch(a, np.array(pts)) is True
+    pan_vp = next(v for v in tab._shown() if isinstance(v.mpr_plane, PanoramicaArcada))
+    cts_vp = next(v for v in tab._shown() if isinstance(v.mpr_plane, CortesTransversais))
+    # linha do corte na panorâmica já aparece
+    assert any(m["tipo"] == "linha" for m in pan_vp.marcas_img)
+    # canal: pontos 3D pela panorâmica, como a ferramenta faz
+    pl = pan_vp.mpr_plane
+    canal = np.array([pl.ponto3d(pl.idx0, c, pl.rows // 2 + 20) for c in range(15, 70, 4)])
+    assert tab.adicionar_canal(pan_vp, canal) is True
+    # a ferramenta Canal: cliques na panorâmica (pontos 3D) e duplo clique para terminar
+    arco_antes = len(a._arcada.canais)
+    tab.set_left_tool("canal")
+    pan_vp.resize(600, 400)
+    app.processEvents()
+    c0 = pan_vp.rect().center()
+    for dx in (-100, -30, 40, 110):
+        QTest.mouseClick(pan_vp, Qt.LeftButton, Qt.NoModifier, c0 + QPoint(dx, 20))
+    assert len(pan_vp._curve_pts) >= 2 and len(pan_vp.canal_vivo) == len(pan_vp._curve_pts)
+    QTest.mouseDClick(pan_vp, Qt.LeftButton, Qt.NoModifier, c0 + QPoint(110, 20))
+    app.processEvents()
+    assert len(a._arcada.canais) >= 1 and not pan_vp.canal_vivo
+    tab.set_left_tool("wl")
+    arco = a._arcada
+    n_canais = len(arco.canais)
+    cts_vp.go_to(cts_vp.mpr_plane.idx0 + 2)
+    app.processEvents()
+    # salvo no banco e reaberto
+    chave = f"arcada.{a._arcada_uid}"
+    dados = repo.get_app_setting(chave)
+    assert dados and len(dados["pts"]) == 5 and dados["canais"]
+    assert tab.create_arch(a, np.array(pts), 5.0, 0.0) is True              # reorientar mantém o canal
+    assert len(a._arcada.canais) == n_canais
+    a._arcada.canais.clear()
+    assert tab.abrir_arcada_salva() is True and len(a._arcada.canais) == n_canais
+    w.close()

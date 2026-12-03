@@ -3,6 +3,12 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.165 — Odontologia, etapa 2: canal mandibular, marcador na panorâmica e arcada salva
+- **Marcador na panorâmica:** uma linha laranja mostra onde está o corte transversal que você está vendo.
+- **Ferramenta "Canal"** (menu 3D/MPR): clique os pontos do canal mandibular na panorâmica; duplo clique termina. O lado (D/E) é reconhecido sozinho. Nos cortes transversais aparece um **círculo amarelo "Canal D/E"** onde o canal passa; role os cortes para acompanhar. Meça a distância até a crista com a régua.
+- O canal **continua marcado** quando você reorienta a arcada.
+- **A arcada fica salva no banco** (pontos, inclinação e canais) e reabre em "Arcada dentária: abrir a salva".
+
 ## 0.100.164 — Odontologia, etapa 1: arcada dentária, panorâmica e cortes transversais
 - **Ferramenta "Arcada"** (menu 3D/MPR): clique os pontos da arcada num corte axial (de um molar ao outro; duplo clique termina). O Ipê abre a **panorâmica** e os **cortes transversais** ao lado.
 - **Panorâmica:** rolar move a folha para vestibular/lingual (±20 mm); espessura e MIP/MinIP/média pelo botão "Esp".

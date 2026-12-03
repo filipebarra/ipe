@@ -74,11 +74,16 @@ class Arcada:
         self.k_min = int(np.floor(self.s_med / self.CS_STEP))
         self.k_max = int(np.floor((self.length_mm - self.s_med) / self.CS_STEP))
         self.minv = np.linalg.inv(vol.matrix())
+        self.canais: dict[str, np.ndarray] = {}      # "D" / "E": caminho 3D do canal mandibular (mm)
 
     def indice_no_caminho(self, k: int) -> int:
         """Posição no caminho fino do corte transversal número k (0 = linha média)."""
         alvo = self.s_med + k * self.CS_STEP
         return int(np.clip(np.searchsorted(self.s, alvo), 0, len(self.path) - 1))
+
+    def lado_do_ponto(self, P) -> str:
+        """\"D\" (direita do paciente) ou \"E\": de que lado da linha média está o ponto."""
+        return "D" if float(np.asarray(P, float)[0]) < float(self.path[self.i_med][0]) else "E"
 
     def amostrar(self, P: np.ndarray) -> np.ndarray:
         vmin = float(self.vol.data.min())
@@ -98,6 +103,12 @@ class Arcada:
             else:
                 acc += f
         return acc if mode in ("mip", "minip") or n <= 1 else acc / n
+
+    def coluna_mais_proxima(self, P: np.ndarray) -> int:
+        """Ponto do caminho (coluna da panorâmica) mais perto de P, medido na horizontal."""
+        rel = self.path - np.asarray(P, float)
+        rel -= (rel @ self.up)[:, None] * self.up[None, :]
+        return int(np.argmin(np.einsum("ij,ij->i", rel, rel)))
 
     def cabecalho(self, slab_mm: float) -> dict:
         h = {"SliceThickness": f"{max(slab_mm, self.step):.2f}"}
@@ -180,6 +191,20 @@ class PanoramicaArcada(_PlanoBase):
     def profundidade(self, idx: int) -> int:
         return idx - self.DEPTH
 
+    def ponto3d(self, idx: int, u: float, v: float) -> np.ndarray:
+        """Ponto do paciente (mm) sob o pixel (u = coluna, v = linha) da folha `idx`."""
+        a = self.arco
+        col = int(max(0, min(len(a.path) - 1, round(u))))
+        z = (self.rows // 2 - v) * a.step
+        return a.path[col] + self.profundidade(idx) * a.out[col] + z * a.up
+
+    def projetar(self, P) -> tuple[float, float, float]:
+        """(coluna, linha, profundidade em mm) de um ponto do paciente na panorâmica."""
+        a = self.arco
+        col = a.coluna_mais_proxima(P)
+        rel = np.asarray(P, float) - a.path[col]
+        return float(col), self.rows // 2 - float(rel @ a.up) / a.step, float(rel @ a.out[col])
+
     def image(self, idx: int) -> FrameImage:
         hit = self._no_cache(idx)
         if hit is not None:
@@ -217,6 +242,26 @@ class CortesTransversais(_PlanoBase):
 
     def centro(self, idx: int) -> np.ndarray:
         return self.arco.path[self.arco.indice_no_caminho(self.numero(idx))]
+
+    def projetar(self, idx: int, P) -> tuple[float, float, float]:
+        """(coluna, linha, distância ao plano em mm) de um ponto do paciente no corte `idx`."""
+        a = self.arco
+        i = a.indice_no_caminho(self.numero(idx))
+        rel = np.asarray(P, float) - a.path[i]
+        return (self.cols // 2 - float(rel @ a.out[i]) / a.step, self.rows // 2 - float(rel @ a.up) / a.step,
+                float(rel @ a.tang[i]))
+
+    def no_corte(self, idx: int, caminho, tol_mm: float = 1.5):
+        """Onde o caminho (N,3) cruza o corte `idx`: (coluna, linha) ou None se passa longe (> tol_mm)."""
+        caminho = np.asarray(caminho, float)
+        pts = [self.projetar(idx, P) for P in caminho]
+        along = np.array([q[2] for q in pts])
+        for k in range(len(pts) - 1):
+            if along[k] == 0 or along[k] * along[k + 1] < 0:
+                t = 0.0 if along[k] == 0 else along[k] / (along[k] - along[k + 1])
+                return (pts[k][0] + t * (pts[k + 1][0] - pts[k][0]), pts[k][1] + t * (pts[k + 1][1] - pts[k][1]))
+        k = int(np.argmin(np.abs(along)))
+        return (pts[k][0], pts[k][1]) if abs(along[k]) <= tol_mm else None
 
     def segmento(self, idx: int, meio_mm: float = 25.0) -> np.ndarray:
         """Os dois extremos do corte no plano axial (para desenhar no axial da arcada)."""

@@ -238,6 +238,35 @@ class VpDesenhoMixin:
         except Exception:  # noqa: BLE001
             log.debug("glicemia do exame", exc_info=True)
 
+    def _desenhar_marcas_img(self, p) -> None:
+        """Marcas em pixels da imagem (0.100.165): linha do corte na panorâmica, canal, círculos nos cortes."""
+        if self._img is None or not (self.marcas_img or self.canal_vivo):
+            return
+        for m in self.marcas_img:
+            cor = QColor(*m.get("cor", (255, 160, 40)))
+            pen = QPen(cor, m.get("larg", 2))
+            if m.get("tracejada"):
+                pen.setStyle(Qt.DashLine)
+            p.setPen(pen)
+            p.setBrush(Qt.NoBrush)
+            if m["tipo"] == "linha":
+                w = [self.image_to_widget(QPointF(u, v)) for u, v in m["pts"]]
+                for a, b in zip(w, w[1:]):
+                    p.drawLine(a, b)
+            elif m["tipo"] == "circulo":
+                c = self.image_to_widget(QPointF(*m["c"]))
+                rr = max(4.0, abs(self.image_to_widget(QPointF(m["c"][0] + m.get("r", 3.0), m["c"][1])).x() - c.x()))
+                p.drawEllipse(c, rr, rr)
+                if m.get("texto"):
+                    p.drawText(QPointF(c.x() + rr + 4, c.y() + 4), m["texto"])
+        if self.canal_vivo:
+            p.setPen(QPen(QColor(255, 230, 60), 2))
+            w = [self.image_to_widget(QPointF(u, v)) for u, v in self.canal_vivo]
+            for a, b in zip(w, w[1:]):
+                p.drawLine(a, b)
+            for q in w:
+                p.drawEllipse(q, 3.5, 3.5)
+
     def paintEvent(self, _event) -> None:  # noqa: N802
         p = QPainter(self)
         p.fillRect(self.rect(), QColor(0, 0, 0))
@@ -1103,6 +1132,7 @@ class VpDesenhoMixin:
                 p.setBrush(QColor(0, 230, 255) if abs(dd) <= tol else Qt.NoBrush)
                 p.drawEllipse(q, 3.5, 3.5)
             p.setBrush(Qt.NoBrush)
+        self._desenhar_marcas_img(p)
         if self._obl_draft is not None:
             pen = QPen(QColor(255, 60, 255))
             pen.setWidth(2)
