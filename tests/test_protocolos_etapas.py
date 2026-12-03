@@ -236,14 +236,25 @@ def test_etapa_de_tc_e_pet_separados_entra_como_a_primeira(env):
                                                             "cells": [{"series": "mod:CT"}]}]}
     s.set("hanging_protocols", [minha])
     novos = H.acrescentar_os_de_fabrica(s)
-    assert "PET/CT ▸ TC e PET separados (escolher as fusões)" in novos
+    assert "PET/CT ▸ CT e PET" in novos
     p = next(x for x in H.protocols(s) if x["name"] == "PET/CT")
-    assert [e["name"] for e in p["steps"]] == ["TC e PET separados (escolher as fusões)", "Minha"]
+    assert [e["name"] for e in p["steps"]] == ["CT e PET", "Minha"]
     assert all("inicio" not in e for e in p["steps"])
     assert H.acrescentar_os_de_fabrica(s) == []
     fab = next(x for x in H.DEFAULT_PROTOCOLS if x["name"] == "PET/CT")
     primeira = H.etapa(fab["steps"][0])
     assert primeira["cols"] == 2 and not any(c["fusao"] for c in primeira["cells"])
+    assert (primeira["cells"][1]["plane"], primeira["cells"][1]["recon"], primeira["cells"][1]["cmap"]) == \
+        ("Coronal", "mpr", "hot")
+    # quem recebeu a etapa antiga (0.100.156) a troca pela nova, sem duplicar
+    s2 = Settings(paths.settings_file)
+    s2.set("hanging_fabrica", "0.100.156")
+    s2.set("hanging_protocols", [{"name": "PET/CT", "modality": "PT", "steps": [
+        {"name": "TC e PET separados (escolher as fusões)", "rows": 1, "cols": 2, "cells": []},
+        {"name": "Minha", "rows": 1, "cols": 1, "cells": []}]}])
+    H.acrescentar_os_de_fabrica(s2)
+    p2 = next(x for x in H.protocols(s2) if x["name"] == "PET/CT")
+    assert [e["name"] for e in p2["steps"]] == ["CT e PET", "Minha"]
 
 
 def test_sincronia_do_mesmo_referencial_usa_a_posicao_do_paciente():

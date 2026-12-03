@@ -3,6 +3,10 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.159 — Protocolo PET/CT padrão com a etapa 1 "CT e PET"
+- O protocolo de fábrica do PET/CT passa a ter, como **1ª etapa, "CT e PET"**: a TC e o PET (corrigido) em corte coronal, lado a lado e sem fusão, com o PET na tabela quente — exatamente como o Filipe montou. As outras etapas continuam como estavam.
+- Quem já tem o protocolo PET/CT ganha a etapa na frente, uma vez (se ainda não tiver uma com esse nome); a etapa "TC e PET separados (escolher as fusões)" da 0.100.156 é trocada por esta, sem duplicar.
+
 ## 0.100.158 — O PET/CT funde sozinho, mas com as séries que você escolher
 - **Ao abrir o PET/CT pelo protocolo, o Ipê pergunta os pares da fusão** (TC ↔ PET), já sugerindo a TC maior e o PET corrigido; você confirma ou troca, e pode acrescentar mais linhas. Depois disso o protocolo **funde automaticamente** com o par escolhido, em todas as etapas. O Ipê não escolhe a série da fusão por conta própria. (Corrige a 0.100.157, que deixava as etapas sem fusão.)
 - Com mais de um par, as etapas do protocolo usam o **primeiro**; para ver todos lado a lado use **Fusão ▸ Escolher várias fusões…**. Cancelando a pergunta, as etapas abrem sem fusão.

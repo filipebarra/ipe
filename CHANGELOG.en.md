@@ -3,6 +3,10 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.159 — Default PET/CT protocol with step 1 "CT and PET"
+- The factory PET/CT protocol now has, as **step 1, "CT e PET"**: the CT and the (corrected) PET in coronal view, side by side and without fusion, with the PET in the hot colour table — exactly as Filipe built it. The other steps stay as they were.
+- Those who already have the PET/CT protocol get the step in front, once (if they do not already have one with that name); the "TC e PET separados (escolher as fusões)" step from 0.100.156 is replaced by this one, without duplicating.
+
 ## 0.100.158 — PET/CT fuses on its own, but with the series you choose
 - **When the protocol opens a PET/CT, the program asks for the fusion pairs** (CT ↔ PET), suggesting the largest CT and the corrected PET; you confirm or change them, and can add rows. After that the protocol **fuses automatically** with the chosen pair, in every step. The program does not pick the fusion series by itself. (Fixes 0.100.157, which left the steps without fusion.)
 - With more than one pair, the protocol steps use the **first** one; to see all of them side by side use **Fusion ▸ Choose several fusions…**. Cancelling the question opens the steps without fusion.

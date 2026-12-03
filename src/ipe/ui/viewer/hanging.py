@@ -301,11 +301,13 @@ _PET = "mod:PT AC|mod:PT CORRIG|mod:PT"
 _TC = "mod:CT"
 _PET_NAC = "mod:PT NAC|mod:PT NON|mod:PT UNCORR"
 _FUSAO = {"fusao": _PET, "fusao_janela": "0/8", "fusao_cor": "hot", "fusao_alfa": 55}
-#: 0.100.156: a 1ª etapa: a TC e o PET lado a lado, SEM fusão automática — a fusão se escolhe no menu do canto de cada
-#: quadro (Fundir com…) ou em Fusão ▸ Escolher várias fusões…
-ETAPA_PET_SEPARADO = {"name": "TC e PET separados (escolher as fusões)", "rows": 1, "cols": 2, "inicio": True, "cells": [
-    {"series": _TC, "window": "2", "sync": 1},
-    {"series": _PET, "window": "suv:0/8", "sync": 1}]}
+#: 0.100.159: a 1ª etapa do PET/CT, como o Filipe montou: CT e PET coronais lado a lado, SEM fusão — a fusão se escolhe
+#: ao abrir o exame (pares TC ↔ PET) ou no menu do canto de cada quadro (Fundir com…). "substitui": nomes de etapas
+#: que o Ipê acrescentou antes com o mesmo papel (saem quando esta entra).
+ETAPA_PET_SEPARADO = {"name": "CT e PET", "rows": 1, "cols": 2, "inicio": True,
+                      "substitui": ["TC e PET separados (escolher as fusões)"], "cells": [
+    {"series": _TC, "plane": "Coronal"},
+    {"series": _PET, "plane": "Coronal", "recon": "mpr", "cmap": "hot"}]}
 DEFAULT_PROTOCOLS.append(
     {"name": "PET/CT", "modality": "PT", "description": "", "enabled": True, "prior": False,
      "steps": [
@@ -327,11 +329,11 @@ DEFAULT_PROTOCOLS.append(
              {"series": _PET, "recon": "mip3d"},
              {"series": _PET, "recon": "mip3d", "prior": True}]},
      ]})
-FABRICA_VERSAO = "0.100.156"
+FABRICA_VERSAO = "0.100.159"
 #: Etapas de fábrica que chegaram depois do protocolo: entram uma vez no protocolo dele de mesmo nome
 #: (se ele não tiver uma etapa com esse nome). As outras etapas dele ficam como estão.
 ETAPAS_NOVAS = {"0.90": {"RM de mama": [ETAPA_MIP_MEIA_MAMA]}, "0.94": {"RM de mama": [ETAPA_DINAMICA]},
-                "0.100.156": {"PET/CT": [ETAPA_PET_SEPARADO]}}
+                "0.100.159": {"PET/CT": [ETAPA_PET_SEPARADO]}}
 
 
 def acrescentar_os_de_fabrica(settings) -> list[str]:
@@ -354,11 +356,18 @@ def acrescentar_os_de_fabrica(settings) -> list[str]:
                 if not extras or not isinstance(p, dict):
                     continue
                 proto = convertido(p)
+                velhas = {str(n).strip().lower() for st in extras for n in st.get("substitui", [])}
+                if velhas:
+                    proto["steps"] = [st for st in proto.get("steps", [])
+                                      if str(st.get("name", "")).strip().lower() not in velhas]
                 ja = {str(st.get("name", "")).strip().lower() for st in proto.get("steps", [])}
                 mais = [dict(st) for st in extras if st["name"].lower() not in ja]
+                if mais or velhas:
+                    gravados[i] = proto
                 if mais:
                     # etapa com "inicio": entra como a 1ª (as outras, no fim)
-                    na_frente = [{k: v for k, v in st.items() if k != "inicio"} for st in mais if st.get("inicio")]
+                    na_frente = [{k: v for k, v in st.items() if k not in ("inicio", "substitui")} for st in mais
+                                 if st.get("inicio")]
                     atras = [st for st in mais if not st.get("inicio")]
                     proto["steps"] = na_frente + list(proto.get("steps", [])) + atras
                     gravados[i] = proto

@@ -3,6 +3,10 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.159 — Protocolo PET/CT estándar con la etapa 1 "CT e PET"
+- El protocolo de fábrica del PET/CT pasa a tener, como **etapa 1, "CT e PET"**: la TC y el PET (corregido) en corte coronal, lado a lado y sin fusión, con el PET en la tabla caliente — exactamente como Filipe lo armó. Las otras etapas siguen como estaban.
+- Quien ya tiene el protocolo PET/CT recibe la etapa al frente, una vez (si aún no tiene una con ese nombre); la etapa "TC e PET separados (escolher as fusões)" de la 0.100.156 se reemplaza por esta, sin duplicar.
+
 ## 0.100.158 — El PET/CT fusiona solo, pero con las series que usted elija
 - **Al abrir el PET/CT por el protocolo, el programa pregunta los pares de la fusión** (TC ↔ PET), sugiriendo la TC mayor y el PET corregido; usted confirma o cambia, y puede agregar filas. Después el protocolo **fusiona automáticamente** con el par elegido, en todas las etapas. El programa no escoge la serie de la fusión por su cuenta. (Corrige la 0.100.157, que dejaba las etapas sin fusión.)
 - Con más de un par, las etapas del protocolo usan el **primero**; para verlos todos lado a lado use **Fusión ▸ Elegir varias fusiones…**. Si cancela la pregunta, las etapas abren sin fusión.
