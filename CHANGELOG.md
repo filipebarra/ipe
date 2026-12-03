@@ -3,6 +3,10 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.160 — Nome do protocolo em uso e vistas do 3D em inglês
+- **"Gravar a tela como etapa" abre no protocolo em uso** (num PET/CT abria em "TC de tórax"), e a **barra do protocolo mostra o nome dele em destaque** ("Protocolo: PET/CT").
+- **Inglês:** as vistas do 3D agora são *Anterior / Posterior / Superior / Inferior* (estavam "Prior" e "Upper/Lower"). "Prior" ficou só para o exame anterior; o botão da revisão de densidade virou "Previous".
+
 ## 0.100.159 — Protocolo PET/CT padrão com a etapa 1 "CT e PET"
 - O protocolo de fábrica do PET/CT passa a ter, como **1ª etapa, "CT e PET"**: a TC e o PET (corrigido) em corte coronal, lado a lado e sem fusão, com o PET na tabela quente — exatamente como o Filipe montou. As outras etapas continuam como estavam.
 - Quem já tem o protocolo PET/CT ganha a etapa na frente, uma vez (se ainda não tiver uma com esse nome); a etapa "TC e PET separados (escolher as fusões)" da 0.100.156 é trocada por esta, sem duplicar.

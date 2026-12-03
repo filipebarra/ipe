@@ -53,14 +53,19 @@ class MamografiaMixin:
         etapa = E.gravar_tela(self)
         mods = sorted({s.modality for s in self.series if s.study_uid == self.study_uid and s.modality})
         mod = next((m for m in mods if m not in ("SR", "PR", "KO", "SEG")), mods[0] if mods else "")
+        atual = self.exib.nome if self.exib is not None else ""
+        # 0.100.160: com um protocolo em uso, a janela abre NELE (antes caía no 1º da modalidade "CT" do exame — num
+        # PET/CT, o "TC de tórax"); a modalidade passa a ser a do protocolo em uso
+        proto_em_uso = next((p for p in H.protocols(self.settings) if p.get("name") == atual), None)
+        if proto_em_uso is not None and proto_em_uso.get("modality"):
+            mod = str(proto_em_uso["modality"]).upper()
         desc = self.study_info.get("description", "") or ""
         dlg = QDialog(self)
         dlg.setWindowTitle("Gravar a tela como etapa")
         proto = QComboBox()
         novo = f"{mod} — {desc}".strip(" —") or "Novo protocolo"
-        atual = self.exib.nome if self.exib is not None else ""
         for p in H.protocols(self.settings):
-            if p.get("modality", "").upper() == mod.upper():
+            if p.get("modality", "").upper() == mod.upper() or p.get("name") == atual:
                 proto.addItem(p.get("name", ""), p.get("name", ""))
         proto.addItem(f"Novo protocolo: {novo}", "__novo__")
         proto.setCurrentIndex(max(0, proto.findData(atual)))

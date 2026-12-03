@@ -137,7 +137,7 @@ class RevisaoDensidadeJanela(QDialog):
             self.botoes[c] = b
         cl.addLayout(grade)
         nav = QHBoxLayout()
-        self.bt_ant = QPushButton("← " + tr("Anterior"))
+        self.bt_ant = QPushButton("← " + tr("Item anterior"))
         self.bt_ant.clicked.connect(lambda: self.ir(self.i - 1))
         self.bt_na = QPushButton(tr("Não avaliável") + " (N)")
         self.bt_na.clicked.connect(lambda: self.responder(R.NAO_AVALIAVEL))

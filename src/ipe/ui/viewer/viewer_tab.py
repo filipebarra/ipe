@@ -395,11 +395,12 @@ class ViewerTab(BarraMixin, MPRMixin, FusaoMixin, MamografiaMixin, IAMixin, Onco
         hidden = 0
         na_tira = [u for u in self.study_order
                    if getattr(self, "estudos_na_tira", None) is None or u in self.estudos_na_tira]
+        from ipe.core.i18n import tr
         multi = len(na_tira) > 1 or na_tira != [self.study_uid]
         for st_uid in na_tira:
             info = self.study_infos.get(st_uid, {})
             if multi:
-                head = QListWidgetItem(("Atual" if st_uid == self.study_uid else "Anterior")
+                head = QListWidgetItem((tr("Atual") if st_uid == self.study_uid else tr("Exame anterior"))
                                        + f"\n{fmt_date(info.get('study_date', ''))}")
                 head.setFlags(Qt.NoItemFlags)
                 f = QFont()

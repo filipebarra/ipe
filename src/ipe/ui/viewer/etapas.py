@@ -17,6 +17,7 @@ import logging
 
 from PySide6.QtWidgets import QComboBox, QLabel, QToolBar
 
+from ipe.core.i18n import tr
 from ipe.ui.viewer import hanging as H
 
 log = logging.getLogger(__name__)
@@ -590,6 +591,7 @@ class EtapasBar(QToolBar):
         self.setStyleSheet("QToolBar{background:#1f2c33;color:#ddd;spacing:6px}QLabel{color:#ddd}"
                            "QToolButton{color:#e8e8e8;padding:2px 6px}QToolButton:hover{background:#2f4450}")
         self.l_nome = QLabel("")
+        self.l_nome.setStyleSheet("font-weight:bold;color:#9fd4ff;padding:0 4px")
         self.addWidget(self.l_nome)
         self.addWidget(QLabel(" etapa:"))
         self.c_step = QComboBox()
@@ -622,7 +624,8 @@ class EtapasBar(QToolBar):
         self.setVisible(sess is not None)
         if sess is None:
             return
-        self.l_nome.setText(f"  {sess.nome}")
+        self.l_nome.setText(f"  {tr('Protocolo')}: {sess.nome}")
+        self.l_nome.setToolTip(tr("Protocolo de exibição em uso"))
         self.c_step.blockSignals(True)
         self.c_step.clear()
         for k, st in enumerate(sess.steps):

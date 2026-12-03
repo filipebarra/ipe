@@ -3,6 +3,10 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.160 — Name of the protocol in use, and 3D views in English
+- **"Save the screen as a step" opens on the protocol in use** (on a PET/CT it opened on "CT of chest"), and the **protocol bar shows its name prominently** ("Protocol: PET/CT").
+- **English:** the 3D views are now *Anterior / Posterior / Superior / Inferior* (they read "Prior" and "Upper/Lower"). "Prior" is kept only for the prior exam; the density-review button now reads "Previous".
+
 ## 0.100.159 — Default PET/CT protocol with step 1 "CT and PET"
 - The factory PET/CT protocol now has, as **step 1, "CT e PET"**: the CT and the (corrected) PET in coronal view, side by side and without fusion, with the PET in the hot colour table — exactly as Filipe built it. The other steps stay as they were.
 - Those who already have the PET/CT protocol get the step in front, once (if they do not already have one with that name); the "TC e PET separados (escolher as fusões)" step from 0.100.156 is replaced by this one, without duplicating.

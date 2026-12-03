@@ -585,7 +585,7 @@
  "Anotações: {}": "Annotations: {}",
  "Anotei uma regra pendente: juntar séries de {} com “{}” na descrição.\n\nEla só passa a valer depois que você confirmar em Preferências ▸ Dinâmicos.": "I noted a pending rule: join {} series with “{}” in the description.\n\nIt only takes effect once you confirm it in Preferences ▸ Dynamic studies.",
  "Anotei uma regra pendente: {} séries de {} com “{}” na descrição. Confirme em Preferências ▸ Dinâmicos.": "I noted a pending rule: {} {} series with “{}” in the description. Confirm it in Preferences ▸ Dynamic studies.",
- "Anterior": "Prior",
+ "Anterior": "Anterior",
  "Anterior (pré-busca): {} {} {}": "Prior (prefetch): {} {} {}",
  "Anterior aberto no monitor de comparação, alinhado como da última vez.": "Prior opened on the comparison monitor, aligned as last time.",
  "Anterior aberto no monitor de comparação. Alinhe os quadros e clique no ícone de corrente dos dois (ou Ctrl+L) para rolarem juntos.": "Prior opened on the comparison monitor. Align the frames and click the chain icon on both (or Ctrl+L) so they scroll together.",
@@ -2134,7 +2134,7 @@
  "Incompleto — necessita avaliação adicional": "Incomplete — needs additional evaluation",
  "Indicador de profundidade da tomossíntese": "Tomosynthesis depth indicator",
  "Indicador de profundidade da tomossíntese no canto do quadro": "Tomosynthesis depth indicator in the corner of the frame",
- "Inferior": "Lower",
+ "Inferior": "Inferior",
  "Informações DICOM": "DICOM information",
  "Informações DICOM (tags)…": "DICOM information (tags)…",
  "Informe o endereço do servidor.": "Enter the server address.",
@@ -3857,7 +3857,7 @@
  "Superfície 3D (STL)": "3D surface (STL)",
  "Superfície 3D (STL)…": "3D surface (STL)…",
  "Superfície 3D por limiar (STL)…": "3D surface by threshold (STL)…",
- "Superior": "Upper",
+ "Superior": "Superior",
  "Suprarrenal": "Adrenal",
  "Sáb": "Sat",
  "São necessárias pelo menos 3 fases (pré + 2 pós-contraste).": "At least 3 phases are needed (pre + 2 post-contrast).",
@@ -11358,5 +11358,8 @@
  "Cada linha é uma fusão: escolha a série de base (TC, RM…) e a série que se sobrepõe a ela (PET…). Até 9 fusões, todas andando juntas.": "Each row is one fusion: choose the base series (CT, MR…) and the series overlaid on it (PET…). Up to 9 fusions, all moving together.",
  "＋ Outra fusão": "＋ Another fusion",
  ". Fusão: escolha o par no menu do canto do quadro (Fundir com…) ou em Fusão ▸ Escolher fusões": ". Fusion: choose the pair in the pane's corner menu (Fuse with…) or in Fusion ▸ Choose fusions",
- "Fusão do PET/CT: escolha as séries": "PET/CT fusion: choose the series"
+ "Fusão do PET/CT: escolha as séries": "PET/CT fusion: choose the series",
+ "Item anterior": "Previous",
+ "Exame anterior": "Prior exam",
+ "Protocolo de exibição em uso": "Display protocol in use"
 }

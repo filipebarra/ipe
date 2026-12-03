@@ -1,7 +1,7 @@
 {
   "name": "ipe-web",
   "private": true,
-  "version": "0.100.159",
+  "version": "0.100.160",
   "type": "module",
   "scripts": {
     "build": "vite build",
