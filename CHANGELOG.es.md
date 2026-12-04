@@ -3,6 +3,10 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.169 — Canal mandibular automático más firme y corregible
+- **El clic se "pega" al canal más cercano** (hasta 4 mm); **solo sigue dentro del hueso**; **se detiene donde termina el canal**; avisa si no encuentra canal cerca del clic.
+- **Nueva herramienta "Canal: corregir"**: arrastre el círculo amarillo en el corte transversal (o la línea en la panorámica) y el tramo cercano lo acompaña.
+
 ## 0.100.168 — Arcada: mover los puntos después de generada
 - Los puntos de la arcada (a mano o detectada sola) aparecen en el corte axial. Con la herramienta **"Arcada: mover puntos"**: **arrastre** un punto y la panorámica y los cortes se rehacen; **clic en la línea** agrega un punto; **doble clic** en un punto lo quita (mínimo 3).
 - Canales, implantes, inclinación y tamaño de la panorámica se mantienen.

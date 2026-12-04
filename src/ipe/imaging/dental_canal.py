@@ -75,11 +75,32 @@ def _viterbi(custo: np.ndarray, inicio: tuple[int, int], salto: int = 2, lam: fl
     return caminho[::-1]
 
 
-def tracar_canal(arco: Arcada, semente, meio_altura_mm: float = 15.0, meio_prof_mm: float = 8.0,
-                 passo_mm: float = 0.6) -> np.ndarray:
-    """Canal que passa por `semente` (ponto do paciente, mm): (N, 3) mm, da direita para a esquerda do paciente.
+def _suavizar_eixo(a: np.ndarray, sigma_vox: float, eixo: int) -> np.ndarray:
+    k = _gauss_kernel(sigma_vox)
+    r = len(k) // 2
+    pad = [(0, 0)] * a.ndim
+    pad[eixo] = (r, r)
+    p = np.pad(a, pad, mode="edge")
+    acc = np.zeros_like(a, dtype=np.float32)
+    for i, w in enumerate(k):
+        sl = [slice(None)] * a.ndim
+        sl[eixo] = slice(i, i + a.shape[eixo])
+        acc += w * p[tuple(sl)]
+    return acc
 
-    Lança ValueError se o clique ficar fora da arcada ou se o bloco não tiver o que rastrear."""
+
+def tracar_canal(arco: Arcada, semente, meio_altura_mm: float = 18.0, meio_prof_mm: float = 10.0,
+                 passo_mm: float = 0.5, raio_busca_mm: float = 4.0) -> np.ndarray:
+    """Canal que passa perto de `semente` (ponto do paciente, mm): (N, 3) mm, da direita para a esquerda.
+
+    Passos (0.100.169): (1) o bloco é amostrado fino (0,25 mm) e suavizado antes de descer para a grade de
+    0,5 mm, o que tira o ruído do CBCT; (2) o clique é **encostado no canal mais próximo** (até 4 mm): o mínimo
+    do contraste "mais escuro que em volta" dentro do osso; (3) o custo exige **osso em volta** (fora do osso,
+    ar e partes moles também são escuros) e semelhança com a intensidade do canal achado; (4) caminho de custo
+    mínimo nos dois sentidos, parando na linha média; (5) o fim é cortado onde o tubo deixa de ser mais escuro
+    que o osso por mais de ~5 mm (forame mentual, canal incisivo, fim do canal).
+
+    Lança ValueError se a arcada é curta demais ou se a região não tem contraste."""
     P0 = np.asarray(semente, float)
     path = arco.path
     c_sem = arco.coluna_mais_proxima(P0)
@@ -95,31 +116,70 @@ def tracar_canal(arco: Arcada, semente, meio_altura_mm: float = 15.0, meio_prof_
     rel = P0 - path[c_sem]
     d_sem = float(rel @ arco.out[c_sem])
     z_sem = float(rel @ arco.up)
-    h = passo_mm                                                      # grade do bloco: igual nos 3 eixos
-    ds = d_sem + np.arange(-meio_prof_mm, meio_prof_mm + h / 2, h)
-    zs = z_sem + np.arange(-meio_altura_mm, meio_altura_mm + h / 2, h)
+    hf = 0.25                                                          # grade fina de amostragem
+    ds = d_sem + np.arange(-meio_prof_mm, meio_prof_mm + hf / 2, hf)
+    zs = z_sem + np.arange(-meio_altura_mm, meio_altura_mm + hf / 2, hf)
     P = (path[cols][:, None, None, :] + ds[None, :, None, None] * arco.out[cols][:, None, None, :]
          + zs[None, None, :, None] * arco.up[None, None, None, :])
-    bloco = arco.amostrar(P.reshape(-1, 3)).reshape(len(cols), len(ds), len(zs))
-    s_ref = max(0.5, 0.8 / h)                                         # ~0,8 mm em voxels da grade
-    fino = suavizar(bloco, s_ref)
-    largo = suavizar(bloco, s_ref * 3.5)
-    dog = fino - largo                                                # < 0 onde é mais escuro que em volta
-    id_, iz = int(np.argmin(np.abs(ds - d_sem))), int(np.argmin(np.abs(zs - z_sem)))
-    ref = float(fino[i_sem, id_, iz])
-    esc = float(np.std(fino)) + 1e-6
-    sd = float(np.std(dog)) + 1e-6
-    custo = (dog / sd) + 0.5 * np.abs(fino - ref) / esc
-    custo = (custo - custo.min()).astype(np.float32)
-    # volume sem contraste (bloco uniforme/fora do volume): não há o que seguir
-    if sd < 1e-3 or float(np.ptp(bloco)) < 1e-3:
+    fino_amostra = arco.amostrar(P.reshape(-1, 3)).reshape(len(cols), len(ds), len(zs))
+    # suaviza fino (0,5 mm) e desce para a grade de passo_mm
+    f = int(round(passo_mm / hf))
+    fino_amostra = _suavizar_eixo(_suavizar_eixo(fino_amostra, 0.5 / hf, 1), 0.5 / hf, 2)
+    bloco = fino_amostra[:, ::f, ::f]
+    ds, zs = ds[::f], zs[::f]
+    h = passo_mm
+    if float(np.ptp(bloco)) < 1e-3:
         raise ValueError("Não achei o canal aí: a região não tem contraste. Clique dentro do canal, na panorâmica ou num corte.")
-    frente = _viterbi(custo[i_sem:], (id_, iz))
-    atras = _viterbi(custo[:i_sem + 1][::-1], (id_, iz))[::-1]
+    s_ref = max(0.5, 0.7 / h)                                          # ~0,7 mm em voxels da grade
+    fino = suavizar(bloco, s_ref)
+    largo = suavizar(bloco, max(1.5, 2.8 / h))                         # ~2,8 mm: "o osso em volta"
+    dog = fino - largo                                                 # < 0 onde é mais escuro que em volta
+    sd = float(np.std(dog)) + 1e-6
+    dogn = dog / sd
+    esc = float(np.std(fino)) + 1e-6
+    id0, iz0 = int(np.argmin(np.abs(ds - d_sem))), int(np.argmin(np.abs(zs - z_sem)))
+    # osso: vizinhança larga bem acima do fundo (o fundo é o ar do volume); referência = a do clique
+    fundo = float(np.percentile(largo, 5))
+    L0 = float(largo[i_sem, id0, iz0])
+    teto = float(np.percentile(largo, 95))
+    limiar_osso = fundo + 0.45 * (max(L0, teto * 0.7) - fundo)
+    fora = np.clip((limiar_osso - largo) / (0.3 * abs(max(L0, teto) - fundo) + 1e-6), 0, 3)
+    # (2) encosta o clique no canal mais próximo: mínimo de (dogn + fora) até raio_busca_mm, ±2 mm ao longo da arcada
+    rb = raio_busca_mm / h
+    dd, zz = np.meshgrid(np.arange(len(ds)) - id0, np.arange(len(zs)) - iz0, indexing="ij")
+    dentro = (dd ** 2 + zz ** 2) <= rb ** 2
+    j0, j1 = max(0, i_sem - int(round(2.0 / h))), min(len(cols), i_sem + int(round(2.0 / h)) + 1)
+    cand = (dogn + 2.0 * fora)[j0:j1] + np.where(dentro, 0.0, 1e6)[None]
+    jc, dc, zc = np.unravel_index(int(np.argmin(cand)), cand.shape)
+    jc += j0
+    if float(cand[jc - j0, dc, zc]) > 0.5:
+        raise ValueError("Não achei um canal perto do clique (nada mais escuro que o osso em volta). "
+                         "Clique mais perto do canal, num corte transversal, ou use o canal manual.")
+    ref = float(fino[jc, dc, zc])
+    custo = dogn + 2.0 * fora + 0.3 * np.abs(fino - ref) / esc
+    custo = (custo - custo.min()).astype(np.float32)
+    frente = _viterbi(custo[jc:], (dc, zc), lam=0.2)
+    atras = _viterbi(custo[:jc + 1][::-1], (dc, zc), lam=0.2)[::-1]
     caminho = atras[:-1] + frente
-    idx_cols = cols
-    pts = np.array([path[idx_cols[k]] + ds[d] * arco.out[idx_cols[k]] + zs[z] * arco.up
-                    for k, (d, z) in enumerate(caminho)])
+    idx = np.arange(len(caminho))
+    ic = len(atras) - 1                                                # posição do clique ajustado no caminho
+    # (5) corta onde o tubo deixa de ser mais escuro que o osso (média móvel de ~4,5 mm)
+    ruim = np.array([dogn[j, d, z] for j, (d, z) in zip(range(jc - len(atras) + 1, jc + len(frente)), caminho)])
+    jan = max(3, int(round(4.5 / h)))
+    mm = np.convolve(np.pad(ruim, (jan // 2, jan // 2), mode="edge"), np.ones(jan) / jan, mode="valid")
+    boa = mm < 0.0
+    ini, fim = ic, ic
+    while ini > 0 and boa[ini - 1]:
+        ini -= 1
+    while fim < len(boa) - 1 and boa[fim + 1]:
+        fim += 1
+    if fim - ini >= int(round(8.0 / h)):                               # só corta se sobra um trecho de 8 mm ou mais
+        caminho = caminho[ini:fim + 1]
+        cols_usadas = cols[jc - len(atras) + 1 + ini: jc - len(atras) + 1 + fim + 1]
+    else:
+        cols_usadas = cols[jc - len(atras) + 1: jc + len(frente)]
+    del idx
+    pts = np.array([path[c] + ds[d] * arco.out[c] + zs[z] * arco.up for c, (d, z) in zip(cols_usadas, caminho)])
     # suaviza (média móvel curta) para tirar o serrilhado da grade
     k = 5
     if len(pts) > k:

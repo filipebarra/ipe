@@ -111,6 +111,12 @@ class VpEventosMixin:
         if hot is None and tool in ("oblique", "caixa_ia", "implante") and self._img is not None:
             ip = self.widget_to_image(pos)
             self._obl_draft = [ip, ip]
+        if hot is None and tool == "canal_editar" and self._img is not None:
+            ip = self.widget_to_image(pos)
+            P = self.ponto3d_da_arcada(ip.x(), ip.y())
+            self._canal_arrastando = P is not None
+            if P is not None:
+                self.sig.canal_arrastado.emit(self, "ini", P)
         if hot is None and tool == "arcada_editar" and self._img is not None:
             self._alca_arrasto = self.alca_em(pos)
             if self._alca_arrasto is not None:
@@ -368,6 +374,13 @@ class VpEventosMixin:
                 self._obl_draft[1] = self.widget_to_image(pos)
                 self.update()
             return
+        if not pr["hot"] and pr["tool"] == "canal_editar":
+            if self._canal_arrastando and self._img is not None:
+                ip = self.widget_to_image(pos)
+                P = self.ponto3d_da_arcada(ip.x(), ip.y())
+                if P is not None:
+                    self.sig.canal_arrastado.emit(self, "mov", P)
+            return
         if not pr["hot"] and pr["tool"] == "arcada_editar":
             if self._alca_arrasto is not None and self.alcas_arcada is not None:
                 P = self._alca_no_pixel(pos, self.alcas_arcada[self._alca_arrasto])
@@ -468,6 +481,13 @@ class VpEventosMixin:
         if not pr["hot"] and pr["tool"] == "quadzoom":
             if not pr["moved"] and self._img is not None:
                 self.sig.quadrant_cycle.emit(self, -1 if e.modifiers() & Qt.ShiftModifier else 1)
+            return
+        if not pr["hot"] and pr["tool"] == "canal_editar":
+            if self._canal_arrastando and self._img is not None:
+                self._canal_arrastando = False
+                ip = self.widget_to_image(pos)
+                P = self.ponto3d_da_arcada(ip.x(), ip.y())
+                self.sig.canal_arrastado.emit(self, "fim", P)
             return
         if not pr["hot"] and pr["tool"] == "arcada_editar":
             i, self._alca_arrasto = self._alca_arrasto, None
@@ -693,7 +713,7 @@ class VpEventosMixin:
             return
         hot = self._hotspot_at(e.position())
         btool = self.button_tool(self._button_name(e.button()))
-        if hot is None and btool in ("canal1", "implante"):
+        if hot is None and btool in ("canal1", "implante", "canal_editar"):
             return
         if hot is None and btool == "arcada_editar":
             i = self.alca_em(e.position())

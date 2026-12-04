@@ -918,6 +918,44 @@ class MPRMixin:
                                      "para acrescentar um; duplo clique num ponto o tira.")
         return ok
 
+    def corrigir_canal(self, vp: Viewport, fase: str, P) -> None:
+        """Corrige o canal arrastando-o no corte transversal (ou na panorâmica): o trecho em volta do ponto
+        acompanha o cursor, com peso que cai com a distância ao longo do canal (gaussiana de ~4 mm)."""
+        src, arco = self._arcada_de(vp)
+        if src is None:
+            return
+        est = getattr(self, "_canal_edicao", None)
+        if fase == "ini":
+            self._canal_edicao = None
+            P = np.asarray(P, float)
+            melhor = None
+            for lado, cam in arco.canais.items():
+                if not arco.canais_visiveis.get(lado, True):
+                    continue
+                d = np.linalg.norm(cam - P, axis=1)
+                k = int(np.argmin(d))
+                if d[k] <= arco.raio_do_canal(lado) + 6.0 and (melhor is None or d[k] < melhor[0]):
+                    melhor = (float(d[k]), lado, k)
+            if melhor is None:
+                self.status_message.emit("Clique perto do canal (o círculo amarelo) para arrastá-lo.")
+                return
+            _d, lado, k = melhor
+            cam = arco.canais[lado].copy()
+            s = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(cam, axis=0), axis=1))])
+            peso = np.exp(-0.5 * ((s - s[k]) / 4.0) ** 2)
+            self._canal_edicao = {"lado": lado, "orig": cam, "P0": P, "peso": peso}
+            return
+        if est is None:
+            return
+        if P is not None:
+            delta = np.asarray(P, float) - est["P0"]
+            arco.canais[est["lado"]] = est["orig"] + est["peso"][:, None] * delta[None, :]
+            self._marcas_da_arcada(src)
+        if fase == "fim":
+            self._canal_edicao = None
+            self._salvar_arcada(src)
+            self.status_message.emit("Canal corrigido. Role os cortes para conferir; arraste de novo onde precisar.")
+
     def alternar_canal(self, lado: str) -> None:
         src, arco = self._arcada_de()
         if arco is None:

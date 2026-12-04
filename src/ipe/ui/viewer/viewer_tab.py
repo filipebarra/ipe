@@ -2018,6 +2018,7 @@ class ViewerTab(BarraMixin, MPRMixin, FusaoMixin, MamografiaMixin, IAMixin, Onco
         vp.sig.arch_requested.connect(self.create_arch)
         vp.sig.canal_requested.connect(self.adicionar_canal)
         vp.sig.arcada_editada.connect(self.editar_arcada)
+        vp.sig.canal_arrastado.connect(self.corrigir_canal)
         vp.sig.canal_auto_requested.connect(self.canal_automatico)
         vp.sig.implante_requested.connect(self.colocar_implante)
         vp.sig.quadrant_requested.connect(self.mg_quadrant)

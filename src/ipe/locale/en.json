@@ -11440,5 +11440,9 @@
  "Não achei o canal aí: a região não tem contraste. Clique dentro do canal, na panorâmica ou num corte.": "I could not find the canal there: the region has no contrast. Click inside the canal, on the panoramic or on a cross-section.",
  "Arcada: mover pontos (arraste um ponto; clique na linha para acrescentar; duplo clique no ponto tira)": "Arch: move points (drag a point; click on the line to add one; double-click a point to remove it)",
  "Ferramenta: arcada, mover os pontos": "Tool: arch, move the points",
- "Mover arcada": "Move arch"
+ "Mover arcada": "Move arch",
+ "Canal: corrigir (arraste o círculo do canal no corte transversal ou a linha na panorâmica)": "Canal: correct (drag the canal circle on the cross-section or the line on the panoramic)",
+ "Ferramenta: canal mandibular, corrigir": "Tool: mandibular canal, correct",
+ "Corrigir canal": "Correct canal",
+ "Não achei um canal perto do clique (nada mais escuro que o osso em volta). Clique mais perto do canal, num corte transversal, ou use o canal manual.": "I did not find a canal near the click (nothing darker than the surrounding bone). Click closer to the canal, on a cross-section, or use the manual canal."
 }

@@ -77,6 +77,7 @@ CATALOGO: list[tuple[str, str, str]] = [
     ("tool.curve", "Ferramenta: MPR curvo (clique os pontos)", "MPR"),
     ("tool.canal", "Ferramenta: canal mandibular manual (pontos na panorâmica)", "MPR"),
     ("tool.arcada_editar", "Ferramenta: arcada, mover os pontos", "MPR"),
+    ("tool.canal_editar", "Ferramenta: canal mandibular, corrigir", "MPR"),
     ("tool.canal1", "Ferramenta: canal mandibular em 1 clique", "MPR"),
     ("tool.implante", "Ferramenta: implante virtual", "MPR"),
     ("tool.dente", "Ferramenta: dente (número FDI)", "MPR"),

@@ -455,7 +455,7 @@ def test_gui_canal_e_arcada_salva(env, sample_dir):
 
 
 # ---------------------------------------------------------------- 0.100.167: canal em 1 clique, implante, arcada automática
-def _mandibula_sintetica(vox=0.6, ruido=40.0, seed=0):
+def _mandibula_sintetica(vox=0.6, ruido=40.0, seed=0, realista=False):
     """Volume sintético: mandíbula em ferradura (osso 1200 HU) com um canal escuro (250 HU, raio 1,6 mm)
     1 mm para lingual do eixo da arcada, subindo de 8 mm (frente) para 14 mm (atrás)."""
     from ipe.imaging.volume import Volume
@@ -485,7 +485,21 @@ def _mandibula_sintetica(vox=0.6, ruido=40.0, seed=0):
     vol = np.zeros((nz, ny, nx), np.float32)
     vol[osso] = 1200
     vol[osso & canal] = 250
-    vol += np.random.default_rng(seed).normal(0, ruido, vol.shape).astype(np.float32)
+    rng = np.random.default_rng(seed)
+    if realista:
+        # osso esponjoso 700 HU com casca cortical 1500 HU (1,2 mm), parede fina do canal e falhas de medula
+        casca = osso & ~((np.abs(off)[None] < 4.8) & (Z > 1.2) & (Z < 26.8))
+        vol[osso] = 700
+        vol[casca] = 1500
+        parede = (((off[None] + 1.0) ** 2 + (Z - zc[None]) ** 2) < 2.2 ** 2) & ~canal & osso
+        vol[parede] = 1000
+        vol[osso & canal] = 250
+        for _ in range(25):
+            cx, cy, cz = rng.integers(20, nx - 20), rng.integers(20, ny - 20), rng.integers(10, nz - 10)
+            blob = ((np.arange(nx)[None, None, :] - cx) ** 2 + (np.arange(ny)[None, :, None] - cy) ** 2
+                    + (np.arange(nz)[:, None, None] - cz) ** 2) < 2.5 ** 2
+            vol[blob & (osso & ~canal & ~parede & ~casca)] = 380
+    vol += rng.normal(0, ruido, vol.shape).astype(np.float32)
     V = Volume(vol, np.array([x[0], y[0], z[0]]), np.array([1.0, 0, 0]), np.array([0, 1.0, 0]),
                np.array([0, 0, vox]), vox, vox, None, "")
     pts = [(-35, -15 + .03 * 35 ** 2, 14), (-20, -15 + .03 * 400, 14), (0, -15, 14), (20, -15 + .03 * 400, 14),
@@ -701,4 +715,84 @@ def test_gui_mover_pontos_da_arcada(env, sample_dir, monkeypatch):
     laranja = sum(1 for x in range(0, im.width(), 1) for y in range(0, im.height(), 1)
                   if (cc := im.pixelColor(x, y)).red() > 240 and 140 < cc.green() < 185 and cc.blue() < 70)
     assert laranja > 20
+    w.close()
+
+
+def test_canal_em_um_clique_realista_clique_fora_do_canal():
+    """Osso esponjoso + cortical + parede do canal + falhas de medula + ruído: o clique 2,5 mm fora do canal
+    (como na panorâmica) tem de ser encostado no canal; o traçado não pode ir para a borda do osso."""
+    from ipe.imaging.dental import Arcada
+    from ipe.imaging.dental_canal import tracar_canal
+    V, pts, ap = _mandibula_sintetica(ruido=90.0, realista=True)
+    arco = Arcada(V, pts)
+    erros = []
+    for lado, x0, dz, dd in (("D", -22.0, 2.5, 0.0), ("E", 22.0, -2.0, 1.5), ("D", -12.0, 0.0, 2.5)):
+        c = arco.coluna_mais_proxima(np.array([x0, -15 + 0.03 * x0 ** 2, 14]))
+        semente = arco.path[c] + (-1.0 + dd) * arco.out[c] + np.array([0, 0, 8 + 0.004 * x0 ** 2 + dz - arco.path[c][2]])
+        cam = tracar_canal(arco, semente)
+        err = np.array([abs(q[2] - (8 + 0.004 * ap[np.argmin(np.abs(ap[:, 0] - q[0])), 0] ** 2)) for q in cam])
+        assert err.mean() < 1.0 and np.percentile(err, 95) < 2.0, (lado, x0, err.mean(), err.max())
+        assert len(cam) > 30
+        erros.append(err.mean())
+    assert max(erros) < 1.0
+
+
+def test_gui_corrigir_canal_arrastando(env, sample_dir, monkeypatch):
+    """0.100.169: o canal rastreado se corrige arrastando o círculo no corte transversal."""
+    from PySide6.QtCore import QPoint
+    from PySide6.QtWidgets import QMessageBox
+    from ipe.imaging.dental import CortesTransversais
+    from ipe.ui.main_window import MainWindow
+    monkeypatch.setattr(QMessageBox, "information", staticmethod(lambda *a, **k: QMessageBox.Ok))
+    paths, db, repo = env
+    app = QApplication.instance() or QApplication([])
+    Importer(db, paths.storage).import_paths([sample_dir])
+    w = MainWindow(paths, Settings(paths.settings_file))
+    w.resize(1300, 800)
+    w.show()
+    w.browser.refresh()
+    assert w.handle_external({"accession": "ACC1001"}) == "aberto"
+    tab = w.tabs.currentWidget()
+    tab.set_layout(1, 1)
+    app.processEvents()
+    a = tab.viewports[0]
+    tab._activate(a)
+    h, wd = a._img.pixels.shape
+    pts = [a.pixel_to_patient(wd * fx, h * fy) for fx, fy in ((0.25, 0.7), (0.35, 0.4), (0.5, 0.3), (0.65, 0.4), (0.75, 0.7))]
+    assert tab.create_arch(a, np.array(pts)) is True
+    arco = a._arcada
+    cts_vp = next(v for v in tab._shown() if isinstance(v.mpr_plane, CortesTransversais))
+    cts = cts_vp.mpr_plane
+    k0 = cts.idx0 - 10
+    cts_vp.go_to(k0)
+    tg = arco.tang[arco.indice_no_caminho(cts.numero(k0))]
+    centro = cts.centro(k0)
+    arco.canais["D"] = np.array([centro + t * tg - 3.0 * arco.up for t in np.linspace(-20, 20, 81)])
+    tab._marcas_da_arcada(a)
+    cts_vp.resize(500, 600)
+    app.processEvents()
+    tab.set_left_tool("canal_editar")
+    onde = cts.no_corte(k0, arco.canais["D"])
+    c = cts_vp.image_to_widget(__import__("PySide6.QtCore", fromlist=["QPointF"]).QPointF(*onde))
+    ini = QPoint(int(c.x()), int(c.y()))
+    orig = arco.canais["D"].copy()
+    QTest.mousePress(cts_vp, Qt.LeftButton, Qt.NoModifier, ini)
+    for k in range(1, 6):
+        QTest.mouseMove(cts_vp, ini + QPoint(0, 6 * k))
+    QTest.mouseRelease(cts_vp, Qt.LeftButton, Qt.NoModifier, ini + QPoint(0, 30))
+    app.processEvents()
+    novo = arco.canais["D"]
+    dist = np.linalg.norm(novo - orig, axis=1)
+    meio = len(orig) // 2
+    assert dist[meio] > 1.0                                    # o ponto arrastado se moveu (mm)
+    assert dist[0] < 0.05 and dist[-1] < 0.05                  # as pontas, longe, não mexem
+    assert dist[meio] > dist[meio + 10] > dist[meio + 30]      # o efeito cai com a distância ao longo do canal
+    dados = repo.get_app_setting(f"arcada.{a._arcada_uid}")
+    assert np.allclose(np.array(dados["canais"]["D"]), novo, atol=1e-2)
+    # clicar longe do canal não mexe em nada
+    antes = arco.canais["D"].copy()
+    QTest.mousePress(cts_vp, Qt.LeftButton, Qt.NoModifier, QPoint(10, 10))
+    QTest.mouseMove(cts_vp, QPoint(40, 40))
+    QTest.mouseRelease(cts_vp, Qt.LeftButton, Qt.NoModifier, QPoint(40, 40))
+    assert np.allclose(arco.canais["D"], antes)
     w.close()

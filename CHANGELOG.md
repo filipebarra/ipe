@@ -3,6 +3,13 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.169 — Canal mandibular automático mais firme, e corrigível
+- **O clique agora "gruda" no canal mais próximo** (até 4 mm): na panorâmica o clique quase nunca cai exatamente dentro do canal.
+- **Só segue dentro do osso** (ar e partes moles também são escuros e atraíam o traçado para a borda), com o ruído do CBCT suavizado antes.
+- **Para onde o canal acaba** (forame mentual, canal incisivo): o traçado é cortado quando o tubo deixa de ser mais escuro que o osso por mais de ~5 mm.
+- Se não achar canal perto do clique, avisa e sugere clicar num corte transversal ou usar o canal manual.
+- **Nova ferramenta "Canal: corrigir"** (menu do dente): arraste o círculo amarelo no corte transversal (ou a linha na panorâmica) e o trecho em volta acompanha, com efeito que cai ao longo de ~4 mm. Role os cortes e arraste de novo onde precisar.
+
 ## 0.100.168 — Arcada: mover os pontos depois de gerada
 - Os pontos da arcada (traçada à mão ou detectada sozinha) aparecem no corte axial. Com a ferramenta **"Arcada: mover pontos"** (menu do dente; já vem selecionada depois da detecção automática): **arraste** um ponto e a panorâmica e os cortes se refazem; **clique na linha** para acrescentar um ponto; **duplo clique** num ponto o tira (mínimo de 3).
 - Canais, implantes, inclinação e tamanho da panorâmica ficam como estavam.

@@ -3,6 +3,13 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.169 — Firmer automatic mandibular canal, now correctable
+- **The click now snaps to the nearest canal** (up to 4 mm): on the panoramic the click rarely lands exactly inside the canal.
+- **It only follows inside bone** (air and soft tissue are dark too and pulled the trace to the bone edge); CBCT noise is smoothed first.
+- **It stops where the canal ends** (mental foramen, incisive canal): the trace is cut when the tube stops being darker than bone for more than ~5 mm.
+- If no canal is found near the click, it says so and suggests clicking on a cross-section or using the manual canal.
+- **New "Canal: correct" tool** (tooth menu): drag the yellow circle on the cross-section (or the line on the panoramic) and the nearby stretch follows, with the effect falling off over ~4 mm. Scroll and drag again where needed.
+
 ## 0.100.168 — Arch: move the points after it is generated
 - The arch points (hand-drawn or auto-detected) show on the axial slice. With the **"Arch: move points"** tool (tooth menu; selected automatically after auto-detection): **drag** a point and the panoramic and cross-sections are rebuilt; **click the line** to add a point; **double-click** a point to remove it (minimum 3).
 - Canals, implants, tilt and panoramic size stay as they were.

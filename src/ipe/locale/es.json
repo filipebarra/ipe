@@ -11434,5 +11434,9 @@
  "Não achei o canal aí: a região não tem contraste. Clique dentro do canal, na panorâmica ou num corte.": "No encontré el canal ahí: la región no tiene contraste. Haga clic dentro del canal, en la panorámica o en un corte.",
  "Arcada: mover pontos (arraste um ponto; clique na linha para acrescentar; duplo clique no ponto tira)": "Arcada: mover puntos (arrastre un punto; clic en la línea para agregar; doble clic en el punto lo quita)",
  "Ferramenta: arcada, mover os pontos": "Herramienta: arcada, mover los puntos",
- "Mover arcada": "Mover arcada"
+ "Mover arcada": "Mover arcada",
+ "Canal: corrigir (arraste o círculo do canal no corte transversal ou a linha na panorâmica)": "Canal: corregir (arrastre el círculo del canal en el corte transversal o la línea en la panorámica)",
+ "Ferramenta: canal mandibular, corrigir": "Herramienta: canal mandibular, corregir",
+ "Corrigir canal": "Corregir canal",
+ "Não achei um canal perto do clique (nada mais escuro que o osso em volta). Clique mais perto do canal, num corte transversal, ou use o canal manual.": "No encontré un canal cerca del clic (nada más oscuro que el hueso alrededor). Haga clic más cerca del canal, en un corte transversal, o use el canal manual."
 }
