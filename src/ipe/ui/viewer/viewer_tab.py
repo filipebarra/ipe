@@ -41,6 +41,7 @@ from ipe.ui.viewer.mamografia_aba import MamografiaMixin
 from ipe.ui.viewer.mpr_aba import MPRMixin
 from ipe.ui.viewer.odonto_regioes_aba import OdontoRegioesMixin
 from ipe.ui.viewer.odonto_planejamento_aba import OdontoPlanejamentoMixin
+from ipe.ui.viewer.odonto_medidas_aba import OdontoMedidasMixin
 
 log = logging.getLogger(__name__)
 
@@ -136,7 +137,7 @@ def _image_series(rows: list) -> list:
             and not is_print_series(getattr(s, "description", ""))]
 
 
-class ViewerTab(BarraMixin, MPRMixin, OdontoRegioesMixin, OdontoPlanejamentoMixin, FusaoMixin, MamografiaMixin, IAMixin, OncoMixin, QWidget):
+class ViewerTab(BarraMixin, MPRMixin, OdontoRegioesMixin, OdontoPlanejamentoMixin, OdontoMedidasMixin, FusaoMixin, MamografiaMixin, IAMixin, OncoMixin, QWidget):
     detach_requested = Signal(object)      # pede à janela principal para mover a aba de monitor
     status_message = Signal(str)
     perfil_mudou = Signal(str)            # perfil de ocultação escolhido (0.99.42): as outras abas e o banco

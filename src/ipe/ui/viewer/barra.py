@@ -182,7 +182,8 @@ class BarraMixin:
         sub = m.addMenu("Vias e seios")
         for texto, modo in (("Via aérea: volume e área mínima (clique na via aérea)", "via"),
                             ("Seio maxilar: volume e espessamento (clique no ar do seio)", "seio"),
-                            ("Altura óssea residual (clique na crista do rebordo)", "altura")):
+                            ("Altura óssea residual (clique na crista do rebordo)", "altura"),
+                            ("Cisto do seio: volume e diâmetros (clique dentro da lesão)", "cisto")):
             a = QAction(texto, self)
             a.triggered.connect(lambda _=False, md=modo: self.escolher_regiao(md))
             sub.addAction(a)
@@ -193,6 +194,19 @@ class BarraMixin:
         a.triggered.connect(lambda _=False: self.copiar_relatorio_odonto())
         sub.addAction(a)
         m.addAction(self.tool_actions["atm"])
+        sub = m.addMenu("ATM: medidas")                                   # 0.100.173
+        for texto, slot in (("Espaço articular e côndilo (clique no meio do côndilo, no corte perpendicular)",
+                             lambda: self.escolher_regiao("atm_medir")),
+                            ("Apagar as medidas da ATM", lambda: self.limpar_atm())):
+            a = QAction(texto, self)
+            a.triggered.connect(lambda _=False, f=slot: f())
+            sub.addAction(a)
+        sub = m.addMenu("Radiografias sintéticas")
+        for texto, slot in (("Panorâmica sintética (pela faixa focal da arcada)", lambda: self.panoramica_sintetica()),
+                            ("Ceph lateral sintética (telerradiografia)", lambda: self.ceph_lateral())):
+            a = QAction(texto, self)
+            a.triggered.connect(lambda _=False, f=slot: f())
+            sub.addAction(a)
         m.addSeparator()
         m.addAction(self.tool_actions["dente"])
         item("Ir ao dente (número FDI)…", lambda: self.ir_ao_dente())

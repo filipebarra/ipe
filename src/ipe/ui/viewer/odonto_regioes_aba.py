@@ -28,7 +28,8 @@ class OdontoRegioesMixin:
     def escolher_regiao(self, modo: str) -> None:
         """Deixa o botão esquerdo pronto para o próximo clique (via aérea, seio, altura, risco:<nome>)."""
         self._regiao_modo = modo
-        texto = MODOS.get(modo) or f"{modo.split(':', 1)[-1]}: clique no local"
+        from ipe.ui.viewer.odonto_medidas_aba import MODOS_MEDIDAS          # 0.100.173
+        texto = MODOS.get(modo) or MODOS_MEDIDAS.get(modo) or f"{modo.split(':', 1)[-1]}: clique no local"
         self.set_left_tool("regiao")
         self.status_message.emit(texto)
 
@@ -47,6 +48,10 @@ class OdontoRegioesMixin:
             return self.seio_maxilar(vp, pt)
         if modo == "altura":
             return self.altura_residual(vp, pt)
+        if modo == "atm_medir":                                          # 0.100.173
+            return self.atm_medir(vp, pt)
+        if modo == "cisto":
+            return self.cisto_do_seio(vp, pt)
         if modo.startswith("risco:"):
             return self.marcar_risco(vp, pt, modo.split(":", 1)[1])
         return False

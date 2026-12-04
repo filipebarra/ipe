@@ -3,6 +3,11 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.173 — Odontología: medidas de la ATM, quistes del seno, panorámica sintética y ceph lateral
+- **ATM: medidas**: clic en el centro del cóndilo, en el corte perpendicular: espacios articulares anterior, superior y posterior, ancho anteroposterior del cóndilo y diferencia D − I.
+- **Quiste del seno**: clic dentro de la lesión; volumen y tres diámetros, como estructura.
+- **Panorámica sintética** y **ceph lateral sintética**, guardadas en el estudio.
+
 ## 0.100.172 — Odontología: planificación en 3D, mapa de colores de la vía aérea y exportaciones
 - **Ver la planificación en 3D** (menú del diente): canal mandibular (amarillo), implantes con el color de la distancia al canal y estructuras de riesgo (lila).
 - **Mapa de colores de la vía aérea**: del rojo (más estrecho) al azul (más ancho), en los cortes y en 3D, con la leyenda en el resultado.

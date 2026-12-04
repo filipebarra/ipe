@@ -8499,7 +8499,28 @@
   "STL (um arquivo por peça)",
   "Trace ou abra a arcada primeiro (ferramenta Arcada).",
   "Ver o planejamento no 3D (canal, implantes e riscos)",
-  "Via aérea: mapa de área"
+  "Via aérea: mapa de área",
+  "A lesão é fina demais para separar da mucosa; meça pela espessura.",
+  "ATM: no corte perpendicular ao côndilo, clique no meio da cabeça do côndilo",
+  "ATM: medidas",
+  "Abra a série de cortes da cabeça (CBCT ou TC de face).",
+  "Apagar as medidas da ATM",
+  "Ceph lateral sintética (telerradiografia)",
+  "Ceph lateral sintética gravada no exame: projeção paralela, sem a ampliação de ~10% da telerradiografia convencional; o campo é o do exame.",
+  "Cisto do seio",
+  "Cisto do seio: clique dentro da lesão (tecido mole dentro do seio)",
+  "Cisto do seio: volume e diâmetros (clique dentro da lesão)",
+  "Clique dentro da lesão (tecido mole dentro do seio), não no ar nem no osso.",
+  "Clique num corte de uma série de cortes (o corte perpendicular da ATM ou um sagital).",
+  "Espaço articular e côndilo (clique no meio do côndilo, no corte perpendicular)",
+  "Este corte não mostra frente e trás do côndilo; use o corte perpendicular da ATM.",
+  "Não achei o ar do seio perto do clique. Clique na lesão dentro do seio maxilar.",
+  "Não consegui delimitar a lesão neste ponto.",
+  "O clique está fora do volume.",
+  "O clique não está no osso do côndilo. Clique no meio da cabeça do côndilo.",
+  "Panorâmica sintética (pela faixa focal da arcada)",
+  "Radiografias sintéticas",
+  "Use um corte que passe pelo côndilo de cima a baixo (o corte perpendicular da ATM ou um sagital), não o axial."
  ],
  "patterns": [
   "\n\nAs zonas vieram de um {} (série “{}”).",
@@ -10842,6 +10863,9 @@
   "Planejamento exportado: {} peça(s), {} arquivo(s).",
   "Via aérea {}–{} mm²",
   "{} imagem(ns) gravada(s) no exame (séries “Odontologia: …”).",
-  "{} imagem(ns) salva(s) em {}."
+  "{} imagem(ns) salva(s) em {}.",
+  "Cisto do seio {}",
+  "Lesão no seio maxilar (aspecto de cisto de retenção/pseudocisto): {} mL, {} × {} × {} mm.",
+  "Panorâmica sintética gravada no exame (faixa focal de {} mm). Na horizontal, a régua mede ao longo da arcada."
  ]
 }

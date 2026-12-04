@@ -3,6 +3,12 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.173 — Dentistry: TMJ measurements, sinus cysts, synthetic panoramic and lateral ceph
+- **TMJ measurements**: on the cut perpendicular to the condyle, click the middle of the condylar head: **anterior, superior and posterior joint spaces** (Ikeda method) and the condyle **anteroposterior width**, drawn on the cut; with both sides measured, the text includes the **R − L difference**.
+- **Sinus cyst**: click inside the lesion; it becomes the structure "Sinus cyst N" with **volume and three diameters**.
+- **Synthetic panoramic**: imitates the panoramic radiograph by summing the arch focal trough (20 mm); saved in the study and opened in a free frame.
+- **Synthetic lateral ceph**: lateral projection of the volume, face to the right, superior up, square pixels with the pixel size saved; parallel projection, without the ~10% magnification of a conventional cephalogram.
+
 ## 0.100.172 — Dentistry: plan in 3D, airway color map and exports
 - **See the plan in 3D** (tooth menu): opens the series 3D in a free frame with the **mandibular canal** (yellow), the **implants** colored by distance to the canal (green ≥ 2 mm, orange < 2 mm, red invades) and the **risk structures** (lilac). It also works in any 3D of the series: 3D menu ▸ Segmented structures.
 - **Airway color map**: when measuring the airway, each slice's area becomes a continuous color from **red (narrowest) to blue (widest)**, on the slices and in 3D; the legend goes into the result copied to the report.

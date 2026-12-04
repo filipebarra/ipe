@@ -3,6 +3,12 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.173 — Odontologia: medidas da ATM, cistos do seio, panorâmica sintética e ceph lateral
+- **ATM: medidas** (menu do dente): no corte perpendicular ao côndilo (ou num sagital), clique no meio da cabeça do côndilo. Saem os **espaços articulares anterior, superior e posterior** (raios a 45° e na vertical, do osso do côndilo ao da fossa, como no método de Ikeda) e a **largura anteroposterior do côndilo**, desenhados no corte. Medindo os dois lados, o texto traz a **diferença D − E**. "Copiar o último resultado para o laudo" leva tudo.
+- **Cisto do seio** (Vias e seios): clique dentro da lesão; o Ipê delimita o tecido mole dentro do seio, separado da mucosa da parede, e põe como estrutura "Cisto do seio N" no painel Estruturas, com **volume e três diâmetros**.
+- **Panorâmica sintética** (Radiografias sintéticas): imita a radiografia panorâmica somando a faixa focal da arcada (20 mm); gravada no exame e aberta num quadro livre. Na horizontal, a régua mede ao longo da arcada.
+- **Ceph lateral sintética**: telerradiografia lateral pela projeção do volume da direita para a esquerda, face para a direita, superior em cima, pixel quadrado e com o tamanho do pixel gravado; projeção paralela, sem a ampliação de ~10% da telerradiografia convencional.
+
 ## 0.100.172 — Odontologia: planejamento no 3D, mapa de cores da via aérea e exportações
 - **Ver o planejamento no 3D** (menu do dente): abre o 3D da série num quadro livre com o **canal mandibular** (amarelo), os **implantes** na cor da distância ao canal (verde ≥ 2 mm, laranja < 2 mm, vermelho invade) e as **estruturas de risco** (lilás). Vale também em qualquer 3D da série: menu do 3D ▸ Estruturas segmentadas. Usa a arcada gravada, então não precisa da panorâmica aberta.
 - **Mapa de cores da via aérea**: ao medir a via aérea, a área de cada corte vira uma cor contínua, do **vermelho (mais estreito) ao azul (mais largo)**, nos cortes e no 3D; a legenda (faixa de mm² de cada ponta) entra no resultado copiado para o laudo.
