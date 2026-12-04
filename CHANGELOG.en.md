@@ -3,6 +3,11 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.174 — Dentistry: implant library, automatic occlusal plane and FDI numbering
+- **Implant library**: brand → line → diameter → length, 27 factory lines; lines checked against the manufacturer catalog name their source, the others say "sizes to check in the catalog". The practice can **add its own lines**. The placed implant keeps brand and line.
+- **Automatic occlusal plane**: finds the crowns along the arch and fits the plane between upper and lower cusps; applies pitch and roll to the arch.
+- **Number the teeth (FDI)**: give one tooth number and click it on the panoramic; the others are numbered in FDI order, skipping missing teeth by the size of the gap.
+
 ## 0.100.173 — Dentistry: TMJ measurements, sinus cysts, synthetic panoramic and lateral ceph
 - **TMJ measurements**: on the cut perpendicular to the condyle, click the middle of the condylar head: **anterior, superior and posterior joint spaces** (Ikeda method) and the condyle **anteroposterior width**, drawn on the cut; with both sides measured, the text includes the **R − L difference**.
 - **Sinus cyst**: click inside the lesion; it becomes the structure "Sinus cyst N" with **volume and three diameters**.

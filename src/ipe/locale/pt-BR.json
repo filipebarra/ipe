@@ -8520,7 +8520,32 @@
   "O clique não está no osso do côndilo. Clique no meio da cabeça do côndilo.",
   "Panorâmica sintética (pela faixa focal da arcada)",
   "Radiografias sintéticas",
-  "Use um corte que passe pelo côndilo de cima a baixo (o corte perpendicular da ATM ou um sagital), não o axial."
+  "Use um corte que passe pelo côndilo de cima a baixo (o corte perpendicular da ATM ou um sagital), não o axial.",
+  " (medidas a conferir no catálogo)",
+  "Apagar a numeração dos dentes",
+  "Arcada: plano oclusal automático",
+  "Biblioteca de implantes",
+  "Biblioteca de implantes (marca e linha)…",
+  "Cadastrado pelo serviço.",
+  "Cadastrar linha de implante do serviço",
+  "Cadastrar linha do serviço…",
+  "Comprimento:",
+  "Comprimentos (mm):",
+  "Conexão:",
+  "Diâmetro:",
+  "Diâmetros (mm):",
+  "Medidas nominais a conferir no catálogo do fabricante antes de planejar.",
+  "Medidas nominais do catálogo do fabricante.",
+  "Numerar os dentes",
+  "Numerar os dentes (FDI): clique num dente da panorâmica…",
+  "Não achei as coroas dos dentes nesta arcada.",
+  "Não achei dentes suficientes ao longo da arcada para o plano oclusal.",
+  "Número FDI do dente em que você vai clicar (ex.: 36 ou 11):",
+  "Plano oclusal",
+  "Preencha marca, linha, diâmetros e comprimentos.",
+  "Use um número de dente permanente (11–48).",
+  "ex.: 3.5; 4.0; 4.3",
+  "ex.: 8; 10; 11.5; 13"
  ],
  "patterns": [
   "\n\nAs zonas vieram de um {} (série “{}”).",
@@ -10866,6 +10891,13 @@
   "{} imagem(ns) salva(s) em {}.",
   "Cisto do seio {}",
   "Lesão no seio maxilar (aspecto de cisto de retenção/pseudocisto): {} mL, {} × {} × {} mm.",
-  "Panorâmica sintética gravada no exame (faixa focal de {} mm). Na horizontal, a régua mede ao longo da arcada."
+  "Panorâmica sintética gravada no exame (faixa focal de {} mm). Na horizontal, a régua mede ao longo da arcada.",
+  "Clique no dente {} na panorâmica.",
+  "Conexão: {}",
+  "Dentes numerados ({}): {}. Sugestão pela forma das coroas: confira na panorâmica.",
+  "Implante: {}{}.",
+  "O plano achado está inclinado demais ({}°, {}°); ajuste à mão (Orientação da arcada).",
+  "Plano oclusal automático: inclinação {}°, rolagem {}° ({} pontos, desvio {} mm). Ajuste fino em Orientação da arcada.",
+  "Ø {} mm"
  ]
 }

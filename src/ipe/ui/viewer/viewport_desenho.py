@@ -303,6 +303,10 @@ class VpDesenhoMixin:
                 p.drawEllipse(c, rr, rr)
                 if m.get("texto"):
                     p.drawText(QPointF(c.x() + rr + 4, c.y() + 4), m["texto"])
+            elif m["tipo"] == "texto":           # 0.100.174: rótulo centrado no ponto (número FDI na panorâmica)
+                c = self.image_to_widget(QPointF(*m["c"]))
+                tw = p.fontMetrics().horizontalAdvance(m["texto"])
+                p.drawText(QPointF(c.x() - tw / 2, c.y() + 5), m["texto"])
         if self.canal_vivo:
             p.setPen(QPen(QColor(255, 230, 60), 2))
             w = [self.image_to_widget(QPointF(u, v)) for u, v in self.canal_vivo]

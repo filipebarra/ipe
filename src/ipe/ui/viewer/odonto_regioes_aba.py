@@ -48,6 +48,8 @@ class OdontoRegioesMixin:
             return self.seio_maxilar(vp, pt)
         if modo == "altura":
             return self.altura_residual(vp, pt)
+        if modo.startswith("fdi:"):                                       # 0.100.174
+            return self.fdi_clicado(vp, pt, modo.split(":", 1)[1])
         if modo == "atm_medir":                                          # 0.100.173
             return self.atm_medir(vp, pt)
         if modo == "cisto":

@@ -125,6 +125,7 @@ class BarraMixin:
         m.addAction(self.tool_actions["arcada_editar"])
         item("Arcada: abrir a salva", lambda: self.abrir_arcada_salva())
         item("Arcada: orientação (plano oclusal)…", lambda: self.orientar_arcada())
+        item("Arcada: plano oclusal automático", lambda: self.plano_oclusal_automatico())       # 0.100.174
         item("Panorâmica: altura e alcance…", lambda: self.tamanho_da_panoramica())
         m.addSeparator()
         m.addAction(self.tool_actions["canal1"])
@@ -161,7 +162,8 @@ class BarraMixin:
             a = QAction(f"Ø{d_:g} × {c_:g} mm", self)
             a.triggered.connect(lambda _=False, d=d_, c=c_: self.tamanho_de_implante(d, c))
             tam.addAction(a)
-        for texto, slot in (("Diâmetro e comprimento…", lambda: self.dimensoes_do_implante()),
+        for texto, slot in (("Biblioteca de implantes (marca e linha)…", lambda: self.biblioteca_de_implantes()),
+                            ("Diâmetro e comprimento…", lambda: self.dimensoes_do_implante()),
                             ("Inclinar 2° para um lado", lambda: self.girar_implante(2.0)),
                             ("Inclinar 2° para o outro", lambda: self.girar_implante(-2.0)),
                             ("Remover o último", lambda: self.remover_implantes()),
@@ -210,6 +212,8 @@ class BarraMixin:
         m.addSeparator()
         m.addAction(self.tool_actions["dente"])
         item("Ir ao dente (número FDI)…", lambda: self.ir_ao_dente())
+        item("Numerar os dentes (FDI): clique num dente da panorâmica…", lambda: self.numerar_dentes())   # 0.100.174
+        item("Apagar a numeração dos dentes", lambda: self.limpar_numeracao())
         m.addSeparator()
         # 0.100.172: o planejamento no 3D e as saídas
         item("Ver o planejamento no 3D (canal, implantes e riscos)", lambda: self.planejamento_no_3d())

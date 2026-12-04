@@ -3,6 +3,11 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.174 — Odontologia: biblioteca de implantes, plano oclusal automático e numeração FDI
+- **Biblioteca de implantes** (menu do dente ▸ Implante): marca → linha → diâmetro → comprimento, com 27 linhas de fábrica (Neodent, Straumann, Nobel Biocare, Dentsply Sirona, S.I.N., Conexão, Implacil, Bionnovation, Titanium Fix, Osstem, Zimmer Biomet, BioHorizons, MIS, MegaGen). As conferidas no catálogo do fabricante dizem de onde vieram; as outras avisam "medidas a conferir no catálogo". O serviço **cadastra as suas linhas** (Cadastrar linha do serviço…). O implante colocado guarda a marca e a linha, que aparecem no corte transversal.
+- **Plano oclusal automático** (Arcada): acha as coroas ao longo da arcada, o nível entre as cúspides superiores e inferiores, e ajusta um plano; aplica a inclinação e a rolagem na arcada (ajuste fino em Orientação da arcada).
+- **Numerar os dentes (FDI)**: diga o número de um dente e clique nele na panorâmica; o Ipê acha as coroas da arcada e numera os outros na ordem FDI, pulando os que faltam pelo tamanho do espaço. Os números aparecem na panorâmica, ficam gravados com a arcada e "Ir ao dente" passa a usar a posição numerada.
+
 ## 0.100.173 — Odontologia: medidas da ATM, cistos do seio, panorâmica sintética e ceph lateral
 - **ATM: medidas** (menu do dente): no corte perpendicular ao côndilo (ou num sagital), clique no meio da cabeça do côndilo. Saem os **espaços articulares anterior, superior e posterior** (raios a 45° e na vertical, do osso do côndilo ao da fossa, como no método de Ikeda) e a **largura anteroposterior do côndilo**, desenhados no corte. Medindo os dois lados, o texto traz a **diferença D − E**. "Copiar o último resultado para o laudo" leva tudo.
 - **Cisto do seio** (Vias e seios): clique dentro da lesão; o Ipê delimita o tecido mole dentro do seio, separado da mucosa da parede, e põe como estrutura "Cisto do seio N" no painel Estruturas, com **volume e três diâmetros**.

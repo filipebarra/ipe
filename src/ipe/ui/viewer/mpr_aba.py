@@ -855,7 +855,7 @@ class MPRMixin:
                     u = v / n
                     nr = np.array([-u[1], u[0]]) * (imp.diametro / 2 / arco.step)
                     A, B = np.array(t[:2]), np.array(f[:2])
-                    texto = f"Ø{imp.diametro:g}×{imp.comprimento:g}"
+                    texto = (f"{imp.modelo} " if imp.modelo else "") + f"Ø{imp.diametro:g}×{imp.comprimento:g}"
                     if d is not None:
                         texto += f" · canal {d:.1f} mm" if d >= 0 else " · INVADE O CANAL"
                     if risco is not None:
@@ -863,6 +863,11 @@ class MPRMixin:
                                   else f" · INVADE: {risco[0].lower()}")
                     marcas_cts.append({"tipo": "poligono", "pts": [tuple(A + nr), tuple(B + nr), tuple(B - nr), tuple(A - nr)],
                                        "cor": cor, "texto": texto, "ancora": tuple(B + nr * 1.2)})
+        for num, d in (getattr(arco, "dentes", None) or {}).items():        # 0.100.174: FDI numerado
+            c_ = int(np.clip(np.searchsorted(arco.s, float(d["s"])), 0, len(arco.s) - 1))
+            sup = num[0] in "12"
+            marcas_pan.append({"tipo": "texto", "c": (c_, pan.rows * (0.06 if sup else 0.94)), "texto": num,
+                               "cor": (120, 220, 255)})
         alvo_pan.marcas_img = marcas_pan
         alvo_cts.marcas_img = marcas_cts
         alvo_pan.update()
@@ -1022,7 +1027,7 @@ class MPRMixin:
             eixo = -arco.up
         diam, comp = getattr(self, "_impl_dim", (4.0, 10.0))
         arco.implantes = [x for x in arco.implantes if float(np.linalg.norm(x.topo - topo)) > 3.0]
-        imp = Implante(topo, eixo, diam, comp)
+        imp = Implante(topo, eixo, diam, comp, getattr(self, "_impl_modelo", ""))
         arco.implantes.append(imp)
         self._marcas_da_arcada(src)
         self._salvar_arcada(src)
@@ -1145,6 +1150,9 @@ class MPRMixin:
         k = -dist if direita else dist
         alvo_cts = src._arcada_alvos[1]
         cts = alvo_cts.mpr_plane
+        achado = (getattr(arco, "dentes", None) or {}).get(numero.strip())     # 0.100.174: numerado pela arcada
+        if achado is not None:
+            k = (float(achado["s"]) - arco.s_med) / arco.CS_STEP
         alvo_cts.go_to(int(np.clip(round(cts.idx0 + k), 0, cts.n - 1)))
         self.status_message.emit(f"Dente {numero.strip()} ({lado_e_arcada(numero.strip())}): corte {cts.numero(alvo_cts.index):+d}.")
         return True

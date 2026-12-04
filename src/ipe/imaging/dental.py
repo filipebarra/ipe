@@ -80,6 +80,7 @@ class Arcada:
         self.canais_visiveis: dict[str, bool] = {"D": True, "E": True}
         self.implantes: list = []                    # `dental_canal.Implante`
         self.riscos: list = []                       # 0.100.170: [{"nome", "pt" (mm), "raio"}] — forame mentual, alça, canal incisivo, assoalho do seio
+        self.dentes: dict = {}                       # 0.100.174: FDI numerado pela arcada {número: {"s": mm}}
         self.pan_altura_mm = 70.0                    # altura da panorâmica
         self.pan_alcance_mm = 20                     # a folha anda ±alcance mm para vestibular/lingual
 
@@ -91,6 +92,7 @@ class Arcada:
         self.implantes = list(outro.implantes)
         self.riscos = [dict(r) for r in outro.riscos]
         self.pan_altura_mm, self.pan_alcance_mm = outro.pan_altura_mm, outro.pan_alcance_mm
+        self.dentes = dict(getattr(outro, "dentes", {}) or {})
 
     def extras_dict(self) -> dict:
         """O que se grava além dos pontos: canais, tubos, implantes e tamanho da panorâmica."""
@@ -99,7 +101,8 @@ class Arcada:
                 "implantes": [i.como_dict() for i in self.implantes],
                 "riscos": [{"nome": r["nome"], "pt": np.asarray(r["pt"], float).round(3).tolist(), "raio": float(r["raio"])}
                            for r in self.riscos],
-                "pan_altura": self.pan_altura_mm, "pan_alcance": self.pan_alcance_mm}
+                "pan_altura": self.pan_altura_mm, "pan_alcance": self.pan_alcance_mm,
+                "dentes": {k: {"s": round(float(v["s"]), 2)} for k, v in (getattr(self, "dentes", {}) or {}).items()}}
 
     def aplicar_extras(self, d: dict) -> None:
         from ipe.imaging.dental_canal import Implante
@@ -112,6 +115,7 @@ class Arcada:
                        for r in (d.get("riscos") or [])]
         self.pan_altura_mm = float(d.get("pan_altura", self.pan_altura_mm))
         self.pan_alcance_mm = int(d.get("pan_alcance", self.pan_alcance_mm))
+        self.dentes = {str(k): {"s": float(v["s"])} for k, v in (d.get("dentes") or {}).items()}
 
     def raio_do_canal(self, lado: str) -> float:
         return float(self.canal_raio.get(lado, self.RAIO_CANAL))
