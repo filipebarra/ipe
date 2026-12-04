@@ -11437,5 +11437,8 @@
  "Alcance da folha para vestibular/lingual (±mm):": "Sheet range toward buccal/lingual (±mm):",
  "Não consegui rastrear o canal aqui. Use o canal manual.": "I could not trace the canal here. Use the manual canal.",
  "A arcada é curta demais para rastrear o canal deste lado.": "The arch is too short to trace the canal on this side.",
- "Não achei o canal aí: a região não tem contraste. Clique dentro do canal, na panorâmica ou num corte.": "I could not find the canal there: the region has no contrast. Click inside the canal, on the panoramic or on a cross-section."
+ "Não achei o canal aí: a região não tem contraste. Clique dentro do canal, na panorâmica ou num corte.": "I could not find the canal there: the region has no contrast. Click inside the canal, on the panoramic or on a cross-section.",
+ "Arcada: mover pontos (arraste um ponto; clique na linha para acrescentar; duplo clique no ponto tira)": "Arch: move points (drag a point; click on the line to add one; double-click a point to remove it)",
+ "Ferramenta: arcada, mover os pontos": "Tool: arch, move the points",
+ "Mover arcada": "Move arch"
 }

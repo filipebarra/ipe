@@ -635,3 +635,70 @@ def test_gui_odonto_menu_implante_e_salvar(env, sample_dir, monkeypatch):
     assert tab.create_arch(a, np.array(pts)) is True
     assert next(v for v in tab._shown() if isinstance(v.mpr_plane, PanoramicaArcada)).mpr_plane.n == 21
     w.close()
+
+
+def test_gui_mover_pontos_da_arcada(env, sample_dir, monkeypatch):
+    """0.100.168: depois que a arcada existe (manual ou automática), os pontos se arrastam no axial."""
+    from PySide6.QtCore import QPoint
+    from PySide6.QtWidgets import QMessageBox
+    from ipe.imaging.dental import PanoramicaArcada
+    from ipe.ui.main_window import MainWindow
+    monkeypatch.setattr(QMessageBox, "information", staticmethod(lambda *a, **k: QMessageBox.Ok))
+    paths, db, repo = env
+    app = QApplication.instance() or QApplication([])
+    Importer(db, paths.storage).import_paths([sample_dir])
+    w = MainWindow(paths, Settings(paths.settings_file))
+    w.resize(1300, 800)
+    w.show()
+    w.browser.refresh()
+    assert w.handle_external({"accession": "ACC1001"}) == "aberto"
+    tab = w.tabs.currentWidget()
+    tab.set_layout(1, 1)
+    app.processEvents()
+    a = tab.viewports[0]
+    tab._activate(a)
+    h, wd = a._img.pixels.shape
+    pts = [a.pixel_to_patient(wd * fx, h * fy) for fx, fy in ((0.25, 0.7), (0.35, 0.4), (0.5, 0.3), (0.65, 0.4), (0.75, 0.7))]
+    assert tab.create_arch(a, np.array(pts)) is True
+    assert a.alcas_arcada is not None and len(a.alcas_arcada) == 5
+    arco0 = a._arcada
+    arco0.canais["D"] = np.array([[-20.0, 0, 0], [-10.0, 0, 0], [-5.0, 0, 0]])     # tem de sobreviver às edições
+    tab.set_left_tool("arcada_editar")
+    a.resize(700, 500)
+    app.processEvents()
+    # arrasta o 3.º ponto 30 px para o lado
+    c = a._alca_widget(a.alcas_arcada[2])
+    ini = QPoint(int(c.x()), int(c.y()))
+    assert a.alca_em(c) == 2
+    QTest.mousePress(a, Qt.LeftButton, Qt.NoModifier, ini)
+    for k in range(1, 7):
+        QTest.mouseMove(a, ini + QPoint(5 * k, 0))
+    QTest.mouseRelease(a, Qt.LeftButton, Qt.NoModifier, ini + QPoint(30, 0))
+    app.processEvents()
+    assert a._arcada is not arco0 and len(a._arcada_pts) == 5
+    mov = np.linalg.norm(a._arcada_pts[2] - np.array(pts)[2])
+    assert mov > 3.0                                                  # saiu do lugar (mm)
+    assert np.allclose(a._arcada_pts[[0, 1, 3, 4]], np.array(pts)[[0, 1, 3, 4]])
+    assert abs((a._arcada_pts[2] - np.array(pts)[2]) @ a._arcada.up) < 1e-6   # mesma altura
+    assert "D" in a._arcada.canais                                    # o canal sobreviveu
+    assert next(v for v in tab._shown() if isinstance(v.mpr_plane, PanoramicaArcada)).mpr_plane.arco is a._arcada
+    # clique na linha acrescenta um ponto; duplo clique num ponto tira
+    p0, p1 = a._alca_widget(a.alcas_arcada[0]), a._alca_widget(a.alcas_arcada[1])
+    meio = QPoint(int((p0.x() + p1.x()) / 2), int((p0.y() + p1.y()) / 2))
+    QTest.mouseClick(a, Qt.LeftButton, Qt.NoModifier, meio)
+    app.processEvents()
+    assert len(a._arcada_pts) == 6
+    c = a._alca_widget(a.alcas_arcada[1])
+    QTest.mouseDClick(a, Qt.LeftButton, Qt.NoModifier, QPoint(int(c.x()), int(c.y())))
+    app.processEvents()
+    assert len(a._arcada_pts) == 5
+    # clique longe da linha não faz nada
+    QTest.mouseClick(a, Qt.LeftButton, Qt.NoModifier, QPoint(5, 5))
+    app.processEvents()
+    assert len(a._arcada_pts) == 5
+    # as alças aparecem na tela (círculos brancos com borda laranja)
+    im = a.grab().toImage()
+    laranja = sum(1 for x in range(0, im.width(), 1) for y in range(0, im.height(), 1)
+                  if (cc := im.pixelColor(x, y)).red() > 240 and 140 < cc.green() < 185 and cc.blue() < 70)
+    assert laranja > 20
+    w.close()

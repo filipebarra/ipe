@@ -106,6 +106,7 @@ class ViewportSignals(QObject):
     hover_moved = Signal(object, float, float)   # viewport, posição na imagem (px) sem botão
     curved_requested = Signal(object, object)   # viewport, pontos 3D (mm) do caminho
     arch_requested = Signal(object, object)     # 0.100.164: arcada dentária — viewport, pontos 3D (mm)
+    arcada_editada = Signal(object, object)          # 0.100.168: pontos da arcada movidos/acrescentados/tirados — viewport, (N,3) mm
     canal_auto_requested = Signal(object, object)    # 0.100.167: canal em 1 clique — viewport, ponto 3D (mm)
     implante_requested = Signal(object, object, object)   # 0.100.167: implante — viewport, topo 3D, ponto 3D do arrasto ou None
     canal_requested = Signal(object, object)    # 0.100.165: canal mandibular marcado na panorâmica — viewport, pontos 3D (mm)
@@ -192,6 +193,8 @@ class Viewport(VpDesenhoMixin, VpEventosMixin, VpMenusMixin, VpMamaMixin, Annota
         self.curve_paths: list = []            # caminhos já usados, para mostrar
         self.marcas_img: list = []             # 0.100.165: marcas em pixels da imagem ({"tipo": "linha"|"circulo", ...})
         self.canal_vivo: list = []             # pontos (u, v) do canal sendo marcado na panorâmica
+        self.alcas_arcada = None               # (N,3) mm: pontos da arcada que se arrastam no axial (0.100.168)
+        self._alca_arrasto: int | None = None
         self.align_edge: str | None = None       # "left"/"right": encosta a imagem nessa borda da tela
         self.mg_cell = None                      # quadro de um protocolo de mamografia (coluna, colunas)
         self._loupe: QPointF | None = None

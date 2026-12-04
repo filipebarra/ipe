@@ -238,8 +238,26 @@ class VpDesenhoMixin:
         except Exception:  # noqa: BLE001
             log.debug("glicemia do exame", exc_info=True)
 
+    def _desenhar_alcas(self, p) -> None:
+        """Pontos da arcada no axial (0.100.168): círculos numerados que se arrastam com a ferramenta "Arcada: mover pontos"."""
+        if self.alcas_arcada is None or self._img is None:
+            return
+        editando = self.left_tool == "arcada_editar"
+        for i, P in enumerate(self.alcas_arcada):
+            c = self._alca_widget(P)
+            if c is None:
+                continue
+            p.setPen(QPen(QColor(255, 160, 40), 2))
+            p.setBrush(QColor(255, 255, 255, 220) if editando else QColor(255, 160, 40, 90))
+            p.drawEllipse(c, 6.0 if editando else 4.0, 6.0 if editando else 4.0)
+            if editando:
+                p.setPen(QColor(255, 200, 120))
+                p.drawText(QPointF(c.x() + 9, c.y() - 7), str(i + 1))
+        p.setBrush(Qt.NoBrush)
+
     def _desenhar_marcas_img(self, p) -> None:
         """Marcas em pixels da imagem (0.100.165): linha do corte na panorâmica, canal, círculos nos cortes."""
+        self._desenhar_alcas(p)
         if self._img is None or not (self.marcas_img or self.canal_vivo):
             return
         for m in self.marcas_img:

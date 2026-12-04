@@ -34,7 +34,7 @@ SLAB_CHOICES = [0, 2, 5, 10, 20, 40]
 MEASURE_TOOLS = ("pick", "measure", "polyline", "angle", "cobb", "height", "ellipse", "rect", "polygon",
                  "probe", "ruler3d", "tic", "grow", "suvesfera", "caixa_ia", "pincel", "ctr", "spine", "calibration", "text", "arrow",
                  "pencil")
-TOOL_ICONS = {"measure": "measure", "ruler3d": "measure", "oblique": "mpr", "curve": "mpr", "arcada": "mpr", "dente": "pick", "canal": "mpr", "canal1": "mpr", "implante": "pick", "rotplane": "mpr",
+TOOL_ICONS = {"measure": "measure", "ruler3d": "measure", "oblique": "mpr", "curve": "mpr", "arcada": "mpr", "dente": "pick", "canal": "mpr", "canal1": "mpr", "arcada_editar": "pick", "implante": "pick", "rotplane": "mpr",
               "quadzoom": "quad", "loupe": "loupe",
               "grow": "segment", "suvesfera": "segment", "caixa_ia": "segment", "pick": "pick", "pincel": "pencil"}
 TOOL_SHORT = {"film": "Filme", "wl": "Janela", "zoom": "Zoom", "pan": "Pan", "scroll": "Rolar", "measure": "Régua",
@@ -42,7 +42,7 @@ TOOL_SHORT = {"film": "Filme", "wl": "Janela", "zoom": "Zoom", "pan": "Pan", "sc
               "rect": "Retângulo", "polygon": "Polígono", "probe": "Intensidade", "ruler3d": "Régua 3D", "height": "Altura",
               "ctr": "ICT", "spine": "Coluna", "tic": "Curva", "calibration": "Calibrar",
               "arrow": "Seta", "text": "Texto", "pencil": "Lápis", "cross": "Cursor 3D",
-              "oblique": "Oblíquo", "curve": "Curvo", "arcada": "Arcada", "dente": "Dente", "canal": "Canal manual", "canal1": "Canal", "implante": "Implante", "quadzoom": "Quadrante", "loupe": "Lupa",
+              "oblique": "Oblíquo", "curve": "Curvo", "arcada": "Arcada", "dente": "Dente", "canal": "Canal manual", "canal1": "Canal", "arcada_editar": "Mover arcada", "implante": "Implante", "quadzoom": "Quadrante", "loupe": "Lupa",
               "grow": "Segmentar", "suvesfera": "Esfera SUV", "caixa_ia": "Caixa IA", "pick": "Selecionar", "pincel": "Pincel"}
 
 
@@ -122,6 +122,7 @@ class BarraMixin:
 
         item("Arcada: detectar sozinha (no corte axial ativo)", lambda: self.arcada_automatica())
         m.addAction(self.tool_actions["arcada"])
+        m.addAction(self.tool_actions["arcada_editar"])
         item("Arcada: abrir a salva", lambda: self.abrir_arcada_salva())
         item("Arcada: orientação (plano oclusal)…", lambda: self.orientar_arcada())
         item("Panorâmica: altura e alcance…", lambda: self.tamanho_da_panoramica())

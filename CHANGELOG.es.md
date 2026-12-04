@@ -3,6 +3,10 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.168 — Arcada: mover los puntos después de generada
+- Los puntos de la arcada (a mano o detectada sola) aparecen en el corte axial. Con la herramienta **"Arcada: mover puntos"**: **arrastre** un punto y la panorámica y los cortes se rehacen; **clic en la línea** agrega un punto; **doble clic** en un punto lo quita (mínimo 3).
+- Canales, implantes, inclinación y tamaño de la panorámica se mantienen.
+
 ## 0.100.167 — Odontología, etapa 3: botón del diente, canal en 1 clic, implante virtual
 - **Botón del diente en la barra** (exámenes de cara/CBCT): todas las funciones odontológicas en un menú. Salieron del menú 3D.
 - **Canal mandibular en 1 clic:** haga clic dentro del canal (panorámica o corte transversal) y Ipê lo rastrea en los dos sentidos hasta la línea media. El canal manual sigue. Capas D/I, **tubo** con diámetro ajustable.

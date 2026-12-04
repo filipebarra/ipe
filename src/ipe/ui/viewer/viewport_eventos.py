@@ -111,6 +111,10 @@ class VpEventosMixin:
         if hot is None and tool in ("oblique", "caixa_ia", "implante") and self._img is not None:
             ip = self.widget_to_image(pos)
             self._obl_draft = [ip, ip]
+        if hot is None and tool == "arcada_editar" and self._img is not None:
+            self._alca_arrasto = self.alca_em(pos)
+            if self._alca_arrasto is not None:
+                self.setCursor(Qt.ClosedHandCursor)
         if hot is None and tool == "pincel" and self._img is not None:
             ip = self.widget_to_image(pos)
             self.sig.pincel.emit(self, ip.x(), ip.y(), "ini")
@@ -364,6 +368,14 @@ class VpEventosMixin:
                 self._obl_draft[1] = self.widget_to_image(pos)
                 self.update()
             return
+        if not pr["hot"] and pr["tool"] == "arcada_editar":
+            if self._alca_arrasto is not None and self.alcas_arcada is not None:
+                P = self._alca_no_pixel(pos, self.alcas_arcada[self._alca_arrasto])
+                if P is not None:
+                    self.alcas_arcada = self.alcas_arcada.copy()
+                    self.alcas_arcada[self._alca_arrasto] = P
+                    self.update()
+            return
         if not pr["hot"] and pr["tool"] == "film":
             return
         self._apply_drag(self._tool_for_drag(), dx, dy, pr)
@@ -456,6 +468,17 @@ class VpEventosMixin:
         if not pr["hot"] and pr["tool"] == "quadzoom":
             if not pr["moved"] and self._img is not None:
                 self.sig.quadrant_cycle.emit(self, -1 if e.modifiers() & Qt.ShiftModifier else 1)
+            return
+        if not pr["hot"] and pr["tool"] == "arcada_editar":
+            i, self._alca_arrasto = self._alca_arrasto, None
+            self.setCursor(Qt.ArrowCursor)
+            if self.alcas_arcada is not None and self._img is not None:
+                if i is not None and pr["moved"]:
+                    self.sig.arcada_editada.emit(self, np.array(self.alcas_arcada))
+                elif i is None and not pr["moved"]:
+                    novo = self._alca_nova(pos)
+                    if novo is not None:
+                        self.sig.arcada_editada.emit(self, novo)
             return
         if not pr["hot"] and pr["tool"] == "canal1":
             if not pr["moved"] and self._img is not None:
@@ -580,6 +603,62 @@ class VpEventosMixin:
             menu.addSeparator()
             preencher(menu.addMenu("Medidas"), medidas)
 
+    def _alca_widget(self, P):
+        """Posição em pixels do widget de um ponto 3D, ou None se não cai neste corte."""
+        uvd = self.patient_to_pixel(P)
+        if uvd is None:
+            return None
+        return self.image_to_widget(QPointF(uvd[0], uvd[1]))
+
+    def alca_em(self, pos, raio_px: float = 12.0):
+        """Índice da alça da arcada sob `pos` (pixels do widget) ou None."""
+        if self.alcas_arcada is None:
+            return None
+        melhor, d_melhor = None, raio_px
+        for i, P in enumerate(self.alcas_arcada):
+            w = self._alca_widget(P)
+            if w is None:
+                continue
+            d = float(np.hypot(w.x() - pos.x(), w.y() - pos.y()))
+            if d <= d_melhor:
+                melhor, d_melhor = i, d
+        return melhor
+
+    def _alca_no_pixel(self, pos, P_antigo):
+        """Ponto 3D sob `pos` no corte atual, na altura do ponto antigo (a arcada é traçada num nível só)."""
+        pl = self.plane()
+        if pl is None:
+            return None
+        ip = self.widget_to_image(pos)
+        P = self.pixel_to_patient(ip.x(), ip.y())
+        if P is None:
+            return None
+        n = np.asarray(pl[3], float)
+        n = n / (np.linalg.norm(n) + 1e-12)
+        return np.asarray(P, float) + (float(np.asarray(P_antigo, float) @ n) - float(np.asarray(P, float) @ n)) * n
+
+    def _alca_nova(self, pos, perto_px: float = 25.0):
+        """Alças com um ponto novo no lugar do clique, se ele cai perto da linha da arcada; senão None."""
+        pts = self.alcas_arcada
+        if pts is None or len(pts) < 2:
+            return None
+        w = [self._alca_widget(P) for P in pts]
+        if any(q is None for q in w):
+            return None
+        q = np.array([pos.x(), pos.y()], float)
+        melhor, d_melhor = None, perto_px
+        for i in range(len(w) - 1):
+            a, b = np.array([w[i].x(), w[i].y()]), np.array([w[i + 1].x(), w[i + 1].y()])
+            ab = b - a
+            t = float(np.clip(((q - a) @ ab) / (ab @ ab + 1e-9), 0, 1))
+            d = float(np.linalg.norm(q - (a + t * ab)))
+            if d < d_melhor:
+                melhor, d_melhor = i, d
+        if melhor is None:
+            return None
+        P = self._alca_no_pixel(pos, (pts[melhor] + pts[melhor + 1]) / 2)
+        return None if P is None else np.insert(pts, melhor + 1, P, axis=0)
+
     def ponto3d_da_arcada(self, u: float, v: float):
         """Ponto do paciente (mm) sob o pixel (u, v) da panorâmica ou dos cortes transversais; None nos outros quadros."""
         from ipe.imaging.dental import CortesTransversais, PanoramicaArcada
@@ -615,6 +694,11 @@ class VpEventosMixin:
         hot = self._hotspot_at(e.position())
         btool = self.button_tool(self._button_name(e.button()))
         if hot is None and btool in ("canal1", "implante"):
+            return
+        if hot is None and btool == "arcada_editar":
+            i = self.alca_em(e.position())
+            if i is not None and self.alcas_arcada is not None and len(self.alcas_arcada) > 3:
+                self.sig.arcada_editada.emit(self, np.delete(self.alcas_arcada, i, axis=0))
             return
         if hot is None and btool in ("curve", "arcada", "canal"):
             self.finish_curve()

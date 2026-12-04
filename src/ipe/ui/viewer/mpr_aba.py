@@ -754,6 +754,7 @@ class MPRMixin:
             alvo.anonymize = self.anonymize
         src.oblique_targets = [alvo_pan, alvo_cts]
         src._arcada, src._arcada_pts = arco, np.asarray(pts, float)
+        src.alcas_arcada = np.asarray(pts, float).copy()          # os pontos aparecem no axial e se arrastam
         src._arcada_alvos = (alvo_pan, alvo_cts)
         src._arcada_uid = uid
 
@@ -902,6 +903,21 @@ class MPRMixin:
             "se saiu do canal, clique de novo dentro dele ou use o canal manual.")
         return True
 
+    def editar_arcada(self, vp: Viewport, pts) -> bool:
+        """Pontos da arcada movidos, acrescentados ou tirados no axial: refaz a panorâmica e os cortes na hora.
+        Canais, implantes, inclinação e tamanho da panorâmica ficam como estavam."""
+        src, arco = self._arcada_de(vp)
+        if src is None:
+            return False
+        pts = np.asarray(pts, float)
+        if len(pts) < 3:
+            return False
+        ok = self.create_arch(src, pts, arco.pitch, arco.roll)
+        if ok:
+            self.status_message.emit(f"Arcada com {len(pts)} pontos. Arraste os pontos para corrigir; clique na linha "
+                                     "para acrescentar um; duplo clique num ponto o tira.")
+        return ok
+
     def alternar_canal(self, lado: str) -> None:
         src, arco = self._arcada_de()
         if arco is None:
@@ -1042,7 +1058,9 @@ class MPRMixin:
         pts = np.array([src.pixel_to_patient(u, v) for u, v in pts_pix])
         ok = self.create_arch(src, pts)
         if ok:
-            self.status_message.emit("Arcada detectada sozinha. Confira no axial; se não ficou boa, trace com a ferramenta Arcada.")
+            self.set_left_tool("arcada_editar")
+            self.status_message.emit("Arcada detectada sozinha. Arraste os pontos laranja no axial para corrigir (clique na linha "
+                                     "para acrescentar um; duplo clique num ponto o tira).")
         return ok
 
     def ir_ao_dente(self, numero: str | None = None) -> bool:

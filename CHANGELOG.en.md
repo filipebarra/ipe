@@ -3,6 +3,10 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.168 — Arch: move the points after it is generated
+- The arch points (hand-drawn or auto-detected) show on the axial slice. With the **"Arch: move points"** tool (tooth menu; selected automatically after auto-detection): **drag** a point and the panoramic and cross-sections are rebuilt; **click the line** to add a point; **double-click** a point to remove it (minimum 3).
+- Canals, implants, tilt and panoramic size stay as they were.
+
 ## 0.100.167 — Dentistry, step 3: tooth button, 1-click canal, virtual implant
 - **Tooth button on the toolbar** (shown on face/CBCT exams): all dental functions in one menu. They **left the 3D menu**.
 - **Mandibular canal in 1 click:** click inside the canal (on the panoramic or a cross-section) and Ipê traces it both ways, up to the midline. The manual canal (by points) remains. D/R layers to show, hide and delete; **tube** with adjustable diameter, drawn on the panoramic and cross-sections.

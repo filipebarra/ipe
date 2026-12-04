@@ -11431,5 +11431,8 @@
  "Alcance da folha para vestibular/lingual (±mm):": "Alcance de la hoja hacia vestibular/lingual (±mm):",
  "Não consegui rastrear o canal aqui. Use o canal manual.": "No pude rastrear el canal aquí. Use el canal manual.",
  "A arcada é curta demais para rastrear o canal deste lado.": "La arcada es demasiado corta para rastrear el canal de este lado.",
- "Não achei o canal aí: a região não tem contraste. Clique dentro do canal, na panorâmica ou num corte.": "No encontré el canal ahí: la región no tiene contraste. Haga clic dentro del canal, en la panorámica o en un corte."
+ "Não achei o canal aí: a região não tem contraste. Clique dentro do canal, na panorâmica ou num corte.": "No encontré el canal ahí: la región no tiene contraste. Haga clic dentro del canal, en la panorámica o en un corte.",
+ "Arcada: mover pontos (arraste um ponto; clique na linha para acrescentar; duplo clique no ponto tira)": "Arcada: mover puntos (arrastre un punto; clic en la línea para agregar; doble clic en el punto lo quita)",
+ "Ferramenta: arcada, mover os pontos": "Herramienta: arcada, mover los puntos",
+ "Mover arcada": "Mover arcada"
 }
