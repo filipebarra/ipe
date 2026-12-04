@@ -3,6 +3,9 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.166 — Fix: mandibular canal was not shown on the panoramic
+- The canal points, the finished canal, the cross-section line on the panoramic and the "Canal R/L" circles on the cross-sections **were not drawn** (the panoramic has no 3D position and drawing was skipped). They now show.
+
 ## 0.100.165 — Dentistry, step 2: mandibular canal, panoramic marker and saved arch
 - **Marker on the panoramic:** an orange line shows where the cross-section you are viewing sits.
 - **"Canal" tool** (3D/MPR menu): click the mandibular canal points on the panoramic; double-click to finish. The side (R/L) is recognised automatically. On the cross-sections a **yellow circle "Canal R/L"** shows where the canal runs; scroll to follow it. Measure the distance to the crest with the ruler.

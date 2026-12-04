@@ -3,6 +3,9 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.166 — Corrige: canal mandibular não aparecia na panorâmica
+- Os pontos do canal, o canal pronto, a linha do corte na panorâmica e os círculos "Canal D/E" nos cortes transversais **não eram desenhados** (a panorâmica não tem posição 3D e o desenho era pulado). Agora aparecem.
+
 ## 0.100.165 — Odontologia, etapa 2: canal mandibular, marcador na panorâmica e arcada salva
 - **Marcador na panorâmica:** uma linha laranja mostra onde está o corte transversal que você está vendo.
 - **Ferramenta "Canal"** (menu 3D/MPR): clique os pontos do canal mandibular na panorâmica; duplo clique termina. O lado (D/E) é reconhecido sozinho. Nos cortes transversais aparece um **círculo amarelo "Canal D/E"** onde o canal passa; role os cortes para acompanhar. Meça a distância até a crista com a régua.

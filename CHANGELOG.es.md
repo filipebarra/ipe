@@ -3,6 +3,9 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.166 — Corrección: el canal mandibular no se veía en la panorámica
+- Los puntos del canal, el canal terminado, la línea del corte en la panorámica y los círculos "Canal D/E" en los cortes **no se dibujaban**. Ahora aparecen.
+
 ## 0.100.165 — Odontología, etapa 2: canal mandibular, marcador en la panorámica y arcada guardada
 - **Marcador en la panorámica:** una línea naranja muestra dónde está el corte transversal que se ve.
 - **Herramienta "Canal"**: marque los puntos del canal mandibular en la panorámica; doble clic termina. En los cortes aparece un **círculo amarillo "Canal D/E"**. Mida la distancia a la cresta con la regla.

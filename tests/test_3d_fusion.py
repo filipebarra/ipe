@@ -430,6 +430,11 @@ def test_gui_canal_e_arcada_salva(env, sample_dir):
     for dx in (-100, -30, 40, 110):
         QTest.mouseClick(pan_vp, Qt.LeftButton, Qt.NoModifier, c0 + QPoint(dx, 20))
     assert len(pan_vp._curve_pts) >= 2 and len(pan_vp.canal_vivo) == len(pan_vp._curve_pts)
+    # os pontos têm de aparecer na tela (0.100.166: a panorâmica não tem posição 3D e não desenhava)
+    im = pan_vp.grab().toImage()
+    amarelo = sum(1 for x in range(0, im.width(), 2) for y in range(0, im.height(), 2)
+                  if (c := im.pixelColor(x, y)).red() > 220 and c.green() > 200 and c.blue() < 120)
+    assert amarelo > 10
     QTest.mouseDClick(pan_vp, Qt.LeftButton, Qt.NoModifier, c0 + QPoint(110, 20))
     app.processEvents()
     assert len(a._arcada.canais) >= 1 and not pan_vp.canal_vivo

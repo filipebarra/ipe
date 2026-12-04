@@ -1082,6 +1082,7 @@ class VpDesenhoMixin:
         """Linhas onde os planos dos outros quadros cortam este plano + cursor 3D."""
         pl = self.plane()
         if pl is None or self._img is None:
+            self._desenhar_marcas_img(p)       # panorâmica e cortes da arcada não têm posição 3D
             return
         pos, row, col, n = pl
         rs, cs = self._spacing()
