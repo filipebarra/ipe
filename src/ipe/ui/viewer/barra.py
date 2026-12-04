@@ -34,7 +34,7 @@ SLAB_CHOICES = [0, 2, 5, 10, 20, 40]
 MEASURE_TOOLS = ("pick", "measure", "polyline", "angle", "cobb", "height", "ellipse", "rect", "polygon",
                  "probe", "ruler3d", "tic", "grow", "suvesfera", "caixa_ia", "pincel", "ctr", "spine", "calibration", "text", "arrow",
                  "pencil")
-TOOL_ICONS = {"measure": "measure", "ruler3d": "measure", "oblique": "mpr", "curve": "mpr", "arcada": "mpr", "dente": "pick", "canal": "mpr", "canal1": "mpr", "canal_editar": "pick", "arcada_editar": "pick", "implante": "pick", "rotplane": "mpr",
+TOOL_ICONS = {"measure": "measure", "ruler3d": "measure", "oblique": "mpr", "curve": "mpr", "arcada": "mpr", "dente": "pick", "canal": "mpr", "canal1": "mpr", "canal_editar": "pick", "arcada_editar": "pick", "implante": "pick", "regiao": "pick", "atm": "mpr", "rotplane": "mpr",
               "quadzoom": "quad", "loupe": "loupe",
               "grow": "segment", "suvesfera": "segment", "caixa_ia": "segment", "pick": "pick", "pincel": "pencil"}
 TOOL_SHORT = {"film": "Filme", "wl": "Janela", "zoom": "Zoom", "pan": "Pan", "scroll": "Rolar", "measure": "Régua",
@@ -42,7 +42,7 @@ TOOL_SHORT = {"film": "Filme", "wl": "Janela", "zoom": "Zoom", "pan": "Pan", "sc
               "rect": "Retângulo", "polygon": "Polígono", "probe": "Intensidade", "ruler3d": "Régua 3D", "height": "Altura",
               "ctr": "ICT", "spine": "Coluna", "tic": "Curva", "calibration": "Calibrar",
               "arrow": "Seta", "text": "Texto", "pencil": "Lápis", "cross": "Cursor 3D",
-              "oblique": "Oblíquo", "curve": "Curvo", "arcada": "Arcada", "dente": "Dente", "canal": "Canal manual", "canal1": "Canal", "canal_editar": "Corrigir canal", "arcada_editar": "Mover arcada", "implante": "Implante", "quadzoom": "Quadrante", "loupe": "Lupa",
+              "oblique": "Oblíquo", "curve": "Curvo", "arcada": "Arcada", "dente": "Dente", "canal": "Canal manual", "canal1": "Canal", "canal_editar": "Corrigir canal", "arcada_editar": "Mover arcada", "implante": "Implante", "regiao": "Região", "atm": "ATM", "quadzoom": "Quadrante", "loupe": "Lupa",
               "grow": "Segmentar", "suvesfera": "Esfera SUV", "caixa_ia": "Caixa IA", "pick": "Selecionar", "pincel": "Pincel"}
 
 
@@ -155,6 +155,12 @@ class BarraMixin:
         m.addSeparator()
         m.addAction(self.tool_actions["implante"])
         sub = m.addMenu("Implante")
+        tam = sub.addMenu("Tamanhos comuns")
+        for d_, c_ in ((3.5, 8.0), (3.5, 10.0), (4.0, 8.0), (4.0, 10.0), (4.0, 11.5), (4.3, 10.0), (4.3, 11.5),
+                       (5.0, 8.0), (5.0, 10.0), (6.0, 8.0)):
+            a = QAction(f"Ø{d_:g} × {c_:g} mm", self)
+            a.triggered.connect(lambda _=False, d=d_, c=c_: self.tamanho_de_implante(d, c))
+            tam.addAction(a)
         for texto, slot in (("Diâmetro e comprimento…", lambda: self.dimensoes_do_implante()),
                             ("Inclinar 2° para um lado", lambda: self.girar_implante(2.0)),
                             ("Inclinar 2° para o outro", lambda: self.girar_implante(-2.0)),
@@ -163,6 +169,30 @@ class BarraMixin:
             a = QAction(texto, self)
             a.triggered.connect(lambda _=False, f=slot: f())
             sub.addAction(a)
+        sub = m.addMenu("Estruturas de risco do implante")
+        from ipe.imaging.dental_regioes import RISCOS
+        for nome in RISCOS:
+            a = QAction(f"Marcar: {nome}", self)
+            a.triggered.connect(lambda _=False, n=nome: self.escolher_regiao(f"risco:{n}"))
+            sub.addAction(a)
+        a = QAction("Apagar as estruturas de risco", self)
+        a.triggered.connect(lambda _=False: self.limpar_riscos())
+        sub.addAction(a)
+        m.addSeparator()
+        sub = m.addMenu("Vias e seios")
+        for texto, modo in (("Via aérea: volume e área mínima (clique na via aérea)", "via"),
+                            ("Seio maxilar: volume e espessamento (clique no ar do seio)", "seio"),
+                            ("Altura óssea residual (clique na crista do rebordo)", "altura")):
+            a = QAction(texto, self)
+            a.triggered.connect(lambda _=False, md=modo: self.escolher_regiao(md))
+            sub.addAction(a)
+        a = QAction("Via aérea: comprimento a analisar…", self)
+        a.triggered.connect(lambda _=False: self.comprimento_da_via_aerea())
+        sub.addAction(a)
+        a = QAction("Copiar o último resultado para o laudo", self)
+        a.triggered.connect(lambda _=False: self.copiar_relatorio_odonto())
+        sub.addAction(a)
+        m.addAction(self.tool_actions["atm"])
         m.addSeparator()
         m.addAction(self.tool_actions["dente"])
         item("Ir ao dente (número FDI)…", lambda: self.ir_ao_dente())

@@ -109,6 +109,8 @@ class ViewportSignals(QObject):
     canal_arrastado = Signal(object, str, object)     # 0.100.169: corrigir o canal — viewport, fase ("ini"/"mov"/"fim"), ponto 3D
     arcada_editada = Signal(object, object)          # 0.100.168: pontos da arcada movidos/acrescentados/tirados — viewport, (N,3) mm
     canal_auto_requested = Signal(object, object)    # 0.100.167: canal em 1 clique — viewport, ponto 3D (mm)
+    regiao_requested = Signal(object, object)          # 0.100.170: via aérea, seio, altura, risco — viewport, ponto 3D (mm)
+    atm_requested = Signal(object, object, object)     # 0.100.170: ATM — viewport, p0, p1 (mm)
     implante_requested = Signal(object, object, object)   # 0.100.167: implante — viewport, topo 3D, ponto 3D do arrasto ou None
     canal_requested = Signal(object, object)    # 0.100.165: canal mandibular marcado na panorâmica — viewport, pontos 3D (mm)
     quadrant_cycle = Signal(object, int)            # viewport, +1 próximo quadrante / -1 anterior

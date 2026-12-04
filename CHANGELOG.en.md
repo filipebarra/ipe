@@ -3,6 +3,16 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.170 — Dentistry: airway, sinuses, TMJ, bone height and risk structures
+- **Airway** (tooth menu ▸ Airways and sinuses): click inside the airway on the axial slice; Ipê segments the cavity (the threshold comes from the scan itself, since CBCT has no calibrated HU) and measures **volume, minimum area (and its slice) and mean area**, creating in the Structures panel the airway and a **red narrow zone** (slices within 25 % of the minimum). The analyzed length is adjustable (default 80 mm). It warns if the segmentation leaks.
+- **Maxillary sinus**: click on the sinus air; it computes air volume, **mucosal thickening / opacification** (soft tissue inside the bony walls), the percentage of the sinus and the estimated maximum thickness. Air and mucosa become two editable structures.
+- **Residual bone height**: click on the ridge crest; it measures vertically up to the sinus air (mean of 5 columns) and draws the measure on the panoramic and the cross-section.
+- **TMJ**: a tool that draws a line on the axial along the condyle and opens cross-sections **perpendicular to it** (scroll from the medial to the lateral pole); it says right or left.
+- **Implant risk structures**: mark the mental foramen, anterior loop, incisive canal and sinus floor. The implant now warns about the distance to the tightest one (margins 2 / 3 / 1.5 / 1 mm), with the same alert colors as the canal. They are saved with the arch.
+- **CBCT has no calibrated HU**: a warning (once per series) when opening the arch or measuring; results copied for the report carry the note.
+- Implant: **Common sizes** menu (Ø3.5 to 6 × 8 to 11.5 mm). **Copy the last result for the report** button.
+- Validated with synthetic volumes; still to be checked on real CBCT (sinus and airway depend a lot on the device).
+
 ## 0.100.169 — Firmer automatic mandibular canal, now correctable
 - **The click now snaps to the nearest canal** (up to 4 mm): on the panoramic the click rarely lands exactly inside the canal.
 - **It only follows inside bone** (air and soft tissue are dark too and pulled the trace to the bone edge); CBCT noise is smoothed first.

@@ -780,6 +780,7 @@ class MPRMixin:
         self.status_message.emit(
             f"Arcada: {arco.length_mm:.0f} mm. Panorâmica: role para mover a folha (vestibular/lingual). "
             "Cortes transversais: role para andar na arcada (0 = linha média; direita do paciente negativa).")
+        self._aviso_hu(src, uid, vol)           # 0.100.170: CBCT não tem HU calibrado
         return True
 
     # ------------------------------------------------------------ canal, implante e arcada salva (0.100.165/167)
@@ -827,9 +828,21 @@ class MPRMixin:
             if onde is not None:
                 marcas_cts.append({"tipo": "circulo", "c": onde, "r": raio / arco.step, "cor": (255, 230, 60),
                                    "texto": f"Canal {lado}"})
+        for r in arco.riscos:
+            c, l, prof = pan.projetar(r["pt"])
+            marcas_pan.append({"tipo": "circulo", "c": (c, l), "r": max(r["raio"], 1.0) / arco.step,
+                               "cor": (255, 120, 255), "texto": r["nome"]})
+            cc, cl, cp = cts.projetar(alvo_cts.index, r["pt"])
+            if abs(cp) <= max(r["raio"], 1.0) + 1.5:
+                marcas_cts.append({"tipo": "circulo", "c": (cc, cl), "r": max(r["raio"], 1.0) / arco.step,
+                                   "cor": (255, 120, 255), "texto": r["nome"]})
         for imp in arco.implantes:
             d, _lado = self._distancia_implante_canal(arco, imp)
             est = estado_da_distancia(d) if d is not None else "ok"
+            risco = self._risco_do_implante(arco, imp)
+            if risco is not None:
+                est_r = estado_da_distancia(risco[1], risco[2])
+                est = max((est, est_r), key=("ok", "alerta", "invade").index)
             cor = cor_estado[est]
             topo, ponta = pan.projetar(imp.topo), pan.projetar(imp.ponta)
             marcas_pan.append({"tipo": "tubo", "pts": [(topo[0], topo[1]), (ponta[0], ponta[1])],
@@ -845,6 +858,9 @@ class MPRMixin:
                     texto = f"Ø{imp.diametro:g}×{imp.comprimento:g}"
                     if d is not None:
                         texto += f" · canal {d:.1f} mm" if d >= 0 else " · INVADE O CANAL"
+                    if risco is not None:
+                        texto += (f" · {risco[0].lower()} {risco[1]:.1f} mm" if risco[1] >= 0
+                                  else f" · INVADE: {risco[0].lower()}")
                     marcas_cts.append({"tipo": "poligono", "pts": [tuple(A + nr), tuple(B + nr), tuple(B - nr), tuple(A - nr)],
                                        "cor": cor, "texto": texto, "ancora": tuple(B + nr * 1.2)})
         alvo_pan.marcas_img = marcas_pan
@@ -1019,6 +1035,15 @@ class MPRMixin:
             msg = f"Cuidado: o implante está a {d:.1f} mm do canal {lado} (margem de segurança: 2 mm)."
         else:
             msg = f"Implante Ø{diam:g}×{comp:g} mm: {d:.1f} mm do canal {lado}."
+        risco = self._risco_do_implante(arco, imp)
+        if risco is not None:
+            er = estado_da_distancia(risco[1], risco[2])
+            if er == "invade":
+                msg += f" ATENÇÃO: invade {risco[0].lower()} ({-risco[1]:.1f} mm dentro)."
+            elif er == "alerta":
+                msg += f" Cuidado: {risco[1]:.1f} mm de {risco[0].lower()} (margem {risco[2]:g} mm)."
+            else:
+                msg += f" {risco[0]}: {risco[1]:.1f} mm."
         self.status_message.emit(msg)
         return True
 

@@ -108,7 +108,7 @@ class VpEventosMixin:
             self._loupe = pos
             self.setCursor(Qt.BlankCursor)
             self.update()
-        if hot is None and tool in ("oblique", "caixa_ia", "implante") and self._img is not None:
+        if hot is None and tool in ("oblique", "caixa_ia", "implante", "atm") and self._img is not None:
             ip = self.widget_to_image(pos)
             self._obl_draft = [ip, ip]
         if hot is None and tool == "canal_editar" and self._img is not None:
@@ -369,7 +369,7 @@ class VpEventosMixin:
             return                      # crescer região é clique; arrastar com ela não faz nada
         if not pr["hot"] and pr["tool"] == "quadzoom":
             return
-        if not pr["hot"] and pr["tool"] in ("oblique", "caixa_ia", "implante"):
+        if not pr["hot"] and pr["tool"] in ("oblique", "caixa_ia", "implante", "atm"):
             if self._obl_draft is not None:
                 self._obl_draft[1] = self.widget_to_image(pos)
                 self.update()
@@ -506,6 +506,24 @@ class VpEventosMixin:
                 pt = self.ponto3d_da_arcada(ip.x(), ip.y())
                 if pt is not None:
                     self.sig.canal_auto_requested.emit(self, pt)
+            return
+        if not pr["hot"] and pr["tool"] == "regiao":
+            if not pr["moved"] and self._img is not None:
+                ip = self.widget_to_image(pos)
+                pt = self.ponto3d_da_arcada(ip.x(), ip.y())
+                if pt is None:
+                    pt = self.pixel_to_patient(ip.x(), ip.y())
+                if pt is not None:
+                    self.sig.regiao_requested.emit(self, pt)
+            return
+        if not pr["hot"] and pr["tool"] == "atm":
+            draft, self._obl_draft = self._obl_draft, None
+            self.update()
+            if draft is not None and pr["moved"]:
+                a, b = draft[0], self.widget_to_image(pos)
+                p0, p1 = self.pixel_to_patient(a.x(), a.y()), self.pixel_to_patient(b.x(), b.y())
+                if p0 is not None and p1 is not None:
+                    self.sig.atm_requested.emit(self, p0, p1)
             return
         if not pr["hot"] and pr["tool"] == "implante":
             draft, self._obl_draft = self._obl_draft, None
@@ -713,7 +731,7 @@ class VpEventosMixin:
             return
         hot = self._hotspot_at(e.position())
         btool = self.button_tool(self._button_name(e.button()))
-        if hot is None and btool in ("canal1", "implante", "canal_editar"):
+        if hot is None and btool in ("canal1", "implante", "canal_editar", "regiao", "atm"):
             return
         if hot is None and btool == "arcada_editar":
             i = self.alca_em(e.position())

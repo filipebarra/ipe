@@ -58,6 +58,8 @@ TOOLS = {
     "arcada_editar": "Arcada: mover pontos (arraste um ponto; clique na linha para acrescentar; duplo clique no ponto tira)",
     "canal_editar": "Canal: corrigir (arraste o círculo do canal no corte transversal ou a linha na panorâmica)",
     "canal1": "Canal mandibular em 1 clique (clique dentro do canal, na panorâmica ou num corte)",
+    "regiao": "Odontologia: clique no local (via aérea, seio, altura óssea ou estrutura de risco, conforme o menu do dente)",
+    "atm": "ATM: desenhe uma linha no axial ao longo do côndilo (cortes perpendiculares a ele)",
     "implante": "Implante virtual (clique no corte transversal; arraste para inclinar)",
     "pencil": "Lápis",
     "cross": "Cursor 3D",
@@ -75,7 +77,7 @@ TOOLS = {
     "pick": "Selecionar medida (clique para escolher; arraste as pontas para editar)",
 }
 # ferramentas de "clique" (não de arrastar): no botão direito/meio, o botão age como o esquerdo
-CLICK_TOOLS = {"cross", "film", "oblique", "curve", "arcada", "canal", "canal1", "canal_editar", "implante", "arcada_editar", "quadzoom", "loupe", "grow", "suvesfera"}
+CLICK_TOOLS = {"cross", "film", "oblique", "curve", "arcada", "canal", "canal1", "canal_editar", "implante", "regiao", "atm", "arcada_editar", "quadzoom", "loupe", "grow", "suvesfera"}
 
 # O menu do botão esquerdo tinha 31 itens numa lista só, e lista de 31 ninguém lê. Dividido em
 # dois: o que move a imagem (Mouse) e o que mede (Medidas). A ferramenta escolhida é a mesma coisa

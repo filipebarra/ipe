@@ -3,6 +3,16 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.170 — Odontologia: via aérea, seios, ATM, altura óssea e estruturas de risco
+- **Via aérea** (menu do dente ▸ Vias e seios): clique dentro da via aérea no corte axial e o Ipê segmenta a cavidade (o limiar nasce do próprio exame, porque a CBCT não tem HU calibrado), mede **volume, área mínima (e o corte onde está) e área média**, e cria no painel Estruturas a via aérea e uma **faixa estreita em vermelho** (cortes com até 25 % a mais que o mínimo). O comprimento analisado se ajusta (padrão 80 mm). Se a segmentação vazar, avisa.
+- **Seio maxilar**: clique no ar do seio; calcula o volume de ar, o **espessamento mucoso / velamento** (partes moles dentro das paredes ósseas), a porcentagem do seio e a espessura máxima estimada. Ar e mucosa viram duas estruturas editáveis.
+- **Altura óssea residual**: clique na crista do rebordo; mede na vertical até o ar do seio (média de 5 colunas) e desenha a medida na panorâmica e no corte.
+- **ATM**: ferramenta que desenha uma linha no axial ao longo do côndilo e abre cortes **perpendiculares a ele** (role para percorrer do polo medial ao lateral); diz se é a direita ou a esquerda.
+- **Estruturas de risco do implante**: marque forame mentual, alça do nervo mentual, canal incisivo e assoalho do seio. O implante passa a avisar a distância até a mais apertada (margens 2 / 3 / 1,5 / 1 mm), com a mesma cor de alerta do canal. Ficam gravadas com a arcada.
+- **CBCT não tem HU calibrado**: aviso (uma vez por série) ao abrir a arcada ou medir; os resultados copiados para o laudo levam a observação.
+- Implante: menu **Tamanhos comuns** (Ø3,5 a 6 × 8 a 11,5 mm). Botão **Copiar o último resultado para o laudo**.
+- Validado com volumes sintéticos; falta conferir em CBCT real (o seio e a via aérea dependem muito do aparelho).
+
 ## 0.100.169 — Canal mandibular automático mais firme, e corrigível
 - **O clique agora "gruda" no canal mais próximo** (até 4 mm): na panorâmica o clique quase nunca cai exatamente dentro do canal.
 - **Só segue dentro do osso** (ar e partes moles também são escuros e atraíam o traçado para a borda), com o ruído do CBCT suavizado antes.

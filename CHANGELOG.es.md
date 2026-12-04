@@ -3,6 +3,16 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.170 — Odontología: vía aérea, senos, ATM, altura ósea y estructuras de riesgo
+- **Vía aérea** (menú del diente ▸ Vías aéreas y senos): haga clic dentro de la vía aérea en el corte axial; Ipê segmenta la cavidad (el umbral sale del propio estudio, porque la CBCT no tiene HU calibrado) y mide **volumen, área mínima (y su corte) y área media**, creando en el panel Estructuras la vía aérea y una **zona estrecha en rojo**. La longitud analizada se ajusta (80 mm por defecto). Avisa si la segmentación se desborda.
+- **Seno maxilar**: clic en el aire del seno; calcula el volumen de aire, el **engrosamiento mucoso / velamiento**, el porcentaje del seno y el grosor máximo estimado. Aire y mucosa son dos estructuras editables.
+- **Altura ósea residual**: clic en la cresta del reborde; mide en vertical hasta el aire del seno y dibuja la medida.
+- **ATM**: herramienta que dibuja una línea en el axial a lo largo del cóndilo y abre cortes **perpendiculares a él**; indica derecha o izquierda.
+- **Estructuras de riesgo del implante**: marque agujero mentoniano, asa del nervio mentoniano, conducto incisivo y suelo del seno; el implante avisa la distancia a la más cercana (márgenes 2 / 3 / 1,5 / 1 mm). Se guardan con la arcada.
+- **La CBCT no tiene HU calibrado**: aviso (una vez por serie); los resultados copiados para el informe llevan la nota.
+- Implante: menú **Tamaños habituales**. Botón **Copiar el último resultado para el informe**.
+- Validado con volúmenes sintéticos; falta comprobarlo en CBCT real.
+
 ## 0.100.169 — Canal mandibular automático más firme y corregible
 - **El clic se "pega" al canal más cercano** (hasta 4 mm); **solo sigue dentro del hueso**; **se detiene donde termina el canal**; avisa si no encuentra canal cerca del clic.
 - **Nueva herramienta "Canal: corregir"**: arrastre el círculo amarillo en el corte transversal (o la línea en la panorámica) y el tramo cercano lo acompaña.

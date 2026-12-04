@@ -79,6 +79,7 @@ class Arcada:
         self.canal_raio: dict[str, float] = {}       # raio do tubo (mm) por lado; padrão RAIO_CANAL
         self.canais_visiveis: dict[str, bool] = {"D": True, "E": True}
         self.implantes: list = []                    # `dental_canal.Implante`
+        self.riscos: list = []                       # 0.100.170: [{"nome", "pt" (mm), "raio"}] — forame mentual, alça, canal incisivo, assoalho do seio
         self.pan_altura_mm = 70.0                    # altura da panorâmica
         self.pan_alcance_mm = 20                     # a folha anda ±alcance mm para vestibular/lingual
 
@@ -88,6 +89,7 @@ class Arcada:
         self.canal_raio = dict(outro.canal_raio)
         self.canais_visiveis = dict(outro.canais_visiveis)
         self.implantes = list(outro.implantes)
+        self.riscos = [dict(r) for r in outro.riscos]
         self.pan_altura_mm, self.pan_alcance_mm = outro.pan_altura_mm, outro.pan_alcance_mm
 
     def extras_dict(self) -> dict:
@@ -95,6 +97,8 @@ class Arcada:
         return {"canais": {k: np.asarray(v, float).round(3).tolist() for k, v in self.canais.items()},
                 "raio": dict(self.canal_raio), "visiveis": dict(self.canais_visiveis),
                 "implantes": [i.como_dict() for i in self.implantes],
+                "riscos": [{"nome": r["nome"], "pt": np.asarray(r["pt"], float).round(3).tolist(), "raio": float(r["raio"])}
+                           for r in self.riscos],
                 "pan_altura": self.pan_altura_mm, "pan_alcance": self.pan_alcance_mm}
 
     def aplicar_extras(self, d: dict) -> None:
@@ -104,6 +108,8 @@ class Arcada:
         self.canal_raio = {k: float(v) for k, v in (d.get("raio") or {}).items()}
         self.canais_visiveis.update({k: bool(v) for k, v in (d.get("visiveis") or {}).items()})
         self.implantes = [Implante.de_dict(x) for x in (d.get("implantes") or [])]
+        self.riscos = [{"nome": r["nome"], "pt": np.asarray(r["pt"], float), "raio": float(r.get("raio", 0.0))}
+                       for r in (d.get("riscos") or [])]
         self.pan_altura_mm = float(d.get("pan_altura", self.pan_altura_mm))
         self.pan_alcance_mm = int(d.get("pan_alcance", self.pan_alcance_mm))
 

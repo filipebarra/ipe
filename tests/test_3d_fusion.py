@@ -796,3 +796,86 @@ def test_gui_corrigir_canal_arrastando(env, sample_dir, monkeypatch):
     QTest.mouseRelease(cts_vp, Qt.LeftButton, Qt.NoModifier, QPoint(40, 40))
     assert np.allclose(arco.canais["D"], antes)
     w.close()
+
+
+def test_gui_odonto_regioes_risco_atm_e_via_aerea(env, sample_dir, monkeypatch):
+    """0.100.170: estruturas de risco avisam o implante e são gravadas; ATM abre o corte perpendicular;
+    via aérea / seio / altura viram estruturas e texto de resultado."""
+    from PySide6.QtWidgets import QMessageBox
+    from ipe.imaging import dental_regioes as R
+    from ipe.imaging.dental import CortesTransversais
+    from ipe.ui.main_window import MainWindow
+    monkeypatch.setattr(QMessageBox, "information", staticmethod(lambda *a, **k: QMessageBox.Ok))
+    paths, db, repo = env
+    app = QApplication.instance() or QApplication([])
+    Importer(db, paths.storage).import_paths([sample_dir])
+    w = MainWindow(paths, Settings(paths.settings_file))
+    w.resize(1300, 800)
+    w.show()
+    w.browser.refresh()
+    assert w.handle_external({"accession": "ACC1001"}) == "aberto"
+    tab = w.tabs.currentWidget()
+    tab.set_layout(1, 1)
+    app.processEvents()
+    a = tab.viewports[0]
+    tab._activate(a)
+    assert all(k in tab.tool_actions for k in ("regiao", "atm"))
+    h, wd = a._img.pixels.shape
+    pts = [a.pixel_to_patient(wd * fx, h * fy) for fx, fy in ((0.25, 0.7), (0.35, 0.4), (0.5, 0.3), (0.65, 0.4), (0.75, 0.7))]
+    # aviso de que o cinza da CBCT não é HU: uma vez por série, ao abrir a arcada
+    msgs = []
+    tab.status_message.connect(msgs.append)
+    monkeypatch.setattr(R, "parece_cbct", lambda *a_, **k_: True)
+    assert tab.create_arch(a, np.array(pts)) is True
+    assert any("Hounsfield" in m for m in msgs)
+    n_avisos = sum("Hounsfield" in m for m in msgs)
+    assert tab.create_arch(a, np.array(pts)) is True
+    assert sum("Hounsfield" in m for m in msgs) == n_avisos
+    cts_vp = next(v for v in tab._shown() if isinstance(v.mpr_plane, CortesTransversais))
+    arco = a._arcada
+    cts = cts_vp.mpr_plane
+    k0 = cts.idx0 - 6
+    cts_vp.go_to(k0)
+    topo = cts.ponto3d(k0, cts.cols // 2, cts.rows // 2)
+    # forame mentual a 3 mm do eixo do implante: alerta (margem 2 mm + raio 1,5 mm + Ø/2)
+    tab.escolher_regiao("risco:Forame mentual")
+    assert tab.regiao_clicada(cts_vp, topo + arco.tang[arco.indice_no_caminho(cts.numero(k0))] * 4.5 - arco.up * 5) is True
+    assert len(arco.riscos) == 1
+    assert tab.colocar_implante(cts_vp, topo, None) is True
+    imp = arco.implantes[-1]
+    tab.tamanho_de_implante(4.3, 11.5)
+    assert (imp.diametro, imp.comprimento) == (4.3, 11.5)
+    nome, d, margem = tab._risco_do_implante(arco, imp)
+    assert nome == "Forame mentual" and margem == 2.0 and d < 10
+    d_antes = d
+    # o risco entra no texto do implante (quando o corte passa perto) e é gravado
+    dados = repo.get_app_setting(f"arcada.{a._arcada_uid}")
+    assert dados["riscos"] and dados["riscos"][0]["nome"] == "Forame mentual"
+    arco.riscos.clear()
+    assert tab.abrir_arcada_salva() is True
+    assert len(a._arcada.riscos) == 1
+    assert tab._risco_do_implante(a._arcada, a._arcada.implantes[-1])[1] == pytest.approx(d_antes, abs=0.05)
+    tab.limpar_riscos()
+    assert a._arcada.riscos == []
+    # ATM: linha no axial vira corte perpendicular; fora do axial avisa
+    p0, p1 = a.pixel_to_patient(wd * 0.3, h * 0.5), a.pixel_to_patient(wd * 0.45, h * 0.55)
+    assert tab.atm_linha(a, p0, p1) is True
+    assert a.oblique_targets
+    # via aérea e seio: o cálculo é trocado por um resultado conhecido; o painel recebe as estruturas
+    mascara = np.zeros((3, 6, 6), bool)
+    mascara[:, 1:5, 1:5] = True
+    monkeypatch.setattr(R, "segmentar_cavidade", lambda *a_, **k_: {"mascara": mascara, "offset": (0, 0, 0), "limiar": 1.0,
+                                                                    "ar": 0.0, "tecido": 10.0, "vazou": False})
+    assert tab.via_aerea(a, pts[0]) is True
+    painel = tab._estruturas
+    assert any(e.nome == "Via aérea" for e in painel.estruturas)
+    assert "Via aérea" in tab.ultimo_relatorio_odonto and "mL" in tab.ultimo_relatorio_odonto
+    assert "não é HU" in tab.ultimo_relatorio_odonto
+    monkeypatch.setattr(R, "analisar_seio", lambda *a_, **k_: {"ar": mascara, "mucosa": mascara.copy(), "offset": (0, 0, 0),
+                                                              "volume_ar_ml": 5.0, "volume_mucosa_ml": 2.0, "velamento_pct": 28.0,
+                                                              "espessamento_max_mm": 6.0, "vazou": False, "limiar": 1.0})
+    assert tab.seio_maxilar(a, pts[0]) is True
+    assert any("Seio" in e.nome for e in painel.estruturas)
+    assert "Seio maxilar" in tab.ultimo_relatorio_odonto
+    assert tab.copiar_relatorio_odonto() is True
+    w.close()
