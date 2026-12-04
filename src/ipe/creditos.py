@@ -230,6 +230,11 @@ CREDITOS: tuple[Credito, ...] = (
             "para o CTranslate2 (Systran/faster-whisper-small; mobiuslabsgmbh/faster-whisper-large-v3-turbo)", "MIT",
             "https://github.com/openai/whisper", onde="modelo",
             citacao="Radford A, et al. Robust speech recognition via large-scale weak supervision. ICML 2023."),
+    # 0.100.175: odontologia — redução de artefato metálico (método, sem biblioteca)
+    Credito("NMAR — MAR normalizado (método)", "redução de artefato metálico reprojetando a CBCT reconstruída",
+            "método publicado", "https://doi.org/10.1118/1.3484090", onde="modelo",
+            citacao="Meyer E, Raupach R, Lell M, Schmidt B, Kachelriess M. Normalized metal artifact reduction (NMAR) "
+                    "in computed tomography. Med Phys 2010;37(10):5482-93."),
     # ------------------------------------------------------------------ instalador e desenvolvimento
     Credito("PyInstaller", "empacota o programa para Windows", "GPL-2.0 com exceção do bootloader",
             "https://pyinstaller.org", onde="instalador", modulos=("PyInstaller",)),

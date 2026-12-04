@@ -303,6 +303,7 @@ class OdontoPlanejamentoMixin:
                 partes += self._malha_do_osso(arco)
             if escolha.get("plan"):
                 partes += D3.planejamento_malhas(arco.extras_dict())
+                partes += self.malhas_intraorais(getattr(src, "_arcada_uid", ""))      # 0.100.175
             if not partes:
                 QApplication.restoreOverrideCursor()
                 QMessageBox.information(self, "Odontologia", "Não há nada para exportar (sem osso e sem planejamento).")

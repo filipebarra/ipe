@@ -220,6 +220,9 @@ class BarraMixin:
         item("Exportar a vista (panorâmica, corte e lâmina de cortes)…", lambda: self.exportar_vista_odonto())
         item("Exportar o planejamento em 3D (STL, 3MF, OBJ)…", lambda: self.exportar_modelo_odonto())
         m.addSeparator()
+        item("Reduzir o artefato metálico (série nova)", lambda: self.reduzir_artefato_metalico())        # 0.100.175
+        item("Sobrepor o escaneamento intraoral (STL)…", lambda: self.abrir_escaneamento_intraoral())
+        m.addSeparator()
         from ipe.imaging.dental_canal import PRESETS_JANELA
         sub = m.addMenu("Janela odontológica")
         for nome in PRESETS_JANELA:

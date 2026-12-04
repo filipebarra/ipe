@@ -88,6 +88,7 @@ que ele usa, para quê, com qual licença e onde encontrar. O Ipê é distribuí
 | [Classificador de densidade da NYU](https://github.com/nyukat/breast_density_classifier) | categoria de densidade mamária (BI-RADS a–d) | BSD-2-Clause |
 | [SCU-Net (Emory HITI)](https://github.com/Emory-HITI/BAC_segmentation) | calcificações vasculares da mama na mamografia | MIT |
 | [Whisper (OpenAI): small e large-v3-turbo](https://github.com/openai/whisper) | os modelos de reconhecimento de fala do ditado, convertidos para o CTranslate2 (Systran/faster-whisper-small; mobiuslabsgmbh/faster-whisper-large-v3-turbo) | MIT |
+| [NMAR — MAR normalizado (método)](https://doi.org/10.1118/1.3484090) | redução de artefato metálico reprojetando a CBCT reconstruída | método publicado |
 
 ## Só para gerar o instalador
 
@@ -126,6 +127,7 @@ Os autores destas ferramentas pedem que trabalhos que as usam citem:
 - **SCU-Net (Emory HITI):** Guo X, et al. SCU-Net: A deep learning method for segmentation and quantification of breast arterial calcifications on mammograms. Med Phys 2021;48:5851-61.
 - **elastix / itk-elastix:** Klein S, et al. elastix: a toolbox for intensity-based medical image registration. IEEE Trans Med Imaging 2010;29(1):196-205.
 - **Whisper (OpenAI): small e large-v3-turbo:** Radford A, et al. Robust speech recognition via large-scale weak supervision. ICML 2023.
+- **NMAR — MAR normalizado (método):** Meyer E, Raupach R, Lell M, Schmidt B, Kachelriess M. Normalized metal artifact reduction (NMAR) in computed tomography. Med Phys 2010;37(10):5482-93.
 
 ## Inspiração
 

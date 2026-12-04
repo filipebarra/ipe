@@ -8545,7 +8545,24 @@
   "Preencha marca, linha, diâmetros e comprimentos.",
   "Use um número de dente permanente (11–48).",
   "ex.: 3.5; 4.0; 4.3",
-  "ex.: 8; 10; 11.5; 13"
+  "ex.: 8; 10; 11.5; 13",
+  " CUIDADO: o encaixe não está bom; confira nos cortes antes de usar.",
+  "Abra a série de cortes (CBCT ou TC) no quadro.",
+  "Abra a série de cortes (CBCT) no quadro.",
+  "Arquivo STL inválido ou vazio.",
+  "Artefato metálico",
+  "Escaneamento intraoral",
+  "Escaneamento intraoral (STL)",
+  "Gravando a série corrigida…",
+  "Não achei a superfície dos dentes na CBCT.",
+  "Não achei dentes perto da arcada.",
+  "Não achei metal neste exame (nada passa bem do osso mais denso).",
+  "Não achei metal neste exame.",
+  "O STL não tem triângulos.",
+  "Reduzindo o artefato metálico…",
+  "Reduzir o artefato metálico (série nova)",
+  "Redução de artefato interrompida.",
+  "Sobrepor o escaneamento intraoral (STL)…"
  ],
  "patterns": [
   "\n\nAs zonas vieram de um {} (série “{}”).",
@@ -10898,6 +10915,9 @@
   "Implante: {}{}.",
   "O plano achado está inclinado demais ({}°, {}°); ajuste à mão (Orientação da arcada).",
   "Plano oclusal automático: inclinação {}°, rolagem {}° ({} pontos, desvio {} mm). Ajuste fino em Orientação da arcada.",
-  "Ø {} mm"
+  "Ø {} mm",
+  "Artefato metálico reduzido em {} corte(s) com metal: série nova “{}”. Compare com a original; a original não muda.",
+  "Escaneamento intraoral sobreposto: erro {} mm (RMS), {}% dos pontos a menos de 0,5 mm dos dentes da CBCT.",
+  "Não consegui encaixar o escaneamento: {}"
  ]
 }

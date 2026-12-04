@@ -3,6 +3,10 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.175 — Odontología: reducción de artefacto metálico y escaneo intraoral
+- **Reducir el artefacto metálico** (NMAR sobre el volumen reconstruido), en una serie nueva.
+- **Superponer el escaneo intraoral (STL)** ajustado a los dientes de la CBCT, con el error del ajuste.
+
 ## 0.100.174 — Odontología: biblioteca de implantes, plano oclusal automático y numeración FDI
 - **Biblioteca de implantes**: marca → línea → diámetro → longitud (27 líneas de fábrica) y registro de líneas propias del servicio.
 - **Plano oclusal automático** y **numeración FDI** a partir de un clic en un diente de la panorámica.

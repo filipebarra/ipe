@@ -3,6 +3,11 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.175 — Odontologia: redução de artefato metálico e escaneamento intraoral
+- **Reduzir o artefato metálico** (menu do dente): o Ipê reprojeta cada corte com metal e faz o MAR normalizado (NMAR) no volume já reconstruído, gerando uma **série nova "MAR do Ipê (NMAR)"** (a original não muda). Num fantoma, tirou cerca de metade das listras moderadas; é bem menos que o MAR do próprio aparelho, que tem as projeções de verdade. Cerca de meio segundo por corte com metal.
+- **Sobrepor o escaneamento intraoral (STL)**: abre o STL do scanner, encaixa nos dentes da CBCT (ICP rígido, várias partidas, cortando a gengiva) e mostra o contorno nos cortes e no 3D. O resultado diz o erro (RMS) e quanto do escaneamento ficou a menos de 0,5 mm; acima de 0,5 mm avisa. O encaixe fica gravado e o escaneamento entra no "Exportar o planejamento em 3D".
+- Créditos: NMAR (Meyer et al., Med Phys 2010).
+
 ## 0.100.174 — Odontologia: biblioteca de implantes, plano oclusal automático e numeração FDI
 - **Biblioteca de implantes** (menu do dente ▸ Implante): marca → linha → diâmetro → comprimento, com 27 linhas de fábrica (Neodent, Straumann, Nobel Biocare, Dentsply Sirona, S.I.N., Conexão, Implacil, Bionnovation, Titanium Fix, Osstem, Zimmer Biomet, BioHorizons, MIS, MegaGen). As conferidas no catálogo do fabricante dizem de onde vieram; as outras avisam "medidas a conferir no catálogo". O serviço **cadastra as suas linhas** (Cadastrar linha do serviço…). O implante colocado guarda a marca e a linha, que aparecem no corte transversal.
 - **Plano oclusal automático** (Arcada): acha as coroas ao longo da arcada, o nível entre as cúspides superiores e inferiores, e ajusta um plano; aplica a inclinação e a rolagem na arcada (ajuste fino em Orientação da arcada).

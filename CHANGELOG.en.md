@@ -3,6 +3,10 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.175 — Dentistry: metal artifact reduction and intraoral scan
+- **Reduce the metal artifact**: normalized MAR (NMAR) by reprojecting the reconstructed volume, saved as a **new series "MAR do Ipê (NMAR)"**; the original never changes. On a phantom it removed about half of moderate streaks; far less than the scanner's own MAR.
+- **Overlay the intraoral scan (STL)**: rigid ICP fit to the CBCT teeth (several starts, trimmed), shown on slices and in 3D, with RMS error and the share of points within 0.5 mm; included in the 3D plan export.
+
 ## 0.100.174 — Dentistry: implant library, automatic occlusal plane and FDI numbering
 - **Implant library**: brand → line → diameter → length, 27 factory lines; lines checked against the manufacturer catalog name their source, the others say "sizes to check in the catalog". The practice can **add its own lines**. The placed implant keeps brand and line.
 - **Automatic occlusal plane**: finds the crowns along the arch and fits the plane between upper and lower cusps; applies pitch and roll to the arch.
