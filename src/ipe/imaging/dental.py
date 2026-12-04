@@ -24,6 +24,7 @@ class Arcada:
     """Geometria da arcada: caminho fino, tangentes horizontais, normais para vestibular, linha média."""
 
     CS_STEP = 1.0                     # mm entre cortes transversais
+    RAIO_CANAL = 1.5                  # mm, tubo do canal mandibular quando o usuário não mexeu
 
     def __init__(self, vol: Volume, points, up=(0.0, 0.0, 1.0), pitch: float = 0.0, roll: float = 0.0):
         self.vol = vol
@@ -75,6 +76,39 @@ class Arcada:
         self.k_max = int(np.floor((self.length_mm - self.s_med) / self.CS_STEP))
         self.minv = np.linalg.inv(vol.matrix())
         self.canais: dict[str, np.ndarray] = {}      # "D" / "E": caminho 3D do canal mandibular (mm)
+        self.canal_raio: dict[str, float] = {}       # raio do tubo (mm) por lado; padrão RAIO_CANAL
+        self.canais_visiveis: dict[str, bool] = {"D": True, "E": True}
+        self.implantes: list = []                    # `dental_canal.Implante`
+        self.pan_altura_mm = 70.0                    # altura da panorâmica
+        self.pan_alcance_mm = 20                     # a folha anda ±alcance mm para vestibular/lingual
+
+    def herdar(self, outro: "Arcada") -> None:
+        """Leva canais, implantes e ajustes de uma arcada para esta (reorientar não os perde: são 3D)."""
+        self.canais = dict(outro.canais)
+        self.canal_raio = dict(outro.canal_raio)
+        self.canais_visiveis = dict(outro.canais_visiveis)
+        self.implantes = list(outro.implantes)
+        self.pan_altura_mm, self.pan_alcance_mm = outro.pan_altura_mm, outro.pan_alcance_mm
+
+    def extras_dict(self) -> dict:
+        """O que se grava além dos pontos: canais, tubos, implantes e tamanho da panorâmica."""
+        return {"canais": {k: np.asarray(v, float).round(3).tolist() for k, v in self.canais.items()},
+                "raio": dict(self.canal_raio), "visiveis": dict(self.canais_visiveis),
+                "implantes": [i.como_dict() for i in self.implantes],
+                "pan_altura": self.pan_altura_mm, "pan_alcance": self.pan_alcance_mm}
+
+    def aplicar_extras(self, d: dict) -> None:
+        from ipe.imaging.dental_canal import Implante
+        if d.get("canais"):
+            self.canais = {k: np.asarray(v, float) for k, v in d["canais"].items()}
+        self.canal_raio = {k: float(v) for k, v in (d.get("raio") or {}).items()}
+        self.canais_visiveis.update({k: bool(v) for k, v in (d.get("visiveis") or {}).items()})
+        self.implantes = [Implante.de_dict(x) for x in (d.get("implantes") or [])]
+        self.pan_altura_mm = float(d.get("pan_altura", self.pan_altura_mm))
+        self.pan_alcance_mm = int(d.get("pan_alcance", self.pan_alcance_mm))
+
+    def raio_do_canal(self, lado: str) -> float:
+        return float(self.canal_raio.get(lado, self.RAIO_CANAL))
 
     def indice_no_caminho(self, k: int) -> int:
         """Posição no caminho fino do corte transversal número k (0 = linha média)."""
@@ -173,8 +207,10 @@ class PanoramicaArcada(_PlanoBase):
 
     DEPTH = 20                       # mm para cada lado
 
-    def __init__(self, arco: Arcada, height_mm: float = 70.0):
+    def __init__(self, arco: Arcada, height_mm: float | None = None):
         self._inicio(arco)
+        self.DEPTH = int(arco.pan_alcance_mm)
+        height_mm = arco.pan_altura_mm if height_mm is None else height_mm
         self.n = 2 * self.DEPTH + 1
         self.idx0 = self.DEPTH
         self.step_mm = 1.0
@@ -250,6 +286,12 @@ class CortesTransversais(_PlanoBase):
         rel = np.asarray(P, float) - a.path[i]
         return (self.cols // 2 - float(rel @ a.out[i]) / a.step, self.rows // 2 - float(rel @ a.up) / a.step,
                 float(rel @ a.tang[i]))
+
+    def ponto3d(self, idx: int, u: float, v: float) -> np.ndarray:
+        """Ponto do paciente (mm) sob o pixel (u = coluna, v = linha) do corte `idx`."""
+        a = self.arco
+        i = a.indice_no_caminho(self.numero(idx))
+        return a.path[i] + (self.cols // 2 - u) * a.step * a.out[i] + (self.rows // 2 - v) * a.step * a.up
 
     def no_corte(self, idx: int, caminho, tol_mm: float = 1.5):
         """Onde o caminho (N,3) cruza o corte `idx`: (coluna, linha) ou None se passa longe (> tol_mm)."""

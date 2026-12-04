@@ -3,6 +3,13 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.167 — Odontología, etapa 3: botón del diente, canal en 1 clic, implante virtual
+- **Botón del diente en la barra** (exámenes de cara/CBCT): todas las funciones odontológicas en un menú. Salieron del menú 3D.
+- **Canal mandibular en 1 clic:** haga clic dentro del canal (panorámica o corte transversal) y Ipê lo rastrea en los dos sentidos hasta la línea media. El canal manual sigue. Capas D/I, **tubo** con diámetro ajustable.
+- **Implante virtual:** clic en el corte transversal (vertical) o arrastre para inclinar. Muestra la **distancia a la pared del canal** en vivo: verde (≥ 2 mm), naranja (< 2 mm), rojo (invade). Se guarda con la arcada.
+- **Arcada: detectar sola**, **panorámica: altura y alcance**, **ir al diente (FDI)** y **ventanas odontológicas**.
+- Probado solo en volúmenes sintéticos; verifique siempre en el CBCT.
+
 ## 0.100.166 — Corrección: el canal mandibular no se veía en la panorámica
 - Los puntos del canal, el canal terminado, la línea del corte en la panorámica y los círculos "Canal D/E" en los cortes **no se dibujaban**. Ahora aparecen.
 

@@ -108,7 +108,7 @@ class VpEventosMixin:
             self._loupe = pos
             self.setCursor(Qt.BlankCursor)
             self.update()
-        if hot is None and tool in ("oblique", "caixa_ia") and self._img is not None:
+        if hot is None and tool in ("oblique", "caixa_ia", "implante") and self._img is not None:
             ip = self.widget_to_image(pos)
             self._obl_draft = [ip, ip]
         if hot is None and tool == "pincel" and self._img is not None:
@@ -359,7 +359,7 @@ class VpEventosMixin:
             return                      # crescer região é clique; arrastar com ela não faz nada
         if not pr["hot"] and pr["tool"] == "quadzoom":
             return
-        if not pr["hot"] and pr["tool"] in ("oblique", "caixa_ia"):
+        if not pr["hot"] and pr["tool"] in ("oblique", "caixa_ia", "implante"):
             if self._obl_draft is not None:
                 self._obl_draft[1] = self.widget_to_image(pos)
                 self.update()
@@ -456,6 +456,23 @@ class VpEventosMixin:
         if not pr["hot"] and pr["tool"] == "quadzoom":
             if not pr["moved"] and self._img is not None:
                 self.sig.quadrant_cycle.emit(self, -1 if e.modifiers() & Qt.ShiftModifier else 1)
+            return
+        if not pr["hot"] and pr["tool"] == "canal1":
+            if not pr["moved"] and self._img is not None:
+                ip = self.widget_to_image(pos)
+                pt = self.ponto3d_da_arcada(ip.x(), ip.y())
+                if pt is not None:
+                    self.sig.canal_auto_requested.emit(self, pt)
+            return
+        if not pr["hot"] and pr["tool"] == "implante":
+            draft, self._obl_draft = self._obl_draft, None
+            self.update()
+            if draft is not None and self._img is not None:
+                a, b = draft[0], self.widget_to_image(pos)
+                topo = self.ponto3d_da_arcada(a.x(), a.y())
+                fim = self.ponto3d_da_arcada(b.x(), b.y()) if (abs(a.x() - b.x()) + abs(a.y() - b.y())) >= 4 else None
+                if topo is not None:
+                    self.sig.implante_requested.emit(self, topo, fim)
             return
         if not pr["hot"] and pr["tool"] in ("curve", "arcada", "canal"):
             if not pr["moved"] and self._img is not None:
@@ -563,6 +580,14 @@ class VpEventosMixin:
             menu.addSeparator()
             preencher(menu.addMenu("Medidas"), medidas)
 
+    def ponto3d_da_arcada(self, u: float, v: float):
+        """Ponto do paciente (mm) sob o pixel (u, v) da panorâmica ou dos cortes transversais; None nos outros quadros."""
+        from ipe.imaging.dental import CortesTransversais, PanoramicaArcada
+        pl = self.mpr_plane
+        if isinstance(pl, (PanoramicaArcada, CortesTransversais)):
+            return pl.ponto3d(self.index, u, v)
+        return None
+
     def finish_curve(self) -> bool:
         pts, self._curve_pts = self._curve_pts, []
         if self._curve_modo != "canal":
@@ -589,6 +614,8 @@ class VpEventosMixin:
             return
         hot = self._hotspot_at(e.position())
         btool = self.button_tool(self._button_name(e.button()))
+        if hot is None and btool in ("canal1", "implante"):
+            return
         if hot is None and btool in ("curve", "arcada", "canal"):
             self.finish_curve()
             return

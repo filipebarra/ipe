@@ -272,6 +272,19 @@ def _draw(name: str, p: QPainter) -> None:  # noqa: C901 - um caso por ícone
         # marca do programa (0.99.11): a flor do ipê-amarelo sobre o quadrado escuro. Cinco pétalas
         # largas e um miolo cor de ferrugem com riscos finos, como na flor de verdade; legível a 16 px.
         _flor_de_ipe(p)
+    elif name == "tooth":
+        # molar de perfil (0.100.167): coroa com duas cúspides e duas raízes
+        path = QPainterPath()
+        path.moveTo(15, 20)
+        path.cubicTo(15, 8, 27, 7, 32, 15)
+        path.cubicTo(37, 7, 49, 8, 49, 20)
+        path.cubicTo(51, 31, 45, 35, 43, 47)
+        path.cubicTo(42, 57, 36, 57, 35, 47)
+        path.cubicTo(34, 41, 30, 41, 29, 47)
+        path.cubicTo(28, 57, 22, 57, 21, 47)
+        path.cubicTo(19, 35, 13, 31, 15, 20)
+        p.setBrush(QColor(232, 232, 232, 200))
+        p.drawPath(path)
     elif name == "cube":
         p.setBrush(Qt.NoBrush)
         p.drawPolygon(QPolygonF([P(12, 22), P(32, 12), P(52, 22), P(52, 46), P(32, 56), P(12, 46)]))

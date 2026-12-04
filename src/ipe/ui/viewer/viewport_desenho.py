@@ -14,7 +14,7 @@ import math
 import numpy as np
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import (
-    QColor, QFont, QFontMetrics, QImage, QPainter, QPen,
+    QColor, QFont, QFontMetrics, QImage, QPainter, QPen, QPolygonF,
 )
 from PySide6.QtWidgets import QApplication, QMessageBox
 
@@ -253,6 +253,32 @@ class VpDesenhoMixin:
                 w = [self.image_to_widget(QPointF(u, v)) for u, v in m["pts"]]
                 for a, b in zip(w, w[1:]):
                     p.drawLine(a, b)
+            elif m["tipo"] == "tubo":            # traço grosso e translúcido: a largura vem em pixels da imagem
+                w = [self.image_to_widget(QPointF(u, v)) for u, v in m["pts"]]
+                lg = abs(self.image_to_widget(QPointF(m.get("larg_img", 2.0), 0)).x() - self.image_to_widget(QPointF(0, 0)).x())
+                cor2 = QColor(cor)
+                cor2.setAlpha(m.get("alpha", 110))
+                pen2 = QPen(cor2, max(2.0, lg))
+                pen2.setCapStyle(Qt.RoundCap)
+                pen2.setJoinStyle(Qt.RoundJoin)
+                p.setPen(pen2)
+                for a, b in zip(w, w[1:]):
+                    p.drawLine(a, b)
+                p.setPen(QPen(cor, 1))
+                for a, b in zip(w, w[1:]):
+                    p.drawLine(a, b)
+            elif m["tipo"] == "poligono":
+                w = QPolygonF([self.image_to_widget(QPointF(u, v)) for u, v in m["pts"]])
+                cor2 = QColor(cor)
+                cor2.setAlpha(110)
+                p.setBrush(cor2)
+                p.drawPolygon(w)
+                p.setBrush(Qt.NoBrush)
+                if m.get("texto"):
+                    q = self.image_to_widget(QPointF(*m.get("ancora", m["pts"][0])))
+                    tw = p.fontMetrics().horizontalAdvance(m["texto"])
+                    p.drawText(QPointF(max(4.0, min(q.x() + 6, self.width() - tw - 8)),
+                                       max(14.0, min(q.y() + 14, self.height() - 6.0))), m["texto"])
             elif m["tipo"] == "circulo":
                 c = self.image_to_widget(QPointF(*m["c"]))
                 rr = max(4.0, abs(self.image_to_widget(QPointF(m["c"][0] + m.get("r", 3.0), m["c"][1])).x() - c.x()))

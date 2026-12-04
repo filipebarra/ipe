@@ -45,3 +45,22 @@ def lado_e_arcada(numero: str) -> str:
     return {1: "superior direito", 2: "superior esquerdo", 3: "inferior esquerdo", 4: "inferior direito",
             5: "superior direito (decíduo)", 6: "superior esquerdo (decíduo)",
             7: "inferior esquerdo (decíduo)", 8: "inferior direito (decíduo)"}.get(q, "")
+
+
+LARGURAS_DECIDUOS = (6.5, 6.0, 7.0, 7.0, 9.0)
+
+
+def posicao_do_dente(numero: str):
+    """(distância do centro do dente à linha média em mm, direita?, superior?) ou None se o número não existe."""
+    if len(numero) != 2 or not numero.isdigit():
+        return None
+    q, n = int(numero[0]), int(numero[1])
+    dec = q >= 5
+    larg = LARGURAS_DECIDUOS if dec else LARGURAS
+    if q not in (1, 2, 3, 4, 5, 6, 7, 8) or not (1 <= n <= len(larg)):
+        return None
+    dist = sum(larg[:n - 1]) + larg[n - 1] / 2
+    qq = q - 4 if dec else q
+    direita = qq in (1, 4)
+    superior = qq in (1, 2)
+    return dist, direita, superior

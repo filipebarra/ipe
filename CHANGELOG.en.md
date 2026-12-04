@@ -3,6 +3,15 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.167 — Dentistry, step 3: tooth button, 1-click canal, virtual implant
+- **Tooth button on the toolbar** (shown on face/CBCT exams): all dental functions in one menu. They **left the 3D menu**.
+- **Mandibular canal in 1 click:** click inside the canal (on the panoramic or a cross-section) and Ipê traces it both ways, up to the midline. The manual canal (by points) remains. D/R layers to show, hide and delete; **tube** with adjustable diameter, drawn on the panoramic and cross-sections.
+- **Virtual implant:** click on the cross-section (vertical) or drag to tilt. Diameter and length in the menu. Shows the **live distance to the canal wall**: green (≥ 2 mm), orange (< 2 mm), red (invades). Appears on cross-sections and panoramic; saved with the arch.
+- **Arch: detect automatically** on the active axial slice (pick a slice at tooth level). **Panoramic: adjustable height and range**.
+- **Go to tooth (FDI):** type 36, 11… and the cross-sections jump to it.
+- **Dental window presets:** bone, whole tooth, enamel, soft tissue, sinus/airway.
+- Tested on synthetic volumes only; always verify on the CBCT.
+
 ## 0.100.166 — Fix: mandibular canal was not shown on the panoramic
 - The canal points, the finished canal, the cross-section line on the panoramic and the "Canal R/L" circles on the cross-sections **were not drawn** (the panoramic has no 3D position and drawing was skipped). They now show.
 

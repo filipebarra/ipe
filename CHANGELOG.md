@@ -3,6 +3,15 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.167 — Odontologia, etapa 3: botão do dente, canal em 1 clique, implante virtual
+- **Botão do dente na barra** (aparece nos exames de face/CBCT; dá para mostrar sempre em Configurações ▸ barra): todas as funções odontológicas num menu só. Elas **saíram do menu 3D**.
+- **Canal mandibular em 1 clique:** clique dentro do canal (na panorâmica ou num corte transversal) e o Ipê rastreia o canal nos dois sentidos, até a linha média. O canal manual (por pontos) continua. Camadas D/E que se mostram, ocultam e apagam; **tubo** com diâmetro ajustável, desenhado na panorâmica e nos cortes.
+- **Implante virtual:** clique no corte transversal (vertical) ou arraste para inclinar. Diâmetro e comprimento no menu. Mostra a **distância à parede do canal em tempo real**: verde (≥ 2 mm), laranja (< 2 mm) e vermelho (invade). Aparece nos cortes e na panorâmica; fica salvo com a arcada.
+- **Arcada: detectar sozinha** no corte axial ativo (escolha um corte na altura dos dentes). **Panorâmica: altura e alcance** ajustáveis.
+- **Ir ao dente (FDI):** digite 36, 11… e os cortes transversais vão até ele.
+- **Janela odontológica:** osso, dente inteiro, esmalte, partes moles, seio/via aérea.
+- Tudo é ajuda para o dentista e o radiologista conferirem: o rastreio do canal e a arcada automática foram testados em volumes sintéticos; confira sempre no CBCT.
+
 ## 0.100.166 — Corrige: canal mandibular não aparecia na panorâmica
 - Os pontos do canal, o canal pronto, a linha do corte na panorâmica e os círculos "Canal D/E" nos cortes transversais **não eram desenhados** (a panorâmica não tem posição 3D e o desenho era pulado). Agora aparecem.
 

@@ -106,6 +106,8 @@ class ViewportSignals(QObject):
     hover_moved = Signal(object, float, float)   # viewport, posição na imagem (px) sem botão
     curved_requested = Signal(object, object)   # viewport, pontos 3D (mm) do caminho
     arch_requested = Signal(object, object)     # 0.100.164: arcada dentária — viewport, pontos 3D (mm)
+    canal_auto_requested = Signal(object, object)    # 0.100.167: canal em 1 clique — viewport, ponto 3D (mm)
+    implante_requested = Signal(object, object, object)   # 0.100.167: implante — viewport, topo 3D, ponto 3D do arrasto ou None
     canal_requested = Signal(object, object)    # 0.100.165: canal mandibular marcado na panorâmica — viewport, pontos 3D (mm)
     quadrant_cycle = Signal(object, int)            # viewport, +1 próximo quadrante / -1 anterior
     quadrant_requested = Signal(object, int)        # viewport, quadrante 0..3 (-1 = imagem inteira)

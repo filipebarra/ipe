@@ -34,7 +34,7 @@ SLAB_CHOICES = [0, 2, 5, 10, 20, 40]
 MEASURE_TOOLS = ("pick", "measure", "polyline", "angle", "cobb", "height", "ellipse", "rect", "polygon",
                  "probe", "ruler3d", "tic", "grow", "suvesfera", "caixa_ia", "pincel", "ctr", "spine", "calibration", "text", "arrow",
                  "pencil")
-TOOL_ICONS = {"measure": "measure", "ruler3d": "measure", "oblique": "mpr", "curve": "mpr", "arcada": "mpr", "dente": "pick", "canal": "mpr", "rotplane": "mpr",
+TOOL_ICONS = {"measure": "measure", "ruler3d": "measure", "oblique": "mpr", "curve": "mpr", "arcada": "mpr", "dente": "pick", "canal": "mpr", "canal1": "mpr", "implante": "pick", "rotplane": "mpr",
               "quadzoom": "quad", "loupe": "loupe",
               "grow": "segment", "suvesfera": "segment", "caixa_ia": "segment", "pick": "pick", "pincel": "pencil"}
 TOOL_SHORT = {"film": "Filme", "wl": "Janela", "zoom": "Zoom", "pan": "Pan", "scroll": "Rolar", "measure": "Régua",
@@ -42,7 +42,7 @@ TOOL_SHORT = {"film": "Filme", "wl": "Janela", "zoom": "Zoom", "pan": "Pan", "sc
               "rect": "Retângulo", "polygon": "Polígono", "probe": "Intensidade", "ruler3d": "Régua 3D", "height": "Altura",
               "ctr": "ICT", "spine": "Coluna", "tic": "Curva", "calibration": "Calibrar",
               "arrow": "Seta", "text": "Texto", "pencil": "Lápis", "cross": "Cursor 3D",
-              "oblique": "Oblíquo", "curve": "Curvo", "arcada": "Arcada", "dente": "Dente", "canal": "Canal", "quadzoom": "Quadrante", "loupe": "Lupa",
+              "oblique": "Oblíquo", "curve": "Curvo", "arcada": "Arcada", "dente": "Dente", "canal": "Canal manual", "canal1": "Canal", "implante": "Implante", "quadzoom": "Quadrante", "loupe": "Lupa",
               "grow": "Segmentar", "suvesfera": "Esfera SUV", "caixa_ia": "Caixa IA", "pick": "Selecionar", "pincel": "Pincel"}
 
 
@@ -109,6 +109,72 @@ class BarraMixin:
         if guardado is None:
             return set(self.FORA_POR_PADRAO)
         return {b for b in guardado if b in self.NOME_DOS_OPCIONAIS}
+
+    def _botao_odonto(self, tb: QToolBar) -> None:
+        """Botão do dente (0.100.167): todas as funções odontológicas num menu só (saíram do menu 3D)."""
+        m = self._menu()
+
+        def item(texto, slot):
+            a = QAction(texto, self)
+            a.triggered.connect(lambda _=False: slot())
+            m.addAction(a)
+            return a
+
+        item("Arcada: detectar sozinha (no corte axial ativo)", lambda: self.arcada_automatica())
+        m.addAction(self.tool_actions["arcada"])
+        item("Arcada: abrir a salva", lambda: self.abrir_arcada_salva())
+        item("Arcada: orientação (plano oclusal)…", lambda: self.orientar_arcada())
+        item("Panorâmica: altura e alcance…", lambda: self.tamanho_da_panoramica())
+        m.addSeparator()
+        m.addAction(self.tool_actions["canal1"])
+        m.addAction(self.tool_actions["canal"])
+        sub = m.addMenu("Canal mandibular: camadas e tubo")
+        vis = {}
+        for lado, nome in (("D", "direito"), ("E", "esquerdo")):
+            a = QAction(f"Mostrar o canal {nome}", self, checkable=True, checked=True)
+            a.triggered.connect(lambda _=False, l=lado: self.alternar_canal(l))
+            sub.addAction(a)
+            vis[lado] = a
+        sub.addSeparator()
+        for lado, nome in (("D", "direito"), ("E", "esquerdo")):
+            a = QAction(f"Apagar o canal {nome}", self)
+            a.triggered.connect(lambda _=False, l=lado: self.apagar_canal(l))
+            sub.addAction(a)
+        a = QAction("Diâmetro do tubo…", self)
+        a.triggered.connect(lambda _=False: self.diametro_do_canal())
+        sub.addAction(a)
+
+        def atualizar():
+            _s, arco = self._arcada_de()
+            for lado, a in vis.items():
+                a.setEnabled(arco is not None and lado in arco.canais)
+                a.setChecked(True if arco is None else arco.canais_visiveis.get(lado, True))
+        sub.aboutToShow.connect(atualizar)
+        m.addSeparator()
+        m.addAction(self.tool_actions["implante"])
+        sub = m.addMenu("Implante")
+        for texto, slot in (("Diâmetro e comprimento…", lambda: self.dimensoes_do_implante()),
+                            ("Inclinar 2° para um lado", lambda: self.girar_implante(2.0)),
+                            ("Inclinar 2° para o outro", lambda: self.girar_implante(-2.0)),
+                            ("Remover o último", lambda: self.remover_implantes()),
+                            ("Remover todos", lambda: self.remover_implantes(True))):
+            a = QAction(texto, self)
+            a.triggered.connect(lambda _=False, f=slot: f())
+            sub.addAction(a)
+        m.addSeparator()
+        m.addAction(self.tool_actions["dente"])
+        item("Ir ao dente (número FDI)…", lambda: self.ir_ao_dente())
+        m.addSeparator()
+        from ipe.imaging.dental_canal import PRESETS_JANELA
+        sub = m.addMenu("Janela odontológica")
+        for nome in PRESETS_JANELA:
+            a = QAction(nome, self)
+            a.triggered.connect(lambda _=False, n=nome: self.preset_de_janela_odonto(n))
+            sub.addAction(a)
+        b = self._act("odonto.menu", "Odontologia: arcada, panorâmica, canal, implante, dentes", lambda: None)
+        b.setIcon(icon("tooth"))
+        b.setIconText("Dente")
+        self._button(tb, b, m, instant=True, app="odonto")
 
     def _button(self, tb: QToolBar, action: QAction, menu: QMenu | None = None,
                 instant: bool = False, mods: set | None = None,
@@ -799,15 +865,6 @@ class BarraMixin:
         menu3d.addAction(a)
         menu3d.addSeparator()
         menu3d.addAction(self.tool_actions["curve"])
-        menu3d.addAction(self.tool_actions["arcada"])
-        menu3d.addAction(self.tool_actions["dente"])
-        menu3d.addAction(self.tool_actions["canal"])
-        a_ab = QAction("Arcada dentária: abrir a salva", self)
-        a_ab.triggered.connect(self.abrir_arcada_salva)
-        menu3d.addAction(a_ab)
-        a_or = QAction("Arcada dentária: orientação…", self)
-        a_or.triggered.connect(self.orientar_arcada)
-        menu3d.addAction(a_or)
         menu3d.addAction(self.tool_actions["grow"])
         est = self._act("estruturas.abrir", "Estruturas: editar máscaras (SEG / RTSTRUCT)",
                         lambda: self.abrir_estruturas())
@@ -819,6 +876,7 @@ class BarraMixin:
         b3d.setIcon(icon("cube"))
         b3d.setIconText("3D")
         self._button(tb, b3d, menu3d, app="3d")
+        self._botao_odonto(tb)
         dyn = self._act("dyn.open", "Avaliação dinâmica (MSI, PEI, SER e curvas)", lambda: self.open_dynamic())
         dyn.setIcon(icon("tic"))
         dyn.setIconText("Dinâmica")

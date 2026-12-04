@@ -452,3 +452,186 @@ def test_gui_canal_e_arcada_salva(env, sample_dir):
     a._arcada.canais.clear()
     assert tab.abrir_arcada_salva() is True and len(a._arcada.canais) == n_canais
     w.close()
+
+
+# ---------------------------------------------------------------- 0.100.167: canal em 1 clique, implante, arcada automática
+def _mandibula_sintetica(vox=0.6, ruido=40.0, seed=0):
+    """Volume sintético: mandíbula em ferradura (osso 1200 HU) com um canal escuro (250 HU, raio 1,6 mm)
+    1 mm para lingual do eixo da arcada, subindo de 8 mm (frente) para 14 mm (atrás)."""
+    from ipe.imaging.volume import Volume
+    nx, ny, nz = 200, 170, 130
+    x = (np.arange(nx) - nx / 2) * vox
+    y = (np.arange(ny) - ny / 2) * vox
+    z = np.arange(nz) * vox - 10
+    s = np.linspace(-42, 42, 400)
+    ap = np.stack([s, -15 + 0.03 * s ** 2], 1)
+    X, Y = np.meshgrid(x, y, indexing="xy")
+    P = np.stack([X.ravel(), Y.ravel()], 1)
+    d2 = ((P[:, None, :] - ap[None, :, :]) ** 2).sum(-1)
+    j = d2.argmin(1)
+    dist = np.sqrt(d2[np.arange(len(P)), j])
+    tg = np.gradient(ap, axis=0)
+    tg /= np.linalg.norm(tg, axis=1, keepdims=True)
+    nrm = np.stack([tg[:, 1], -tg[:, 0]], 1)
+    sinal = np.sign(((P - ap[j]) * nrm[j]).sum(1))
+    if nrm[200, 1] > 0:
+        sinal = -sinal
+    off = (sinal * dist).reshape(ny, nx)
+    sj = s[j].reshape(ny, nx)
+    zc = 8 + 0.004 * sj ** 2
+    Z = z[:, None, None]
+    osso = (np.abs(off)[None] < 6) & (Z > 0) & (Z < 28)
+    canal = ((off[None] + 1.0) ** 2 + (Z - zc[None]) ** 2) < 1.6 ** 2
+    vol = np.zeros((nz, ny, nx), np.float32)
+    vol[osso] = 1200
+    vol[osso & canal] = 250
+    vol += np.random.default_rng(seed).normal(0, ruido, vol.shape).astype(np.float32)
+    V = Volume(vol, np.array([x[0], y[0], z[0]]), np.array([1.0, 0, 0]), np.array([0, 1.0, 0]),
+               np.array([0, 0, vox]), vox, vox, None, "")
+    pts = [(-35, -15 + .03 * 35 ** 2, 14), (-20, -15 + .03 * 400, 14), (0, -15, 14), (20, -15 + .03 * 400, 14),
+           (35, -15 + .03 * 35 ** 2, 14)]
+    return V, np.array(pts), ap
+
+
+def test_canal_em_um_clique_segue_o_canal_e_para_na_linha_media():
+    from ipe.imaging.dental import Arcada
+    from ipe.imaging.dental_canal import tracar_canal
+    V, pts, ap = _mandibula_sintetica()
+    arco = Arcada(V, pts)
+    for lado, x0 in (("D", -22.0), ("E", 22.0)):
+        c = arco.coluna_mais_proxima(np.array([x0, -15 + 0.03 * x0 ** 2, 14]))
+        # clique 1 mm acima do centro do canal: o rastreio tem de achar o canal de verdade
+        semente = arco.path[c] - 1.0 * arco.out[c] + np.array([0, 0, 8 + 0.004 * x0 ** 2 + 1.0 - arco.path[c][2]])
+        cam = tracar_canal(arco, semente)
+        err = np.array([abs(q[2] - (8 + 0.004 * ap[np.argmin(np.abs(ap[:, 0] - q[0])), 0] ** 2)) for q in cam])
+        assert err.mean() < 0.8 and err.max() < 1.6, (lado, err.mean(), err.max())
+        assert arco.lado_do_ponto(cam.mean(axis=0)) == lado
+        # não atravessa a linha média: o fim fica a poucos mm dela
+        assert abs(cam[-1][0] if lado == "D" else cam[0][0]) < 3.0
+        assert len(cam) > 40
+
+
+def test_canal_em_um_clique_sem_contraste_avisa():
+    from ipe.imaging.dental import Arcada
+    from ipe.imaging.dental_canal import tracar_canal
+    V, pts, _ap = _mandibula_sintetica(ruido=0.0)
+    V.data[:] = 100.0                                   # volume uniforme
+    arco = Arcada(V, pts)
+    with pytest.raises(ValueError):
+        tracar_canal(arco, arco.path[20])
+
+
+def test_implante_distancia_e_estado():
+    from ipe.imaging.dental_canal import Implante, estado_da_distancia
+    canal = np.array([[x, 0.0, 0.0] for x in np.linspace(-10, 10, 81)])
+    longe = Implante([0, 0, 12], [0, 0, -1], 4.0, 8.0)                   # ponta em z=4; eixo a 4 mm; superfície a 2
+    assert longe.distancia_ao_caminho(canal) == pytest.approx(2.0, abs=0.1)
+    assert longe.distancia_ao_caminho(canal, 1.5) == pytest.approx(0.5, abs=0.1)
+    assert estado_da_distancia(2.5) == "ok" and estado_da_distancia(1.0) == "alerta" and estado_da_distancia(-0.2) == "invade"
+    dentro = Implante([0, 0, 6], [0, 0, -1], 4.0, 8.0)                   # atravessa o canal
+    assert dentro.distancia_ao_caminho(canal) < 0
+    assert Implante.de_dict(longe.como_dict()).comprimento == 8.0
+
+
+def test_detectar_arcada_no_sintetico():
+    from ipe.imaging.dental_canal import detectar_arcada
+    V, _pts, ap = _mandibula_sintetica()
+    pts = detectar_arcada(V.data[int((14 + 10) / 0.6)], 0.6)
+    assert pts and len(pts) == 9
+    xs = np.array([((u - 100) * 0.6, (v - 85) * 0.6) for u, v in pts])
+    # os 7 pontos do meio seguem a parábola (as pontas ficam no fim do osso)
+    meio = xs[1:-1]
+    assert np.abs(meio[:, 1] - (-15 + 0.03 * meio[:, 0] ** 2)).mean() < 2.5
+    assert detectar_arcada(np.zeros((100, 100), np.float32), 0.6) is None
+
+
+def test_posicao_do_dente_fdi():
+    from ipe.imaging.fdi import posicao_do_dente
+    d36, direita, sup = posicao_do_dente("36")
+    assert not direita and not sup and 35 < d36 < 45
+    assert posicao_do_dente("11")[1] is True and posicao_do_dente("99") is None
+
+
+def test_gui_odonto_menu_implante_e_salvar(env, sample_dir, monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
+    from ipe.imaging.dental import CortesTransversais, PanoramicaArcada
+    from ipe.ui.main_window import MainWindow
+    monkeypatch.setattr(QMessageBox, "information", staticmethod(lambda *a, **k: QMessageBox.Ok))
+    paths, db, repo = env
+    app = QApplication.instance() or QApplication([])
+    Importer(db, paths.storage).import_paths([sample_dir])
+    w = MainWindow(paths, Settings(paths.settings_file))
+    w.resize(1300, 800)
+    w.show()
+    w.browser.refresh()
+    assert w.handle_external({"accession": "ACC1001"}) == "aberto"
+    tab = w.tabs.currentWidget()
+    tab.set_layout(1, 1)
+    app.processEvents()
+    a = tab.viewports[0]
+    tab._activate(a)
+    # o botão do dente existe e o menu 3D não tem mais as funções odontológicas
+    from ipe.ui.viewer.aplicacoes import APLICACOES
+    assert "odonto" in APLICACOES
+    assert "odonto.menu" in tab.actions_by_id
+    assert all(k in tab.tool_actions for k in ("canal1", "implante", "arcada", "dente", "canal"))
+    h, wd = a._img.pixels.shape
+    pts = [a.pixel_to_patient(wd * fx, h * fy) for fx, fy in ((0.25, 0.7), (0.35, 0.4), (0.5, 0.3), (0.65, 0.4), (0.75, 0.7))]
+    assert tab.create_arch(a, np.array(pts)) is True
+    pan_vp = next(v for v in tab._shown() if isinstance(v.mpr_plane, PanoramicaArcada))
+    cts_vp = next(v for v in tab._shown() if isinstance(v.mpr_plane, CortesTransversais))
+    arco = a._arcada
+    # canal em 1 clique (rastreio trocado por um caminho conhecido: o fantasma não tem canal)
+    import ipe.imaging.dental_canal as dc
+    cts = cts_vp.mpr_plane
+    k0 = cts.idx0 - 10
+    cts_vp.go_to(k0)
+    centro = cts.centro(k0)
+    caminho = np.array([centro + t * arco.tang[arco.indice_no_caminho(cts.numero(k0))] * 1.0 - 3.0 * arco.up
+                        for t in np.linspace(-15, 15, 31)])
+    monkeypatch.setattr(dc, "tracar_canal", lambda *a_, **k_: caminho)
+    assert tab.canal_automatico(cts_vp, centro) is True
+    lado = arco.lado_do_ponto(centro)
+    assert lado in arco.canais
+    # implante no corte: clique (vertical) e arrasto (inclinado)
+    topo = cts.ponto3d(k0, cts.cols // 2, cts.rows // 2)
+    assert tab.colocar_implante(cts_vp, topo, None) is True
+    imp = arco.implantes[-1]
+    assert np.allclose(imp.eixo, -arco.up, atol=1e-6) or np.allclose(imp.eixo, arco.up, atol=1e-6)
+    inclinado = cts.ponto3d(k0, cts.cols // 2 + 6, cts.rows // 2 + 20)
+    assert tab.colocar_implante(cts_vp, topo, inclinado) is True and len(arco.implantes) == 1
+    assert abs(float(arco.implantes[-1].eixo @ arco.tang[arco.indice_no_caminho(cts.numero(k0))])) < 1e-6
+    assert any(m["tipo"] == "poligono" for m in cts_vp.marcas_img)
+    assert any(m["tipo"] == "tubo" for m in pan_vp.marcas_img)
+    # aparece na tela: pixels verdes/laranja/vermelhos do implante no corte
+    app.processEvents()
+    im = cts_vp.grab().toImage()
+    cor = sum(1 for x in range(0, im.width(), 2) for y in range(0, im.height(), 2)
+              if (c := im.pixelColor(x, y)).red() > 150 and (c.green() > 120 or c.blue() < 90) and c.red() - c.blue() > 90)
+    assert cor > 20
+    # distância ao canal do mesmo lado vem no texto e muda com as dimensões
+    assert any("Ø" in m.get("texto", "") for m in cts_vp.marcas_img)
+    # camadas, diâmetro e janelas
+    tab.alternar_canal(lado)
+    assert not arco.canais_visiveis[lado]
+    assert not any(str(m.get("texto", "")).startswith("Canal") for m in cts_vp.marcas_img)
+    tab.alternar_canal(lado)
+    tab.preset_de_janela_odonto("Osso (W 2000 / L 500)")
+    assert (pan_vp.state.width, pan_vp.state.level) == (2000.0, 500.0)
+    # ir ao dente
+    assert tab.ir_ao_dente("36") is True
+    assert cts.numero(cts_vp.index) == min(cts.numero(cts.n - 1), 41) or cts.numero(cts_vp.index) > 0
+    # salvar e reabrir levam o canal e o implante
+    dados = repo.get_app_setting(f"arcada.{a._arcada_uid}")
+    assert dados["implantes"] and dados["canais"]
+    arco.implantes.clear()
+    arco.canais.clear()
+    assert tab.abrir_arcada_salva() is True
+    assert len(a._arcada.implantes) == 1 and a._arcada.canais
+    # reorientar mantém o implante
+    assert tab.create_arch(a, np.array(pts), 3.0, 0.0) is True and len(a._arcada.implantes) == 1
+    # alcance da panorâmica
+    a._arcada.pan_alcance_mm = 10
+    assert tab.create_arch(a, np.array(pts)) is True
+    assert next(v for v in tab._shown() if isinstance(v.mpr_plane, PanoramicaArcada)).mpr_plane.n == 21
+    w.close()

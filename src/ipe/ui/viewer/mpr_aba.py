@@ -14,7 +14,7 @@ import numpy as np
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (
-    QApplication, QMenu, QMessageBox, QProgressDialog,
+    QApplication, QInputDialog, QMenu, QMessageBox, QProgressDialog,
 )
 
 from ipe.core.sysinfo import auto_volume_mb
@@ -695,7 +695,7 @@ class MPRMixin:
                                  "o corte em volta do caminho (0–180°).")
         return True
 
-    def create_arch(self, src: Viewport, pts, pitch: float = 0.0, roll: float = 0.0, canais=None) -> bool:
+    def create_arch(self, src: Viewport, pts, pitch: float = 0.0, roll: float = 0.0, canais=None, extras=None) -> bool:
         """Arcada dentária (0.100.164): panorâmica e cortes transversais numerados, a partir da arcada
         traçada no corte axial de `src`. O corte 0 é a linha média; a direita do paciente é negativa.
         `pitch`/`roll` (graus) reorientam a vertical (plano oclusal) sem reamostrar o volume."""
@@ -729,10 +729,12 @@ class MPRMixin:
             alvo_pan, alvo_cts = shown[(i + 1) % len(shown)], shown[(i + 2) % len(shown)]
             idx_cts = idx_pan = None
         anterior = getattr(src, "_arcada", None)
-        if canais is not None:
+        if extras is not None:
+            arco.aplicar_extras(extras)
+        elif canais is not None:
             arco.canais = {k: np.asarray(v, float) for k, v in canais.items()}
         elif anterior is not None and anterior.vol is vol:
-            arco.canais = dict(anterior.canais)            # os canais são 3D: sobrevivem à reorientação
+            arco.herdar(anterior)                          # canais e implantes são 3D: sobrevivem à reorientação
         pan, cts = PanoramicaArcada(arco), CortesTransversais(arco)
         s = self._series_row(uid)
         study_uid = s.study_uid if s else self.study_uid
@@ -779,45 +781,89 @@ class MPRMixin:
             "Cortes transversais: role para andar na arcada (0 = linha média; direita do paciente negativa).")
         return True
 
-    # ------------------------------------------------------------ canal mandibular e arcada salva (0.100.165)
+    # ------------------------------------------------------------ canal, implante e arcada salva (0.100.165/167)
+    def _arcada_de(self, vp=None):
+        """(quadro de origem, Arcada) da arcada aberta; `vp` = panorâmica/cortes (ou o próprio quadro de origem)."""
+        for v in self.viewports:
+            if getattr(v, "_arcada", None) is None:
+                continue
+            if vp is None or vp is v or vp in (getattr(v, "_arcada_alvos", None) or ()):
+                return v, v._arcada
+        return None, None
+
+    def _distancia_implante_canal(self, arco, imp):
+        """(distância à parede do canal do mesmo lado em mm, lado) ou (None, lado) se esse lado não tem canal."""
+        lado = arco.lado_do_ponto(imp.topo)
+        cam = arco.canais.get(lado)
+        if cam is None:
+            return None, lado
+        return imp.distancia_ao_caminho(cam, arco.raio_do_canal(lado)), lado
+
     def _marcas_da_arcada(self, src: Viewport) -> None:
-        """Linha do corte atual e canais na panorâmica; círculos dos canais no corte transversal."""
+        """Linha do corte atual, canais (tubos) e implantes na panorâmica; canais e implantes no corte transversal."""
         alvos = getattr(src, "_arcada_alvos", None)
         arco = getattr(src, "_arcada", None)
         if not alvos or arco is None:
             return
+        from ipe.imaging.dental_canal import estado_da_distancia
         alvo_pan, alvo_cts = alvos
         pan, cts = alvo_pan.mpr_plane, alvo_cts.mpr_plane
         if not (isinstance(pan, PanoramicaArcada) and isinstance(cts, CortesTransversais)):
             return
+        cor_estado = {"ok": (70, 220, 100), "alerta": (255, 170, 40), "invade": (255, 70, 70)}
         marcas_pan = []
         col = arco.indice_no_caminho(cts.numero(alvo_cts.index))
         marcas_pan.append({"tipo": "linha", "pts": [(col, 0), (col, pan.rows)], "cor": (255, 160, 40), "larg": 1})
         marcas_cts = []
         for lado, caminho in arco.canais.items():
+            if not arco.canais_visiveis.get(lado, True):
+                continue
+            raio = arco.raio_do_canal(lado)
             q = [pan.projetar(P) for P in caminho]
-            marcas_pan.append({"tipo": "linha", "pts": [(c, r) for c, r, _d in q], "cor": (255, 230, 60)})
+            marcas_pan.append({"tipo": "tubo", "pts": [(c, r) for c, r, _d in q], "larg_img": 2 * raio / arco.step,
+                               "cor": (255, 230, 60)})
             onde = cts.no_corte(alvo_cts.index, caminho)
             if onde is not None:
-                marcas_cts.append({"tipo": "circulo", "c": onde, "r": 1.5 / arco.step, "cor": (255, 230, 60),
+                marcas_cts.append({"tipo": "circulo", "c": onde, "r": raio / arco.step, "cor": (255, 230, 60),
                                    "texto": f"Canal {lado}"})
+        for imp in arco.implantes:
+            d, _lado = self._distancia_implante_canal(arco, imp)
+            est = estado_da_distancia(d) if d is not None else "ok"
+            cor = cor_estado[est]
+            topo, ponta = pan.projetar(imp.topo), pan.projetar(imp.ponta)
+            marcas_pan.append({"tipo": "tubo", "pts": [(topo[0], topo[1]), (ponta[0], ponta[1])],
+                               "larg_img": imp.diametro / arco.step, "cor": cor, "alpha": 150})
+            t, f = cts.projetar(alvo_cts.index, imp.topo), cts.projetar(alvo_cts.index, imp.ponta)
+            if abs(t[2]) <= imp.diametro / 2 + 0.5 and abs(f[2]) <= imp.diametro / 2 + 0.5:
+                v = np.array([f[0] - t[0], f[1] - t[1]])
+                n = np.linalg.norm(v)
+                if n > 1e-6:
+                    u = v / n
+                    nr = np.array([-u[1], u[0]]) * (imp.diametro / 2 / arco.step)
+                    A, B = np.array(t[:2]), np.array(f[:2])
+                    texto = f"Ø{imp.diametro:g}×{imp.comprimento:g}"
+                    if d is not None:
+                        texto += f" · canal {d:.1f} mm" if d >= 0 else " · INVADE O CANAL"
+                    marcas_cts.append({"tipo": "poligono", "pts": [tuple(A + nr), tuple(B + nr), tuple(B - nr), tuple(A - nr)],
+                                       "cor": cor, "texto": texto, "ancora": tuple(B + nr * 1.2)})
         alvo_pan.marcas_img = marcas_pan
         alvo_cts.marcas_img = marcas_cts
         alvo_pan.update()
+        alvo_cts.update()
 
     def adicionar_canal(self, vp: Viewport, pts) -> bool:
         """Canal mandibular marcado na panorâmica: fica no lado (D/E) dos pontos e aparece nos cortes."""
-        src = next((v for v in self.viewports if getattr(v, "_arcada_alvos", None) and vp in v._arcada_alvos), None)
+        src, arco = self._arcada_de(vp)
         if src is None:
             QMessageBox.information(self, "Canal mandibular", "Trace a arcada primeiro (ferramenta Arcada).")
             return False
         pts = np.asarray(pts, float)
         if len(pts) < 2:
             return False
-        arco = src._arcada
         lado = arco.lado_do_ponto(pts.mean(axis=0))
         from ipe.imaging.curved import smooth_path
         arco.canais[lado] = smooth_path(pts, 0.5)
+        arco.canais_visiveis[lado] = True
         self._marcas_da_arcada(src)
         self._salvar_arcada(src)
         self.status_message.emit(
@@ -825,26 +871,238 @@ class MPRMixin:
             "Role os cortes transversais: o círculo amarelo mostra onde o canal passa.")
         return True
 
+    def canal_automatico(self, vp: Viewport, ponto) -> bool:
+        """Canal em 1 clique (0.100.167): rastreia o canal a partir do ponto clicado, nos dois sentidos."""
+        src, arco = self._arcada_de(vp)
+        if src is None:
+            QMessageBox.information(self, "Canal mandibular", "Trace a arcada primeiro (ferramenta Arcada).")
+            return False
+        from ipe.imaging.dental_canal import tracar_canal
+        QApplication.setOverrideCursor(Qt.WaitCursor)
+        try:
+            cam = tracar_canal(arco, ponto)
+        except ValueError as e:
+            QApplication.restoreOverrideCursor()
+            QMessageBox.information(self, "Canal mandibular", str(e))
+            return False
+        except Exception:  # noqa: BLE001
+            QApplication.restoreOverrideCursor()
+            log.exception("rastrear o canal")
+            QMessageBox.information(self, "Canal mandibular", "Não consegui rastrear o canal aqui. Use o canal manual.")
+            return False
+        QApplication.restoreOverrideCursor()
+        lado = arco.lado_do_ponto(ponto)
+        arco.canais[lado] = cam
+        arco.canais_visiveis[lado] = True
+        self._marcas_da_arcada(src)
+        self._salvar_arcada(src)
+        self.status_message.emit(
+            f"Canal {'direito' if lado == 'D' else 'esquerdo'} rastreado ({len(cam)} pontos, "
+            f"{float(np.linalg.norm(np.diff(cam, axis=0), axis=1).sum()):.0f} mm). Confira nos cortes; "
+            "se saiu do canal, clique de novo dentro dele ou use o canal manual.")
+        return True
+
+    def alternar_canal(self, lado: str) -> None:
+        src, arco = self._arcada_de()
+        if arco is None:
+            return
+        arco.canais_visiveis[lado] = not arco.canais_visiveis.get(lado, True)
+        self._marcas_da_arcada(src)
+        self._salvar_arcada(src)
+
+    def apagar_canal(self, lado: str) -> None:
+        src, arco = self._arcada_de()
+        if arco is None or lado not in arco.canais:
+            return
+        arco.canais.pop(lado)
+        self._marcas_da_arcada(src)
+        self._salvar_arcada(src)
+
+    def diametro_do_canal(self) -> bool:
+        src, arco = self._arcada_de()
+        if arco is None:
+            QMessageBox.information(self, "Canal mandibular", "Trace a arcada primeiro (ferramenta Arcada).")
+            return False
+        atual = 2 * arco.raio_do_canal("D" if "D" in arco.canais else "E")
+        d, ok = QInputDialog.getDouble(self, "Diâmetro do canal", "Diâmetro do tubo (mm):", atual, 1.0, 8.0, 1)
+        if not ok:
+            return False
+        for lado in ("D", "E"):
+            arco.canal_raio[lado] = d / 2
+        self._marcas_da_arcada(src)
+        self._salvar_arcada(src)
+        return True
+
+    # implante virtual (0.100.167)
+    def colocar_implante(self, vp: Viewport, topo, fim) -> bool:
+        """Implante com a plataforma em `topo`; arrastar até `fim` inclina o eixo (no plano do corte)."""
+        src, arco = self._arcada_de(vp)
+        if src is None:
+            QMessageBox.information(self, "Implante", "Trace a arcada primeiro (ferramenta Arcada).")
+            return False
+        from ipe.imaging.dental_canal import Implante, estado_da_distancia
+        topo = np.asarray(topo, float)
+        i = arco.coluna_mais_proxima(topo)
+        if fim is not None:
+            eixo = np.asarray(fim, float) - topo
+        else:        # clique sem arrastar: vertical, para dentro do osso (abaixo do plano oclusal = mandíbula)
+            eixo = -arco.up if float((topo - arco.path[i]) @ arco.up) <= 0 else arco.up.copy()
+        eixo = eixo - float(eixo @ arco.tang[i]) * arco.tang[i]          # fica no plano do corte
+        if float(np.linalg.norm(eixo)) < 1e-6:
+            eixo = -arco.up
+        diam, comp = getattr(self, "_impl_dim", (4.0, 10.0))
+        arco.implantes = [x for x in arco.implantes if float(np.linalg.norm(x.topo - topo)) > 3.0]
+        imp = Implante(topo, eixo, diam, comp)
+        arco.implantes.append(imp)
+        self._marcas_da_arcada(src)
+        self._salvar_arcada(src)
+        d, lado = self._distancia_implante_canal(arco, imp)
+        if d is None:
+            msg = f"Implante Ø{diam:g}×{comp:g} mm colocado (sem canal marcado desse lado)."
+        elif estado_da_distancia(d) == "invade":
+            msg = f"ATENÇÃO: o implante invade o canal {lado} ({-d:.1f} mm dentro)."
+        elif estado_da_distancia(d) == "alerta":
+            msg = f"Cuidado: o implante está a {d:.1f} mm do canal {lado} (margem de segurança: 2 mm)."
+        else:
+            msg = f"Implante Ø{diam:g}×{comp:g} mm: {d:.1f} mm do canal {lado}."
+        self.status_message.emit(msg)
+        return True
+
+    def dimensoes_do_implante(self) -> bool:
+        """Diâmetro e comprimento do implante (vale para os próximos e para o último colocado)."""
+        diam, comp = getattr(self, "_impl_dim", (4.0, 10.0))
+        d, ok = QInputDialog.getDouble(self, "Implante", "Diâmetro (mm):", diam, 2.0, 8.0, 1)
+        if not ok:
+            return False
+        c, ok = QInputDialog.getDouble(self, "Implante", "Comprimento (mm):", comp, 4.0, 22.0, 1)
+        if not ok:
+            return False
+        self._impl_dim = (d, c)
+        src, arco = self._arcada_de()
+        if arco is not None and arco.implantes:
+            arco.implantes[-1].diametro, arco.implantes[-1].comprimento = d, c
+            self._marcas_da_arcada(src)
+            self._salvar_arcada(src)
+        return True
+
+    def girar_implante(self, graus: float) -> bool:
+        """Inclina o último implante em torno da plataforma, no plano do corte."""
+        src, arco = self._arcada_de()
+        if arco is None or not arco.implantes:
+            return False
+        imp = arco.implantes[-1]
+        i = arco.coluna_mais_proxima(imp.topo)
+        tg = arco.tang[i]
+        a = np.radians(graus)
+        e = imp.eixo
+        r = e * np.cos(a) + np.cross(tg, e) * np.sin(a) + tg * float(tg @ e) * (1 - np.cos(a))
+        imp.eixo = r / np.linalg.norm(r)
+        self._marcas_da_arcada(src)
+        self._salvar_arcada(src)
+        return True
+
+    def remover_implantes(self, todos: bool = False) -> None:
+        src, arco = self._arcada_de()
+        if arco is None or not arco.implantes:
+            return
+        if todos:
+            arco.implantes = []
+        else:
+            arco.implantes.pop()
+        self._marcas_da_arcada(src)
+        self._salvar_arcada(src)
+
+    # presets, arcada automática, ir ao dente, tamanho da panorâmica
+    def preset_de_janela_odonto(self, nome: str) -> None:
+        from ipe.imaging.dental_canal import PRESETS_JANELA
+        w, lv = PRESETS_JANELA[nome]
+        src, arco = self._arcada_de()
+        alvos = list(src._arcada_alvos) + [src] if src is not None else [self.active] if self.active else []
+        for v in alvos:
+            v.set_window(w, lv, emit=False)
+            v.update()
+        self.status_message.emit(f"Janela: {nome}.")
+
+    def arcada_automatica(self) -> bool:
+        """Acha a arcada no corte axial ativo (que passe pelos dentes) e abre a panorâmica e os cortes."""
+        src = self.active or (self.viewports[0] if self.viewports else None)
+        origem, _ = self._arcada_de(src)
+        if origem is not None:
+            src = origem
+        if src is None or src._img is None or src.plane() is None:
+            QMessageBox.information(self, "Arcada dentária", "Selecione um corte axial da série (CBCT, TC) que passe pelos dentes.")
+            return False
+        from ipe.imaging.dental_canal import detectar_arcada
+        rs, cs = src._spacing()
+        pts_pix = detectar_arcada(src._img.pixels, float((rs + cs) / 2))
+        if not pts_pix:
+            QMessageBox.information(self, "Arcada dentária", "Não achei a arcada neste corte. Role até a altura dos dentes "
+                                    "(ou do osso alveolar) ou trace a arcada com a ferramenta Arcada.")
+            return False
+        pts = np.array([src.pixel_to_patient(u, v) for u, v in pts_pix])
+        ok = self.create_arch(src, pts)
+        if ok:
+            self.status_message.emit("Arcada detectada sozinha. Confira no axial; se não ficou boa, trace com a ferramenta Arcada.")
+        return ok
+
+    def ir_ao_dente(self, numero: str | None = None) -> bool:
+        """Leva os cortes transversais ao dente (número FDI) e a linha laranja da panorâmica junto."""
+        src, arco = self._arcada_de()
+        if arco is None:
+            QMessageBox.information(self, "Dente", "Trace a arcada primeiro (ferramenta Arcada).")
+            return False
+        if numero is None:
+            numero, ok = QInputDialog.getText(self, "Ir ao dente", "Número FDI (ex.: 36, 11, 48):")
+            if not ok:
+                return False
+        from ipe.imaging.fdi import lado_e_arcada, posicao_do_dente
+        pos = posicao_do_dente(numero.strip())
+        if pos is None:
+            QMessageBox.information(self, "Dente", "Número FDI inválido (11–48 ou 51–85).")
+            return False
+        dist, direita, _sup = pos
+        k = -dist if direita else dist
+        alvo_cts = src._arcada_alvos[1]
+        cts = alvo_cts.mpr_plane
+        alvo_cts.go_to(int(np.clip(round(cts.idx0 + k), 0, cts.n - 1)))
+        self.status_message.emit(f"Dente {numero.strip()} ({lado_e_arcada(numero.strip())}): corte {cts.numero(alvo_cts.index):+d}.")
+        return True
+
+    def tamanho_da_panoramica(self) -> bool:
+        src, arco = self._arcada_de()
+        if arco is None:
+            QMessageBox.information(self, "Panorâmica", "Trace a arcada primeiro (ferramenta Arcada).")
+            return False
+        alt, ok = QInputDialog.getInt(self, "Panorâmica", "Altura da panorâmica (mm):", int(arco.pan_altura_mm), 30, 140, 5)
+        if not ok:
+            return False
+        alc, ok = QInputDialog.getInt(self, "Panorâmica", "Alcance da folha para vestibular/lingual (±mm):",
+                                      int(arco.pan_alcance_mm), 5, 40, 1)
+        if not ok:
+            return False
+        arco.pan_altura_mm, arco.pan_alcance_mm = float(alt), int(alc)
+        return self.create_arch(src, src._arcada_pts, arco.pitch, arco.roll)
+
     def _chave_arcada(self, src: Viewport) -> str:
         return f"arcada.{getattr(src, '_arcada_uid', '')}"
 
     def _salvar_arcada(self, src: Viewport) -> None:
-        """Grava a arcada (pontos, inclinação e canais) para reabrir depois."""
+        """Grava a arcada (pontos, inclinação, canais, implantes) para reabrir depois."""
         arco = getattr(src, "_arcada", None)
         if arco is None or not getattr(src, "_arcada_uid", ""):
             return
         dados = {"pts": np.asarray(src._arcada_pts, float).round(3).tolist(), "pitch": arco.pitch, "roll": arco.roll,
-                 "canais": {k: np.asarray(v, float).round(3).tolist() for k, v in arco.canais.items()}}
+                 **arco.extras_dict()}
         try:
             self.repo.set_app_setting(self._chave_arcada(src), dados)
         except Exception:  # noqa: BLE001
             log.exception("gravar a arcada")
 
     def abrir_arcada_salva(self) -> bool:
-        """Reabre a arcada gravada para a série do quadro ativo (panorâmica, cortes e canais)."""
+        """Reabre a arcada gravada para a série do quadro ativo (panorâmica, cortes, canais e implantes)."""
         src = self.active or (self.viewports[0] if self.viewports else None)
         # se o quadro ativo é a panorâmica ou os cortes da arcada, volta ao quadro de origem
-        origem = next((v for v in self.viewports if getattr(v, "_arcada_alvos", None) and src in v._arcada_alvos), None)
+        origem, _ = self._arcada_de(src)
         if origem is not None:
             src = origem
         uid = self._source_series(src) if src is not None else None
@@ -857,7 +1115,7 @@ class MPRMixin:
             return False
         src._arcada_uid = uid
         return self.create_arch(src, np.asarray(dados["pts"], float), float(dados.get("pitch", 0.0)),
-                                float(dados.get("roll", 0.0)), canais=dados.get("canais") or {})
+                                float(dados.get("roll", 0.0)), extras=dados)
 
     def orientar_arcada(self) -> bool:
         """Janela para inclinar a vertical da arcada (plano oclusal) e ver a panorâmica e os cortes mudarem."""

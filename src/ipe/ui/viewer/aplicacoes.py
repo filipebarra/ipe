@@ -174,6 +174,8 @@ APLICACOES: dict[str, Aplicacao] = {a.id: a for a in (
               descricao="Reconstrução em outros planos"),
     Aplicacao("3d", "3D", frozenset({"CT", "MR", "PT", "NM"}), ((frozenset(), frozenset({"volume"})),),
               modulo="3d", descricao="Renderização de volume, MIP 3D, superfície"),
+    Aplicacao("odonto", "Dente", frozenset({"CT"}), ((frozenset({"face"}), frozenset()),),
+              descricao="Odontologia (CBCT): arcada e panorâmica, canal mandibular, implante virtual, dentes FDI"),
     Aplicacao("dinamica", "Dinâmica", frozenset({"MR"}),
               ((frozenset({"mama"}), frozenset()), (frozenset(), frozenset({"dinamica"}))),
               modulo="rm_tc", descricao="Avaliação dinâmica: MSI, PEI, SER e curvas"),
