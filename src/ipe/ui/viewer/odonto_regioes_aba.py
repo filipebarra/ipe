@@ -159,6 +159,9 @@ class OdontoRegioesMixin:
                f"{res['extensao_mm']:.0f} mm analisados.")
         if seg["vazou"]:
             txt += " CUIDADO: a segmentação vazou para fora da via aérea; reduza o comprimento ou corrija a estrutura."
+        legenda = self.mapa_da_via_aerea(src, vol, seg["mascara"], seg["offset"], (dz, dy, dx))   # 0.100.172
+        if legenda:
+            txt += " " + legenda
         self._guardar_relatorio(txt)
         return True
 

@@ -3,6 +3,13 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.172 — Odontologia: planejamento no 3D, mapa de cores da via aérea e exportações
+- **Ver o planejamento no 3D** (menu do dente): abre o 3D da série num quadro livre com o **canal mandibular** (amarelo), os **implantes** na cor da distância ao canal (verde ≥ 2 mm, laranja < 2 mm, vermelho invade) e as **estruturas de risco** (lilás). Vale também em qualquer 3D da série: menu do 3D ▸ Estruturas segmentadas. Usa a arcada gravada, então não precisa da panorâmica aberta.
+- **Mapa de cores da via aérea**: ao medir a via aérea, a área de cada corte vira uma cor contínua, do **vermelho (mais estreito) ao azul (mais largo)**, nos cortes e no 3D; a legenda (faixa de mm² de cada ponta) entra no resultado copiado para o laudo.
+- **Exportar a vista** (menu do dente): panorâmica e corte atual como estão na tela, e uma **lâmina de cortes transversais** em volta do atual (quantos cortes e de quantos em quantos mm), em PNG, JPEG ou **gravadas no exame** (DICOM, séries "Odontologia: …").
+- **Exportar o planejamento em 3D**: osso (mandíbula e maxila pelo limiar do próprio exame) + canais, implantes e riscos, em milímetros do paciente, em **STL** (um arquivo por peça), **3MF**, OBJ, PLY ou GLB. Canal, implante e risco saem como malhas lisas e fechadas (prontas para impressão).
+- Correção: medir a via aérea (ou o seio) duas vezes seguidas dava erro no painel Estruturas.
+
 ## 0.100.171 — Ditado do laudo (Whisper, sem internet, sem placa de vídeo)
 - **Botão Ditar** na janela do laudo (ou **F9**): fale e clique de novo (ou F9) para parar; o texto entra **onde estava o cursor**, com espaço e maiúscula ajustados. **Esc** cancela. Um Ctrl+Z desfaz o trecho ditado.
 - Roda **neste computador, na CPU**, com o **faster-whisper** (int8): o áudio não sai do computador e não precisa de internet depois de instalado. O modelo carrega enquanto você fala, então a transcrição começa assim que você para.

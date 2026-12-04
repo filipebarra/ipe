@@ -3,6 +3,13 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.172 — Dentistry: plan in 3D, airway color map and exports
+- **See the plan in 3D** (tooth menu): opens the series 3D in a free frame with the **mandibular canal** (yellow), the **implants** colored by distance to the canal (green ≥ 2 mm, orange < 2 mm, red invades) and the **risk structures** (lilac). It also works in any 3D of the series: 3D menu ▸ Segmented structures.
+- **Airway color map**: when measuring the airway, each slice's area becomes a continuous color from **red (narrowest) to blue (widest)**, on the slices and in 3D; the legend goes into the result copied to the report.
+- **Export the view**: panoramic and current cross-section as on screen, plus a **sheet of cross-sections** around the current one, as PNG, JPEG or **saved in the study** (DICOM).
+- **Export the plan in 3D**: bone (by the study's own threshold) + canals, implants and risks, in patient millimeters, as **STL**, **3MF**, OBJ, PLY or GLB, with smooth closed meshes.
+- Fix: measuring the airway (or the sinus) twice in a row raised an error in the Structures panel.
+
 ## 0.100.171 — Report dictation (Whisper, offline, no graphics card)
 - **Dictate button** in the report window (or **F9**): speak and click again (or F9) to stop; the text goes in **where the cursor was**, with spacing and capitalization fixed. **Esc** cancels. One Ctrl+Z undoes the dictated passage.
 - Runs **on this computer, on the CPU**, with **faster-whisper** (int8): the audio never leaves the computer and no internet is needed after installation. The model loads while you speak, so transcription starts as soon as you stop.

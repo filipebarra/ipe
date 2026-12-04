@@ -197,6 +197,11 @@ class BarraMixin:
         m.addAction(self.tool_actions["dente"])
         item("Ir ao dente (número FDI)…", lambda: self.ir_ao_dente())
         m.addSeparator()
+        # 0.100.172: o planejamento no 3D e as saídas
+        item("Ver o planejamento no 3D (canal, implantes e riscos)", lambda: self.planejamento_no_3d())
+        item("Exportar a vista (panorâmica, corte e lâmina de cortes)…", lambda: self.exportar_vista_odonto())
+        item("Exportar o planejamento em 3D (STL, 3MF, OBJ)…", lambda: self.exportar_modelo_odonto())
+        m.addSeparator()
         from ipe.imaging.dental_canal import PRESETS_JANELA
         sub = m.addMenu("Janela odontológica")
         for nome in PRESETS_JANELA:

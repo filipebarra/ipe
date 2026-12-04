@@ -501,6 +501,13 @@ class View3D:
             if so and self.src_uid and so != self.src_uid:
                 continue
             out.extend(vols)
+        # 0.100.172: o que a aba acrescenta para esta série (canal, implantes e riscos da arcada odontológica)
+        extras = getattr(self.tab, "volumes_3d_extras", None)
+        if callable(extras):
+            try:
+                out.extend(extras(self.src_uid) or [])
+            except Exception:  # noqa: BLE001
+                pass
         return out
 
     def ha_estruturas(self) -> bool:

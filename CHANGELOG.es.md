@@ -3,6 +3,13 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.172 — Odontología: planificación en 3D, mapa de colores de la vía aérea y exportaciones
+- **Ver la planificación en 3D** (menú del diente): canal mandibular (amarillo), implantes con el color de la distancia al canal y estructuras de riesgo (lila).
+- **Mapa de colores de la vía aérea**: del rojo (más estrecho) al azul (más ancho), en los cortes y en 3D, con la leyenda en el resultado.
+- **Exportar la vista**: panorámica, corte actual y lámina de cortes transversales, en PNG, JPEG o guardadas en el estudio (DICOM).
+- **Exportar la planificación en 3D**: hueso + canales, implantes y riesgos en STL, 3MF, OBJ, PLY o GLB.
+- Corrección: medir la vía aérea dos veces seguidas daba error en el panel Estructuras.
+
 ## 0.100.171 — Dictado del informe (Whisper, sin internet, sin tarjeta de video)
 - **Botón Dictar** en la ventana del informe (o **F9**): hable y haga clic de nuevo (o F9) para detener; el texto entra **donde estaba el cursor**, con espacios y mayúsculas ajustados. **Esc** cancela. Un Ctrl+Z deshace lo dictado.
 - Funciona **en esta computadora, en la CPU**, con **faster-whisper** (int8): el audio no sale de la computadora y no hace falta internet después de instalar. El modelo carga mientras usted habla.
