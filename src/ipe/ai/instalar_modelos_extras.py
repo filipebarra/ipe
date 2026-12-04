@@ -21,6 +21,13 @@ aceitou a licença na tela; nunca entram no "todos"):
 - prostata_zonas: os pesos do MONAI prostate_mri_anatomy (Zenodo, registro 7040585), em pesos/prostata_zonas;
 - picai: o ambiente próprio venv_picai (nnU-Net 1.7, picai_prep, picai_baseline, report_guided_annotation) e os
   pesos de um fold do PI-CAI baseline semi-supervisionado (GitHub LFS, CC BY-NC-SA 4.0), conferidos pelo SHA-256.
+
+0.100.171 — **ditado do laudo** (opcionais, só pelo nome):
+
+- ditado: o ambiente próprio venv_ditado (faster-whisper e sounddevice, sem PyTorch) e o modelo Whisper small
+  convertido para o CTranslate2 (Hugging Face Systran/faster-whisper-small, MIT), em pesos/whisper/small;
+- ditado_turbo: o mesmo ambiente e o modelo large-v3-turbo (mobiuslabsgmbh/faster-whisper-large-v3-turbo, MIT),
+  em pesos/whisper/turbo.
 """
 from __future__ import annotations
 
@@ -57,7 +64,7 @@ PICAI_TREINADORES = {
 }
 PESQUISA = ("prostata_zonas", "picai")
 #: 0.100.119: só quando pedidos pelo nome (o ambiente do elastix tem ~1,5 GB)
-OPCIONAIS = ("dce",)
+OPCIONAIS = ("dce", "ditado", "ditado_turbo")      # 0.100.171: + ditado
 #: 0.100.82: o PyTorch de CPU (Linux e Windows); no macOS o do PyPI já é o certo
 INDICE_CPU = "https://download.pytorch.org/whl/cpu"
 #: 0.100.82: o par torch + torchvision abre e roda um operador de verdade (o nms é o que quebra quando não combinam)
@@ -365,8 +372,60 @@ def picai() -> None:
                     "print('  PI-CAI ok')"], check=True, env=env)
 
 
+WHISPER = {"small": "Systran/faster-whisper-small", "turbo": "mobiuslabsgmbh/faster-whisper-large-v3-turbo"}
+
+
+def _ambiente_ditado() -> Path:
+    """0.100.171: o venv_ditado (faster-whisper + sounddevice); leve, sem PyTorch."""
+    base = pasta_pesos().parent / "venv_ditado"
+    py = base / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    if not py.is_file():
+        print("  criando o ambiente em", base, flush=True)
+        r = subprocess.run([sys.executable, "-m", "venv", str(base)])
+        if r.returncode != 0 or not py.is_file():
+            raise RuntimeError("não consegui criar o ambiente (venv)")
+    for args in (["--upgrade", "pip"], ["faster-whisper>=1.1", "sounddevice>=0.4.6", "numpy"]):
+        print("  pip install", " ".join(args), flush=True)
+        if subprocess.run([str(py), "-m", "pip", "install", *args]).returncode != 0:
+            raise RuntimeError("o pip falhou (veja as mensagens acima)")
+    teste = "import faster_whisper, ctranslate2; print('  faster-whisper', faster_whisper.__version__, 'ok')"
+    if subprocess.run([str(py), "-c", teste]).returncode != 0:
+        raise RuntimeError("o faster-whisper não abriu no ambiente novo")
+    # o microfone: no Linux o PortAudio é do sistema (libportaudio2); no Windows e no macOS vem no pacote
+    if subprocess.run([str(py), "-c", "import sounddevice"], capture_output=True).returncode != 0:
+        print("  [AVISO] o sounddevice não abriu: no Linux, instale o PortAudio (sudo apt install libportaudio2)",
+              flush=True)
+    return py
+
+
+def _modelo_whisper(nome: str) -> None:
+    py = _ambiente_ditado()
+    alvo = pasta_pesos() / "whisper" / nome
+    if (alvo / "model.bin").is_file() and (alvo / "config.json").is_file():
+        print("  já baixado:", alvo, flush=True)
+        return
+    print(f"  baixando o modelo Whisper {nome} ({WHISPER[nome]})…", flush=True)
+    cod = ("import sys\nfrom huggingface_hub import snapshot_download\n"
+           "snapshot_download(sys.argv[1], local_dir=sys.argv[2])\nprint('  modelo ok')")
+    if subprocess.run([str(py), "-c", cod, WHISPER[nome], str(alvo)]).returncode != 0:
+        raise RuntimeError("não consegui baixar o modelo do Whisper (veja as mensagens acima)")
+    if not (alvo / "model.bin").is_file():
+        raise RuntimeError(f"o modelo baixado não tem o model.bin ({alvo})")
+
+
+def ditado() -> None:
+    print("\n[Ditado] Whisper small no faster-whisper (CPU) — ambiente de ~300 MB + modelo de ~460 MB", flush=True)
+    _modelo_whisper("small")
+
+
+def ditado_turbo() -> None:
+    print("\n[Ditado] Whisper large-v3-turbo no faster-whisper (CPU) — modelo de ~1,6 GB", flush=True)
+    _modelo_whisper("turbo")
+
+
 PASSOS = {"medsam2": medsam2, "autopet": autopet, "brats": brats, "flames": flames, "medula": medula,
-          "prostata_zonas": prostata_zonas, "picai": picai, "dce": dce}
+          "prostata_zonas": prostata_zonas, "picai": picai, "dce": dce,
+          "ditado": ditado, "ditado_turbo": ditado_turbo}
 
 
 def pasta_temporaria_curta() -> str | None:

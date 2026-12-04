@@ -3,6 +3,14 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.171 — Report dictation (Whisper, offline, no graphics card)
+- **Dictate button** in the report window (or **F9**): speak and click again (or F9) to stop; the text goes in **where the cursor was**, with spacing and capitalization fixed. **Esc** cancels. One Ctrl+Z undoes the dictated passage.
+- Runs **on this computer, on the CPU**, with **faster-whisper** (int8): the audio never leaves the computer and no internet is needed after installation. The model loads while you speak, so transcription starts as soon as you stop.
+- **Two models**, chosen with the button arrow: **small** (default, ~460 MB, for any computer) and **large-v3-turbo** (~1.6 GB, better with technical terms, slower on the CPU).
+- **Exam vocabulary** goes in as Whisper's initial prompt (BI-RADS, spiculated, PI-RADS, non-mass enhancement…, per mammography, breast MRI, prostate MRI, US, CT, MRI, PET), together with the text just before the cursor: it helps with acronyms and terms.
+- **Installed separately**, once: Settings ▸ CAD/AI ▸ **Install report dictation**, or from the Dictate button arrow. It creates an environment just for dictation (~300 MB, no PyTorch) and downloads the model. On Linux the microphone needs PortAudio (`sudo apt install libportaudio2`).
+- Desktop Ipê for now; Ipê Web comes next (the browser records and the server transcribes).
+
 ## 0.100.170 — Dentistry: airway, sinuses, TMJ, bone height and risk structures
 - **Airway** (tooth menu ▸ Airways and sinuses): click inside the airway on the axial slice; Ipê segments the cavity (the threshold comes from the scan itself, since CBCT has no calibrated HU) and measures **volume, minimum area (and its slice) and mean area**, creating in the Structures panel the airway and a **red narrow zone** (slices within 25 % of the minimum). The analyzed length is adjustable (default 80 mm). It warns if the segmentation leaks.
 - **Maxillary sinus**: click on the sinus air; it computes air volume, **mucosal thickening / opacification** (soft tissue inside the bony walls), the percentage of the sinus and the estimated maximum thickness. Air and mucosa become two editable structures.

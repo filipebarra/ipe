@@ -212,6 +212,24 @@ CREDITOS: tuple[Credito, ...] = (
             "https://github.com/Emory-HITI/BAC_segmentation", onde="modelo",
             citacao="Guo X, et al. SCU-Net: A deep learning method for segmentation and quantification of breast "
                     "arterial calcifications on mammograms. Med Phys 2021;48:5851-61."),
+    Credito("elastix / itk-elastix", "alinhamento das fases da dinâmica da mama (registro conjunto e deformável, "
+            "0.100.119), no ambiente próprio venv_dce", "Apache-2.0", "https://github.com/InsightSoftwareConsortium/ITKElastix",
+            onde="opcional", modulos=("itk",),
+            citacao="Klein S, et al. elastix: a toolbox for intensity-based medical image registration. "
+                    "IEEE Trans Med Imaging 2010;29(1):196-205."),
+    # 0.100.171: ditado do laudo (ambiente próprio venv_ditado, instalado à parte)
+    Credito("faster-whisper (SYSTRAN)", "ditado do laudo: transcreve a fala na CPU (int8), sem internet", "MIT",
+            "https://github.com/SYSTRAN/faster-whisper", onde="opcional", modulos=("faster_whisper",)),
+    Credito("CTranslate2 (OpenNMT)", "o motor que roda o Whisper do ditado na CPU", "MIT",
+            "https://github.com/OpenNMT/CTranslate2", onde="opcional", modulos=("ctranslate2",)),
+    Credito("python-sounddevice e PortAudio", "a gravação do microfone no ditado do laudo", "MIT",
+            "https://github.com/spatialaudio/python-sounddevice", onde="opcional", modulos=("sounddevice",)),
+    Credito("Hugging Face Hub (huggingface_hub)", "baixa o modelo do Whisper do ditado", "Apache-2.0",
+            "https://github.com/huggingface/huggingface_hub", onde="opcional", modulos=("huggingface_hub",)),
+    Credito("Whisper (OpenAI): small e large-v3-turbo", "os modelos de reconhecimento de fala do ditado, convertidos "
+            "para o CTranslate2 (Systran/faster-whisper-small; mobiuslabsgmbh/faster-whisper-large-v3-turbo)", "MIT",
+            "https://github.com/openai/whisper", onde="modelo",
+            citacao="Radford A, et al. Robust speech recognition via large-scale weak supervision. ICML 2023."),
     # ------------------------------------------------------------------ instalador e desenvolvimento
     Credito("PyInstaller", "empacota o programa para Windows", "GPL-2.0 com exceção do bootloader",
             "https://pyinstaller.org", onde="instalador", modulos=("PyInstaller",)),

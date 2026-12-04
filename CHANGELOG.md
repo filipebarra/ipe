@@ -3,6 +3,15 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.171 — Ditado do laudo (Whisper, sem internet, sem placa de vídeo)
+- **Botão Ditar** na janela do laudo (ou **F9**): fale e clique de novo (ou F9) para parar; o texto entra **onde estava o cursor**, com espaço e maiúscula ajustados. **Esc** cancela. Um Ctrl+Z desfaz o trecho ditado.
+- Roda **neste computador, na CPU**, com o **faster-whisper** (int8): o áudio não sai do computador e não precisa de internet depois de instalado. O modelo carrega enquanto você fala, então a transcrição começa assim que você para.
+- **Dois modelos**, escolhidos pela seta do botão: **small** (padrão, ~460 MB, para qualquer computador) e **large-v3-turbo** (~1,6 GB, acerta mais os termos técnicos, mais lento na CPU).
+- **Vocabulário do exame** vai como "prompt inicial" do Whisper (BI-RADS, QSL, espiculado, PI-RADS, realce não nodular…, conforme mamografia, RM de mama, RM de próstata, US, TC, RM, PET), junto com o fim do texto antes do cursor: ajuda a acertar siglas e termos.
+- **Instalação à parte**, uma vez: Configurações ▸ CAD/IA ▸ **Instalar o ditado do laudo**, ou pela seta do botão Ditar. Cria um ambiente só do ditado (~300 MB, sem PyTorch) e baixa o modelo. No Linux, o microfone precisa do PortAudio (`sudo apt install libportaudio2`).
+- Por enquanto no **Ipê de mesa**; o Ipê Web fica para a próxima etapa (o navegador grava e o servidor transcreve).
+- Créditos: Whisper (OpenAI), faster-whisper (SYSTRAN), CTranslate2 (OpenNMT), python-sounddevice e PortAudio, huggingface_hub; e o elastix/itk-elastix, que faltava na lista.
+
 ## 0.100.170 — Odontologia: via aérea, seios, ATM, altura óssea e estruturas de risco
 - **Via aérea** (menu do dente ▸ Vias e seios): clique dentro da via aérea no corte axial e o Ipê segmenta a cavidade (o limiar nasce do próprio exame, porque a CBCT não tem HU calibrado), mede **volume, área mínima (e o corte onde está) e área média**, e cria no painel Estruturas a via aérea e uma **faixa estreita em vermelho** (cortes com até 25 % a mais que o mínimo). O comprimento analisado se ajusta (padrão 80 mm). Se a segmentação vazar, avisa.
 - **Seio maxilar**: clique no ar do seio; calcula o volume de ar, o **espessamento mucoso / velamento** (partes moles dentro das paredes ósseas), a porcentagem do seio e a espessura máxima estimada. Ar e mucosa viram duas estruturas editáveis.

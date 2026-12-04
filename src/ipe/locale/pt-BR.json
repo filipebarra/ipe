@@ -8452,7 +8452,25 @@
   "Nenhum arquivo elegível agora.",
   " (a compressão automática está desligada)",
   "JPEG-LS: rápido e leve. JPEG 2000: o mais compatível com outros programas. RLE: antigo, ganha pouco. HTJ2K: o mesmo formato da rede e dos casos, o melhor equilíbrio entre tamanho e velocidade (só imagens em tons de cinza).",
-  "Sem perda: os pixels voltam idênticos. Antes de trocar, o programa lê de volta o arquivo novo e compara pixel a pixel com o original — se não bater, não troca nada. Exame aberto agora fica de fora. O relatório do que está guardado fica em Arquivo ▸ Relatório do acervo."
+  "Sem perda: os pixels voltam idênticos. Antes de trocar, o programa lê de volta o arquivo novo e compara pixel a pixel com o original — se não bater, não troca nada. Exame aberto agora fica de fora. O relatório do que está guardado fica em Arquivo ▸ Relatório do acervo.",
+  "Abrindo o microfone…",
+  "Ditado",
+  "Ditado cancelado.",
+  "Ditado do laudo — Whisper large-v3-turbo",
+  "Ditado do laudo — Whisper small",
+  "Ditado: não ouvi nada.",
+  "Ditar",
+  "Ditar no laudo (F9): fale e clique de novo para parar; o texto entra no cursor. Roda neste computador, sem internet (Whisper). Esc cancela.",
+  "Este laudo está só para leitura.",
+  "Gravando: fale e clique em “■ Parar” (ou F9).",
+  "Instalar o ditado do laudo (Whisper, sem internet)…",
+  "Instalar ou atualizar o ditado…",
+  "Transcrevendo…",
+  "falta o ambiente do ditado (faster-whisper)",
+  "large-v3-turbo — acerta mais os termos, mais lento na CPU",
+  "o ditado terminou sem resposta",
+  "small — rápido, para qualquer computador",
+  "■ Parar"
  ],
  "patterns": [
   "\n\nAs zonas vieram de um {} (série “{}”).",
@@ -10773,6 +10791,17 @@
   "Janela da sobreposição ({})",
   "SUV {} – {}",
   "Até {}",
-  "{} arquivo(s) elegíveis, somando {}."
+  "{} arquivo(s) elegíveis, somando {}.",
+  "Ditado: {}",
+  "Ditado: {} s de fala, transcritos em {} s. Confira o texto (Ctrl+Z desfaz).",
+  "Instala, uma vez e com internet, o ditado do laudo: o faster-whisper num ambiente só dele (~300 MB, sem PyTorch) e o modelo Whisper {} ({}). Depois funciona sem internet e o áudio não sai deste computador.\n\nAbrir o instalador?",
+  "Instala, uma vez e com internet, o ditado do laudo: o faster-whisper num ambiente só dele (~300 MB, sem PyTorch) e o modelo Whisper {} ({}). O outro modelo se escolhe pela seta do botão Ditar, na janela do laudo.\n\nDepois funciona sem internet e o áudio não sai deste computador.\n\nAgora:\n",
+  "Modelo: {} ({})",
+  "O ditado ainda não está pronto neste computador: {}.",
+  "O ditado não deu certo:\n{}",
+  "O modelo escolhido ainda não está neste computador: {}.",
+  "falta o modelo do Whisper {} ({})",
+  "não consegui abrir o microfone: {}",
+  "não consegui carregar o modelo do Whisper: {}"
  ]
 }

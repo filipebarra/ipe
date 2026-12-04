@@ -2144,6 +2144,18 @@ class MainWindow(ImpressoesMixin, BancosMixin, FilmeUSMixin, DocumentosMixin, QM
             "em CAD/IA, roda sozinha quando a RM de mama chega.\n\nAgora:\n"
             + EX.texto_prontidao(self.settings, ("dce",)) + "\n\nAbrir o instalador?"))
 
+    def instalar_ditado(self) -> None:
+        """0.100.171: Configurações ▸ CAD/IA ▸ Instalar o ditado do laudo (faster-whisper, CPU)."""
+        from ipe.ai import ditado as DT
+        from ipe.ai import extras as EX
+        from ipe.ui.segmentacao import abrir_instalador_extras
+        nome = DT.modelo_escolhido(self.settings)
+        abrir_instalador_extras(self, [DT.PASSO[nome]], settings=self.settings, texto=(
+            "Instala, uma vez e com internet, o ditado do laudo: o faster-whisper num ambiente só dele (~300 MB, sem "
+            f"PyTorch) e o modelo Whisper {nome} ({DT.MODELOS[nome][1]}). O outro modelo se escolhe pela seta do "
+            "botão Ditar, na janela do laudo.\n\nDepois funciona sem internet e o áudio não sai deste computador."
+            "\n\nAgora:\n" + EX.texto_prontidao(self.settings, ("ditado", "ditado_turbo")) + "\n\nAbrir o instalador?"))
+
     def instalar_modelos_pesquisa(self) -> None:
         """0.100.79: Configurações ▸ CAD/IA ▸ Modelos de pesquisa (próstata): a licença e o instalador à parte."""
         from ipe.ui.licenca_pesquisa import escolher_e_instalar
