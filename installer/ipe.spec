@@ -40,6 +40,7 @@ datas += [(str(SRC / "ipe" / "ai" / "totalseg_worker.py"), "ipe/ai")]
 datas += [(str(SRC / "ipe" / "ai" / "instalar_modelos_extras.py"), "ipe/ai")]
 datas += [(str(SRC / "ipe" / "ai" / "picai_trabalhador.py"), "ipe/ai")]          # 0.100.79: roda no venv_picai
 datas += [(str(SRC / "ipe" / "ai" / "dce_trabalhador.py"), "ipe/ai")]            # 0.100.119: roda no venv_dce
+datas += [(str(SRC / "ipe" / "ai" / "ditado_trabalhador.py"), "ipe/ai")]         # 0.100.171: roda no venv_ditado
 datas += [(str(SRC / "ipe" / "ai" / "medsam2_sam2.1_hiera_t512.yaml"), "ipe/ai")]     # 0.100.33
 # e o instalador dela, para quem instalou o programa pelo instalador também poder baixá-la uma vez
 # (Arquivo ▸ Instalar a segmentação de órgãos). O programa acha em resource_dir().

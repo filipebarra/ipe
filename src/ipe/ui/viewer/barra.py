@@ -125,6 +125,7 @@ class BarraMixin:
         m.addAction(self.tool_actions["arcada_editar"])
         item("Arcada: abrir a salva", lambda: self.abrir_arcada_salva())
         item("Arcada: orientação (plano oclusal)…", lambda: self.orientar_arcada())
+        item("Arcada: plano oclusal automático", lambda: self.plano_oclusal_automatico())       # 0.100.174
         item("Panorâmica: altura e alcance…", lambda: self.tamanho_da_panoramica())
         m.addSeparator()
         m.addAction(self.tool_actions["canal1"])
@@ -161,7 +162,8 @@ class BarraMixin:
             a = QAction(f"Ø{d_:g} × {c_:g} mm", self)
             a.triggered.connect(lambda _=False, d=d_, c=c_: self.tamanho_de_implante(d, c))
             tam.addAction(a)
-        for texto, slot in (("Diâmetro e comprimento…", lambda: self.dimensoes_do_implante()),
+        for texto, slot in (("Biblioteca de implantes (marca e linha)…", lambda: self.biblioteca_de_implantes()),
+                            ("Diâmetro e comprimento…", lambda: self.dimensoes_do_implante()),
                             ("Inclinar 2° para um lado", lambda: self.girar_implante(2.0)),
                             ("Inclinar 2° para o outro", lambda: self.girar_implante(-2.0)),
                             ("Remover o último", lambda: self.remover_implantes()),
@@ -182,7 +184,8 @@ class BarraMixin:
         sub = m.addMenu("Vias e seios")
         for texto, modo in (("Via aérea: volume e área mínima (clique na via aérea)", "via"),
                             ("Seio maxilar: volume e espessamento (clique no ar do seio)", "seio"),
-                            ("Altura óssea residual (clique na crista do rebordo)", "altura")):
+                            ("Altura óssea residual (clique na crista do rebordo)", "altura"),
+                            ("Cisto do seio: volume e diâmetros (clique dentro da lesão)", "cisto")):
             a = QAction(texto, self)
             a.triggered.connect(lambda _=False, md=modo: self.escolher_regiao(md))
             sub.addAction(a)
@@ -193,9 +196,32 @@ class BarraMixin:
         a.triggered.connect(lambda _=False: self.copiar_relatorio_odonto())
         sub.addAction(a)
         m.addAction(self.tool_actions["atm"])
+        sub = m.addMenu("ATM: medidas")                                   # 0.100.173
+        for texto, slot in (("Espaço articular e côndilo (clique no meio do côndilo, no corte perpendicular)",
+                             lambda: self.escolher_regiao("atm_medir")),
+                            ("Apagar as medidas da ATM", lambda: self.limpar_atm())):
+            a = QAction(texto, self)
+            a.triggered.connect(lambda _=False, f=slot: f())
+            sub.addAction(a)
+        sub = m.addMenu("Radiografias sintéticas")
+        for texto, slot in (("Panorâmica sintética (pela faixa focal da arcada)", lambda: self.panoramica_sintetica()),
+                            ("Ceph lateral sintética (telerradiografia)", lambda: self.ceph_lateral())):
+            a = QAction(texto, self)
+            a.triggered.connect(lambda _=False, f=slot: f())
+            sub.addAction(a)
         m.addSeparator()
         m.addAction(self.tool_actions["dente"])
         item("Ir ao dente (número FDI)…", lambda: self.ir_ao_dente())
+        item("Numerar os dentes (FDI): clique num dente da panorâmica…", lambda: self.numerar_dentes())   # 0.100.174
+        item("Apagar a numeração dos dentes", lambda: self.limpar_numeracao())
+        m.addSeparator()
+        # 0.100.172: o planejamento no 3D e as saídas
+        item("Ver o planejamento no 3D (canal, implantes e riscos)", lambda: self.planejamento_no_3d())
+        item("Exportar a vista (panorâmica, corte e lâmina de cortes)…", lambda: self.exportar_vista_odonto())
+        item("Exportar o planejamento em 3D (STL, 3MF, OBJ)…", lambda: self.exportar_modelo_odonto())
+        m.addSeparator()
+        item("Reduzir o artefato metálico (série nova)", lambda: self.reduzir_artefato_metalico())        # 0.100.175
+        item("Sobrepor o escaneamento intraoral (STL)…", lambda: self.abrir_escaneamento_intraoral())
         m.addSeparator()
         from ipe.imaging.dental_canal import PRESETS_JANELA
         sub = m.addMenu("Janela odontológica")

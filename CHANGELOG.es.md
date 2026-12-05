@@ -3,6 +3,36 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.175 — Odontología: reducción de artefacto metálico y escaneo intraoral
+- **Reducir el artefacto metálico** (NMAR sobre el volumen reconstruido), en una serie nueva.
+- **Superponer el escaneo intraoral (STL)** ajustado a los dientes de la CBCT, con el error del ajuste.
+- La numeración FDI y el plano oclusal ya no fallan con corona metálica o implante.
+- Sitio: nueva tarea **Odontología (CBCT)** y destacado en la página de inicio, con cinco clips.
+
+## 0.100.174 — Odontología: biblioteca de implantes, plano oclusal automático y numeración FDI
+- **Biblioteca de implantes**: marca → línea → diámetro → longitud (27 líneas de fábrica) y registro de líneas propias del servicio.
+- **Plano oclusal automático** y **numeración FDI** a partir de un clic en un diente de la panorámica.
+
+## 0.100.173 — Odontología: medidas de la ATM, quistes del seno, panorámica sintética y ceph lateral
+- **ATM: medidas**: clic en el centro del cóndilo, en el corte perpendicular: espacios articulares anterior, superior y posterior, ancho anteroposterior del cóndilo y diferencia D − I.
+- **Quiste del seno**: clic dentro de la lesión; volumen y tres diámetros, como estructura.
+- **Panorámica sintética** y **ceph lateral sintética**, guardadas en el estudio.
+
+## 0.100.172 — Odontología: planificación en 3D, mapa de colores de la vía aérea y exportaciones
+- **Ver la planificación en 3D** (menú del diente): canal mandibular (amarillo), implantes con el color de la distancia al canal y estructuras de riesgo (lila).
+- **Mapa de colores de la vía aérea**: del rojo (más estrecho) al azul (más ancho), en los cortes y en 3D, con la leyenda en el resultado.
+- **Exportar la vista**: panorámica, corte actual y lámina de cortes transversales, en PNG, JPEG o guardadas en el estudio (DICOM).
+- **Exportar la planificación en 3D**: hueso + canales, implantes y riesgos en STL, 3MF, OBJ, PLY o GLB.
+- Corrección: medir la vía aérea dos veces seguidas daba error en el panel Estructuras.
+
+## 0.100.171 — Dictado del informe (Whisper, sin internet, sin tarjeta de video)
+- **Botón Dictar** en la ventana del informe (o **F9**): hable y haga clic de nuevo (o F9) para detener; el texto entra **donde estaba el cursor**, con espacios y mayúsculas ajustados. **Esc** cancela. Un Ctrl+Z deshace lo dictado.
+- Funciona **en esta computadora, en la CPU**, con **faster-whisper** (int8): el audio no sale de la computadora y no hace falta internet después de instalar. El modelo carga mientras usted habla.
+- **Dos modelos**, con la flecha del botón: **small** (por defecto, ~460 MB) y **large-v3-turbo** (~1,6 GB, acierta más los términos técnicos, más lento en la CPU).
+- El **vocabulario del estudio** va como prompt inicial de Whisper (BI-RADS, espiculado, PI-RADS…), junto con el texto antes del cursor.
+- **Instalación aparte**, una vez: Configuración ▸ CAD/IA ▸ **Instalar el dictado del informe**, o con la flecha del botón Dictar (~300 MB sin PyTorch + el modelo). En Linux, el micrófono necesita PortAudio (`sudo apt install libportaudio2`).
+- Por ahora en el Ipê de escritorio; el Ipê Web viene después.
+
 ## 0.100.170 — Odontología: vía aérea, senos, ATM, altura ósea y estructuras de riesgo
 - **Vía aérea** (menú del diente ▸ Vías aéreas y senos): haga clic dentro de la vía aérea en el corte axial; Ipê segmenta la cavidad (el umbral sale del propio estudio, porque la CBCT no tiene HU calibrado) y mide **volumen, área mínima (y su corte) y área media**, creando en el panel Estructuras la vía aérea y una **zona estrecha en rojo**. La longitud analizada se ajusta (80 mm por defecto). Avisa si la segmentación se desborda.
 - **Seno maxilar**: clic en el aire del seno; calcula el volumen de aire, el **engrosamiento mucoso / velamiento**, el porcentaje del seno y el grosor máximo estimado. Aire y mucosa son dos estructuras editables.

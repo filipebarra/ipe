@@ -51,6 +51,11 @@ que ele usa, para quê, com qual licença e onde encontrar. O Ipê é distribuí
 | [7-Zip](https://www.7-zip.org) | abrir RAR, 7z, ISO e ZIP em Deflate64 na importação (0.99.66), se instalado no computador | LGPL-2.1 (código do unRAR com restrição própria) |
 | [libarchive (bsdtar, o tar.exe do Windows 10/11)](https://www.libarchive.org) | abrir RAR, 7z e ISO na importação (0.99.66) quando não há 7-Zip | BSD-2-Clause |
 | [UnRAR (WinRAR)](https://www.rarlab.com) | abrir RAR na importação (0.99.66), se o WinRAR estiver instalado | licença freeware do UnRAR |
+| [elastix / itk-elastix](https://github.com/InsightSoftwareConsortium/ITKElastix) | alinhamento das fases da dinâmica da mama (registro conjunto e deformável, 0.100.119), no ambiente próprio venv_dce | Apache-2.0 |
+| [faster-whisper (SYSTRAN)](https://github.com/SYSTRAN/faster-whisper) | ditado do laudo: transcreve a fala na CPU (int8), sem internet | MIT |
+| [CTranslate2 (OpenNMT)](https://github.com/OpenNMT/CTranslate2) | o motor que roda o Whisper do ditado na CPU | MIT |
+| [python-sounddevice e PortAudio](https://github.com/spatialaudio/python-sounddevice) | a gravação do microfone no ditado do laudo | MIT |
+| [Hugging Face Hub (huggingface_hub)](https://github.com/huggingface/huggingface_hub) | baixa o modelo do Whisper do ditado | Apache-2.0 |
 
 ## Ambiente da segmentação, baixado à parte
 
@@ -82,6 +87,8 @@ que ele usa, para quê, com qual licença e onde encontrar. O Ipê é distribuí
 | [SynthSR](https://github.com/BBillot/SynthSR) | T1 sintético de 1 mm a partir de uma série 2D do crânio, para o MPR e os índices quando não há T1 3D (rede reescrita em PyTorch no Ipê, com os pesos originais da versão 1.0) | Apache-2.0 |
 | [Classificador de densidade da NYU](https://github.com/nyukat/breast_density_classifier) | categoria de densidade mamária (BI-RADS a–d) | BSD-2-Clause |
 | [SCU-Net (Emory HITI)](https://github.com/Emory-HITI/BAC_segmentation) | calcificações vasculares da mama na mamografia | MIT |
+| [Whisper (OpenAI): small e large-v3-turbo](https://github.com/openai/whisper) | os modelos de reconhecimento de fala do ditado, convertidos para o CTranslate2 (Systran/faster-whisper-small; mobiuslabsgmbh/faster-whisper-large-v3-turbo) | MIT |
+| [NMAR — MAR normalizado (método)](https://doi.org/10.1118/1.3484090) | redução de artefato metálico reprojetando a CBCT reconstruída | método publicado |
 
 ## Só para gerar o instalador
 
@@ -118,6 +125,9 @@ Os autores destas ferramentas pedem que trabalhos que as usam citem:
 - **SciPy:** Virtanen P, et al. SciPy 1.0: fundamental algorithms for scientific computing in Python. Nature Methods. 2020;17:261-272.
 - **Classificador de densidade da NYU:** Wu N, et al. Breast density classification with deep convolutional neural networks. ICASSP 2018.
 - **SCU-Net (Emory HITI):** Guo X, et al. SCU-Net: A deep learning method for segmentation and quantification of breast arterial calcifications on mammograms. Med Phys 2021;48:5851-61.
+- **elastix / itk-elastix:** Klein S, et al. elastix: a toolbox for intensity-based medical image registration. IEEE Trans Med Imaging 2010;29(1):196-205.
+- **Whisper (OpenAI): small e large-v3-turbo:** Radford A, et al. Robust speech recognition via large-scale weak supervision. ICML 2023.
+- **NMAR — MAR normalizado (método):** Meyer E, Raupach R, Lell M, Schmidt B, Kachelriess M. Normalized metal artifact reduction (NMAR) in computed tomography. Med Phys 2010;37(10):5482-93.
 
 ## Inspiração
 

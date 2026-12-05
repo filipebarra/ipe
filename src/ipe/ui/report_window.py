@@ -446,12 +446,16 @@ class ReportWindow(QWidget):
         from ipe.ui.laudo_ia_ui import IALaudo                   # 0.99.54 (onda B5)
         self.ia = IALaudo(self)
         top.addWidget(self.ia.botao)
+        from ipe.ui.ditado_ui import Ditado                      # 0.100.171: ditado com o Whisper
+        self.ditado = Ditado(self, None, settings, self.info)
+        top.addWidget(self.ditado.botao)
         top.addSpacing(16)
         top.addWidget(QLabel("Laudos deste exame:"))
         top.addWidget(self.versions)
         self.title = QLineEdit()
         self.title.setPlaceholderText("Título do laudo")
         self.editor = QPlainTextEdit()
+        self.ditado.editor = self.editor
         f = QFont()
         f.setPointSize(11)
         self.editor.setFont(f)
@@ -1081,6 +1085,7 @@ class ReportWindow(QWidget):
         return QMessageBox.question(self, "Laudo", "Há mudanças não salvas. Descartar?") == QMessageBox.Yes
 
     def closeEvent(self, e) -> None:  # noqa: N802
+        self.ditado.cancelar()                   # 0.100.171: fechar não deixa o microfone aberto
         if self._dirty and self.report.get("status") == "draft" and self.editor.toPlainText().strip():
             if auth.can("report") and not self.so_leitura:
                 self.save_draft()

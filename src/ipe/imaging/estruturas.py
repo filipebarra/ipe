@@ -78,7 +78,7 @@ class Grade:
 
 
 # ====================================================================== estrutura
-@dataclass
+@dataclass(eq=False)          # 0.100.172: igualdade por identidade (comparar máscaras numpy quebrava o `in`)
 class Estrutura:
     nome: str
     cor: tuple

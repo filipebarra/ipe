@@ -3,6 +3,38 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.175 — Dentistry: metal artifact reduction and intraoral scan
+- **Reduce the metal artifact**: normalized MAR (NMAR) by reprojecting the reconstructed volume, saved as a **new series "MAR do Ipê (NMAR)"**; the original never changes. On a phantom it removed about half of moderate streaks; far less than the scanner's own MAR.
+- **Overlay the intraoral scan (STL)**: rigid ICP fit to the CBCT teeth (several starts, trimmed), shown on slices and in 3D, with RMS error and the share of points within 0.5 mm; included in the 3D plan export.
+- FDI numbering and occlusal plane no longer break with a metal crown or implant (metal left out of the crown threshold).
+- Website: new **Dental CBCT** task and home-page highlight, with five clips in EN/PT/ES recorded on a synthetic CBCT.
+
+## 0.100.174 — Dentistry: implant library, automatic occlusal plane and FDI numbering
+- **Implant library**: brand → line → diameter → length, 27 factory lines; lines checked against the manufacturer catalog name their source, the others say "sizes to check in the catalog". The practice can **add its own lines**. The placed implant keeps brand and line.
+- **Automatic occlusal plane**: finds the crowns along the arch and fits the plane between upper and lower cusps; applies pitch and roll to the arch.
+- **Number the teeth (FDI)**: give one tooth number and click it on the panoramic; the others are numbered in FDI order, skipping missing teeth by the size of the gap.
+
+## 0.100.173 — Dentistry: TMJ measurements, sinus cysts, synthetic panoramic and lateral ceph
+- **TMJ measurements**: on the cut perpendicular to the condyle, click the middle of the condylar head: **anterior, superior and posterior joint spaces** (Ikeda method) and the condyle **anteroposterior width**, drawn on the cut; with both sides measured, the text includes the **R − L difference**.
+- **Sinus cyst**: click inside the lesion; it becomes the structure "Sinus cyst N" with **volume and three diameters**.
+- **Synthetic panoramic**: imitates the panoramic radiograph by summing the arch focal trough (20 mm); saved in the study and opened in a free frame.
+- **Synthetic lateral ceph**: lateral projection of the volume, face to the right, superior up, square pixels with the pixel size saved; parallel projection, without the ~10% magnification of a conventional cephalogram.
+
+## 0.100.172 — Dentistry: plan in 3D, airway color map and exports
+- **See the plan in 3D** (tooth menu): opens the series 3D in a free frame with the **mandibular canal** (yellow), the **implants** colored by distance to the canal (green ≥ 2 mm, orange < 2 mm, red invades) and the **risk structures** (lilac). It also works in any 3D of the series: 3D menu ▸ Segmented structures.
+- **Airway color map**: when measuring the airway, each slice's area becomes a continuous color from **red (narrowest) to blue (widest)**, on the slices and in 3D; the legend goes into the result copied to the report.
+- **Export the view**: panoramic and current cross-section as on screen, plus a **sheet of cross-sections** around the current one, as PNG, JPEG or **saved in the study** (DICOM).
+- **Export the plan in 3D**: bone (by the study's own threshold) + canals, implants and risks, in patient millimeters, as **STL**, **3MF**, OBJ, PLY or GLB, with smooth closed meshes.
+- Fix: measuring the airway (or the sinus) twice in a row raised an error in the Structures panel.
+
+## 0.100.171 — Report dictation (Whisper, offline, no graphics card)
+- **Dictate button** in the report window (or **F9**): speak and click again (or F9) to stop; the text goes in **where the cursor was**, with spacing and capitalization fixed. **Esc** cancels. One Ctrl+Z undoes the dictated passage.
+- Runs **on this computer, on the CPU**, with **faster-whisper** (int8): the audio never leaves the computer and no internet is needed after installation. The model loads while you speak, so transcription starts as soon as you stop.
+- **Two models**, chosen with the button arrow: **small** (default, ~460 MB, for any computer) and **large-v3-turbo** (~1.6 GB, better with technical terms, slower on the CPU).
+- **Exam vocabulary** goes in as Whisper's initial prompt (BI-RADS, spiculated, PI-RADS, non-mass enhancement…, per mammography, breast MRI, prostate MRI, US, CT, MRI, PET), together with the text just before the cursor: it helps with acronyms and terms.
+- **Installed separately**, once: Settings ▸ CAD/AI ▸ **Install report dictation**, or from the Dictate button arrow. It creates an environment just for dictation (~300 MB, no PyTorch) and downloads the model. On Linux the microphone needs PortAudio (`sudo apt install libportaudio2`).
+- Desktop Ipê for now; Ipê Web comes next (the browser records and the server transcribes).
+
 ## 0.100.170 — Dentistry: airway, sinuses, TMJ, bone height and risk structures
 - **Airway** (tooth menu ▸ Airways and sinuses): click inside the airway on the axial slice; Ipê segments the cavity (the threshold comes from the scan itself, since CBCT has no calibrated HU) and measures **volume, minimum area (and its slice) and mean area**, creating in the Structures panel the airway and a **red narrow zone** (slices within 25 % of the minimum). The analyzed length is adjustable (default 80 mm). It warns if the segmentation leaks.
 - **Maxillary sinus**: click on the sinus air; it computes air volume, **mucosal thickening / opacification** (soft tissue inside the bony walls), the percentage of the sinus and the estimated maximum thickness. Air and mucosa become two editable structures.

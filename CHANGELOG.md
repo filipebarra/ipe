@@ -3,6 +3,40 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.175 — Odontologia: redução de artefato metálico e escaneamento intraoral
+- **Reduzir o artefato metálico** (menu do dente): o Ipê reprojeta cada corte com metal e faz o MAR normalizado (NMAR) no volume já reconstruído, gerando uma **série nova "MAR do Ipê (NMAR)"** (a original não muda). Num fantoma, tirou cerca de metade das listras moderadas; é bem menos que o MAR do próprio aparelho, que tem as projeções de verdade. Cerca de meio segundo por corte com metal.
+- **Sobrepor o escaneamento intraoral (STL)**: abre o STL do scanner, encaixa nos dentes da CBCT (ICP rígido, várias partidas, cortando a gengiva) e mostra o contorno nos cortes e no 3D. O resultado diz o erro (RMS) e quanto do escaneamento ficou a menos de 0,5 mm; acima de 0,5 mm avisa. O encaixe fica gravado e o escaneamento entra no "Exportar o planejamento em 3D".
+- Créditos: NMAR (Meyer et al., Med Phys 2010).
+- **Numeração FDI e plano oclusal com metal na boca:** o limiar das coroas era o percentil 97 da faixa amostrada; com coroa metálica ou implante ele subia para o metal e só os dentes com metal contavam (numerava 3 dentes). Agora o metal (acima do limiar de metal do exame) fica fora do percentil.
+- **Site:** nova tarefa **Odontologia (CBCT)** e destaque na página inicial, com 5 clipes nos três idiomas (arcada e cortes, canal + implante + 3D, FDI, redução de artefato metálico, panorâmica sintética), gravados por `tools/videos/gravar_odonto.py` numa CBCT sintética (`tools/videos/fantoma_cbct.py`).
+
+## 0.100.174 — Odontologia: biblioteca de implantes, plano oclusal automático e numeração FDI
+- **Biblioteca de implantes** (menu do dente ▸ Implante): marca → linha → diâmetro → comprimento, com 27 linhas de fábrica (Neodent, Straumann, Nobel Biocare, Dentsply Sirona, S.I.N., Conexão, Implacil, Bionnovation, Titanium Fix, Osstem, Zimmer Biomet, BioHorizons, MIS, MegaGen). As conferidas no catálogo do fabricante dizem de onde vieram; as outras avisam "medidas a conferir no catálogo". O serviço **cadastra as suas linhas** (Cadastrar linha do serviço…). O implante colocado guarda a marca e a linha, que aparecem no corte transversal.
+- **Plano oclusal automático** (Arcada): acha as coroas ao longo da arcada, o nível entre as cúspides superiores e inferiores, e ajusta um plano; aplica a inclinação e a rolagem na arcada (ajuste fino em Orientação da arcada).
+- **Numerar os dentes (FDI)**: diga o número de um dente e clique nele na panorâmica; o Ipê acha as coroas da arcada e numera os outros na ordem FDI, pulando os que faltam pelo tamanho do espaço. Os números aparecem na panorâmica, ficam gravados com a arcada e "Ir ao dente" passa a usar a posição numerada.
+
+## 0.100.173 — Odontologia: medidas da ATM, cistos do seio, panorâmica sintética e ceph lateral
+- **ATM: medidas** (menu do dente): no corte perpendicular ao côndilo (ou num sagital), clique no meio da cabeça do côndilo. Saem os **espaços articulares anterior, superior e posterior** (raios a 45° e na vertical, do osso do côndilo ao da fossa, como no método de Ikeda) e a **largura anteroposterior do côndilo**, desenhados no corte. Medindo os dois lados, o texto traz a **diferença D − E**. "Copiar o último resultado para o laudo" leva tudo.
+- **Cisto do seio** (Vias e seios): clique dentro da lesão; o Ipê delimita o tecido mole dentro do seio, separado da mucosa da parede, e põe como estrutura "Cisto do seio N" no painel Estruturas, com **volume e três diâmetros**.
+- **Panorâmica sintética** (Radiografias sintéticas): imita a radiografia panorâmica somando a faixa focal da arcada (20 mm); gravada no exame e aberta num quadro livre. Na horizontal, a régua mede ao longo da arcada.
+- **Ceph lateral sintética**: telerradiografia lateral pela projeção do volume da direita para a esquerda, face para a direita, superior em cima, pixel quadrado e com o tamanho do pixel gravado; projeção paralela, sem a ampliação de ~10% da telerradiografia convencional.
+
+## 0.100.172 — Odontologia: planejamento no 3D, mapa de cores da via aérea e exportações
+- **Ver o planejamento no 3D** (menu do dente): abre o 3D da série num quadro livre com o **canal mandibular** (amarelo), os **implantes** na cor da distância ao canal (verde ≥ 2 mm, laranja < 2 mm, vermelho invade) e as **estruturas de risco** (lilás). Vale também em qualquer 3D da série: menu do 3D ▸ Estruturas segmentadas. Usa a arcada gravada, então não precisa da panorâmica aberta.
+- **Mapa de cores da via aérea**: ao medir a via aérea, a área de cada corte vira uma cor contínua, do **vermelho (mais estreito) ao azul (mais largo)**, nos cortes e no 3D; a legenda (faixa de mm² de cada ponta) entra no resultado copiado para o laudo.
+- **Exportar a vista** (menu do dente): panorâmica e corte atual como estão na tela, e uma **lâmina de cortes transversais** em volta do atual (quantos cortes e de quantos em quantos mm), em PNG, JPEG ou **gravadas no exame** (DICOM, séries "Odontologia: …").
+- **Exportar o planejamento em 3D**: osso (mandíbula e maxila pelo limiar do próprio exame) + canais, implantes e riscos, em milímetros do paciente, em **STL** (um arquivo por peça), **3MF**, OBJ, PLY ou GLB. Canal, implante e risco saem como malhas lisas e fechadas (prontas para impressão).
+- Correção: medir a via aérea (ou o seio) duas vezes seguidas dava erro no painel Estruturas.
+
+## 0.100.171 — Ditado do laudo (Whisper, sem internet, sem placa de vídeo)
+- **Botão Ditar** na janela do laudo (ou **F9**): fale e clique de novo (ou F9) para parar; o texto entra **onde estava o cursor**, com espaço e maiúscula ajustados. **Esc** cancela. Um Ctrl+Z desfaz o trecho ditado.
+- Roda **neste computador, na CPU**, com o **faster-whisper** (int8): o áudio não sai do computador e não precisa de internet depois de instalado. O modelo carrega enquanto você fala, então a transcrição começa assim que você para.
+- **Dois modelos**, escolhidos pela seta do botão: **small** (padrão, ~460 MB, para qualquer computador) e **large-v3-turbo** (~1,6 GB, acerta mais os termos técnicos, mais lento na CPU).
+- **Vocabulário do exame** vai como "prompt inicial" do Whisper (BI-RADS, QSL, espiculado, PI-RADS, realce não nodular…, conforme mamografia, RM de mama, RM de próstata, US, TC, RM, PET), junto com o fim do texto antes do cursor: ajuda a acertar siglas e termos.
+- **Instalação à parte**, uma vez: Configurações ▸ CAD/IA ▸ **Instalar o ditado do laudo**, ou pela seta do botão Ditar. Cria um ambiente só do ditado (~300 MB, sem PyTorch) e baixa o modelo. No Linux, o microfone precisa do PortAudio (`sudo apt install libportaudio2`).
+- Por enquanto no **Ipê de mesa**; o Ipê Web fica para a próxima etapa (o navegador grava e o servidor transcreve).
+- Créditos: Whisper (OpenAI), faster-whisper (SYSTRAN), CTranslate2 (OpenNMT), python-sounddevice e PortAudio, huggingface_hub; e o elastix/itk-elastix, que faltava na lista.
+
 ## 0.100.170 — Odontologia: via aérea, seios, ATM, altura óssea e estruturas de risco
 - **Via aérea** (menu do dente ▸ Vias e seios): clique dentro da via aérea no corte axial e o Ipê segmenta a cavidade (o limiar nasce do próprio exame, porque a CBCT não tem HU calibrado), mede **volume, área mínima (e o corte onde está) e área média**, e cria no painel Estruturas a via aérea e uma **faixa estreita em vermelho** (cortes com até 25 % a mais que o mínimo). O comprimento analisado se ajusta (padrão 80 mm). Se a segmentação vazar, avisa.
 - **Seio maxilar**: clique no ar do seio; calcula o volume de ar, o **espessamento mucoso / velamento** (partes moles dentro das paredes ósseas), a porcentagem do seio e a espessura máxima estimada. Ar e mucosa viram duas estruturas editáveis.

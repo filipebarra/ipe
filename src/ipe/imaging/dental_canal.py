@@ -192,7 +192,8 @@ def tracar_canal(arco: Arcada, semente, meio_altura_mm: float = 18.0, meio_prof_
 class Implante:
     """Cilindro de implante: `topo` = plataforma (mm, paciente), `eixo` = unitário do topo para a ponta."""
 
-    def __init__(self, topo, eixo, diametro: float = 4.0, comprimento: float = 10.0):
+    def __init__(self, topo, eixo, diametro: float = 4.0, comprimento: float = 10.0, modelo: str = ""):
+        self.modelo = str(modelo or "")             # 0.100.174: marca e linha da biblioteca, quando escolhido
         self.topo = np.asarray(topo, float)
         e = np.asarray(eixo, float)
         self.eixo = e / (np.linalg.norm(e) + 1e-12)
@@ -219,12 +220,15 @@ class Implante:
         return float(np.sqrt(d2.min()) - self.diametro / 2 - raio_caminho)
 
     def como_dict(self) -> dict:
-        return {"topo": self.topo.round(3).tolist(), "eixo": self.eixo.round(5).tolist(),
-                "diametro": self.diametro, "comprimento": self.comprimento}
+        d = {"topo": self.topo.round(3).tolist(), "eixo": self.eixo.round(5).tolist(),
+             "diametro": self.diametro, "comprimento": self.comprimento}
+        if self.modelo:
+            d["modelo"] = self.modelo
+        return d
 
     @classmethod
     def de_dict(cls, d: dict) -> "Implante":
-        return cls(d["topo"], d["eixo"], d.get("diametro", 4.0), d.get("comprimento", 10.0))
+        return cls(d["topo"], d["eixo"], d.get("diametro", 4.0), d.get("comprimento", 10.0), d.get("modelo", ""))
 
 
 #: zonas de segurança padrão (mm): menos de 2 mm do canal já é risco (recomendação usual do "2 mm de margem")

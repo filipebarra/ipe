@@ -98,6 +98,7 @@ CATALOGO: list[tuple[str, list[tuple[str, object, str]]]] = [
         ("Instalar a segmentação de órgãos (TotalSegmentator)…", "f:instalar_segmentacao", "configure"),
         ("Instalar os modelos extras (MedSAM2, autoPET, BraTS, FLAMeS, medula)…", "f:instalar_modelos_extras", "configure"),
         ("Instalar o alinhamento da dinâmica da mama (elastix, ~1,5 GB)…", "f:instalar_dce", "configure"),
+        ("Instalar o ditado do laudo (Whisper, sem internet)…", "f:instalar_ditado", "configure"),
         ("Modelos de pesquisa — próstata: zonas e PI-CAI (licença não comercial)…", "f:instalar_modelos_pesquisa",
          "configure"),
     ])),

@@ -27,14 +27,16 @@ MODELOS = ("medsam2", "autopet", "brats", "flames", "medula")
 #: instalam com a licença aceita (`--aceito-uso-em-pesquisa`) e as saídas saem marcadas "não usar para diagnóstico"
 PESQUISA = ("prostata_zonas", "picai")
 #: 0.100.119: instalam só quando pedidos pelo nome (pesados, para um uso só): nunca no "instalar todos"
-OPCIONAIS = ("dce",)
+OPCIONAIS = ("dce", "ditado", "ditado_turbo")      # 0.100.171: + ditado do laudo
 TODOS = MODELOS + PESQUISA + OPCIONAIS
 NOMES = {"medsam2": "MedSAM2 (segmentar pela caixa)", "autopet": "autoPET (lesões no PET-FDG)",
          "brats": "BraTS (glioma na RM)", "flames": "FLAMeS (lesões no FLAIR)",
          "medula": "TotalSpineSeg (medula e canal)",
          "prostata_zonas": "Zonas da próstata — MONAI/Prostate158 (PESQUISA)",
          "picai": "Lesões da próstata — PI-CAI (PESQUISA)",
-         "dce": "Alinhamento da dinâmica da mama (elastix)"}
+         "dce": "Alinhamento da dinâmica da mama (elastix)",
+         "ditado": "Ditado do laudo — Whisper small",
+         "ditado_turbo": "Ditado do laudo — Whisper large-v3-turbo"}
 CREDITOS = {
     "medsam2": "MedSAM2 — Ma J. et al., arXiv 2504.03600 (2025); código Apache-2.0, pesos CC BY-SA 4.0",
     "autopet": "nnU-Net autoPET II — Isensee F. et al., arXiv 2309.13747 (2023); nnU-Net Apache-2.0",
@@ -43,6 +45,10 @@ CREDITOS = {
     "flames": "FLAMeS — Dereskewicz E., La Rosa F. et al., J Neuroimaging 2025;35(5):e70085; pesos CC BY 4.0",
     "dce": "elastix — Klein S. et al., IEEE Trans Med Imaging 2010;29(1):196-205; SimpleElastix/itk-elastix (Apache-2.0); "
            "registro conjunto com a métrica de PCA — Huizinga W. et al., Med Image Anal 2016;29:65-78",
+    "ditado": "Whisper — Radford A. et al., ICML 2023 (OpenAI, MIT); faster-whisper (SYSTRAN, MIT) e CTranslate2 "
+              "(OpenNMT, MIT); sounddevice (MIT) e PortAudio (MIT); modelo Systran/faster-whisper-small (MIT)",
+    "ditado_turbo": "Whisper large-v3-turbo (OpenAI, MIT) convertido para o CTranslate2 "
+                    "(mobiuslabsgmbh/faster-whisper-large-v3-turbo, MIT); faster-whisper (SYSTRAN, MIT)",
     "prostata_zonas": "MONAI prostate_mri_anatomy (Bressem K.; Adams L.C. et al., Comput Biol Med 2022;148:105817 — "
                       "Prostate158); código Apache-2.0; treinado no Prostate158 (uso em pesquisa)",
     "picai": "PI-CAI baseline nnU-Net semi-supervisionado (Saha A., Bosma J.S. et al., Lancet Oncol 2024;25(7):879-887; "
@@ -148,6 +154,10 @@ class Prontidao:
 def prontidao(modelo: str, settings=None) -> Prontidao:
     """O que falta para o modelo rodar neste computador (vazio = pronto)."""
     from ipe.ai import totalseg as TS
+    if modelo in ("ditado", "ditado_turbo"):              # 0.100.171: ambiente próprio, sem o PyTorch
+        from ipe.ai import ditado as DT
+        f = DT.falta(None, "turbo" if modelo == "ditado_turbo" else "small")
+        return Prontidao(modelo, not f, f)
     if modelo != "dce" and not TS.instalado(settings):     # o alinhamento da dinâmica tem o ambiente só dele
         return Prontidao(modelo, False, "a segmentação (TotalSegmentator) ainda não está instalada")
     p = pasta_pesos()
