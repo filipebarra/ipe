@@ -7,9 +7,9 @@
 #   ./install.sh --uninstall --system
 #
 # Instala o programa, o comando `ipe-viewer`, o ícone e o atalho no menu de aplicativos. Os exames, o banco e as
-# configurações ficam onde sempre ficaram (~/.local/share/DicomViewer e ~/.config/DicomViewer): atualizar ou remover
-# o programa não mexe neles. O comando se chama `ipe-viewer` porque `ipe` já é o nome de outro programa (um editor
-# de desenhos) nas distribuições.
+# configurações ficam onde sempre ficaram (~/.local/share/DicomViewer e ~/.config/DicomViewer): atualizar não mexe
+# neles; ao remover, o script pergunta se apaga também (0.100.176). O comando se chama `ipe-viewer` porque `ipe`
+# já é o nome de outro programa (um editor de desenhos) nas distribuições.
 set -euo pipefail
 
 AQUI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -52,13 +52,38 @@ atualizar_menus() {
   command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -q -t -f "$ICONES" 2>/dev/null || true
 }
 
+perguntar_dados() {
+  # 0.100.176: pergunta (tudo "não" de fábrica) se apaga também banco, configurações e IAs deste usuário.
+  # Quem sabe onde fica cada coisa é o próprio programa: ipe-cli uninstall-data.
+  local cli="$PROG/ipe-cli" grupos="" r
+  [ -x "$cli" ] || return 0
+  [ -t 0 ] || return 0                       # sem terminal (script, apt): não pergunta e não apaga nada
+  if [ "$MODO" = sistema ]; then
+    echo "Os dados de cada usuário (banco, configurações, IAs) não são apagados pela remoção do sistema."
+    echo "Cada um pode rodar: $cli uninstall-data --remove banco,config,ia"
+    return 0
+  fi
+  echo "O programa vai ser removido. Quer apagar também (deixe em branco para guardar)?"
+  "$cli" uninstall-data --list 2>/dev/null || true
+  read -r -p "  Banco de dados e exames deste computador? Não dá para desfazer. [s/N] " r
+  case "$r" in s|S|sim|y|Y|yes) grupos="banco," ;; esac
+  read -r -p "  Configurações, preferências e registros? [s/N] " r
+  case "$r" in s|S|sim|y|Y|yes) grupos="${grupos}config," ;; esac
+  read -r -p "  IAs instaladas (ambientes e modelos, vários GB)? [s/N] " r
+  case "$r" in s|S|sim|y|Y|yes) grupos="${grupos}ia," ;; esac
+  if [ -n "$grupos" ]; then
+    "$cli" uninstall-data --remove "${grupos%,}" || echo "Alguns arquivos não puderam ser apagados; veja acima." >&2
+  fi
+}
+
 if [ "$ACAO" = remover ]; then
+  perguntar_dados
   if [ -L "$BIN/$NOME" ] && [ "$(readlink "$BIN/$NOME")" = "$PROG/Ipe" ]; then rm -f "$BIN/$NOME"; fi
   rm -f "$APPS/$NOME.desktop" "$ICONES/256x256/apps/$NOME.png"
   rm -rf "$PROG"
   atualizar_menus
   echo "Ipê removido de $PROG."
-  echo "Os exames e as configurações continuam em ${XDG_DATA_HOME:-$HOME/.local/share}/DicomViewer e ~/.config/DicomViewer."
+  echo "O que você não pediu para apagar continua em ${XDG_DATA_HOME:-$HOME/.local/share}/DicomViewer e ~/.config/DicomViewer."
   exit 0
 fi
 

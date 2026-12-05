@@ -69,7 +69,7 @@ english.QuemSo=Only I use this computer — open without asking for a login and 
 english.QuemVarios=More than one person uses it — ask for a login, starting with the administrator account
 english.BancoTitulo=Database folder
 english.BancoSub=Where the database and the imported studies are kept.
-english.BancoTexto=The index (SQLite) and the files copied on import go here; it can be another drive (D:\, an external disk). Uninstalling the program does not delete this folder. If this computer already has a database with studies, keep its folder: to move it later, use Settings ▸ Database ▸ Change the folder of this computer's database, in the program.
+english.BancoTexto=The index (SQLite) and the files copied on import go here; it can be another drive (D:\, an external disk). Uninstalling the program only deletes this folder if you ask for it. If this computer already has a database with studies, keep its folder: to move it later, use Settings ▸ Database ▸ Change the folder of this computer's database, in the program.
 english.BancoRotulo=Database folder:
 english.ProgFilesAviso=The program installs without administrator rights, so it cannot go into Program Files. Choose a folder of your own (the suggested one, or e.g. D:\Ipe).
 english.BancoDentroApp=Choose a database folder outside the program folder (the program folder is replaced on every update).
@@ -77,6 +77,18 @@ english.BancoNaoTrocou=The database folder was not changed: the current one (%1)
 english.VcTitulo=Visual C++ Redistributable
 english.VcTexto=This computer does not have the Microsoft Visual C++ Redistributable (x64). Ipê opens without it, but the organ segmentation (TotalSegmentator/PyTorch) needs it.%n%nOpen the Microsoft download page now? (Install it before running the segmentation installer.)
 english.IpeAberto=Ipê is still open on this computer (maybe as the icon near the clock). Close it completely — also the icon near the clock, with right-click ▸ Quit — and click Retry. If it stays open, the files of the old version are not replaced.
+english.DesTitulo=Uninstall {#Nome}
+english.DesTexto=The program is removed. Do you also want to delete these? Nothing is marked: leave everything unmarked to keep your data (useful if you are going to install again).
+english.DesBanco=Database and studies of this computer
+english.DesBancoDet=%1 — the central server and external disks are not touched
+english.DesConfig=Settings, preferences and logs
+english.DesConfigDet=%1
+english.DesIa=Installed AIs (environments and models)
+english.DesIaDet=%1\segmentacao — usually several GB
+english.DesConfirma=The database and the studies of this computer will be deleted for good (%1). This cannot be undone.%n%nDelete them?
+english.DesErro=Some files could not be deleted (maybe in use). You can delete them by hand:%n%n%1
+english.DesOk=OK
+english.DesCancelar=Cancel
 brazilianportuguese.TarefaAtalho=Criar atalho na área de trabalho
 brazilianportuguese.GrupoAtalhos=Atalhos:
 brazilianportuguese.TarefaUrl=Abrir links ipe:// (e os antigos dicomviewer://) com este programa
@@ -89,7 +101,7 @@ brazilianportuguese.QuemSo=Só eu uso este computador — abrir sem pedir login 
 brazilianportuguese.QuemVarios=Mais de uma pessoa usa — pedir login, começando pelo cadastro do administrador
 brazilianportuguese.BancoTitulo=Pasta do banco de dados
 brazilianportuguese.BancoSub=Onde ficam o banco e os exames importados.
-brazilianportuguese.BancoTexto=Aqui vão o índice (SQLite) e os arquivos copiados na importação; pode ser outro disco (D:\, um HD externo). Desinstalar o programa não apaga esta pasta. Se este computador já tem um banco com exames, mantenha a pasta dele: para mudar depois, use no programa Configurações ▸ Banco de dados ▸ Mudar a pasta do banco deste computador.
+brazilianportuguese.BancoTexto=Aqui vão o índice (SQLite) e os arquivos copiados na importação; pode ser outro disco (D:\, um HD externo). Desinstalar o programa só apaga esta pasta se você pedir. Se este computador já tem um banco com exames, mantenha a pasta dele: para mudar depois, use no programa Configurações ▸ Banco de dados ▸ Mudar a pasta do banco deste computador.
 brazilianportuguese.BancoRotulo=Pasta do banco:
 brazilianportuguese.ProgFilesAviso=O programa instala sem administrador e por isso não pode ir para Arquivos de Programas. Escolha uma pasta sua (a sugerida, ou por exemplo D:\Ipe).
 brazilianportuguese.BancoDentroApp=Escolha a pasta do banco fora da pasta do programa (a pasta do programa é trocada a cada atualização).
@@ -97,6 +109,18 @@ brazilianportuguese.BancoNaoTrocou=A pasta do banco não foi trocada: a de agora
 brazilianportuguese.VcTitulo=Visual C++ Redistributable
 brazilianportuguese.VcTexto=Este computador não tem o Microsoft Visual C++ Redistributable (x64). O Ipê abre sem ele, mas a segmentação de órgãos (TotalSegmentator/PyTorch) precisa dele.%n%nAbrir agora o download da Microsoft? (Instale antes de rodar o instalador da segmentação.)
 brazilianportuguese.IpeAberto=O Ipê ainda está aberto neste computador (talvez como o ícone perto do relógio). Feche-o por inteiro — também o ícone perto do relógio, com o botão direito ▸ Sair — e clique em Repetir. Se ele continuar aberto, os arquivos da versão antiga não são trocados.
+brazilianportuguese.DesTitulo=Desinstalar o {#Nome}
+brazilianportuguese.DesTexto=O programa vai ser removido. Quer apagar também o que está abaixo? Nada vem marcado: deixe tudo desmarcado para guardar seus dados (útil se for instalar de novo).
+brazilianportuguese.DesBanco=Banco de dados e exames deste computador
+brazilianportuguese.DesBancoDet=%1 — o servidor central e os discos externos não são tocados
+brazilianportuguese.DesConfig=Configurações, preferências e registros
+brazilianportuguese.DesConfigDet=%1
+brazilianportuguese.DesIa=IAs instaladas (ambientes e modelos)
+brazilianportuguese.DesIaDet=%1\segmentacao — costumam ter vários GB
+brazilianportuguese.DesConfirma=O banco de dados e os exames deste computador vão ser apagados de vez (%1). Não dá para desfazer.%n%nApagar?
+brazilianportuguese.DesErro=Alguns arquivos não puderam ser apagados (talvez em uso). Dá para apagar à mão:%n%n%1
+brazilianportuguese.DesOk=OK
+brazilianportuguese.DesCancelar=Cancelar
 spanish.TarefaAtalho=Crear un acceso directo en el escritorio
 spanish.GrupoAtalhos=Accesos directos:
 spanish.TarefaUrl=Abrir los enlaces ipe:// (y los antiguos dicomviewer://) con este programa
@@ -109,7 +133,7 @@ spanish.QuemSo=Solo yo uso este equipo — abrir sin pedir usuario y contraseña
 spanish.QuemVarios=Lo usa más de una persona — pedir inicio de sesión, empezando por el registro del administrador
 spanish.BancoTitulo=Carpeta de la base de datos
 spanish.BancoSub=Dónde se guardan la base y los estudios importados.
-spanish.BancoTexto=Aquí van el índice (SQLite) y los archivos copiados al importar; puede ser otro disco (D:\, un disco externo). Desinstalar el programa no borra esta carpeta. Si este equipo ya tiene una base con estudios, mantenga su carpeta: para cambiarla después, use en el programa Configuración ▸ Base de datos ▸ Cambiar la carpeta de la base de este equipo.
+spanish.BancoTexto=Aquí van el índice (SQLite) y los archivos copiados al importar; puede ser otro disco (D:\, un disco externo). Desinstalar el programa solo borra esta carpeta si usted lo pide. Si este equipo ya tiene una base con estudios, mantenga su carpeta: para cambiarla después, use en el programa Configuración ▸ Base de datos ▸ Cambiar la carpeta de la base de este equipo.
 spanish.BancoRotulo=Carpeta de la base:
 spanish.ProgFilesAviso=El programa se instala sin administrador y por eso no puede ir a Archivos de programa. Elija una carpeta suya (la sugerida o, por ejemplo, D:\Ipe).
 spanish.BancoDentroApp=Elija la carpeta de la base fuera de la carpeta del programa (la carpeta del programa se reemplaza en cada actualización).
@@ -117,6 +141,18 @@ spanish.BancoNaoTrocou=La carpeta de la base no se cambió: la actual (%1) ya ti
 spanish.VcTitulo=Visual C++ Redistributable
 spanish.VcTexto=Este equipo no tiene el Microsoft Visual C++ Redistributable (x64). Ipê abre sin él, pero la segmentación de órganos (TotalSegmentator/PyTorch) lo necesita.%n%n¿Abrir ahora la descarga de Microsoft? (Instálelo antes de ejecutar el instalador de la segmentación.)
 spanish.IpeAberto=Ipê sigue abierto en este equipo (quizá como el icono junto al reloj). Ciérrelo por completo — también el icono junto al reloj, con el botón derecho ▸ Salir — y haga clic en Reintentar. Si sigue abierto, los archivos de la versión anterior no se reemplazan.
+spanish.DesTitulo=Desinstalar {#Nome}
+spanish.DesTexto=El programa se va a quitar. ¿Quiere borrar también lo de abajo? Nada viene marcado: deje todo sin marcar para conservar sus datos (útil si va a instalar de nuevo).
+spanish.DesBanco=Base de datos y estudios de este equipo
+spanish.DesBancoDet=%1 — el servidor central y los discos externos no se tocan
+spanish.DesConfig=Configuración, preferencias y registros
+spanish.DesConfigDet=%1
+spanish.DesIa=IA instaladas (entornos y modelos)
+spanish.DesIaDet=%1\segmentacao — suelen ocupar varios GB
+spanish.DesConfirma=La base de datos y los estudios de este equipo se borrarán definitivamente (%1). No se puede deshacer.%n%n¿Borrar?
+spanish.DesErro=Algunos archivos no se pudieron borrar (quizá en uso). Puede borrarlos a mano:%n%n%1
+spanish.DesOk=Aceptar
+spanish.DesCancelar=Cancelar
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:TarefaAtalho}"; GroupDescription: "{cm:GrupoAtalhos}"
@@ -158,8 +194,8 @@ Filename: "{app}\{#Exe}"; Flags: nowait; Check: Reabrir
 [UninstallRun]
 Filename: "{app}\{#Cli}"; Parameters: "unregister-url"; Flags: runhidden; RunOnceId: "tiraurl"
 
-; NÃO apagamos banco, exames nem configurações na desinstalação (nem a pasta do banco escolhida na instalação): eles ficam na pasta de
-; dados do usuário e são dele. Quem quiser apagar faz pela tela de locais do programa.
+; 0.100.176: banco, configurações e IAs só saem se ele marcar na pergunta do desinstalador (tudo desmarcado de
+; fábrica; ver CurUninstallStepChanged). Quem apaga é o próprio programa: ipe-cli uninstall-data --remove …
 
 [Code]
 // Na instalação: a pasta do banco (0.99.67) e se este computador é seu ou de mais gente.
@@ -303,4 +339,117 @@ end;
 function Reabrir(): Boolean;
 begin
   Result := ExpandConstant('{param:REABRIR|0}') = '1';
+end;
+
+// ---------------------------------------------------------------- desinstalação (0.100.176)
+// Pergunta, com tudo desmarcado, se apaga também o banco deste computador, as configurações e as IAs. Quem sabe
+// onde fica cada coisa é o programa (core/desinstalar.py): aqui só se mostra e se chama ipe-cli uninstall-data.
+function PastaLocal(): String;
+begin
+  Result := ExpandConstant('{localappdata}\DicomViewer');
+end;
+
+function NovaOpcao(F: TSetupForm; Y: Integer; Titulo, Detalhe: String; var Cb: TNewCheckBox): Integer;
+var D: TNewStaticText;
+begin
+  Cb := TNewCheckBox.Create(F);
+  Cb.Parent := F;
+  Cb.Left := ScaleX(16);
+  Cb.Top := Y;
+  Cb.Width := F.ClientWidth - ScaleX(32);
+  Cb.Height := ScaleY(20);
+  Cb.Caption := Titulo;
+  Cb.Checked := False;
+  D := TNewStaticText.Create(F);
+  D.Parent := F;
+  D.Left := ScaleX(36);
+  D.Top := Y + ScaleY(21);
+  D.Width := F.ClientWidth - ScaleX(52);
+  D.AutoSize := False;
+  D.WordWrap := True;
+  D.Height := ScaleY(30);
+  D.Caption := Detalhe;
+  Result := Y + ScaleY(56);
+end;
+
+function PerguntarDados(var Grupos: String): Boolean;
+var
+  F: TSetupForm;
+  Txt: TNewStaticText;
+  CbBanco, CbConfig, CbIa: TNewCheckBox;
+  BOk, BCancel: TNewButton;
+  Y: Integer;
+begin
+  Grupos := '';
+  F := CreateCustomForm();
+  try
+    F.ClientWidth := ScaleX(560);
+    F.ClientHeight := ScaleY(300);
+    F.Caption := CustomMessage('DesTitulo');
+    F.Position := poScreenCenter;
+
+    Txt := TNewStaticText.Create(F);
+    Txt.Parent := F;
+    Txt.Left := ScaleX(16);
+    Txt.Top := ScaleY(14);
+    Txt.Width := F.ClientWidth - ScaleX(32);
+    Txt.AutoSize := False;
+    Txt.WordWrap := True;
+    Txt.Height := ScaleY(48);
+    Txt.Caption := CustomMessage('DesTexto');
+    Y := Txt.Top + Txt.Height + ScaleY(8);
+
+    Y := NovaOpcao(F, Y, CustomMessage('DesBanco'), FmtMessage(CustomMessage('DesBancoDet'), [PastaDoBanco()]), CbBanco);
+    Y := NovaOpcao(F, Y, CustomMessage('DesConfig'), FmtMessage(CustomMessage('DesConfigDet'), [PastaLocal()]), CbConfig);
+    Y := NovaOpcao(F, Y, CustomMessage('DesIa'), FmtMessage(CustomMessage('DesIaDet'), [PastaLocal()]), CbIa);
+
+    BOk := TNewButton.Create(F);
+    BOk.Parent := F;
+    BOk.Width := ScaleX(90);
+    BOk.Height := ScaleY(26);
+    BOk.Left := F.ClientWidth - ScaleX(16 + 90 + 8 + 90);
+    BOk.Top := F.ClientHeight - ScaleY(40);
+    BOk.Caption := CustomMessage('DesOk');
+    BOk.ModalResult := mrOk;
+    BOk.Default := True;
+
+    BCancel := TNewButton.Create(F);
+    BCancel.Parent := F;
+    BCancel.Width := ScaleX(90);
+    BCancel.Height := ScaleY(26);
+    BCancel.Left := F.ClientWidth - ScaleX(16 + 90);
+    BCancel.Top := BOk.Top;
+    BCancel.Caption := CustomMessage('DesCancelar');
+    BCancel.ModalResult := mrCancel;
+    BCancel.Cancel := True;
+
+    Result := F.ShowModal() = mrOk;
+    if Result then
+    begin
+      if CbBanco.Checked then
+        if MsgBox(FmtMessage(CustomMessage('DesConfirma'), [PastaDoBanco()]), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
+          Grupos := Grupos + 'banco,';
+      if CbConfig.Checked then
+        Grupos := Grupos + 'config,';
+      if CbIa.Checked then
+        Grupos := Grupos + 'ia,';
+    end;
+  finally
+    F.Free();
+  end;
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  Grupos: String;
+  Rc: Integer;
+begin
+  if (CurUninstallStep <> usUninstall) or UninstallSilent() then
+    exit;
+  // Cancelar a pergunta não cancela a desinstalação: só não apaga nada além do programa.
+  if not PerguntarDados(Grupos) or (Grupos = '') then
+    exit;
+  if not Exec(ExpandConstant('{app}\{#Cli}'), 'uninstall-data --remove ' + Copy(Grupos, 1, Length(Grupos) - 1), '',
+              SW_HIDE, ewWaitUntilTerminated, Rc) or (Rc <> 0) then
+    MsgBox(FmtMessage(CustomMessage('DesErro'), [PastaDoBanco() + #13#10 + PastaLocal()]), mbError, MB_OK);
 end;

@@ -27,14 +27,18 @@ from ipe.ui.viewer.actions import ACTIONS, PADROES, shortcut_for
 
 # -------------------------------------------------------------------- o catálogo e os 3 atalhos
 def test_so_o_que_ele_pediu_vem_com_tecla():
-    assert PADROES == {"mg.quad_next": "Q", "mg.next": "Right", "mg.prev": "Left",
-                       "film.add": "F1", "film.series": "F2",      # F1/F2 do filme: pedido de 13/10
-                       "view.copy": "Ctrl+C"}                     # copiar o quadro: pedido de 29/10
+    # os seis pedidos antes (0.65, 13/10 e 29/10) continuam; a lista D5 (0.100.176) entrou por cima
+    for aid, tecla in {"mg.quad_next": "Q", "mg.next": "Right", "mg.prev": "Left",
+                       "film.add": "F1", "film.series": "F2", "view.copy": "Ctrl+C"}.items():
+        assert PADROES[aid] == tecla
+    assert PADROES["tool.wl"] == "W"              # inglês: Window, e não Janela
     com_tecla = {a[0]: a[2] for a in ACTIONS if a[2]}
-    assert com_tecla == PADROES, f"atalho de fábrica que ele não pediu: {com_tecla}"
+    assert com_tecla == PADROES
+    assert len(set(PADROES.values())) == len(PADROES), "tecla repetida na lista de fábrica"
+    assert not any(t.isdigit() for t in PADROES.values()), "0–9 são as janelas prontas do quadro"
     assert len(ACTIONS) > 70                      # o catálogo continua inteiro
     ids = {a[0] for a in ACTIONS}
-    assert {"phase.next", "phase.prev"} <= ids    # a fase ficou sem tecla, mas com ação própria
+    assert {"phase.next", "phase.prev"} <= ids
 
 
 def test_as_acoes_das_etapas_e_do_quadrante_existem():
@@ -54,8 +58,9 @@ def _settings_com_atalhos_antigos(tmp_path):
 def test_migracao_zera_uma_vez_e_respeita_o_que_ele_configurar(tmp_path):
     p = _settings_com_atalhos_antigos(tmp_path)
     st = Settings(p)
-    assert shortcut_for(st, "tool.wl") == "", "o atalho antigo sobreviveu"
-    assert shortcut_for(st, "view.fit") == ""
+    # zerou o que estava gravado (o "N" antigo do mg.next sumiu); vale a lista de fábrica atual
+    assert shortcut_for(st, "tool.wl") == "W"
+    assert shortcut_for(st, "view.fit") == "F"
     assert shortcut_for(st, "mg.next") == "Right"      # agora vale o padrão novo
     assert shortcut_for(st, "mg.prev") == "Left"
     assert shortcut_for(st, "mg.quad_next") == "Q"
@@ -68,10 +73,26 @@ def test_migracao_zera_uma_vez_e_respeita_o_que_ele_configurar(tmp_path):
 
 def test_migracao_tambem_limpa_as_preferencias_do_usuario(tmp_path):
     st = Settings(tmp_path / "s.json")
-    st.attach_user({"shortcuts": {"tool.wl": "W"}})
-    assert shortcut_for(st, "tool.wl") == "", "o atalho antigo do usuário sobreviveu"
+    st.attach_user({"shortcuts": {"tool.wl": "Shift+W"}})
+    assert shortcut_for(st, "tool.wl") == "W", "o atalho antigo do usuário sobreviveu"
     st.attach_user({"shortcuts": {"tool.wl": "Ctrl+W"}, "shortcuts_versao": Settings.ATALHOS_VERSAO})
     assert shortcut_for(st, "tool.wl") == "Ctrl+W"
+
+
+def test_lista_d5_chega_a_quem_ja_tinha_salvo_sem_apagar_o_dele(tmp_path):
+    """Quem salvou Preferências na versão 4 tem todas as ações gravadas (vazias também). A lista D5 entra
+    só nas vazias e só com tecla livre; o que ele escolheu fica."""
+    p = tmp_path / "s.json"
+    gravado = {a[0]: "" for a in ACTIONS}
+    gravado.update({"tool.zoom": "W", "mg.quad_next": "Q", "mg.next": "Right", "mg.prev": "Left"})
+    p.write_text(json.dumps({"shortcuts": gravado, "shortcuts_versao": 4}), encoding="utf-8")
+    st = Settings(p)                                   # a migração roda ao ler
+    assert st.get("shortcuts_versao") == Settings.ATALHOS_VERSAO
+    assert shortcut_for(st, "tool.zoom") == "W"        # escolha dele
+    assert shortcut_for(st, "tool.wl") == ""           # W já é dele: fica sem
+    assert shortcut_for(st, "view.fit") == "F"         # vazia e livre: ganha a de fábrica
+    assert shortcut_for(st, "report.open") == "Ctrl+R"
+    assert not st.migrar_atalhos()                     # uma vez só
 
 
 # ------------------------------------------------------------------- a janela: busca e ordem
@@ -108,8 +129,8 @@ def test_busca_filtra_por_grupo_acao_e_tecla(dlg):
     assert set(_coluna(dlg, 0)) == {"Mamografia"}
     dlg.e_busca_atalho.setText("dinamica")             # sem acento acha "Dinâmica"
     assert dlg.t_keys.rowCount() >= 2 and any("Dinâmica" in n for n in _coluna(dlg, 1))
-    dlg.e_busca_atalho.setText("Right")                # busca pela tecla
-    assert dlg.t_keys.rowCount() == 1
+    dlg.e_busca_atalho.setText("Right")                # busca pela tecla: → da mamografia e Shift+→ da fase
+    assert dlg.t_keys.rowCount() == 2
     dlg.e_busca_atalho.setText("zzzz")                 # nada combina: a tela diz o que isso é
     assert dlg.t_keys.rowCount() == 0 and "Nenhuma" in dlg.l_keys_conta.text()
     dlg.e_busca_atalho.clear()
@@ -154,7 +175,8 @@ def test_filtrar_nao_perde_a_tecla_que_ele_digitou(dlg):
     assert dlg.key_edits["tool.wl"].keySequence().toString() == "Ctrl+Alt+W"
     dlg._save()                                         # e vai para as preferências
     assert dlg.settings.get("shortcuts")["tool.wl"] == "Ctrl+Alt+W"
-    assert dlg.settings.get("shortcuts")["tool.zoom"] == ""
+    assert dlg.settings.get("shortcuts")["tool.zoom"] == "Z"
+    assert dlg.settings.get("shortcuts")["tool.pencil"] == ""
 
 
 def test_salva_o_que_esta_filtrado(dlg):
@@ -192,7 +214,7 @@ def test_as_tres_teclas_valem_assim_que_a_aba_abre(env, sample_dir):
             a = tab.actions_by_id[aid]
             assert a.shortcut().toString() == tecla, f"{aid} abriu sem tecla"
             assert a.isEnabled()
-        assert tab.actions_by_id["tool.wl"].shortcut().toString() == ""
+        assert tab.actions_by_id["tool.pencil"].shortcut().toString() == ""
     finally:
         w.close()
 

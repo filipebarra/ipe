@@ -98,7 +98,7 @@ Lo que **no** va, porque es de cada ordenador: los estudios y la carpeta de la b
 
 El instalador pregunta por dos carpetas: la **del programa** (sugiere `AppData\Local\Programs\Ipe` del usuario; puede ser otro disco, como `D:\Ipe`, pero no Archivos de programa, porque se instala sin administrador) y la **de la base de datos** (sugiere la actual; puede ser otro disco o un disco externo, pero fuera de la carpeta del programa). En una actualización, las dos vienen ya rellenadas con las anteriores. Si la base de datos actual ya tiene estudios y la carpeta elegida está vacía, el instalador no cambia y avisa: para llevar los estudios, use **Configuración ▸ Base de datos ▸ Cambiar la carpeta de la base de datos de este ordenador…**, que mueve los archivos: con **Mover los archivos**, la base de datos se mueve la próxima vez que el programa se abra, antes que cualquier otra cosa (con el programa abierto Windows no deja tocar la base de datos); si algo falla, lo que ya se había movido vuelve y nada cambia. **Solo apuntar** pasa a usar la base de datos que ya esté en la carpeta elegida. Por la línea de comandos: `ipe-cli set-data-dir CARPETA`.
 
-Para desinstalar: **Configuración de Windows ▸ Aplicaciones ▸ Aplicaciones instaladas ▸ Ipê ▸ Desinstalar** (o el Panel de control ▸ Programas y características). Se va el programa, con los accesos directos y el enlace ipe://. La base de datos, los estudios, los informes y la configuración se quedan: son suyos. Para borrarlos también, elimine la carpeta de la base de datos y la carpeta `AppData\Local\DicomViewer` después de desinstalar.
+Para desinstalar: **Configuración de Windows ▸ Aplicaciones ▸ Aplicaciones instaladas ▸ Ipê ▸ Desinstalar** (o el Panel de control ▸ Programas y características). Se va el programa, con los accesos directos y el enlace ipe://. Al final el desinstalador pregunta, con todo sin marcar, si borra también **la base de datos y los estudios de este equipo** (el servidor central y los discos externos no se tocan), **la configuración y los registros** y **las IA instaladas** (varios GB). Dejando todo sin marcar, nada de eso se va: es suyo. (0.100.176)
 
 ### Instalar en Linux
 
@@ -139,6 +139,8 @@ Nunca se tocan la base de datos, los estudios de este ordenador, la papelera, la
 ## Ayuda
 
 **F1** (fuera de un estudio), el botón **Ayuda** de la pantalla de inicio o **Ayuda ▸ Guía del usuario (PDF)** abren esta guía en el lector de PDF del ordenador, **en el idioma del programa** (portugués, inglés o español; si no existe la del idioma elegido, abre la portuguesa). **Ayuda ▸ Acerca de Ipê…** muestra la versión. Dentro de un estudio, F1 es de la película (capítulo 12).
+
+**Informar un problema o una sugerencia (0.100.176).** El botón rojo **Informar**, en la esquina derecha de la barra de menú (también en **Ayuda ▸ Informar un problema o una sugerencia…**), abre una ventana con el tipo (error o sugerencia), la descripción y un contacto opcional. Para un error, va adjunto el final del registro (log) del programa, sin los nombres de pacientes que Ipê reconoce (APELLIDO^NOMBRE, CPF, nacimiento); **Ver lo que va adjunto** muestra el texto, que se puede editar. **Probar el acceso** dice si este equipo llega al formulario — las redes de hospital suelen bloquearlo. Sin acceso, o con el formulario aún sin configurar, el informe se guarda en un archivo en el escritorio, para enviarlo por correo. No escriba nombres de pacientes en la descripción.
 
 Las figuras de esta guía son pantallas del propio programa, rehechas con cada versión, con estudios reales **anonimizados** (pacientes EJEMPLO, fechas desplazadas, sin institución). Las pantallas son de la interfaz en portugués; en otro sistema (Windows o Linux) la fuente y el dibujo de las ventanas cambian un poco; los botones y menús son los mismos.
 
@@ -256,7 +258,7 @@ Ordenado para caber de un vistazo:
 
 Las aplicaciones de IA (órganos, columna, nódulos…) están solo en los botones de la barra y en el botón **Aplicaciones**. Cada aplicación tiene su dibujo en la barra, y las que usan IA llevan un ✦ dorado en la esquina.
 
-La columna *tecla* de abajo es una sugerencia: casi toda la lista de atajos viene vacía de fábrica, y cada tecla se elige en Configuración ▸ Visor ▸ Atajos de teclado (capítulo 14). De las herramientas, solo el zoom por cuadrante tiene tecla de fábrica (Q).
+La columna *tecla* de abajo es la de fábrica (0.100.176), con la letra del nombre en inglés: W = *Window* (ventana), S = *Stack* (desplazar). Cada tecla se puede cambiar en Configuración ▸ Visor ▸ Atajos de teclado (capítulo 14); la lista completa está en el apéndice.
 
 | Herramienta | Tecla | Para qué sirve |
 |---|---|---|
@@ -268,17 +270,17 @@ La columna *tecla* de abajo es una sugerencia: casi toda la lista de atajos vien
 | Ángulo / Cobb | A / Shift+C | ángulo entre dos líneas |
 | ROI elíptica / rectangular / poligonal | E / Shift+E / G | media, desviación, área |
 | Intensidad | V | valor del píxel (HU, SUV, señal) y curva de la dinámica |
-| Flecha / Texto / Lápiz | Shift+A / T / B | marcar y anotar |
+| Flecha / Texto / Lápiz | Shift+A / T / — | marcar y anotar |
 | Cursor 3D | X | el mismo punto en los otros cuadros |
 | Segmentar 3D | Shift+V | hace crecer la lesión y mide volumen, ejes, SUV, TLG |
 | Seleccionar | — | no crea nada: elige, mueve y edita lo que ya está dibujado |
 | Lupa | U | aumento local, mientras se mantiene el botón |
-| Zoom por cuadrante | Q (de fábrica) | recorre los cuatro cuadrantes en tamaño real |
+| Zoom por cuadrante | Q | recorre los cuatro cuadrantes en tamaño real |
 
 ## Cuadros, series y diseño
 
 - Diseño en la barra, o el menú **Ver ▸ Diseño de los cuadros** (de 1×1 a 4×4). El diseño inicial está en Configuración ▸ Sistema ▸ Al abrir el programa.
-- `[` y `]` (sugerencia) cambian la serie del cuadro activo. Cambiar de secuencia mantiene la posición: el corte nuevo pasa por el punto que estaba a la vista.
+- `[` y `]` cambian la serie del cuadro activo. Cambiar de secuencia mantiene la posición: el corte nuevo pasa por el punto que estaba a la vista.
 - Arrastrar una miniatura de la tira a un cuadro pone esa serie allí.
 - **Sello IA (0.100.14)**: la miniatura recibe un sello lila **IA** en la esquina superior cuando la serie es resultado de una IA (SEG, tablas, imágenes de verificación) o fue analizada por una (la serie de donde salió la SEG). Pase el ratón para ver qué herramientas. En el navegador, el mismo sello aparece en la tira de series.
 - La esquina inferior derecha del cuadro dice el plano (se puede hacer clic), la fase de la dinámica, la ventana y el FOV.
@@ -393,7 +395,7 @@ Clic derecho en el cuadro ▸ **Imagen ▸ Mosaico de cortes** ▸ 2 × 2, 3 × 
 
 ## Imágenes clave
 
-K (sugerencia) marca y desmarca la imagen del cuadro como imagen clave; Shift+K muestra solo las marcadas. Entran en el informe en PDF y en la película con un clic.
+K marca y desmarca la imagen del cuadro como imagen clave; Shift+K muestra solo las marcadas. Entran en el informe en PDF y en la película con un clic.
 
 **Grabar en el estudio (KO + GSPS).** Botón **Clave** ▸ *Grabar imágenes clave y anotaciones en el estudio*: las imágenes clave se vuelven un objeto DICOM **KO** (Key Object Selection, "Of Interest") y las mediciones, flechas y textos se vuelven un **GSPS** (estado de presentación), con el número de cada medición escrito al lado, calculado con la misma escala de la pantalla (calibración a mano, región de la ecografía, tag). Los dos quedan en el estudio, van al PACS junto con él y se abren en otros visores (Weasis, OHIF, la estación del aparato). Una medición **borrador** queda fuera.
 
@@ -2374,7 +2376,7 @@ La ventana completa, con todas las pestañas, sigue en **Configuración ▸ Toda
 | Pestaña | Qué tiene |
 |---|---|
 | Ratón | qué hacen cada botón, clic y la rueda |
-| Atajos de teclado | las más de 80 acciones, con búsqueda y un encabezado que ordena por grupo, por acción o por tecla; de fábrica solo Q, ←, →, F1 y F2. Y qué teclas (Shift / Ctrl / Alt) prestan el botón izquierdo |
+| Atajos de teclado | las más de 80 acciones, con búsqueda y un encabezado que ordena por grupo, por acción o por tecla; de fábrica, las acciones más usadas (lista en el apéndice). Y qué teclas (Shift / Ctrl / Alt) prestan el botón izquierdo |
 | Presets de ventana | ventanas con nombre por modalidad |
 | Monitores | función, orden, identificación y la tira de series |
 | Rendimiento | caché de imágenes, tope del volumen del MPR, detalle del 3D y tamaño de la lupa |
@@ -2618,17 +2620,126 @@ Caminos completos, de principio a fin.
 
 # Apéndice: los atajos
 
-La lista de atajos viene casi vacía. Solo cinco teclas son de fábrica; todas las demás acciones nacen sin tecla, para que usted elija las suyas en Configuración ▸ Visor ▸ Atajos de teclado. Nada deja de funcionar sin tecla: toda acción está en un menú o en la barra. Un atajo repetido se rechaza con aviso.
+Desde la 0.100.176 la lista de fábrica trae las acciones más usadas, con la letra del nombre en **inglés** (W = *Window*, ventana; Z = *Zoom*; P = *Pan*; S = *Stack*, desplazar), igual en los tres idiomas y con el mismo mapa de OsiriX/Horos y de las versiones hasta la 0.64. Cada tecla se puede cambiar o borrar en Configuración ▸ Visor ▸ Atajos de teclado; las que usted ya había elegido no cambian. Nada deja de funcionar sin tecla: toda acción está en un menú o en la barra. Un atajo repetido se rechaza con aviso.
 
 ## De fábrica
 
+### Herramientas
+
 | Tecla | Qué hace |
 |---|---|
-| Q | Mamografía: zoom por cuadrante de la mama; cada Q va al siguiente, en ciclo |
-| → | Mamografía: etapa siguiente del protocolo |
-| ← | Mamografía: etapa anterior |
-| F1 | en el estudio: la imagen del cuadro va a la película |
-| F2 | en el estudio: la serie del cuadro va a la película (entera o intervalo) |
+| W | Herramienta: ventana/nivel |
+| Z | Herramienta: zoom |
+| P | Herramienta: desplazar |
+| S | Herramienta: desplazar cortes |
+| M | Herramienta: regla |
+| X | Herramienta: cursor 3D |
+
+### Mediciones
+
+| Tecla | Qué hace |
+|---|---|
+| A | Herramienta: ángulo |
+| Shift+C | Herramienta: ángulo de Cobb |
+| E | Herramienta: ROI elíptica |
+| Shift+E | Herramienta: ROI rectangular |
+| G | Herramienta: ROI poligonal / libre |
+| V | Herramienta: intensidad (valor del píxel) |
+| Shift+A | Herramienta: flecha |
+| T | Herramienta: texto |
+| Shift+V | Herramienta: segmentar 3D (volumen, SUV, TLG) |
+| , | Imagen anterior con medida |
+| . | Siguiente imagen con medida |
+
+### Imagen
+
+| Tecla | Qué hace |
+|---|---|
+| U | Herramienta: lupa |
+| I | Invertir tonos |
+| F | Ajustar a la ventana |
+| R | Restablecer la vista |
+| C | Cine activar/desactivar |
+| H | Histograma de la imagen (o de la ROI) |
+| Alt+R | Girar 90° a la derecha |
+| Alt+Shift+R | Girar 90° a la izquierda |
+| Alt+H | Espejo izquierda ↔ derecha |
+| Alt+V | Espejo arriba ↕ abajo |
+| Shift+H | Ocultar datos del paciente |
+| Shift+I | Mostrar/ocultar CAD/IA y anotaciones de otros sistemas |
+| Ctrl+= | Anotaciones: letra más grande |
+| Ctrl+- | Anotaciones: letra más pequeña |
+| Ctrl+C | Copiar la imagen del cuadro (portapapeles) |
+| Q | Zoom por cuadrante: siguiente cuadrante |
+| Shift+Q | Zoom por cuadrante: cuadrante anterior |
+
+### MPR
+
+| Tecla | Qué hace |
+|---|---|
+| O | Herramienta: MPR oblicuo (dibuje una línea) |
+| Shift+M | MPR activar/desactivar |
+| Ctrl+3 | 3D: renderizado de volumen |
+| Shift+D | Evaluación dinámica (MSI, PEI, SER y curvas) |
+
+### Series
+
+| Tecla | Qué hace |
+|---|---|
+| [ | Serie anterior en el cuadro |
+| ] | Serie siguiente en el cuadro |
+
+### Series dinámicas
+
+| Tecla | Qué hace |
+|---|---|
+| Shift+→ | Dinámica: fase siguiente |
+| Shift+← | Dinámica: fase anterior |
+
+### Sincronización
+
+| Tecla | Qué hace |
+|---|---|
+| Shift+S | Sincronizar: automática (mismo punto del paciente) |
+| Shift+W | Sincronizar ventana/nivel |
+| Shift+Z | Sincronizar zoom y desplazamiento |
+| Shift+R | Líneas de referencia |
+
+### Imágenes clave
+
+| Tecla | Qué hace |
+|---|---|
+| K | Marcar/desmarcar imagen clave |
+| Shift+K | Mostrar imágenes clave |
+| Ctrl+S | Guardar imágenes clave y anotaciones en el estudio (KO + GSPS) |
+
+### Estudios
+
+| Tecla | Qué hace |
+|---|---|
+| Shift+P | Agregar estudio previo |
+| Ctrl+E | Exportar (DICOM, CD/USB, imágenes) |
+
+### Informe
+
+| Tecla | Qué hace |
+|---|---|
+| Ctrl+R | Informe del estudio |
+
+### Película
+
+| Tecla | Qué hace |
+|---|---|
+| F1 | Enviar la imagen del cuadro a la placa |
+| F2 | Serie del cuadro en la placa (completa / intervalo)… |
+
+### Mamografía
+
+| Tecla | Qué hace |
+|---|---|
+| → | Mamografía: paso siguiente del protocolo |
+| ← | Mamografía: paso anterior del protocolo |
+| Shift+T | Mamografía: saltar entre 2D y tomosíntesis (misma lista) |
 
 ## Fijos (no configurables)
 
@@ -2676,76 +2787,6 @@ La lista de atajos viene casi vacía. Solo cinco teclas son de fábrica; todas l
 | Ctrl+Z | deshacer la última anotación |
 | Supr | borrar las celdas seleccionadas |
 | ↑ ↓ ← → | pasar el corte de la celda |
-
-## Sugerencias, por grupo
-
-Era lo predeterminado hasta la versión 0.64: está aquí para quien quiera repetir el mismo mapa, o parte de él. Los nombres de las acciones son los que aparecen en la ventana de preferencias.
-
-### Herramientas y mediciones
-
-| Tecla sugerida | Qué hace |
-|---|---|
-| W / Z / P / S | Ventana / Zoom / Desplazar (pan) / Recorrer cortes |
-| M | Regla |
-| X | Cursor 3D |
-| A / Shift+C | Ángulo / Cobb |
-| E / Shift+E / G | ROI elíptica / rectangular / poligonal |
-| Shift+G | Polilínea |
-| Shift+A / T / B | Flecha / Texto / Lápiz |
-| V | Intensidad (valor del píxel) |
-| Shift+V | Segmentar 3D |
-| , y . | imagen anterior / siguiente con medición |
-
-### Imagen
-
-| Tecla sugerida | Qué hace |
-|---|---|
-| I | Invertir tonos |
-| F | Ajustar a la ventana |
-| R | Restaurar visualización |
-| C | Cine |
-| H | Histograma de la imagen (o de la ROI) |
-| Alt+R / Alt+Shift+R | Girar 90° a la derecha / a la izquierda |
-| Alt+H / Alt+V | Reflejar izquierda ↔ derecha / arriba ↕ abajo |
-| U | Lupa |
-| Shift+Q | Zoom por cuadrante: anterior |
-| Shift+H | Ocultar datos del paciente |
-| Shift+I | Mostrar/ocultar CAD/IA |
-
-### Series, MPR y dinámica
-
-| Tecla sugerida | Qué hace |
-|---|---|
-| [ y ] | serie anterior / siguiente en el cuadro |
-| K / Shift+K | marcar imagen clave / mostrar las marcadas |
-| Shift+P | Añadir estudio previo |
-| Shift+M | MPR activar/desactivar |
-| O | MPR oblicuo (dibuje una línea) |
-| Alt+1 / Alt+2 / Alt+3 | reconstruir el cuadro activo: axial / coronal / sagital |
-| Shift+D | Evaluación dinámica |
-
-### Sincronización
-
-| Tecla sugerida | Qué hace |
-|---|---|
-| Shift+S | Sincronización automática (mismo estudio) |
-| L / Shift+L / Ctrl+L | enlazar cuadros / alternar modo / cambiar grupo |
-| Shift+W / Shift+Z | sincronizar ventana / zoom y desplazamiento |
-| Shift+R | Líneas de referencia |
-| Shift+Y | Tira de series |
-
-### Mamografía, informe y película
-
-| Tecla sugerida | Qué hace |
-|---|---|
-| Shift+T | Saltar entre 2D y tomosíntesis |
-| Shift+B | Contrastada: baja energía ⇄ recombinada |
-| Shift+J | Tomosíntesis: siguiente grosor (slab) |
-| Alt+I | Implante (corregir la prótesis) |
-| Alt+Q | Encuadrar la mama en el cuadro |
-| Ctrl+R | Informe del estudio |
-| Ctrl+Alt+F | Enviar todos los cuadros a la película |
-| Ctrl+Shift+L | Seguimiento de lesiones |
 
 ## Respuestas de la llamada externa
 

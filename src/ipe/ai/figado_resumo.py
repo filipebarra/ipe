@@ -38,7 +38,10 @@ SECOES = (
       "lic_grau", "baco_r2")),
     (F.TIPO_RIGIDEZ, "RIGIDEZ HEPÁTICA (ELASTOGRAFIA POR RM)",
      ("kpa_media", "kpa_mediana", "kpa_p25", "kpa_p75", "area_cm2", "cortes", "fracao_confiavel",
-      "heterogeneidade", "faixa", "outra_aquisicao")),
+      "heterogeneidade", "faixa", "outra_aquisicao", "aquisicoes",
+      # 0.100.176: cada aquisição com os seus números (até 3)
+      *(f"aq{n}_{k}" for n in (1, 2, 3) for k in ("nome", "kpa_media", "kpa_mediana", "kpa_p25", "kpa_p75",
+                                                  "area_cm2", "cortes", "fracao_confiavel", "faixa")))),
 )
 ESTADOS = {"sugerido": "não conferido pelo médico", "confirmado": "confirmado", "corrigido": "corrigido",
            "descartado": "descartado pelo médico"}

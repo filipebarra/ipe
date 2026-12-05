@@ -812,35 +812,60 @@ def _rigidez(t, vol, figado, res: Resultado) -> None:
     if not boas:
         res.avisos_rigidez.append("na elastografia, nenhum corte com fígado suficiente dentro da área de confiança")
         return
-    # a principal: a de mais área medida; as outras vão como número a mais
-    boas.sort(key=lambda m: -m["area_cm2"])
-    m = boas[0]
+    # 0.100.176 (pedido dele: "tem como calcular em ambas? Não tenho um padrão"): cada aquisição sai com todos os
+    # números (média, mediana, p25–p75, área, cortes, confiança, faixa), lado a lado, nas chaves aq1_…, aq2_…, na
+    # ordem das séries. As chaves sem prefixo (kpa_media…) continuam valendo para a classificação, as tabelas e o
+    # resumo, e são as da aquisição com mais fígado medível — está dito no rótulo de cada uma.
+    ordem = list(boas)
+    m = max(boas, key=lambda x: x["area_cm2"])
+    duas = len(boas) > 1
+    sufixo = f" — {m['descricao']}" if duas else ""
     res.rigidez = {
-        "kpa_media": AC.numero(m["kpa_media"], "kPa", "Rigidez (média ponderada pela área)"),
-        "kpa_mediana": AC.numero(m["kpa_mediana"], "kPa", "Rigidez (mediana)"),
-        "kpa_p25": AC.numero(m["kpa_p25"], "kPa", "Rigidez p25"),
-        "kpa_p75": AC.numero(m["kpa_p75"], "kPa", "Rigidez p75"),
-        "area_cm2": AC.numero(m["area_cm2"], "cm²", "Área medida (soma dos cortes)"),
-        "cortes": AC.numero(m["cortes"], "", "Cortes com ROI"),
-        "fracao_confiavel": AC.numero(round(100 * m["fracao_confiavel"]), "%", "Fígado dentro da confiança"),
+        "kpa_media": AC.numero(m["kpa_media"], "kPa", "Rigidez (média ponderada pela área)" + sufixo),
+        "kpa_mediana": AC.numero(m["kpa_mediana"], "kPa", "Rigidez (mediana)" + sufixo),
+        "kpa_p25": AC.numero(m["kpa_p25"], "kPa", "Rigidez p25" + sufixo),
+        "kpa_p75": AC.numero(m["kpa_p75"], "kPa", "Rigidez p75" + sufixo),
+        "area_cm2": AC.numero(m["area_cm2"], "cm²", "Área medida (soma dos cortes)" + sufixo),
+        "cortes": AC.numero(m["cortes"], "", "Cortes com ROI" + sufixo),
+        "fracao_confiavel": AC.numero(round(100 * m["fracao_confiavel"]), "%", "Fígado dentro da confiança" + sufixo),
         "heterogeneidade": AC.numero("heterogênea" if m.get("heterogeneo") else "homogênea", "",
                                      f"Heterogeneidade (CV entre cortes {m['cv_cortes']:.2f}; IQR/mediana "
                                      f"{m['iqr_rel']:.2f})".replace(".", ",")),
-        "faixa": AC.numero(EL.faixa(m["kpa_media"]), "", "Faixa de referência"),
-        "classificacao": AC.numero(EL.classificar(m["kpa_media"]), "", "Classificação sugerida"),
+        "faixa": AC.numero(EL.faixa(m["kpa_media"]), "", "Faixa de referência" + sufixo),
+        "classificacao": AC.numero(EL.classificar(m["kpa_media"]), "", "Classificação sugerida" + sufixo),
     }
-    if len(boas) > 1:
-        res.rigidez["outra_aquisicao"] = AC.numero(
-            " · ".join(f"{o['descricao']}: {o['kpa_media']:.2f}".replace(".", ",") for o in boas[1:]), "kPa",
-            "Outra aquisição")
-    res.avisos_rigidez.append(f"aquisição usada: {m['descricao']}; média de cada corte: "
-                              + ", ".join(f"{c['kpa_media']:.1f}".replace(".", ",") for c in m["por_corte"]) + " kPa")
-    if m["fracao_confiavel"] < EL.CONFIANCA_MINIMA:
-        res.avisos_rigidez.append(f"só {m['fracao_confiavel']:.0%} do fígado ficou dentro da área de confiança: "
-                                  "onda fraca ou movimento — confira")
-    if m.get("heterogeneo"):
-        res.avisos_rigidez.append("rigidez heterogênea entre cortes ou dentro do fígado: a ROI pequena à mão pode dar "
-                                  "outro número; a média ponderada usa todo o fígado medível")
+    if duas:
+        res.rigidez["aquisicoes"] = AC.numero(len(ordem), "", "Aquisições medidas (cada uma com os seus números)")
+        for n, o in enumerate(ordem, 1):
+            d = o["descricao"]
+            res.rigidez.update({
+                f"aq{n}_nome": AC.numero(d, "", f"Aquisição {n}"),
+                f"aq{n}_kpa_media": AC.numero(o["kpa_media"], "kPa", f"{d}: rigidez média"),
+                f"aq{n}_kpa_mediana": AC.numero(o["kpa_mediana"], "kPa", f"{d}: mediana"),
+                f"aq{n}_kpa_p25": AC.numero(o["kpa_p25"], "kPa", f"{d}: p25"),
+                f"aq{n}_kpa_p75": AC.numero(o["kpa_p75"], "kPa", f"{d}: p75"),
+                f"aq{n}_area_cm2": AC.numero(o["area_cm2"], "cm²", f"{d}: área medida"),
+                f"aq{n}_cortes": AC.numero(o["cortes"], "", f"{d}: cortes com ROI"),
+                f"aq{n}_fracao_confiavel": AC.numero(round(100 * o["fracao_confiavel"]), "%",
+                                                     f"{d}: fígado dentro da confiança"),
+                f"aq{n}_faixa": AC.numero(EL.faixa(o["kpa_media"]), "", f"{d}: faixa de referência"),
+            })
+        dif = abs(ordem[0]["kpa_media"] - ordem[1]["kpa_media"])
+        res.avisos_rigidez.append(
+            "as duas aquisições foram medidas, cada uma com os seus números ("
+            + "; ".join(f"{o['descricao']}: {o['kpa_media']:.2f} kPa".replace(".", ",") for o in ordem)
+            + f"; diferença {dif:.2f} kPa)".replace(".", ",") + f"; a classificação usa a de mais fígado medível "
+            f"({m['descricao']})")
+    for o in ordem:
+        res.avisos_rigidez.append(f"{o['descricao']}: média de cada corte "
+                                  + ", ".join(f"{c['kpa_media']:.1f}".replace(".", ",") for c in o["por_corte"])
+                                  + " kPa")
+        if o["fracao_confiavel"] < EL.CONFIANCA_MINIMA:
+            res.avisos_rigidez.append(f"{o['descricao']}: só {o['fracao_confiavel']:.0%} do fígado ficou dentro da "
+                                      "área de confiança — onda fraca ou movimento, confira")
+        if o.get("heterogeneo"):
+            res.avisos_rigidez.append(f"{o['descricao']}: rigidez heterogênea entre cortes ou dentro do fígado — a ROI "
+                                      "pequena à mão pode dar outro número; a média ponderada usa todo o fígado medível")
     res.avisos_rigidez.append("ROI automática: fígado do TotalSegmentator a ≥ 5 mm da borda, dentro da confiança do "
                               "aparelho, sem os vasos grandes; referência: " + EL.REF + " — texto de referência, não "
                               "diagnóstico")
@@ -946,7 +971,14 @@ def resumo(res: Resultado) -> str:
     if res.dixon and res.dixon["ff_sinal"]["v"] is not None:
         partes.append(f"fração de sinal (dupla eco) {AC._fmt(res.dixon['ff_sinal'])}")
     if res.rigidez:
-        partes.append(f"rigidez {AC._fmt(res.rigidez['kpa_media'])}")
+        if "aq1_kpa_media" in res.rigidez:
+            k, aq = 1, []
+            while f"aq{k}_kpa_media" in res.rigidez:
+                aq.append(f"{res.rigidez[f'aq{k}_nome']['v']} {AC._fmt(res.rigidez[f'aq{k}_kpa_media'])}")
+                k += 1
+            partes.append("rigidez " + " · ".join(aq))
+        else:
+            partes.append(f"rigidez {AC._fmt(res.rigidez['kpa_media'])}")
     return "; ".join(partes) or "nada medido"
 
 
@@ -991,8 +1023,18 @@ def frase(a: dict) -> str:
             txt += f"; R2* do baço {v('baco_r2', 0)} s⁻¹"
         return txt + "."
     if a.get("tipo") == TIPO_RIGIDEZ:
-        txt = (f"Rigidez hepática média na elastografia por RM de {v('kpa_media', 2)} kPa (mediana {v('kpa_mediana', 2)} "
-               f"kPa; {v('cortes', 0)} cortes, {v('area_cm2', 0)} cm² de fígado medível)")
+        if v("aq1_kpa_media", 2) and v("aq2_kpa_media", 2):        # 0.100.176: as duas aquisições, lado a lado
+            partes = []
+            k = 1
+            while v(f"aq{k}_kpa_media", 2):
+                partes.append(f"{v(f'aq{k}_kpa_media', 2)} kPa na {v(f'aq{k}_nome')} (mediana "
+                              f"{v(f'aq{k}_kpa_mediana', 2)} kPa; {v(f'aq{k}_cortes', 0)} cortes, "
+                              f"{v(f'aq{k}_area_cm2', 0)} cm² de fígado medível)")
+                k += 1
+            txt = "Rigidez hepática média na elastografia por RM de " + " e de ".join(partes)
+        else:
+            txt = (f"Rigidez hepática média na elastografia por RM de {v('kpa_media', 2)} kPa (mediana "
+                   f"{v('kpa_mediana', 2)} kPa; {v('cortes', 0)} cortes, {v('area_cm2', 0)} cm² de fígado medível)")
         cl = resultado_do_achado(a)
         if cl:
             txt += f" — {cl[0].lower() + cl[1:]}"

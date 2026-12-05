@@ -3,6 +3,12 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.176 — Atajos de fábrica, botón rojo para informar, desinstalador que pregunta, rigidez en las dos adquisiciones
+- **Atajos de fábrica** con la letra del nombre en inglés (W = Window, Z = Zoom…).
+- **Botón rojo "Informar"**: error o sugerencia a un Google Forms, con el registro sin nombres de pacientes.
+- **El desinstalador pregunta** si borra la base de datos, la configuración y las IA instaladas.
+- **Elastografía por RM:** las dos adquisiciones con todos sus números.
+
 ## 0.100.175 — Odontología: reducción de artefacto metálico y escaneo intraoral
 - **Reducir el artefacto metálico** (NMAR sobre el volumen reconstruido), en una serie nueva.
 - **Superponer el escaneo intraoral (STL)** ajustado a los dientes de la CBCT, con el error del ajuste.

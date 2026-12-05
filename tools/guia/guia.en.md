@@ -98,7 +98,7 @@ What does **not** go, because it belongs to each computer: the studies and the d
 
 The installer asks for two folders: the **program** folder (suggests the user's `AppData\Local\Programs\Ipe`; it can be another drive, like `D:\Ipe`, but not Program Files, because it installs without administrator) and the **database** folder (suggests the current one; it can be another drive or an external drive, but outside the program folder). In an update both come already filled in with the previous ones. If the current database already has studies and the chosen folder is empty, the installer does not switch and warns you: to take the studies along, use **Settings ▸ Database ▸ Change this computer's database folder…**, which moves the files: with **Move the files**, the database is moved the next time the program opens, before anything else (with the program open Windows does not let the database be touched); if something fails, what had already gone comes back and nothing changes. **Just point** starts using the database that is already in the chosen folder. On the command line: `ipe-cli set-data-dir FOLDER`.
 
-To uninstall: **Windows Settings ▸ Apps ▸ Installed apps ▸ Ipê ▸ Uninstall** (or Control Panel ▸ Programs and Features). The program leaves, with the shortcuts and the ipe:// link. The database, the studies, the reports and the settings stay: they are yours. To delete them too, delete the database folder and the `AppData\Local\DicomViewer` folder after uninstalling.
+To uninstall: **Windows Settings ▸ Apps ▸ Installed apps ▸ Ipê ▸ Uninstall** (or Control Panel ▸ Programs and Features). The program leaves, with the shortcuts and the ipe:// link. At the end the uninstaller asks, with everything unmarked, whether to delete also **the database and the studies of this computer** (the central server and external disks are not touched), **the settings and the logs** and **the installed AIs** (several GB). Leaving everything unmarked, none of this goes: it is yours. (0.100.176)
 
 ### Installing on Linux
 
@@ -140,6 +140,8 @@ The database, this computer's studies, the trash, the settings and the AI models
 ## Help
 
 **F1** (outside a study), the **Help** button on the start screen or **Help ▸ User guide (PDF)** open this guide in the computer's PDF reader, **in the program's language** (Portuguese, English or Spanish; without the one for the chosen language, it opens the Portuguese one). **Help ▸ About Ipê…** shows the version. Inside a study F1 belongs to the film (chapter 12).
+
+**Report a problem or a suggestion (0.100.176).** The red **Report** button, at the right corner of the menu bar (also in **Help ▸ Report a problem or a suggestion…**), opens a window with the type (error or suggestion), the description and an optional contact. For an error, the end of the program's log goes along, without the patient names Ipê recognizes (SURNAME^NAME, CPF, birth date); **See what goes along** shows the text, which can be edited. **Test access** says whether this computer reaches the form — hospital networks often block it. Without access, or with the form not set up yet, the report is saved to a file on the desktop, to send by e-mail. Do not write patient names in the description.
 
 The figures in this guide are screens of the program itself, redone with each version, with real **anonymized** studies (EXAMPLE patients, shifted dates, no institution). The screens come from the Portuguese interface; on another system (Windows or Linux) the font and the look of the windows change a little; the buttons and menus are the same.
 
@@ -257,7 +259,7 @@ Arranged to fit at a glance:
 
 The AI applications (organs, spine, nodules…) are only in the toolbar buttons and in the **Applications** button. Each application has its own icon on the toolbar, and those that use AI carry a golden ✦ in the corner.
 
-The *key* column below is a suggestion: almost the whole shortcut list comes empty by default, and each key is chosen in Settings ▸ Viewer ▸ Keyboard shortcuts (chapter 14). Among the tools, only zoom by quadrant has a default key (Q).
+The *key* column below is the default one (0.100.176), with the letter of the English name: W = Window, S = Stack. Each key can be changed in Settings ▸ Viewer ▸ Keyboard shortcuts (chapter 14); the whole list is in the appendix.
 
 | Tool | Key | What it is for |
 |---|---|---|
@@ -269,17 +271,17 @@ The *key* column below is a suggestion: almost the whole shortcut list comes emp
 | Angle / Cobb | A / Shift+C | angle between two lines |
 | Elliptical / rectangular / polygonal ROI | E / Shift+E / G | mean, deviation, area |
 | Intensity | V | pixel value (HU, SUV, signal) and the dynamic curve |
-| Arrow / Text / Pencil | Shift+A / T / B | mark and annotate |
+| Arrow / Text / Pencil | Shift+A / T / — | mark and annotate |
 | 3D cursor | X | the same point in the other frames |
 | Segment 3D | Shift+V | grows the lesion and measures volume, axes, SUV, TLG |
 | Select | — | creates nothing: chooses, moves and edits what is already drawn |
 | Magnifier | U | local magnification, while holding the button |
-| Zoom by quadrant | Q (default) | goes through the four quadrants at full size |
+| Zoom by quadrant | Q | goes through the four quadrants at full size |
 
 ## Frames, series and layout
 
 - Layout on the toolbar, or the **View ▸ Frame layout** menu (from 1×1 to 4×4). The initial layout is in Settings ▸ System ▸ When opening the program.
-- `[` and `]` (suggestion) switch the series of the active frame. Switching sequence keeps the position: the new slice passes through the point that was in view.
+- `[` and `]` switch the series of the active frame. Switching sequence keeps the position: the new slice passes through the point that was in view.
 - Dragging a thumbnail from the strip onto a frame puts that series there.
 - **AI stamp (0.100.14)**: the thumbnail gets a lilac **AI** stamp in the top corner when the series is an AI result (SEG, tables, check images) or was analyzed by one (the series the SEG came from). Hover to see which tools. In the browser, the same stamp appears in the series strip.
 - The frame's lower right corner says the plane (clickable), the dynamic phase, the window and the FOV.
@@ -394,7 +396,7 @@ Right-click on the frame ▸ **Image ▸ Slice mosaic** ▸ 2 × 2, 3 × 3 or 4 
 
 ## Key images
 
-K (suggestion) marks and unmarks the frame's image as a key image; Shift+K shows only the marked ones. They go into the PDF report and the film with one click.
+K marks and unmarks the frame's image as a key image; Shift+K shows only the marked ones. They go into the PDF report and the film with one click.
 
 **Saving in the study (KO + GSPS).** **Key** button ▸ *Save key images and annotations in the study*: the key images become a DICOM **KO** object (Key Object Selection, "Of Interest") and the measurements, arrows and texts become a **GSPS** (presentation state), with each measurement's number written beside it — calculated with the same scale as the screen (manual calibration, ultrasound region, tag). Both stay in the study, go to the PACS together with it and open in other viewers (Weasis, OHIF, the device's workstation). A **draft** measurement is left out.
 
@@ -2375,7 +2377,7 @@ The complete window, with all the tabs, remains at **Settings ▸ All preference
 | Tab | What it has |
 |---|---|
 | Mouse | what each button, click and the wheel do |
-| Keyboard shortcuts | the more than 80 actions, with search and a header that sorts by group, action or key; by default only Q, ←, →, F1 and F2. And which keys (Shift / Ctrl / Alt) borrow the left button |
+| Keyboard shortcuts | the more than 80 actions, with search and a header that sorts by group, action or key; by default, the most used actions (list in the appendix). And which keys (Shift / Ctrl / Alt) borrow the left button |
 | Window presets | named windows by modality |
 | Monitors | role, order, identification and the series strip |
 | Performance | image cache, MPR volume ceiling, 3D detail and magnifier size |
@@ -2619,17 +2621,126 @@ Complete paths, from start to finish.
 
 # Appendix: the shortcuts
 
-The shortcut list comes almost empty. Only five keys are default; all the other actions are born without a key, for you to choose yours in Settings ▸ Viewer ▸ Keyboard shortcuts. Nothing stops working without a key: every action is in a menu or on the bar. A repeated shortcut is refused with a warning.
+Since 0.100.176 the default list has the most used actions, with the letter of the English name (W = Window, Z = Zoom, P = Pan, S = Stack), the same in the three languages and the same map as OsiriX/Horos and the versions up to 0.64. Each key can be changed or cleared in Settings ▸ Viewer ▸ Keyboard shortcuts; the keys you had already chosen do not change. Nothing stops working without a key: every action is in a menu or on the bar. A repeated shortcut is refused with a warning.
 
 ## Default
 
+### Tools
+
 | Key | What it does |
 |---|---|
-| Q | Mammography: breast quadrant zoom — each Q goes to the next, in a cycle |
-| → | Mammography: next protocol step |
-| ← | Mammography: previous step |
-| F1 | in the study: the frame's image goes to the film |
-| F2 | in the study: the frame's series goes to the film (whole or a range) |
+| W | Tool: window/level |
+| Z | Tool: zoom |
+| P | Tool: pan |
+| S | Tool: scroll slices |
+| M | Tool: ruler |
+| X | Tool: 3D cursor |
+
+### Measurements
+
+| Key | What it does |
+|---|---|
+| A | Tool: angle |
+| Shift+C | Tool: Cobb angle |
+| E | Tool: elliptical ROI |
+| Shift+E | Tool: rectangular ROI |
+| G | Tool: polygonal / freehand ROI |
+| V | Tool: pixel value |
+| Shift+A | Tool: arrow |
+| T | Tool: text |
+| Shift+V | Tool: 3D segmentation (volume, SUV, TLG) |
+| , | Previous image with a measurement |
+| . | Next image with a measurement |
+
+### Image
+
+| Key | What it does |
+|---|---|
+| U | Tool: magnifier |
+| I | Invert tones |
+| F | Fit to window |
+| R | Reset view |
+| C | Cine on/off |
+| H | Histogram of the image (or of the ROI) |
+| Alt+R | Rotate 90° right |
+| Alt+Shift+R | Rotate 90° left |
+| Alt+H | Flip left ↔ right |
+| Alt+V | Flip top ↕ bottom |
+| Shift+H | Hide patient data |
+| Shift+I | Show/hide CAD/AI and annotations from other systems |
+| Ctrl+= | Annotations: larger text |
+| Ctrl+- | Annotations: smaller text |
+| Ctrl+C | Copy the viewport image (clipboard) |
+| Q | Quadrant zoom: next quadrant |
+| Shift+Q | Quadrant zoom: previous quadrant |
+
+### MPR
+
+| Key | What it does |
+|---|---|
+| O | Tool: oblique MPR (draw a line) |
+| Shift+M | MPR on/off |
+| Ctrl+3 | 3D: volume rendering |
+| Shift+D | Dynamic analysis (MSI, PEI, SER and curves) |
+
+### Series
+
+| Key | What it does |
+|---|---|
+| [ | Previous series in the frame |
+| ] | Next series in the frame |
+
+### Dynamic series
+
+| Key | What it does |
+|---|---|
+| Shift+→ | Dynamic: next phase |
+| Shift+← | Dynamic: previous phase |
+
+### Synchronization
+
+| Key | What it does |
+|---|---|
+| Shift+S | Sync: automatic (same patient point) |
+| Shift+W | Sync window/level |
+| Shift+Z | Sync zoom and pan |
+| Shift+R | Reference lines |
+
+### Key images
+
+| Key | What it does |
+|---|---|
+| K | Mark/unmark key image |
+| Shift+K | Show key images |
+| Ctrl+S | Save key images and annotations in the study (KO + GSPS) |
+
+### Studies
+
+| Key | What it does |
+|---|---|
+| Shift+P | Add prior study |
+| Ctrl+E | Export (DICOM, CD/USB, images) |
+
+### Report
+
+| Key | What it does |
+|---|---|
+| Ctrl+R | Report of the study |
+
+### Film
+
+| Key | What it does |
+|---|---|
+| F1 | Send the frame's image to the film |
+| F2 | Series of the frame on the film (whole / range)… |
+
+### Mammography
+
+| Key | What it does |
+|---|---|
+| → | Mammography: next step of the protocol |
+| ← | Mammography: previous step of the protocol |
+| Shift+T | Mammography: jump between 2D and tomosynthesis (same list) |
 
 ## Fixed (not configurable)
 
@@ -2677,76 +2788,6 @@ The shortcut list comes almost empty. Only five keys are default; all the other 
 | Ctrl+Z | undo the last annotation |
 | Del | delete the selected cells |
 | ↑ ↓ ← → | move the cell's slice |
-
-## Suggestions, by group
-
-It was the default until version 0.64 — it is here for those who want to repeat the same map, or part of it. The action names are those that appear in the preferences window.
-
-### Tools and measurements
-
-| Suggested key | What it does |
-|---|---|
-| W / Z / P / S | Window / Zoom / Pan / Scroll slices |
-| M | Ruler |
-| X | 3D cursor |
-| A / Shift+C | Angle / Cobb |
-| E / Shift+E / G | Elliptical / rectangular / polygonal ROI |
-| Shift+G | Polyline |
-| Shift+A / T / B | Arrow / Text / Pencil |
-| V | Intensity (pixel value) |
-| Shift+V | Segment 3D |
-| , and . | previous / next image with a measurement |
-
-### Image
-
-| Suggested key | What it does |
-|---|---|
-| I | Invert tones |
-| F | Fit to window |
-| R | Restore view |
-| C | Cine |
-| H | Image histogram (or the ROI's) |
-| Alt+R / Alt+Shift+R | Rotate 90° right / left |
-| Alt+H / Alt+V | Mirror left ↔ right / top ↕ bottom |
-| U | Magnifier |
-| Shift+Q | Zoom by quadrant: previous |
-| Shift+H | Hide patient data |
-| Shift+I | Show/hide CAD/AI |
-
-### Series, MPR and dynamic
-
-| Suggested key | What it does |
-|---|---|
-| [ and ] | previous / next series in the frame |
-| K / Shift+K | mark key image / show the marked ones |
-| Shift+P | Add prior study |
-| Shift+M | MPR on/off |
-| O | Oblique MPR (draw a line) |
-| Alt+1 / Alt+2 / Alt+3 | reconstruct the active frame: axial / coronal / sagittal |
-| Shift+D | Dynamic assessment |
-
-### Synchronization
-
-| Suggested key | What it does |
-|---|---|
-| Shift+S | Automatic synchronization (same study) |
-| L / Shift+L / Ctrl+L | link frames / switch mode / change group |
-| Shift+W / Shift+Z | sync window / zoom and pan |
-| Shift+R | Reference lines |
-| Shift+Y | Series strip |
-
-### Mammography, report and film
-
-| Suggested key | What it does |
-|---|---|
-| Shift+T | Jump between 2D and tomosynthesis |
-| Shift+B | Contrast-enhanced: low energy ⇄ recombined |
-| Shift+J | Tomosynthesis: next thickness (slab) |
-| Alt+I | Implant (correct the prosthesis) |
-| Alt+Q | Frame the breast in the frame |
-| Ctrl+R | Study report |
-| Ctrl+Alt+F | Send all frames to the film |
-| Ctrl+Shift+L | Lesion follow-up |
 
 ## External call responses
 

@@ -31,6 +31,17 @@ def _v(a: dict | None, k: str):
     return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
 
 
+def _por_aquisicao(a: dict | None) -> str:
+    """0.100.176: "Ax MR-Touch Standard 5.47; Ax MR-Touch Short T2* 4.53" quando as duas aquisições foram medidas."""
+    if not a:
+        return ""
+    n, out = 1, []
+    while _v(a, f"aq{n}_kpa_media") is not None:
+        out.append(f"{_t(a, f'aq{n}_nome')} {_v(a, f'aq{n}_kpa_media'):.2f}")
+        n += 1
+    return "; ".join(out)
+
+
 def linha(base: dict, achados: list[dict]) -> dict:
     """Junta os achados de um exame numa linha: `base` traz o paciente e o exame."""
     por_tipo: dict[str, dict] = {}
@@ -53,6 +64,7 @@ def linha(base: dict, achados: list[dict]) -> dict:
             "lic_formula": _t(fe, "lic_formula"), "campo_t": _t(fe, "campo_t"), "ferro": F.resultado_do_achado(fe) if fe else "",
             "kpa": kpa, "faixa": EL.faixa(kpa) if kpa is not None else "",
             "rigidez": F.resultado_do_achado(rg) if rg else "",
+            "rigidez_aquisicoes": _por_aquisicao(rg),
             "estados": est, "revisor": (ultimo or {}).get("revisor", "") if ultimo else "",
             "revisado_em": str((ultimo or {}).get("revisado_em") or "")[:16] if ultimo else "",
             "medido_em": str(min((str(a.get("criado_em") or "") for a in achados), default=""))[:16]}
@@ -94,7 +106,7 @@ def resumo(linhas: list[dict]) -> dict:
 
 CSV_CAB = ["study_uid", "data", "paciente", "id", "descricao", "aparelho", "pdff_pct", "grau_tang", "gordura",
            "ff_sinal_dupla_eco_pct", "r2_s-1", "r2_15T_s-1", "lic_mgFe_g", "lic_formula", "lic_wood_mgFe_g", "lic_hankins_mgFe_g", "campo_T", "ferro", "rigidez_kpa", "faixa",
-           "rigidez", "estado_gordura", "estado_ferro", "estado_rigidez", "revisor", "revisado_em", "medido_em"]
+           "rigidez", "rigidez_por_aquisicao_kpa", "estado_gordura", "estado_ferro", "estado_rigidez", "revisor", "revisado_em", "medido_em"]
 
 
 def _n(v, casas=1) -> str:
@@ -108,5 +120,5 @@ def linha_csv(r: dict) -> list:
             "" if r.get("grau") is None else r["grau"], r.get("gordura", ""), _n(r.get("ff_sinal")),
             _n(r.get("r2"), 0), _n(r.get("r2_15"), 0), _n(r.get("lic"), 2), r.get("lic_formula", ""),
             _n(r.get("lic_wood"), 2), _n(r.get("lic_hankins"), 2), r.get("campo_t", ""), r.get("ferro", ""), _n(r.get("kpa"), 2),
-            r.get("faixa", ""), r.get("rigidez", ""), e.get("gordura", ""), e.get("ferro", ""), e.get("rigidez", ""),
+            r.get("faixa", ""), r.get("rigidez", ""), r.get("rigidez_aquisicoes", ""), e.get("gordura", ""), e.get("ferro", ""), e.get("rigidez", ""),
             r.get("revisor", ""), r.get("revisado_em", ""), r.get("medido_em", "")]

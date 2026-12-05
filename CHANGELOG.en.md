@@ -3,6 +3,12 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.176 — Default shortcuts, red Report button, uninstaller that asks, stiffness in both acquisitions
+- **Default shortcuts:** the most used actions now come with a key, by the letter of the English name (W = Window, Z = Zoom, P = Pan, S = Stack…), the OsiriX/Horos map. Keys you already chose are kept.
+- **Red "Report" button** in the menu bar: error or suggestion, sent to a Google Form with the end of the log (patient names removed, viewable and editable); access test; without access, saved to a file.
+- **Uninstaller asks** (Windows and Linux), everything unmarked, whether to delete the database, the settings and the installed AIs.
+- **MR elastography:** both acquisitions (Standard and Short T2*) with all their numbers, side by side.
+
 ## 0.100.175 — Dentistry: metal artifact reduction and intraoral scan
 - **Reduce the metal artifact**: normalized MAR (NMAR) by reprojecting the reconstructed volume, saved as a **new series "MAR do Ipê (NMAR)"**; the original never changes. On a phantom it removed about half of moderate streaks; far less than the scanner's own MAR.
 - **Overlay the intraoral scan (STL)**: rigid ICP fit to the CBCT teeth (several starts, trimmed), shown on slices and in 3D, with RMS error and the share of points within 0.5 mm; included in the 3D plan export.

@@ -314,10 +314,22 @@ def _set(node: dict, dotted: str, value: Any) -> None:
 NOVOS_ATALHOS: dict[int, dict[str, str]] = {
     3: {"film.add": "F1", "film.series": "F2"},       # pedido dele (13/10/2026)
     4: {"view.copy": "Ctrl+C"},                       # pedido dele (29/10/2026)
+    5: {},                                            # D5, 0.100.176: a lista de fábrica (preenchida abaixo)
 }
 
 
+def _novos_da_v5() -> dict[str, str]:
+    try:
+        from ipe.ui.viewer.actions import PADROES
+    except Exception:  # noqa: BLE001 — sem a interface (servidor sem Qt): nada a acrescentar
+        return {}
+    antigos = {k for v in (3, 4) for k in NOVOS_ATALHOS[v]} | {"mg.quad_next", "mg.next", "mg.prev"}
+    return {k: v for k, v in PADROES.items() if k not in antigos}
+
+
 def _acrescentar_padroes(atalhos: dict, desde: int) -> bool:
+    if not NOVOS_ATALHOS[5]:
+        NOVOS_ATALHOS[5].update(_novos_da_v5())
     mexeu = False
     for versao, novos in sorted(NOVOS_ATALHOS.items()):
         if versao <= desde:
@@ -434,8 +446,8 @@ class Settings:
                 log.exception("gravar as preferências depois da migração")
         return migrados
 
-    ATALHOS_VERSAO = 4          # 2 = a lista de fábrica foi zerada (0.65); 3 = F1/F2 do filme (0.76);
-    #                             4 = Ctrl+C copia o quadro (0.99.9)
+    ATALHOS_VERSAO = 5          # 2 = a lista de fábrica foi zerada (0.65); 3 = F1/F2 do filme (0.76);
+    #                             4 = Ctrl+C copia o quadro (0.99.9); 5 = a lista de fábrica (D5, 0.100.176)
 
     def migrar_atalhos(self) -> bool:
         """Zera, **uma** vez, os atalhos de teclado que já estavam gravados. Devolve se mexeu.

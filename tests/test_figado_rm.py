@@ -374,7 +374,7 @@ def test_classificacao_sugerida_de_gordura_e_ferro():
 
 
 # ---------------------------------------------------------------------------------------------- 0.100.94
-def _exame_com_elastografia(env, tmp_path):
+def _exame_com_elastografia(env, tmp_path, segunda=False):
     """O fantoma de cima e uma elastografia como a do MR-Touch (GE): a série de origem "Ax MR-Touch Standard" (12;
     fase de −π a π e magnitude ≥ 0 na mesma série), o elastograma inteiro "STGRY (Pa)" (1257) e o mascarado
     "STGRYM (Pa)" (1250), com o xadrez de zeros na área de baixa confiança, e a atenuação (1252)."""
@@ -409,7 +409,27 @@ def _exame_com_elastografia(env, tmp_path):
     _serie(pasta, pat, study, "STGRYM (Pa)", 1250, mascarado, px, dz, o, z0, extra=it)
     _serie(pasta, pat, study, "Atten (m-1)", 1252, np.full(mx.shape, 10, np.int16), px, dz, o, z0,
            extra={"ImageType": ["DERIVED", "PRIMARY", "MR_ELASTOGRAPHY", "ATTENUATION"]})
-    series = {"uid": generate_uid(), "number": 12, "description": "Ax MR-Touch Standard"}
+    origens = [(12, "Ax MR-Touch Standard", 1)]
+    if segunda:                                    # 0.100.176: a Short T2* (série 13, derivadas 1350/1357), 4 kPa
+        inteiro2 = inteiro.copy()
+        inteiro2[fig & ~ruim & ~vaso] = 4000
+        mascarado2 = inteiro2.copy()
+        mascarado2[ruim & xadrez] = 0
+        _serie(pasta, pat, study, "STGRY (Pa)", 1357, inteiro2, px, dz, o, z0, extra=it)
+        _serie(pasta, pat, study, "STGRYM (Pa)", 1350, mascarado2, px, dz, o, z0, extra=it)
+        origens.append((13, "Ax MR-Touch Short T2*", 2))
+    for num, desc, tag in origens:
+        _origem_mre(pasta, pat, study, num, desc, tag, nz, fase, mag, o, z0, dz, px)
+    from ipe.importer.scanner import Importer
+    Importer(db, paths.storage).import_paths([pasta])
+    return uid, uid_anat
+
+
+def _origem_mre(pasta, pat, study, num, desc, tag, nz, fase, mag, o, z0, dz, px):
+    from pydicom.uid import generate_uid
+
+    from ipe.core.sample_data import _base, _mono, _save
+    series = {"uid": generate_uid(), "number": num, "description": desc}
     for k in range(nz):
         for j, img in enumerate((fase[k], mag[k])):
             ds = _base("1.2.840.10008.5.1.4.1.1.4", pat, study, series, "MR")
@@ -420,10 +440,7 @@ def _exame_com_elastografia(env, tmp_path):
             ds.SliceThickness = 8
             ds.ImageType = ["ORIGINAL", "PRIMARY", "OTHER"]
             _mono(ds, img, signed=True)
-            _save(ds, pasta / f"touch_{j}")
-    from ipe.importer.scanner import Importer
-    Importer(db, paths.storage).import_paths([pasta])
-    return uid, uid_anat
+            _save(ds, pasta / f"touch{tag}_{j}")
 
 
 def test_rigidez_da_elastografia(env, tmp_path):
@@ -457,6 +474,44 @@ def test_rigidez_da_elastografia(env, tmp_path):
         assert F.escalas_do_achado(rig)[0][1] == "3,00 kPa — fibrose estágio 1–2"
         descs = [s.description for s in repo.series_for_study(uid)]
         assert any(d.startswith(F.DESC_RIGIDEZ) for d in descs) and len(saida["series"]) >= 2
+    finally:
+        t.limpar()
+
+
+def test_rigidez_nas_duas_aquisicoes(env, tmp_path):
+    """0.100.176: "tem como calcular em ambas? Não tenho um padrão" — Standard e Short T2*, cada uma com os seus
+    números, lado a lado, na frase do laudo, no resumo e na tabela."""
+    from ipe.ai import elastografia_rm as EL
+    from ipe.ai import ferramentas as FE
+    from ipe.ai import figado_tabela as FT
+    from ipe.ai import totalseg as TS
+    from ipe.imaging.series import FrameCache
+    paths, db, repo = env
+    uid, uid_anat = _exame_com_elastografia(env, tmp_path, segunda=True)
+    assert len(EL.aquisicoes(repo, uid, F._cabecalho)) == 2
+    t = TS.Trabalho(repo, FrameCache(256), None, uid, uid_anat, simular=True)
+    FE.preparar_trabalho(t, F)
+    t.preparar()
+    t.rodar_aqui()
+    res, versao = FE.rodar_conta(t, F, None)
+    try:
+        r = res.rigidez
+        assert r["aq1_nome"]["v"] == "Ax MR-Touch Standard" and r["aq2_nome"]["v"] == "Ax MR-Touch Short T2*"
+        assert r["aq1_kpa_media"]["v"] == pytest.approx(3.0, abs=0.01)
+        assert r["aq2_kpa_media"]["v"] == pytest.approx(4.0, abs=0.01)
+        assert r["aq2_faixa"]["v"] == EL.faixa(4.0) and r["aq2_cortes"]["v"] >= 3
+        assert "outra_aquisicao" not in r
+        assert "Standard" in F.resumo(res) and "Short T2*" in F.resumo(res)
+        F.gravar(t, res, versao, db, paths.storage, repo=repo)
+        rig = [a for a in repo.achados(uid, F.FERRAMENTA) if a["tipo"] == F.TIPO_RIGIDEZ][0]
+        txt = F.frase(rig)
+        assert "3,00 kPa na Ax MR-Touch Standard" in txt and "4,00 kPa na Ax MR-Touch Short T2*" in txt
+        lin = FT.linha({}, [rig])
+        assert "Standard 3.00" in lin["rigidez_aquisicoes"] and "Short T2* 4.00" in lin["rigidez_aquisicoes"]
+        from ipe.ai import figado_resumo as FR
+        nomes = [x[1] for x in FR.linhas({F.TIPO_RIGIDEZ: rig})]
+        assert "Ax MR-Touch Short T2*: rigidez média" in nomes
+        assert sum(1 for s in repo.series_for_study(uid) if (s.description or "").startswith(F.DESC_RIGIDEZ)) == 2
     finally:
         t.limpar()
 

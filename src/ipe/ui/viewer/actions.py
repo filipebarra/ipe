@@ -3,7 +3,7 @@
 Cada ação tem um identificador fixo, um nome e um grupo. O atalho de teclado é escolhido pelo
 usuário em Preferências ▸ Atalhos de teclado e fica em settings.json -> "shortcuts".
 
-**De fábrica a lista de atalhos vem quase vazia** (0.65, pedido dele: "remova todos os atalhos,
+**Até a 0.100.175 a lista de atalhos vinha quase vazia** (0.65, pedido dele: "remova todos os atalhos,
 eu vou ajustar aos poucos"). Só vêm configuradas as teclas que ele pediu, em `PADROES`. Tecla de
 fábrica que ele não escolheu é tecla que atrapalha: num programa de 75 ações, 70 atalhos de
 fábrica significam 70 teclas que disparam algo sem ele saber. O catálogo continua inteiro — o que
@@ -12,14 +12,76 @@ está vazio é o atalho, e cada ação continua alcançável por menu e por barr
 
 from __future__ import annotations
 
-# Os únicos atalhos de fábrica. Qualquer outro é escolha dele, na janela de preferências.
+# Atalhos de fábrica. Até a 0.100.175 eram só os seis que ele pediu; na 0.100.176 (pedido D5: "crie a lista de
+# atalhos, considerando o que é mais usado, com o inglês como padrão — window (W), e não janela") entrou a
+# lista abaixo. As letras seguem o nome em inglês da ação (W = Window, Z = Zoom, P = Pan, S = Stack…), como no
+# OsiriX/Horos e no Weasis, valem igual nos três idiomas e repetem o mapa que era o padrão até a 0.64 (o guia o
+# guardava como "sugestão"), para quem já se acostumou. Ficam de fora as teclas que já têm dono: 0–9 (janelas
+# prontas no quadro), ↑↓ PgUp PgDn Home End (cortes), Del e Esc (medidas), F9 (ditado) e as do programa
+# (Ctrl+I importar, Ctrl+P filme, Ctrl+Shift+P impressões, Ctrl+B banco, Ctrl+Shift+F PACS, Ctrl+Q, Ctrl+,).
 PADROES: dict[str, str] = {
-    "mg.quad_next": "Q",     # zoom por quadrante da mama; cada Q vai para o próximo, em ciclo
-    "mg.next": "Right",      # → próxima etapa do protocolo de mamografia
-    "mg.prev": "Left",       # ← etapa anterior
-    "film.add": "F1",        # a imagem do quadro vai para o filme (no visualizador F1 é do filme)
-    "film.series": "F2",     # a série do quadro no filme (inteira / intervalo)
-    "view.copy": "Ctrl+C",   # a imagem do quadro, como está na tela, para a área de transferência (0.99.9)
+    # ferramentas do botão esquerdo
+    "tool.wl": "W",              # Window/level
+    "tool.zoom": "Z",            # Zoom
+    "tool.pan": "P",             # Pan
+    "tool.scroll": "S",          # Stack (rolar cortes)
+    "tool.measure": "M",         # Measure (régua)
+    "tool.angle": "A",           # Angle
+    "tool.cobb": "Shift+C",      # Cobb
+    "tool.ellipse": "E",         # Ellipse ROI
+    "tool.rect": "Shift+E",      # ROI retangular
+    "tool.polygon": "G",         # polyGon / livre
+    "tool.probe": "V",           # Value (valor do pixel)
+    "tool.arrow": "Shift+A",     # Arrow
+    "tool.text": "T",            # Text
+    "tool.cross": "X",           # cursor 3D (cruz)
+    "tool.loupe": "U",           # loUpe
+    "tool.grow": "Shift+V",      # Volume: segmentar 3D
+    "tool.oblique": "O",         # Oblique MPR
+    "annot.prev": ",",           # imagem anterior com medida
+    "annot.next": ".",           # imagem seguinte com medida
+    # imagem
+    "view.invert": "I",          # Invert
+    "view.fit": "F",             # Fit
+    "view.reset": "R",           # Reset
+    "view.cine": "C",            # Cine
+    "view.histogram": "H",       # Histogram
+    "view.rotate_cw": "Alt+R",   # Rotate
+    "view.rotate_ccw": "Alt+Shift+R",
+    "view.flip_h": "Alt+H",      # flip Horizontal
+    "view.flip_v": "Alt+V",      # flip Vertical
+    "view.anonymize": "Shift+H",  # Hide: ocultar dados do paciente
+    "overlay.toggle": "Shift+I",  # Information de outros sistemas: CAD/IA
+    "view.letra_maior": "Ctrl+=",
+    "view.letra_menor": "Ctrl+-",
+    "view.copy": "Ctrl+C",       # a imagem do quadro, como está na tela, para a área de transferência (0.99.9)
+    # séries, MPR, dinâmica, sincronização
+    "series.prev": "[",
+    "series.next": "]",
+    "mpr.toggle": "Shift+M",     # MPR
+    "view.3d": "Ctrl+3",         # 3D
+    "dyn.open": "Shift+D",       # Dynamic
+    "phase.next": "Shift+Right",  # fase da dinâmica (as setas sozinhas são das etapas da mamografia)
+    "phase.prev": "Shift+Left",
+    "sync.auto": "Shift+S",      # Sync
+    "sync.window": "Shift+W",    # sync Window
+    "sync.zoom": "Shift+Z",      # sync Zoom
+    "view.reflines": "Shift+R",  # Reference lines
+    # imagens-chave, exames, laudo, filme
+    "key.toggle": "K",           # Key image
+    "key.show": "Shift+K",
+    "key.gravar": "Ctrl+S",      # Save: KO + GSPS no exame
+    "study.priors": "Shift+P",   # Priors
+    "study.export": "Ctrl+E",    # Export
+    "report.open": "Ctrl+R",     # Report
+    "film.add": "F1",            # a imagem do quadro vai para o filme (no visualizador F1 é do filme)
+    "film.series": "F2",         # a série do quadro no filme (inteira / intervalo)
+    # mamografia
+    "mg.quad_next": "Q",         # zoom por quadrante da mama; cada Q vai para o próximo, em ciclo
+    "mg.quad_prev": "Shift+Q",
+    "mg.next": "Right",          # → próxima etapa do protocolo de mamografia
+    "mg.prev": "Left",           # ← etapa anterior
+    "mg.tomo": "Shift+T",        # 2D ↔ Tomosynthesis
 }
 
 # (id, nome exibido, grupo)

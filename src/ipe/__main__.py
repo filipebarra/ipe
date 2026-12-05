@@ -20,6 +20,7 @@
   ipe node list|add|remove     nós DICOM pela linha de comando
   ipe set-language en|pt-BR|es idioma do programa (o instalador usa)
   ipe set-data-dir PASTA      pasta do banco deste computador (o instalador usa)
+  ipe uninstall-data --list | --remove banco,config,ia   o que a desinstalação apaga (o desinstalador usa)
 """
 
 from __future__ import annotations
@@ -71,6 +72,9 @@ def _parser() -> argparse.ArgumentParser:
     lg.add_argument("lang")
     dd = sub.add_parser("set-data-dir", help="pasta do banco deste computador (usado pelo instalador, 0.99.67)")
     dd.add_argument("folder")
+    ud = sub.add_parser("uninstall-data", help="dados que a desinstalação pode apagar (0.100.176)")
+    ud.add_argument("--list", action="store_true", help="mostrar o que existe, por grupo, em JSON")
+    ud.add_argument("--remove", default="", help="grupos a apagar: banco, config, ia (separados por vírgula)")
     sub.add_parser("info", help="mostrar caminhos")
     rs = sub.add_parser("redefinir-senha", help="redefinir a senha de um usuário deste computador (0.100.113)")
     rs.add_argument("usuario", nargs="?", default="", help="sem usuário: mostra a lista")
@@ -349,6 +353,10 @@ def main(argv: list[str] | None = None) -> int:
         except UnicodeEncodeError:              # console do Windows sem UTF-8: o código de saída é o que vale
             print(msg.encode("ascii", "replace").decode())
         return 0 if ok else 3
+
+    if args.cmd == "uninstall-data":
+        from ipe.core.desinstalar import main_cli
+        return main_cli(args.list, args.remove)
 
     if args.cmd == "register-url":
         from ipe.network.external import register_url_scheme

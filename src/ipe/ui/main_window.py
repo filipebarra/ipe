@@ -438,6 +438,10 @@ class MainWindow(ImpressoesMixin, BancosMixin, FilmeUSMixin, DocumentosMixin, QM
         a.triggered.connect(self.show_help)
         h.addAction(a)
         self._registrar_f1_da_ajuda(a)
+        a = QAction("Relatar um problema ou uma sugestão…", j)              # 0.100.176: o botão vermelho
+        a.triggered.connect(self.relatar)
+        h.addAction(a)
+        self._botao_relatar(j)
         a = QAction("Sobre o Ipê…", j)
         a.triggered.connect(self.show_about)
         h.addAction(a)
@@ -498,9 +502,32 @@ class MainWindow(ImpressoesMixin, BancosMixin, FilmeUSMixin, DocumentosMixin, QM
         a.triggered.connect(self.show_help)
         h.addAction(a)
         self._registrar_f1_da_ajuda(a)
+        a = QAction("Relatar um problema ou uma sugestão…", j)
+        a.triggered.connect(self.relatar)
+        h.addAction(a)
+        self._botao_relatar(j)
         a = QAction("Sobre o Ipê…", j)
         a.triggered.connect(self.show_about)
         h.addAction(a)
+
+    # ------------------------------------------------- relatar um problema ou uma sugestão (0.100.176)
+    def _botao_relatar(self, j) -> None:
+        from ipe.ui.relatar import botao_vermelho
+        botao_vermelho(j, self.relatar)
+
+    def relatar(self) -> None:
+        from ipe.ui.relatar import RelatarDialog
+        extra = {"modo": "cliente" if self._central is not None else "local"}
+        try:                                   # o título da aba é o nome do paciente: só se havia exame aberto
+            t = self.tabs.currentWidget()
+            extra["tela"] = "exame" if getattr(t, "study_uid", None) else "banco"
+            mods = getattr(t, "modalidades", None) or getattr(t, "modality", None)
+            if mods:
+                extra["modalidade"] = str(mods)[:20]
+        except Exception:  # noqa: BLE001
+            pass
+        d = RelatarDialog(self.settings, self.paths, self.window(), extra=extra)
+        d.exec()
 
     # ------------------------------------------------- chamada externa só com o visualizador
     def so_viewer_externo(self) -> bool:
