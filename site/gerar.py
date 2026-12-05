@@ -33,6 +33,7 @@ ICONES = {   # traços simples, 24×24, herdam a cor
     "impressora": '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/>',
     "filme": '<rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
     "figado": '<path d="M3 9c0-3 3-5 8-5 5 0 10 1 10 4 0 4-5 6-8 9-2 2-4 3-6 1-2-2-4-5-4-9z"/><path d="M12 5c-1 3-1 6 1 10"/>',
+    "dente": '<path d="M7 3c-2.5 0-4 2-4 4.5 0 2.5 1 4 1.5 6.5.5 3 1 7 2.5 7s1.6-3 2.2-5c.4-1.3 1.6-1.3 2 0 .6 2 .8 5 2.3 5s2-4 2.5-7c.5-2.5 1.5-4 1.5-6.5C21.5 5 20 3 17.5 3c-2 0-3 1-5 1S9 3 7 3z"/>',
     "baixar": '<path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/>',
     "seta": '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>',
     "voltar": '<path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/>',
@@ -203,6 +204,18 @@ def pagina_inicial(l: str) -> str:
 <section class="faixa">
   <div class="largura"><h2 class="sr">{e(p.t(G['destaques_titulo']))}</h2><ul class="destaques">{destaques}</ul></div>
 </section>
+<section class="secao destaque-odonto">
+  <div class="largura duas">
+    <div>
+      <p class="selo">{e(p.t(G['novo']))}</p>
+      <h2><span class="h1-icone">{ic('dente')}</span>{e(p.t(G['odonto_titulo']))}</h2>
+      <p class="secao-lead">{e(p.t(G['odonto_texto']))}</p>
+      <ul class="pontos">{''.join(f'<li>{e(p.t(x))}</li>' for x in G['odonto_pontos'])}</ul>
+      <p class="acoes"><a class="botao" href="{e(p.link('tasks/dentistry.html'))}"><span>{e(p.t(G['ver_tarefa']))}</span>{ic('seta')}</a></p>
+    </div>
+    <div>{p.clipe('odonto_canal', e(p.t(G['clipe_legenda_fantoma'])))}</div>
+  </div>
+</section>
 <section class="secao" id="tarefas">
   <div class="largura">
     <h2>{e(p.t(G['tarefas_titulo']))}</h2>
@@ -275,7 +288,7 @@ def pagina_tarefa(l: str, i: int) -> str:
     <p class="migalha"><a href="{e(p.link('tasks/index.html'))}">{e(p.t(G['menu_tarefas']))}</a></p>
     <h1><span class="h1-icone">{ic(ta['icone'])}</span>{e(p.t(ta['titulo']))}</h1>
     <p class="lead">{e(p.t(ta['frase']))}</p>
-    {p.clipe(ta['clipe'], e(p.t(G['clipe_legenda'])), grande=True)}
+    {p.clipe(ta['clipe'], e(p.t(G[ta.get('legenda', 'clipe_legenda')])), grande=True)}
   </div>
 </section>
 <section class="secao">

@@ -6,6 +6,8 @@ El historial completo, con todas las versiones, está en portugués: [CHANGELOG.
 ## 0.100.175 — Odontología: reducción de artefacto metálico y escaneo intraoral
 - **Reducir el artefacto metálico** (NMAR sobre el volumen reconstruido), en una serie nueva.
 - **Superponer el escaneo intraoral (STL)** ajustado a los dientes de la CBCT, con el error del ajuste.
+- La numeración FDI y el plano oclusal ya no fallan con corona metálica o implante.
+- Sitio: nueva tarea **Odontología (CBCT)** y destacado en la página de inicio, con cinco clips.
 
 ## 0.100.174 — Odontología: biblioteca de implantes, plano oclusal automático y numeración FDI
 - **Biblioteca de implantes**: marca → línea → diámetro → longitud (27 líneas de fábrica) y registro de líneas propias del servicio.

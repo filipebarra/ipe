@@ -198,3 +198,12 @@ def test_gui_biblioteca_plano_e_fdi(env, sample_dir, monkeypatch):
     tab.limpar_numeracao()
     assert a._arcada.dentes == {}
     w.close()
+
+
+def test_limiar_dos_dentes_desconta_o_metal():
+    """0.100.175: com coroa metálica, o limiar das coroas não pode subir para o metal."""
+    from ipe.imaging.dental_oclusal import limiar_dos_dentes
+    rng = np.random.default_rng(0)
+    v = np.concatenate([rng.normal(400, 50, 9000), rng.normal(2400, 80, 600), np.full(400, 9000.0)])
+    assert limiar_dos_dentes(v) > 5000                       # sem descontar: só o metal passaria
+    assert 2000 < limiar_dos_dentes(v, t_metal=5000.0) < 2700

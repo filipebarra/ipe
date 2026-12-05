@@ -43,14 +43,30 @@ def _perfis(arco, passo_mm=PASSO_MM, alcance=ALCANCE_Z_MM, deslocs=(-3.0, 0.0, 3
     return cols, zs, v
 
 
-def limiar_dos_dentes(valores: np.ndarray) -> float:
-    return float(np.percentile(valores, 97))
+def limiar_dos_dentes(valores: np.ndarray, t_metal: float | None = None) -> float:
+    """Percentil 97 da faixa amostrada. Com metal no exame (coroa, implante, restauração), o percentil é tirado
+    só do que não é metal — senão o limiar sobe para o metal e só as coroas metálicas contam como dente
+    (0.100.175, achado ao gravar os vídeos com a CBCT sintética)."""
+    v = np.asarray(valores)
+    if t_metal is not None:
+        resto = v[v < t_metal]
+        if resto.size > 100:
+            return float(np.percentile(resto, 97))
+    return float(np.percentile(v, 97))
+
+
+def _limiar_do_metal(arco) -> float | None:
+    try:
+        from ipe.imaging.dental_mar import limiar_do_metal
+        return limiar_do_metal(arco.vol.data)
+    except Exception:  # noqa: BLE001 — sem o volume (testes com arcada falsa): segue sem descontar o metal
+        return None
 
 
 def niveis_oclusais(arco) -> dict:
     """Nível oclusal (mm ao longo da vertical da arcada) em colunas ao longo dela."""
     cols, zs, v = _perfis(arco)
-    t = limiar_dos_dentes(v)
+    t = limiar_dos_dentes(v, _limiar_do_metal(arco))
     niveis, usados = [], []
     for k in range(len(cols)):
         z = zs[v[k] >= t]

@@ -8,6 +8,9 @@ Publicado pelo GitHub Pages em <https://filipebarra.github.io/ipe/> (inglês), `
   faz isso e publica a cada mudança em `site/` na `main`.
 - **Clipes** (curtos, sem som, em laço): `media/clipes/<en|pt|es>/<nome>.mp4` e o pôster `<nome>.jpg`, gravados do
   próprio Ipê com exames de exemplo **anonimizados** (EXEMPLO^…). Falta o de um idioma? O site usa o inglês.
+- **Clipes da odontologia:** `python tools/videos/gravar_odonto.py en|pt|es [clipe…]` grava sozinho, do Ipê sem janela, com
+  uma CBCT **sintética** (`tools/videos/fantoma_cbct.py`, um fantoma desenhado — não é paciente; a legenda diz isso).
+  A janela é gravada em 1600×960 (o botão Dente cabe na barra) e reduzida a 1280×768.
 - **Tutoriais** (longos, com legenda): `media/tutoriais/<id>-<lingua>.mp4` e `.jpg`, listados em `TUTORIAIS`.
   Publicou no YouTube? Ponha o código do vídeo em `"youtube": {"pt": "…", "en": "…"}` e o site passa a mostrar o
   YouTube (sem cookies, `youtube-nocookie.com`), com o link "Ver no YouTube".

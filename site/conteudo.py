@@ -69,6 +69,31 @@ GERAL = {
     "clipe_legenda": T("Recorded in Ipê with anonymized example studies.",
                        "Gravado no Ipê com exames de exemplo anonimizados.",
                        "Grabado en Ipê con estudios de ejemplo anonimizados."),
+    "clipe_legenda_fantoma": T("Recorded in Ipê with a synthetic CBCT (a drawn phantom, not a patient).",
+                               "Gravado no Ipê com uma CBCT sintética (um fantoma desenhado, não um paciente).",
+                               "Grabado en Ipê con una CBCT sintética (un fantoma dibujado, no un paciente)."),
+    "novo": T("New", "Novo", "Nuevo"),
+    "odonto_titulo": T("Dental CBCT assessment", "Avaliação odontológica na CBCT", "Evaluación odontológica en CBCT"),
+    "odonto_texto": T(
+        "From the arch to the implant plan, in the same viewer you use for everything else: panoramic and "
+        "numbered cross-sections, mandibular canal in one click, virtual implants from a brand library with the "
+        "distance to the canal, FDI numbering, metal artifact reduction and the plan in 3D.",
+        "Da arcada ao planejamento do implante, no mesmo visualizador de todo o resto: panorâmica e cortes "
+        "transversais numerados, canal mandibular em um clique, implantes virtuais de uma biblioteca por marca "
+        "com a distância ao canal, numeração FDI, redução de artefato metálico e o planejamento em 3D.",
+        "De la arcada a la planificación del implante, en el mismo visor de todo lo demás: panorámica y cortes transversales "
+        "numerados, canal mandibular en un clic, implantes virtuales de una biblioteca por marca con la "
+        "distancia al canal, numeración FDI, reducción de artefacto metálico y la planificación en 3D."),
+    "odonto_pontos": [
+        T("Arch found by itself on the axial slice", "Arcada achada sozinha no corte axial",
+          "Arcada detectada sola en el corte axial"),
+        T("Canal traced in one click, implant colour by distance", "Canal em um clique, implante na cor da distância",
+          "Canal en un clic, implante con color por distancia"),
+        T("FDI numbering from one tooth", "Numeração FDI a partir de um dente", "Numeración FDI a partir de un diente"),
+        T("Metal artifact reduction, synthetic panoramic, intraoral STL",
+          "Redução de artefato metálico, panorâmica sintética, STL intraoral",
+          "Reducción de artefacto metálico, panorámica sintética, STL intraoral"),
+    ],
     "clipe_pausar": T("Pause", "Pausar", "Pausar"),
     "clipe_tocar": T("Play", "Tocar", "Reproducir"),
     "aviso": T(
@@ -215,6 +240,117 @@ TAREFAS = [
                "Sem exames ainda? O Ipê gera fantomas sintéticos para testar tudo.",
                "¿Sin estudios todavía? Ipê genera fantomas sintéticos para probarlo todo."),
              T("Help ▸ Generate test studies", "Ajuda ▸ Gerar exames de teste", "Ayuda ▸ Generar estudios de prueba")),
+        ],
+        "videos": [],
+    },
+    {
+        "slug": "dentistry",
+        "icone": "dente",
+        "titulo": T("Dental CBCT", "Odontologia (CBCT)", "Odontología (CBCT)"),
+        "frase": T("Arch, panoramic and cross-sections, mandibular canal, virtual implants, FDI numbering and the plan "
+                   "in 3D.",
+                   "Arcada, panorâmica e cortes transversais, canal mandibular, implantes virtuais, numeração FDI e o "
+                   "planejamento em 3D.",
+                   "Arcada, panorámica y cortes transversales, canal mandibular, implantes virtuales, numeración FDI "
+                   "y la planificación en 3D."),
+        "clipe": "odonto",
+        "legenda": "clipe_legenda_fantoma",
+        "extras": [
+            ("odonto_canal", T("Mandibular canal in one click, a 4.0 × 10 mm implant in the gap and the plan in 3D "
+                               "(canal in yellow, implant in the colour of its distance to the canal).",
+                               "Canal mandibular em um clique, um implante de 4,0 × 10 mm na falha e o planejamento "
+                               "no 3D (canal em amarelo, implante na cor da distância ao canal).",
+                               "Canal mandibular en un clic, un implante de 4,0 × 10 mm en el espacio y la planificación en "
+                               "3D (canal en amarillo, implante con el color de su distancia al canal).")),
+            ("odonto_fdi", T("FDI numbering: say which tooth you click and Ipê numbers the rest of the arch; then go "
+                             "straight to any tooth.",
+                             "Numeração FDI: diga qual dente você clica e o Ipê numera o resto da arcada; depois vá "
+                             "direto a qualquer dente.",
+                             "Numeración FDI: diga qué diente pulsa e Ipê numera el resto de la arcada; luego vaya "
+                             "directo a cualquier diente.")),
+            ("odonto_mar", T("Metal artifact reduction (NMAR) as a new series, side by side with the original, which "
+                             "never changes.",
+                             "Redução de artefato metálico (NMAR) numa série nova, lado a lado com a original, que "
+                             "não muda.",
+                             "Reducción de artefacto metálico (NMAR) en una serie nueva, lado a lado con la original, "
+                             "que no cambia.")),
+            ("odonto_rx", T("Synthetic panoramic radiograph along the focal trough of the arch, saved in the study.",
+                            "Panorâmica sintética pela faixa focal da arcada, gravada no exame.",
+                            "Panorámica sintética por la franja focal de la arcada, guardada en el estudio.")),
+        ],
+        "passos": [
+            T("Open the CBCT (or a face CT). The <b>Tooth</b> button appears in the toolbar.",
+              "Abra a CBCT (ou uma TC de face). O botão <b>Dente</b> aparece na barra.",
+              "Abra la CBCT (o una TC de cara). El botón <b>Diente</b> aparece en la barra."),
+            T("On an axial slice through the teeth: <b>Tooth ▸ Arch: detect automatically</b>, or draw it with the "
+              "<b>Arch</b> tool. The panoramic and the numbered cross-sections open beside it; drag the orange "
+              "points to correct.",
+              "Num corte axial que passe pelos dentes: <b>Dente ▸ Arcada: detectar sozinha</b>, ou trace com a "
+              "ferramenta <b>Arcada</b>. A panorâmica e os cortes transversais numerados abrem ao lado; arraste os "
+              "pontos laranja para corrigir.",
+              "En un corte axial que pase por los dientes: <b>Diente ▸ Arcada: detectar automáticamente</b>, o trácelo con la "
+              "herramienta <b>Arcada</b>. La panorámica y los cortes transversales numerados se abren al lado; "
+              "arrastre los puntos naranja para corregir."),
+            T("<b>Mandibular canal in 1 click</b>: click inside the canal on a cross-section. Check it on the "
+              "slices; the manual canal and <b>Correct canal</b> are there when needed.",
+              "<b>Canal mandibular em 1 clique</b>: clique dentro do canal num corte transversal. Confira nos "
+              "cortes; o canal manual e o <b>Corrigir canal</b> estão lá quando precisar.",
+              "<b>Canal mandibular en 1 clic</b>: haga clic dentro del canal en un corte transversal. "
+              "Revíselo en los cortes; el canal manual y <b>Corregir canal</b> están ahí cuando haga falta."),
+            T("<b>Implant</b>: choose the size or a brand and line in the library, click the crest on a "
+              "cross-section and drag to tilt. The colour says the distance to the canal (green, orange, red).",
+              "<b>Implante</b>: escolha o tamanho ou a marca e a linha na biblioteca, clique na crista num corte "
+              "transversal e arraste para inclinar. A cor diz a distância ao canal (verde, laranja, vermelho).",
+              "<b>Implante</b>: elija el tamaño o la marca y la línea en la biblioteca, haga clic en la cresta en "
+              "un corte transversal y arrastre para inclinar. El color indica la distancia al canal (verde, "
+              "naranja, rojo)."),
+            T("<b>See the plan in 3D</b>, export the view (panoramic, cross-section and slice sheet) or the 3D "
+              "model (STL, 3MF, OBJ).",
+              "<b>Ver o planejamento no 3D</b>, exportar a vista (panorâmica, corte e lâmina de cortes) ou o modelo "
+              "3D (STL, 3MF, OBJ).",
+              "<b>Ver la planificación en 3D</b>, exportar la vista (panorámica, corte y lámina de cortes) o el modelo 3D "
+              "(STL, 3MF, OBJ)."),
+        ],
+        "recursos": [
+            (T("Implant library", "Biblioteca de implantes", "Biblioteca de implantes"),
+             T("Common brands and lines with their diameters and lengths, plus your own; the model goes with the "
+               "implant into the plan.",
+               "Marcas e linhas comuns com os diâmetros e comprimentos, e as que você cadastrar; o modelo vai com o "
+               "implante para o planejamento.",
+               "Marcas y líneas comunes con sus diámetros y longitudes, y las que usted registre; el modelo va con "
+               "el implante al plan."),
+             T("Tooth ▸ Implant ▸ Implant library (brand and line)", "Dente ▸ Implante ▸ Biblioteca de implantes",
+               "Diente ▸ Implante ▸ Biblioteca de implantes")),
+            (T("Airway and sinuses", "Via aérea e seios", "Vías aéreas y senos"),
+             T("Airway volume and minimum area with a colour map in 3D, maxillary sinus volume and mucosal "
+               "thickening, sinus cyst diameters, residual bone height.",
+               "Volume da via aérea e área mínima com mapa de cores no 3D, volume do seio maxilar e espessamento "
+               "mucoso, diâmetros do cisto do seio, altura óssea residual.",
+               "Volumen de la vía aérea y área mínima con mapa de colores en 3D, volumen del seno maxilar y "
+               "engrosamiento mucoso, diámetros del quiste del seno, altura ósea residual."),
+             T("Tooth ▸ Airways and sinuses", "Dente ▸ Vias e seios", "Diente ▸ Vías aéreas y senos")),
+            (T("TMJ", "ATM", "ATM"),
+             T("Slices perpendicular to the condyle and the joint spaces (anterior, superior, posterior).",
+               "Cortes perpendiculares ao côndilo e os espaços articulares (anterior, superior, posterior).",
+               "Cortes perpendiculares al cóndilo y los espacios articulares (anterior, superior, posterior)."),
+             T("Tooth ▸ TMJ", "Dente ▸ ATM", "Diente ▸ ATM")),
+            (T("Synthetic radiographs", "Radiografias sintéticas", "Radiografías sintéticas"),
+             T("Panoramic along the arch and lateral ceph, saved as series of the study.",
+               "Panorâmica pela arcada e ceph lateral, gravadas como séries do exame.",
+               "Panorámica por la arcada y ceph lateral, guardadas como series del estudio."),
+             T("Tooth ▸ Synthetic radiographs", "Dente ▸ Radiografias sintéticas", "Diente ▸ Radiografías sintéticas")),
+            (T("Intraoral scan", "Escaneamento intraoral", "Escaneo intraoral"),
+             T("Open the scanner's STL: Ipê fits it to the CBCT teeth and tells you the fit error.",
+               "Abra o STL do scanner: o Ipê encaixa nos dentes da CBCT e diz o erro do encaixe.",
+               "Abra el STL del escáner: Ipê lo ajusta a los dientes de la CBCT e indica el error del ajuste."),
+             T("Tooth ▸ Overlay the intraoral scan", "Dente ▸ Sobrepor o escaneamento intraoral",
+               "Diente ▸ Superponer el escaneo intraoral")),
+            (T("Occlusal plane", "Plano oclusal", "Plano oclusal"),
+             T("Found automatically from the crowns; the panoramic and cross-sections follow it.",
+               "Achado sozinho pelas coroas; a panorâmica e os cortes seguem por ele.",
+               "Encontrado solo por las coronas; la panorámica y los cortes lo siguen."),
+             T("Tooth ▸ Arch: automatic occlusal plane", "Dente ▸ Arcada: plano oclusal automático",
+               "Diente ▸ Arcada: plano oclusal automático")),
         ],
         "videos": [],
     },

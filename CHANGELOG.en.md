@@ -6,6 +6,8 @@ The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG
 ## 0.100.175 — Dentistry: metal artifact reduction and intraoral scan
 - **Reduce the metal artifact**: normalized MAR (NMAR) by reprojecting the reconstructed volume, saved as a **new series "MAR do Ipê (NMAR)"**; the original never changes. On a phantom it removed about half of moderate streaks; far less than the scanner's own MAR.
 - **Overlay the intraoral scan (STL)**: rigid ICP fit to the CBCT teeth (several starts, trimmed), shown on slices and in 3D, with RMS error and the share of points within 0.5 mm; included in the 3D plan export.
+- FDI numbering and occlusal plane no longer break with a metal crown or implant (metal left out of the crown threshold).
+- Website: new **Dental CBCT** task and home-page highlight, with five clips in EN/PT/ES recorded on a synthetic CBCT.
 
 ## 0.100.174 — Dentistry: implant library, automatic occlusal plane and FDI numbering
 - **Implant library**: brand → line → diameter → length, 27 factory lines; lines checked against the manufacturer catalog name their source, the others say "sizes to check in the catalog". The practice can **add its own lines**. The placed implant keeps brand and line.
