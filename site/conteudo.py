@@ -158,6 +158,9 @@ DESTAQUES = [
 # ------------------------------------------------------------------------------------------------------ tarefas
 # Cada tarefa: slug, ícone (nome em ICONES do gerador), título, frase, clipe principal, clipes extras, passos
 # (lista de T), recursos [(nome, texto, onde)], vídeos (ids de TUTORIAIS).
+# Bloco "Novo" da página inicial: None = sem bloco; "odonto" = destaque da avaliação odontológica.
+NOVIDADE = None
+
 TAREFAS = [
     {
         "slug": "read",
