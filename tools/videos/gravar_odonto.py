@@ -3,7 +3,7 @@ r"""Clipes do site para a odontologia (0.100.175): gravados do próprio Ipê, se
 Usa a CBCT sintética de `fantoma_cbct.py` (não é exame de ninguém) — ou, com `--exame PASTA`, uma CBCT
 anonimizada sua; nesse caso os pontos clicados (canal, implante, dente) precisam ser ajustados.
 
-Uso:  python tools/videos/gravar_odonto.py en|pt|es [clipe ...]
+Uso:  python tools/videos/gravar_odonto.py [--exame PASTA] en|pt|es [clipe ...]
       clipes: odonto, odonto_canal, odonto_fdi, odonto_mar, odonto_rx  (sem nomes: todos)
       (a CBCT sintética é refeita a cada vez; leva ~20 s)
 
@@ -218,7 +218,8 @@ class Sessao:
         while self.w.tabs.count() > 1:
             self.w._close_tab(self.w.tabs.count() - 1)
             esperar(self.app, 0.2)
-        uid = next(r.study_uid for r in self.repo.search_studies(limit=100) if r.patient_id == "EXODONTO1")
+        rows = self.repo.search_studies(limit=100)
+        uid = next((r.study_uid for r in rows if r.patient_id == "EXODONTO1"), rows[0].study_uid)
         self.w.open_study(uid)
         esperar(self.app, 1.5)
         tab = self.w.tabs.currentWidget()
@@ -413,10 +414,17 @@ CLIPES = {"odonto": clipe_odonto, "odonto_canal": clipe_canal, "odonto_fdi": cli
 
 
 def main() -> None:
-    lingua = sys.argv[1]
-    nomes = [n for n in sys.argv[2:] if not n.startswith("--")] or list(CLIPES)
-    exames = Path(tempfile.mkdtemp(prefix="cbct_fantoma_"))
-    F.gravar(exames)
+    args = sys.argv[1:]
+    exames = None
+    if "--exame" in args:
+        i = args.index("--exame")
+        exames = Path(args[i + 1])
+        del args[i:i + 2]
+    lingua = args[0]
+    nomes = args[1:] or list(CLIPES)
+    if exames is None:
+        exames = Path(tempfile.mkdtemp(prefix="cbct_fantoma_"))
+        F.gravar(exames)
     S = Sessao(lingua, exames)
     for n in nomes:
         CLIPES[n](S, lingua)
