@@ -181,6 +181,26 @@ class Pagina:
 
 
 # ------------------------------------------------------------------------------------------------------- páginas
+def novidade(p: "Pagina") -> str:
+    """Bloco "Novo" da página inicial. Fica vazio enquanto C.NOVIDADE for None; com "odonto", volta o destaque da
+    avaliação odontológica (os textos continuam em conteudo.py)."""
+    if getattr(C, "NOVIDADE", None) != "odonto":
+        return ""
+    return f"""<section class="secao destaque-odonto">
+  <div class="largura duas">
+    <div>
+      <p class="selo">{e(p.t(G['novo']))}</p>
+      <h2><span class="h1-icone">{ic('dente')}</span>{e(p.t(G['odonto_titulo']))}</h2>
+      <p class="secao-lead">{e(p.t(G['odonto_texto']))}</p>
+      <ul class="pontos">{''.join(f'<li>{e(p.t(x))}</li>' for x in G['odonto_pontos'])}</ul>
+      <p class="acoes"><a class="botao" href="{e(p.link('tasks/dentistry.html'))}"><span>{e(p.t(G['ver_tarefa']))}</span>{ic('seta')}</a></p>
+    </div>
+    <div>{p.clipe('odonto_canal', e(p.t(G['clipe_legenda_fantoma'])))}</div>
+  </div>
+</section>
+"""
+
+
 def pagina_inicial(l: str) -> str:
     p = Pagina(l, "index.html")
     titulo = p.t(G["hero_titulo"]).split("\n")
@@ -204,19 +224,7 @@ def pagina_inicial(l: str) -> str:
 <section class="faixa">
   <div class="largura"><h2 class="sr">{e(p.t(G['destaques_titulo']))}</h2><ul class="destaques">{destaques}</ul></div>
 </section>
-<section class="secao destaque-odonto">
-  <div class="largura duas">
-    <div>
-      <p class="selo">{e(p.t(G['novo']))}</p>
-      <h2><span class="h1-icone">{ic('dente')}</span>{e(p.t(G['odonto_titulo']))}</h2>
-      <p class="secao-lead">{e(p.t(G['odonto_texto']))}</p>
-      <ul class="pontos">{''.join(f'<li>{e(p.t(x))}</li>' for x in G['odonto_pontos'])}</ul>
-      <p class="acoes"><a class="botao" href="{e(p.link('tasks/dentistry.html'))}"><span>{e(p.t(G['ver_tarefa']))}</span>{ic('seta')}</a></p>
-    </div>
-    <div>{p.clipe('odonto_canal', e(p.t(G['clipe_legenda_fantoma'])))}</div>
-  </div>
-</section>
-<section class="secao" id="tarefas">
+{novidade(p)}<section class="secao" id="tarefas">
   <div class="largura">
     <h2>{e(p.t(G['tarefas_titulo']))}</h2>
     <p class="secao-lead">{e(p.t(G['tarefas_texto']))}</p>
