@@ -381,10 +381,8 @@ var
   Y: Integer;
 begin
   Grupos := '';
-  F := CreateCustomForm();
+  F := CreateCustomForm(ScaleX(560), ScaleY(300), False, False);   // Inno 6.3+: tamanho na criação
   try
-    F.ClientWidth := ScaleX(560);
-    F.ClientHeight := ScaleY(300);
     F.Caption := CustomMessage('DesTitulo');
     F.Position := poScreenCenter;
 
