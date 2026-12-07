@@ -26,6 +26,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     env:
       QT_QPA_PLATFORM: offscreen
+      TEM_APPLE: ${{ secrets.APPLE_CERT_P12 != '' }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -50,6 +51,12 @@ jobs:
         run: python -m PyInstaller --noconfirm --clean --workpath build-pyi --distpath dist installer/ipe.spec
       - name: Conferir o pacote (pasta)
         run: python installer/verifica.py
+      - name: Assinar o Ipe.app (Developer ID da Apple)
+        if: env.TEM_APPLE == 'true'
+        env:
+          APPLE_CERT_P12: ${{ secrets.APPLE_CERT_P12 }}
+          APPLE_CERT_SENHA: ${{ secrets.APPLE_CERT_SENHA }}
+        run: bash installer/macos/assinar.sh app dist/Ipe.app
       - name: Conferir o Ipe.app (abre, versão, idiomas)
         run: |
           test -x dist/Ipe.app/Contents/MacOS/Ipe
@@ -71,6 +78,15 @@ jobs:
             sleep 15
           done
           ls -la *.dmg
+      - name: Assinar e notarizar o .dmg (Apple)
+        if: env.TEM_APPLE == 'true'
+        env:
+          APPLE_CERT_P12: ${{ secrets.APPLE_CERT_P12 }}
+          APPLE_CERT_SENHA: ${{ secrets.APPLE_CERT_SENHA }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: bash installer/macos/assinar.sh dmg Ipe-*-macos-${{ matrix.arq }}-TESTE.dmg
       - uses: actions/upload-artifact@v6
         with:
           name: macos-${{ matrix.arq }}
