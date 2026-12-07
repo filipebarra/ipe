@@ -11686,5 +11686,9 @@
  "O formulário respondeu {} (o formulário está aceitando respostas?).": "El formulario respondió {} (¿el formulario acepta respuestas?).",
  "O formulário respondeu {}.": "El formulario respondió {}.",
  "{} O relato foi gravado em:\n{}\n\nMande esse arquivo por e-mail para quem desenvolve o Ipê.": "{} El informe se guardó en:\n{}\n\nEnvíe este archivo por correo a quien desarrolla Ipê.",
- "Este computador não alcança o Google Forms ({}: {}). A rede pode bloquear.": "Este equipo no llega a Google Forms ({}: {}). La red puede estar bloqueándolo."
+ "Este computador não alcança o Google Forms ({}: {}). A rede pode bloquear.": "Este equipo no llega a Google Forms ({}: {}). La red puede estar bloqueándolo.",
+ "A assinatura do release no GitHub não confere com a chave do Ipê. Nada foi baixado. Avise o autor (botão Relatar).": "La firma del release en GitHub no coincide con la clave de Ipê. No se descargó nada. Avise al autor (botón Informar).",
+ "A soma de um pacote no GitHub difere da lista assinada. Nada foi baixado.": "La suma de un paquete en GitHub difiere de la lista firmada. No se descargó nada.",
+ "Esta versão do GitHub veio sem a assinatura do Ipê (ou ela não pôde ser conferida). Por segurança, nada foi baixado. Tente de novo mais tarde ou baixe pela página.": "Esta versión de GitHub llegó sin la firma de Ipê (o no se pudo comprobar). Por seguridad, no se descargó nada. Inténtelo más tarde o descargue desde la página.",
+ "Este pacote não está na lista assinada do release. Nada foi baixado.": "Este paquete no está en la lista firmada del release. No se descargó nada."
 }

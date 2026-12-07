@@ -5,6 +5,7 @@ El historial completo, con todas las versiones, está en portugués: [CHANGELOG.
 
 ## Próxima versión (en preparación)
 - **Botón rojo "Informar" activo de fábrica:** los informes van al formulario "Relatos do Ipê" sin configurar nada.
+- **Releases firmados:** cada versión sale con la lista de sumas firmada (`SHA256SUMS.txt.sig` y `.asc`) y la atestación de origen de GitHub. El actualizador de Ipê comprueba la firma antes de descargar y rechaza una versión nueva sin firma o con firma que no coincide. Clave pública en el sitio (página Descargar).
 
 ## 0.100.176 — Atajos de fábrica, botón rojo para informar, desinstalador que pregunta, rigidez en las dos adquisiciones
 - **Atajos de fábrica** con la letra del nombre en inglés (W = Window, Z = Zoom…).

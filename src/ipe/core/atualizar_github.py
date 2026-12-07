@@ -16,6 +16,11 @@ os dois servem, o inglês primeiro.
 - **código-fonte** (o computador de desenvolvimento): só avisa e mostra a página; quem atualiza é o git.
 
 Sem dependência nova (urllib). A consulta manda só o nome do programa e a versão (User-Agent). Sem Qt.
+
+**Assinatura** (0.100.177): o release traz ``SHA256SUMS.txt.sig``, a assinatura Ed25519 das somas (``core/assinatura``).
+Com ela, as somas que valem são as assinadas, e um pacote fora da lista não é baixado. Assinatura que não confere:
+nada é baixado. Da 0.100.177 em diante a assinatura é **obrigatória** (``PRIMEIRA_ASSINADA``): um release sem ela é
+tratado como suspeito — quem apagasse a assinatura de um release adulterado não passaria.
 """
 from __future__ import annotations
 
@@ -25,6 +30,8 @@ import logging
 import sys
 import urllib.request
 from pathlib import Path
+
+from ipe.core.assinatura import ler_somas
 
 log = logging.getLogger(__name__)
 
@@ -67,8 +74,11 @@ def consultar(timeout: float = 10.0, abrir=None) -> dict:
         pacotes.append({"nome": str(a.get("name") or ""), "url": str(a.get("browser_download_url") or ""),
                         "tamanho": int(a.get("size") or 0),
                         "sha256": dig.split(":", 1)[1] if dig.startswith("sha256:") else ""})
-    return {"versao": tag.lstrip("vV"), "tag": tag, "nome": str(d.get("name") or tag),
+    info = {"versao": tag.lstrip("vV"), "tag": tag, "nome": str(d.get("name") or tag),
             "notas": str(d.get("body") or ""), "pagina": str(d.get("html_url") or PAGINA), "pacotes": pacotes}
+    tem_sig = any(p["nome"] == SOMAS_SIG for p in pacotes)
+    info["pacotes"] = [p for p in pacotes if p["nome"] not in (SOMAS, SOMAS_SIG, SOMAS_ASC)]
+    return _com_assinatura(info, abrir, timeout, tem_sig)
 
 
 def modo_desta_instalacao(exe: Path | None = None, plataforma: str | None = None, congelado: bool | None = None) -> str:
@@ -169,6 +179,57 @@ SUFIXO = {"instalado": ("-windows-installer.exe", "-installer.exe", "-instalador
 
 
 DOWNLOAD = f"https://github.com/{REPO}/releases/download"
+SOMAS, SOMAS_SIG, SOMAS_ASC = "SHA256SUMS.txt", "SHA256SUMS.txt.sig", "SHA256SUMS.txt.asc"
+#: a primeira versão publicada com assinatura: daqui em diante, release sem assinatura não é instalado
+PRIMEIRA_ASSINADA = "0.100.177"
+
+
+def _ler(url: str, abrir, timeout: float) -> bytes:
+    req = urllib.request.Request(url, headers={"User-Agent": _agente()})
+    with abrir(req, timeout=timeout) as r:
+        return r.read()
+
+
+def exige_assinatura(versao: str) -> bool:
+    from ipe.central.atualizacoes import mais_nova
+    return bool(versao) and not mais_nova(PRIMEIRA_ASSINADA, versao)
+
+
+def _com_assinatura(info: dict, abrir, timeout: float, tem_sig: bool | None, somas: dict | None = None) -> dict:
+    """Confere ``SHA256SUMS.txt.sig`` e põe nas linhas de ``info["pacotes"]`` as somas assinadas.
+
+    `tem_sig`: True/False quando a lista do release diz se há assinatura; None = não se sabe (tenta buscar).
+    Levanta `ErroAtualizacao` se a assinatura existe e não confere, ou se uma soma do GitHub difere da assinada."""
+    from ipe.core.assinatura import confere
+    abrir = abrir or urllib.request.urlopen
+    tag = info.get("tag", "")
+    assinado = False
+    if tem_sig is not False:
+        try:
+            texto = _ler(f"{DOWNLOAD}/{tag}/{SOMAS}", abrir, timeout)
+            sig = _ler(f"{DOWNLOAD}/{tag}/{SOMAS_SIG}", abrir, timeout)
+        except Exception:  # noqa: BLE001
+            if tem_sig:
+                log.warning("release %s: a assinatura está listada mas não deu para baixar", tag, exc_info=True)
+        else:
+            if not confere(texto, sig.decode("ascii", "replace")):
+                raise ErroAtualizacao("A assinatura do release no GitHub não confere com a chave do Ipê. "
+                                      "Nada foi baixado. Avise o autor (botão Relatar).")
+            assinado = True
+            somas = ler_somas(texto.decode("utf-8", "replace"))
+    exige = exige_assinatura(info.get("versao", ""))
+    for p in info.get("pacotes", []):
+        if assinado:
+            soma = (somas or {}).get(p["nome"], "")
+            if p.get("sha256") and soma and p["sha256"] != soma:
+                raise ErroAtualizacao("A soma de um pacote no GitHub difere da lista assinada. Nada foi baixado.")
+            p["sha256"] = soma
+        p["assinado"] = assinado
+        p["exige_assinatura"] = exige
+    info["assinado"] = assinado
+    return info
+
+
 
 
 def pela_pagina(timeout: float = 10.0, abrir=None) -> dict:
@@ -197,20 +258,17 @@ def pela_pagina(timeout: float = 10.0, abrir=None) -> dict:
     if not nomes:                                     # os nomes que o release.yml publica
         nomes = [f"Ipe-{v}{suf}" for sufs in SUFIXO.values() for suf in sufs[:1]] + [
             f"Ipe-{v}-macos-arm64.dmg", f"Ipe-{v}-macos-x86_64.dmg", f"Ipe-{v}-linux-amd64.deb"]
-    somas: dict[str, str] = {}
     try:
-        req = urllib.request.Request(f"{DOWNLOAD}/{tag}/SHA256SUMS.txt", headers={"User-Agent": _agente()})
-        with abrir(req, timeout=timeout) as r:
-            for linha in r.read().decode("utf-8", "replace").splitlines():
-                partes = linha.split()
-                if len(partes) == 2 and len(partes[0]) == 64:
-                    somas[partes[1].lstrip("*")] = partes[0].lower()
+        somas = ler_somas(_ler(f"{DOWNLOAD}/{tag}/{SOMAS}", abrir, timeout).decode("utf-8", "replace"))
     except Exception:  # noqa: BLE001
+        somas = {}
         log.info("release %s sem SHA256SUMS.txt: o download não será conferido pela soma", tag)
     pacotes = [{"nome": n, "url": f"{DOWNLOAD}/{tag}/{n}", "tamanho": 0, "sha256": somas.get(n, "")}
-               for n in nomes if n != "SHA256SUMS.txt"]
-    return {"versao": v, "tag": tag, "nome": f"Ipê {v}", "notas": "",
+               for n in nomes if n not in (SOMAS, SOMAS_SIG, SOMAS_ASC)]
+    info = {"versao": v, "tag": tag, "nome": f"Ipê {v}", "notas": "",
             "pagina": f"https://github.com/{REPO}/releases/tag/{tag}", "pacotes": pacotes, "pela_pagina": True}
+    # a lista da página diz se há assinatura; sem a lista, tenta buscar
+    return _com_assinatura(info, abrir, timeout, (SOMAS_SIG in nomes) if SOMAS in nomes else None, somas)
 
 
 def pacote_para(info: dict, modo: str, maquina: str | None = None) -> dict | None:
@@ -231,6 +289,11 @@ def ha_nova(info: dict, atual: str) -> bool:
 
 def baixar(pacote: dict, destino: Path, andou=None, abrir=None, timeout: float = 60.0) -> Path:
     """Baixa para `destino` (pasta), conferindo o SHA-256. `andou(feito, total)`."""
+    if pacote.get("exige_assinatura") and not pacote.get("assinado"):
+        raise ErroAtualizacao("Esta versão do GitHub veio sem a assinatura do Ipê (ou ela não pôde ser conferida). "
+                              "Por segurança, nada foi baixado. Tente de novo mais tarde ou baixe pela página.")
+    if pacote.get("assinado") and not pacote.get("sha256"):
+        raise ErroAtualizacao("Este pacote não está na lista assinada do release. Nada foi baixado.")
     destino = Path(destino)
     destino.mkdir(parents=True, exist_ok=True)
     alvo = destino / Path(pacote["nome"]).name

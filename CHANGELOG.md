@@ -5,6 +5,7 @@
 
 ## Próxima versão (em preparo)
 - **Botão vermelho "Relatar" ligado de fábrica:** os relatos vão para o formulário "Relatos do Ipê" sem configurar nada (antes era preciso colar o link em Configurações ▸ Relatos).
+- **Releases assinados:** cada versão sai com a lista de somas assinada (`SHA256SUMS.txt.sig` e `.asc`) e com a atestação de origem do GitHub. O atualizador do Ipê confere a assinatura antes de baixar e recusa versão nova sem assinatura ou com assinatura que não confere. Chave pública no site (página Baixar) e em `installer/ipe-releases.asc`.
 
 ## 0.100.176 — Atalhos de fábrica, botão vermelho, desinstalador que pergunta, rigidez nas duas aquisições
 - **Atalhos de fábrica (D5):** as ações mais usadas vêm com tecla, pela letra do nome em **inglês** (W = *Window*, Z = *Zoom*, P = *Pan*, S = *Stack*, M = régua, A = ângulo, E = elipse, X = cursor 3D, C = cine, I = inverter, F = ajustar, R = restaurar, K = imagem-chave, `[` `]` = série, Shift+M = MPR, Ctrl+R = laudo, Ctrl+S = gravar imagens-chave…), o mesmo mapa do OsiriX/Horos e das versões até a 0.64. Quem já tinha escolhido teclas não perde nada: a lista entra só nas ações vazias e com a tecla livre. Lista completa no apêndice do guia.

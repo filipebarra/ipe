@@ -17,6 +17,8 @@ on:
 
 permissions:
   contents: write
+  id-token: write        # atestação de origem dos pacotes (de qual commit e de qual build saíram)
+  attestations: write
 
 jobs:
   windows:
@@ -255,6 +257,32 @@ jobs:
                 "*Notas em português: [CHANGELOG.md](https://github.com/filipebarra/ipe/blob/main/CHANGELOG.md) · "
                 "Notas en español: [CHANGELOG.es.md](https://github.com/filipebarra/ipe/blob/main/CHANGELOG.es.md)*")
           PY
+      - name: Somas e assinatura (Ed25519 para o atualizador do Ipê, OpenPGP para pessoas)
+        env:
+          IPE_ASSINATURA_ED25519: ${{ secrets.IPE_ASSINATURA_ED25519 }}
+          IPE_ASSINATURA_GPG: ${{ secrets.IPE_ASSINATURA_GPG }}
+        run: |
+          # 0.100.54: as somas SHA-256 num arquivo do release — o Ipê confere o download mesmo quando a API do GitHub
+          # recusa (limite de pedidos por IP) e ele acha a versão pela página
+          for f in pacotes/*/*; do echo "$(sha256sum "$f" | cut -d' ' -f1)  $(basename "$f")"; done > SHA256SUMS.txt
+          # 0.100.177: da PRIMEIRA_ASSINADA em diante o Ipê não instala release sem assinatura — sem as chaves, para aqui
+          if [ -z "$IPE_ASSINATURA_ED25519" ] || [ -z "$IPE_ASSINATURA_GPG" ]; then
+            echo "::error::Faltam os secrets IPE_ASSINATURA_ED25519 e IPE_ASSINATURA_GPG (Settings > Secrets and variables > Actions)"
+            exit 1
+          fi
+          pip install --quiet "cryptography>=42"
+          PYTHONPATH=src python3 -m ipe.core.assinatura SHA256SUMS.txt
+          PYTHONPATH=src python3 -m ipe.core.assinatura --conferir SHA256SUMS.txt
+          export GNUPGHOME="$(mktemp -d)"
+          printf '%s\n' "$IPE_ASSINATURA_GPG" | gpg --batch --import
+          gpg --batch --yes --armor --detach-sign --output SHA256SUMS.txt.asc SHA256SUMS.txt
+          gpg --batch --import installer/ipe-releases.asc
+          gpg --batch --verify SHA256SUMS.txt.asc SHA256SUMS.txt
+          rm -rf "$GNUPGHOME"
+      - name: Atestação de origem (gh attestation verify ARQUIVO -R filipebarra/ipe)
+        uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: "pacotes/*/*"
       - name: Publicar
         env:
           GH_TOKEN: ${{ github.token }}
@@ -262,12 +290,10 @@ jobs:
           V=${{ steps.n.outputs.versao }}
           RASC=""
           if [ "${{ inputs.rascunho }}" = "true" ]; then RASC="--draft"; fi
-          # 0.100.54: as somas SHA-256 num arquivo do release — o Ipê confere o download mesmo quando a API do GitHub
-          # recusa (limite de pedidos por IP) e ele acha a versão pela página
-          for f in pacotes/*/*; do echo "$(sha256sum "$f" | cut -d' ' -f1)  $(basename "$f")"; done > SHA256SUMS.txt
+          ASS="SHA256SUMS.txt SHA256SUMS.txt.sig SHA256SUMS.txt.asc"
           # 0.100.65: se o release já existe (um pacote falhou e a compilação foi refeita), só completa os arquivos
           if gh release view "v$V" >/dev/null 2>&1; then
-            gh release upload "v$V" pacotes/*/* SHA256SUMS.txt --clobber
+            gh release upload "v$V" pacotes/*/* $ASS --clobber
           else
-            gh release create "v$V" pacotes/*/* SHA256SUMS.txt --title "Ipê $V" --notes-file notas.md --target "$GITHUB_SHA" $RASC
+            gh release create "v$V" pacotes/*/* $ASS --title "Ipê $V" --notes-file notas.md --target "$GITHUB_SHA" $RASC
           fi

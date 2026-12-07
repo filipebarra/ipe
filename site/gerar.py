@@ -432,7 +432,11 @@ def pagina_baixar(l: str) -> str:
   <div class="so-botoes">{botoes}</div>{dica}
   <details class="so-passos" open><summary>{ic('escudo')}{e(p.t(b['liberar']))}</summary><ol>{passos}</ol></details>
 </article>"""
-    sha = p.t(b["sha_texto"]).replace("{sha}", f"{rel}/download/SHA256SUMS.txt")
+    import re
+    GPG_IMPRESSAO = re.search(r'GPG_IMPRESSAO = "([^"]+)"',
+                              (AQUI.parent / "src/ipe/core/assinatura.py").read_text(encoding="utf-8")).group(1)
+    sha = (p.t(b["sha_texto"]).replace("{sha}", f"{rel}/download/SHA256SUMS.txt")
+           .replace("{chave}", f"{p.raiz()}assets/ipe-releases.asc").replace("{impressao}", GPG_IMPRESSAO))
     corpo = f"""
 <section class="secao baixar">
   <div class="largura">
@@ -461,6 +465,7 @@ def gerar(saida: Path) -> None:
         shutil.rmtree(saida)
     saida.mkdir(parents=True)
     shutil.copytree(AQUI / "assets", saida / "assets")
+    shutil.copy(AQUI.parent / "installer" / "ipe-releases.asc", saida / "assets" / "ipe-releases.asc")   # 0.100.177
     if (AQUI / "media").exists():
         shutil.copytree(AQUI / "media", saida / "media")
     for l in LINGUAS:

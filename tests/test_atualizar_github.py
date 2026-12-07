@@ -8,6 +8,12 @@ import pytest
 from ipe.core import atualizar_github as GH
 
 
+@pytest.fixture(autouse=True)
+def _releases_de_teste_sem_assinatura(monkeypatch):
+    """Os releases de mentira daqui não têm assinatura (ela tem os testes dela em test_assinatura_releases.py)."""
+    monkeypatch.setattr(GH, "PRIMEIRA_ASSINADA", "999.0.0")
+
+
 class _Resp(io.BytesIO):
     def __init__(self, dados: bytes, headers=None):
         super().__init__(dados)

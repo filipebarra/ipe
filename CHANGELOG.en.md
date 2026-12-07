@@ -5,6 +5,7 @@ The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG
 
 ## Next version (in preparation)
 - **Red "Report" button on by default:** reports go to the "Relatos do Ipê" form with no setup.
+- **Signed releases:** every version ships with a signed checksum list (`SHA256SUMS.txt.sig` and `.asc`) and GitHub build provenance. The Ipê updater checks the signature before downloading and refuses a new version that is unsigned or whose signature does not match. Public key on the site (Download page).
 
 ## 0.100.176 — Default shortcuts, red Report button, uninstaller that asks, stiffness in both acquisitions
 - **Default shortcuts:** the most used actions now come with a key, by the letter of the English name (W = Window, Z = Zoom, P = Pan, S = Stack…), the OsiriX/Horos map. Keys you already chose are kept.

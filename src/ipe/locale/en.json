@@ -11692,5 +11692,9 @@
  "O formulário respondeu {} (o formulário está aceitando respostas?).": "The form answered {} (is the form accepting responses?).",
  "O formulário respondeu {}.": "The form answered {}.",
  "{} O relato foi gravado em:\n{}\n\nMande esse arquivo por e-mail para quem desenvolve o Ipê.": "{} The report was saved to:\n{}\n\nSend this file by e-mail to the people who develop Ipê.",
- "Este computador não alcança o Google Forms ({}: {}). A rede pode bloquear.": "This computer does not reach Google Forms ({}: {}). The network may be blocking it."
+ "Este computador não alcança o Google Forms ({}: {}). A rede pode bloquear.": "This computer does not reach Google Forms ({}: {}). The network may be blocking it.",
+ "A assinatura do release no GitHub não confere com a chave do Ipê. Nada foi baixado. Avise o autor (botão Relatar).": "The release signature on GitHub does not match the Ipê key. Nothing was downloaded. Tell the author (Report button).",
+ "A soma de um pacote no GitHub difere da lista assinada. Nada foi baixado.": "A package checksum on GitHub differs from the signed list. Nothing was downloaded.",
+ "Esta versão do GitHub veio sem a assinatura do Ipê (ou ela não pôde ser conferida). Por segurança, nada foi baixado. Tente de novo mais tarde ou baixe pela página.": "This GitHub version came without the Ipê signature (or it could not be checked). For safety, nothing was downloaded. Try again later or download from the page.",
+ "Este pacote não está na lista assinada do release. Nada foi baixado.": "This package is not on the release's signed list. Nothing was downloaded."
 }

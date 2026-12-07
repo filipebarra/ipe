@@ -1318,13 +1318,25 @@ BAIXAR = {
     "sha_texto": T(
         "Every version has a <a href=\"{sha}\">SHA256SUMS.txt</a> file. Windows: <code>certutil -hashfile file SHA256</code>. "
         "macOS/Linux: <code>sha256sum file</code> (macOS: <code>shasum -a 256 file</code>). The result must match the line "
-        "for your file.",
+        "for your file. "
+        "<br>From version 0.100.177 on, the list is also <b>signed</b>: Linux/macOS, with "
+        "<a href=\"{chave}\">the Ipê key</a> (fingerprint <code>{impressao}</code>): "
+        "<code>gpg --import ipe-releases.asc &amp;&amp; gpg --verify SHA256SUMS.txt.asc SHA256SUMS.txt</code>. "
+        "Ipê itself checks this signature before installing an update.",
         "Cada versão tem um arquivo <a href=\"{sha}\">SHA256SUMS.txt</a>. Windows: <code>certutil -hashfile arquivo SHA256</code>. "
         "macOS/Linux: <code>sha256sum arquivo</code> (macOS: <code>shasum -a 256 arquivo</code>). O resultado deve ser "
-        "igual à linha do seu arquivo.",
+        "igual à linha do seu arquivo. "
+        "<br>Da versão 0.100.177 em diante, a lista também é <b>assinada</b>: no Linux/macOS, com "
+        "<a href=\"{chave}\">a chave do Ipê</a> (impressão digital <code>{impressao}</code>): "
+        "<code>gpg --import ipe-releases.asc &amp;&amp; gpg --verify SHA256SUMS.txt.asc SHA256SUMS.txt</code>. "
+        "O próprio Ipê confere essa assinatura antes de instalar uma atualização.",
         "Cada versión tiene un archivo <a href=\"{sha}\">SHA256SUMS.txt</a>. Windows: <code>certutil -hashfile archivo SHA256</code>. "
         "macOS/Linux: <code>sha256sum archivo</code> (macOS: <code>shasum -a 256 archivo</code>). El resultado debe "
-        "coincidir con la línea de su archivo."),
+        "coincidir con la línea de su archivo. "
+        "<br>Desde la versión 0.100.177, la lista también está <b>firmada</b>: en Linux/macOS, con "
+        "<a href=\"{chave}\">la clave de Ipê</a> (huella <code>{impressao}</code>): "
+        "<code>gpg --import ipe-releases.asc &amp;&amp; gpg --verify SHA256SUMS.txt.asc SHA256SUMS.txt</code>. "
+        "El propio Ipê comprueba esta firma antes de instalar una actualización."),
     "depois_titulo": T("After installing", "Depois de instalar", "Después de instalar"),
     "depois_texto": T("Next: choose how Ipê will be used and bring in your studies.",
                       "Próximo passo: escolher como o Ipê será usado e trazer seus exames.",
