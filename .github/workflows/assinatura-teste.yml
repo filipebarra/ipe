@@ -1,0 +1,33 @@
+name: Conferir as chaves de assinatura
+# Só manual. Assina um arquivo de teste com os secrets IPE_ASSINATURA_ED25519 e IPE_ASSINATURA_GPG e confere com as
+# chaves públicas do repositório (a de fábrica do programa e installer/ipe-releases.asc). Não publica nada.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  conferir:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Assinar e conferir
+        env:
+          IPE_ASSINATURA_ED25519: ${{ secrets.IPE_ASSINATURA_ED25519 }}
+          IPE_ASSINATURA_GPG: ${{ secrets.IPE_ASSINATURA_GPG }}
+        run: |
+          [ -n "$IPE_ASSINATURA_ED25519" ] || { echo "::error::falta o secret IPE_ASSINATURA_ED25519"; exit 1; }
+          [ -n "$IPE_ASSINATURA_GPG" ] || { echo "::error::falta o secret IPE_ASSINATURA_GPG"; exit 1; }
+          pip install --quiet "cryptography>=42"
+          echo "teste $(date -u +%FT%TZ)" > teste.txt
+          PYTHONPATH=src python3 -m ipe.core.assinatura teste.txt
+          PYTHONPATH=src python3 -m ipe.core.assinatura --conferir teste.txt
+          export GNUPGHOME="$(mktemp -d)"
+          printf '%s\n' "$IPE_ASSINATURA_GPG" | gpg --batch --import
+          gpg --batch --yes --armor --detach-sign --output teste.txt.asc teste.txt
+          export GNUPGHOME="$(mktemp -d)"
+          gpg --batch --import installer/ipe-releases.asc
+          gpg --batch --verify teste.txt.asc teste.txt
+          echo "CHAVES OK: Ed25519 e OpenPGP conferem com as chaves públicas do Ipê"
