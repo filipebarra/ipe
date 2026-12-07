@@ -32,9 +32,10 @@ from pathlib import Path
 log = logging.getLogger(__name__)
 
 #: o formulário de fábrica (o do Filipe). Vazio = não configurado: o relato vai para arquivo.
-FORMULARIO: dict = {
-    "url": "",                      # https://docs.google.com/forms/d/e/<id>/formResponse
-    "campos": {"tipo": "", "descricao": "", "contato": "", "detalhes": ""},   # entry.123456789…
+FORMULARIO: dict = {               # "Relatos do Ipê" (Google Forms do Filipe, criado em 07/12/2026)
+    "url": "https://docs.google.com/forms/d/e/1FAIpQLSf69aBE5NgOPutjDjFmUhQffEp5FqSGEPRW9Tk4LFE_A1h7dQ/formResponse",
+    "campos": {"tipo": "entry.352590034", "descricao": "entry.1510055365", "contato": "entry.1197999361",
+               "detalhes": "entry.14503540"},
 }
 CHAVE = "relato.formulario"         # nas configurações: {"url":…, "campos":{…}} (vazio = o de fábrica)
 MAX_LOG = 30_000                    # caracteres do fim do registro
