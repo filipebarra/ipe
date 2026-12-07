@@ -3,6 +3,9 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## Next version (in preparation)
+- **Red "Report" button on by default:** reports go to the "Relatos do Ipê" form with no setup.
+
 ## 0.100.176 — Default shortcuts, red Report button, uninstaller that asks, stiffness in both acquisitions
 - **Default shortcuts:** the most used actions now come with a key, by the letter of the English name (W = Window, Z = Zoom, P = Pan, S = Stack…), the OsiriX/Horos map. Keys you already chose are kept.
 - **Red "Report" button** in the menu bar: error or suggestion, sent to a Google Form with the end of the log (patient names removed, viewable and editable); access test; without access, saved to a file.

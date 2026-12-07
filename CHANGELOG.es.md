@@ -3,6 +3,9 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## Próxima versión (en preparación)
+- **Botón rojo "Informar" activo de fábrica:** los informes van al formulario "Relatos do Ipê" sin configurar nada.
+
 ## 0.100.176 — Atajos de fábrica, botón rojo para informar, desinstalador que pregunta, rigidez en las dos adquisiciones
 - **Atajos de fábrica** con la letra del nombre en inglés (W = Window, Z = Zoom…).
 - **Botón rojo "Informar"**: error o sugerencia a un Google Forms, con el registro sin nombres de pacientes.

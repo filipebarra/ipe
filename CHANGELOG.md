@@ -3,6 +3,9 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## Próxima versão (em preparo)
+- **Botão vermelho "Relatar" ligado de fábrica:** os relatos vão para o formulário "Relatos do Ipê" sem configurar nada (antes era preciso colar o link em Configurações ▸ Relatos).
+
 ## 0.100.176 — Atalhos de fábrica, botão vermelho, desinstalador que pergunta, rigidez nas duas aquisições
 - **Atalhos de fábrica (D5):** as ações mais usadas vêm com tecla, pela letra do nome em **inglês** (W = *Window*, Z = *Zoom*, P = *Pan*, S = *Stack*, M = régua, A = ângulo, E = elipse, X = cursor 3D, C = cine, I = inverter, F = ajustar, R = restaurar, K = imagem-chave, `[` `]` = série, Shift+M = MPR, Ctrl+R = laudo, Ctrl+S = gravar imagens-chave…), o mesmo mapa do OsiriX/Horos e das versões até a 0.64. Quem já tinha escolhido teclas não perde nada: a lista entra só nas ações vazias e com a tecla livre. Lista completa no apêndice do guia.
 - **Botão vermelho "Relatar"** no canto da barra de menu (e em Ajuda): erro ou sugestão, descrição, contato opcional e o fim do registro (log) sem nomes de paciente, que dá para ver e editar antes de mandar. Vai para um **Google Forms** (sem conta para quem relata); **Testar o acesso** diz se a rede deixa. Sem acesso ou sem formulário, grava um arquivo na área de trabalho para mandar por e-mail.
