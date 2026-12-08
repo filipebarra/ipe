@@ -3,7 +3,7 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
-## Próxima versão (em preparo)
+## 0.100.177 — Relatar ligado de fábrica, releases assinados, macOS notarizado
 - **Botão vermelho "Relatar" ligado de fábrica:** os relatos vão para o formulário "Relatos do Ipê" sem configurar nada (antes era preciso colar o link em Configurações ▸ Relatos).
 - **Releases assinados:** cada versão sai com a lista de somas assinada (`SHA256SUMS.txt.sig` e `.asc`) e com a atestação de origem do GitHub. O atualizador do Ipê confere a assinatura antes de baixar e recusa versão nova sem assinatura ou com assinatura que não confere. Chave pública no site (página Baixar) e em `installer/ipe-releases.asc`.
 - **macOS assinado e notarizado pela Apple** (Developer ID): o Ipê abre no Mac sem o aviso de "desenvolvedor não identificado".

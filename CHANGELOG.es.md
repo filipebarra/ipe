@@ -3,7 +3,7 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
-## Próxima versión (en preparación)
+## 0.100.177 — Informar activo de fábrica, releases firmados, macOS notarizado
 - **Botón rojo "Informar" activo de fábrica:** los informes van al formulario "Relatos do Ipê" sin configurar nada.
 - **Releases firmados:** cada versión sale con la lista de sumas firmada (`SHA256SUMS.txt.sig` y `.asc`) y la atestación de origen de GitHub. El actualizador de Ipê comprueba la firma antes de descargar y rechaza una versión nueva sin firma o con firma que no coincide. Clave pública en el sitio (página Descargar).
 - **macOS firmado y notarizado por Apple** (Developer ID): Ipê se abre en el Mac sin el aviso de "desarrollador no identificado".

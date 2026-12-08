@@ -3,7 +3,7 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
-## Next version (in preparation)
+## 0.100.177 — Report button on by default, signed releases, notarized macOS
 - **Red "Report" button on by default:** reports go to the "Relatos do Ipê" form with no setup.
 - **Signed releases:** every version ships with a signed checksum list (`SHA256SUMS.txt.sig` and `.asc`) and GitHub build provenance. The Ipê updater checks the signature before downloading and refuses a new version that is unsigned or whose signature does not match. Public key on the site (Download page).
 - **macOS signed and notarized by Apple** (Developer ID): Ipê opens on a Mac without the "unidentified developer" warning.
