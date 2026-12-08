@@ -11,6 +11,9 @@ repassa (Server-Sent Events) a quem está na sala.
   e retomá-la.
 - A sala fecha quando quem a abriu encerra, sai ou some (sem sinal por 45 s); o link de convidado é revogado junto.
 - Auditoria: abrir, entrar, sair, passar a palavra e fechar.
+- 0.100.179: sala de **reunião** — uma lista de casos inteira, anonimizada ou não. Modo "seguir": quem conduz volta à
+  lista e abre o próximo caso, e todos vão junto; modo "livre": cada um abre o caso que quiser da lista. Quem conduz
+  pode revelar a resposta de um caso a todos. O convite vale para os exames da lista (e só eles).
 
 Sem Qt.
 """
@@ -50,10 +53,20 @@ def _audit(c, s, acao: str, detalhe: str, study: str) -> None:
 
 
 def _publico(sala: dict) -> dict:
-    return {"sala": sala["id"], "study": sala["study"], "dono": sala["dono_pid"], "dono_nome": sala["dono_nome"],
-            "controlador": sala["controlador"], "versao": sala["versao"], "fechada": sala["fechada"],
-            "participantes": [{"pid": p, "nome": d["nome"], "mao": d.get("mao", False)} for p, d in sala["participantes"].items()],
-            "criada": sala["criada"]}
+    out = {"sala": sala["id"], "study": sala["study"], "dono": sala["dono_pid"], "dono_nome": sala["dono_nome"],
+           "controlador": sala["controlador"], "versao": sala["versao"], "fechada": sala["fechada"],
+           "participantes": [{"pid": p, "nome": d["nome"], "mao": d.get("mao", False)} for p, d in sala["participantes"].items()],
+           "criada": sala["criada"]}
+    if sala.get("lista"):
+        L = sala["lista"]
+        out["lista"] = {"id": L["id"], "nome": L["nome"], "anon": L["anon"], "modo": L["modo"], "idx": L["idx"],
+                        "casos": L["casos"], "respostas": L["respostas"]}
+    return out
+
+
+def _da_lista(sala: dict, study: str) -> bool:
+    L = sala.get("lista")
+    return bool(L) and any(x["study"] == study for x in L["casos"])
 
 
 def _avisar(sala: dict, tipo: str) -> None:
@@ -99,6 +112,17 @@ def _pode_exame(c, s, study: str) -> None:
         raise PermissionError("exame não visível")
 
 
+def _pode_sala(c, s, sala: dict) -> None:
+    """Entrar: na sala de um exame, poder ver o exame; na reunião, poder ver ao menos um caso da lista (o convidado
+    por link só vê os exames da lista; o colega com login, os que o perfil dele vê)."""
+    if not sala.get("lista"):
+        return _pode_exame(c, s, sala["study"])
+    if not s.can("view"):
+        raise PermissionError("sem permissão")
+    if not any(c.pode_ver(s, x["study"]) for x in sala["lista"]["casos"]):
+        raise PermissionError("nenhum exame da reunião é visível para você")
+
+
 def _participante(sala: dict, pid: str) -> dict:
     p = sala["participantes"].get(str(pid or ""))
     if p is None:
@@ -109,8 +133,28 @@ def _participante(sala: dict, pid: str) -> dict:
 
 # ------------------------------------------------------------------ rotas
 def criar(c, s, d: dict) -> dict:
-    study = str(d.get("study") or "")
-    _pode_exame(c, s, study)
+    lista = None
+    if d.get("lista"):                                          # 0.100.179: reunião com uma lista de casos
+        from ipe.central import listas_web as LW
+        LW._exigir(s)
+        lid = int(d["lista"])
+        info = LW._visivel(c, s, lid)
+        anon = bool(d.get("anon"))
+        casos = [x for x in LW.casos(c, s, lid, anon) if x["presente"]]
+        if not casos:
+            raise ValueError("a lista não tem exames neste servidor")
+        modo = "livre" if d.get("modo") == "livre" else "seguir"
+        lista = {"id": lid, "nome": ("Reunião" if anon else info["name"]), "anon": anon, "modo": modo, "idx": -1,
+                 "casos": [{k: x[k] for k in ("n", "study", "nome", "historia", "modalidades", "descricao",
+                                               "tem_resposta", *(() if anon else ("paciente", "id", "data")))}
+                           for x in casos], "respostas": {}}
+        study = ""
+        idx = d.get("idx")
+        if isinstance(idx, int) and 0 <= idx < len(casos):
+            lista["idx"], study = idx, casos[idx]["study"]
+    else:
+        study = str(d.get("study") or "")
+        _pode_exame(c, s, study)
     with _LOCK:
         _faxina(c)
         sid = secrets.token_urlsafe(9)
@@ -118,10 +162,11 @@ def criar(c, s, d: dict) -> dict:
         sala = {"id": sid, "study": study, "dono_pid": pid, "dono_user": s.username, "dono_nome": _nome(s),
                 "controlador": pid, "criada": _agora(), "dono_visto": _agora(), "estado": None, "versao": 0,
                 "participantes": {pid: {"nome": _nome(s), "user": s.username, "entrou": _agora(), "visto": _agora()}},
-                "seq": 0, "eventos": [], "fechada": False, "link_id": ""}
+                "seq": 0, "eventos": [], "fechada": False, "link_id": "", "lista": lista}
         _SALAS[sid] = sala
         out = _publico(sala)
-    _audit(c, s, "abriu a sala", sid, study)
+    _audit(c, s, "abriu a sala" if lista is None else
+           f"abriu a reunião da lista {lista['id']} ({'anonimizada, ' if lista['anon'] else ''}{lista['modo']})", sid, study)
     out["pid"] = pid
     return out
 
@@ -132,7 +177,8 @@ def salas(c, s, q: dict) -> dict:
     _pode_exame(c, s, study)
     with _LOCK:
         _faxina(c)
-        return {"salas": [_publico(x) for x in _SALAS.values() if x["study"] == study and not x["fechada"]]}
+        return {"salas": [_publico(x) for x in _SALAS.values()
+                          if (x["study"] == study or _da_lista(x, study)) and not x["fechada"]]}
 
 
 def info(c, s, q: dict) -> dict:
@@ -141,8 +187,9 @@ def info(c, s, q: dict) -> dict:
         _faxina(c)
         sala = _sala((q.get("sala") or [""])[0])
         study = sala["study"]
-    _pode_exame(c, s, study)
-    return {"sala": sala["id"], "study": study, "dono_nome": sala["dono_nome"]}
+        reuniao = bool(sala.get("lista"))
+    _pode_sala(c, s, sala)
+    return {"sala": sala["id"], "study": study, "dono_nome": sala["dono_nome"], "reuniao": reuniao}
 
 
 def entrar(c, s, d: dict) -> dict:
@@ -150,7 +197,7 @@ def entrar(c, s, d: dict) -> dict:
         _faxina(c)
         sala = _sala(d.get("sala"))
         study = sala["study"]
-    _pode_exame(c, s, study)
+    _pode_sala(c, s, sala)
     with _LOCK:
         pid = secrets.token_urlsafe(9)
         sala["participantes"][pid] = {"nome": _nome(s), "user": s.username, "entrou": _agora(), "visto": _agora()}
@@ -171,6 +218,8 @@ def estado(c, s, d: dict) -> dict:
             sala["dono_visto"] = _agora()
         if pid != sala["controlador"]:
             return {"ok": False, "controlador": sala["controlador"]}
+        if sala.get("lista") and str(d.get("study") or "") != sala["study"]:
+            return {"ok": False, "controlador": sala["controlador"], "study": sala["study"]}   # tela de outro caso
         e = d.get("estado")
         if e is not None:
             if len(json.dumps(e)) > LIMITE_ESTADO:
@@ -227,6 +276,69 @@ def sair(c, s, d: dict) -> dict:
     return {"ok": True}
 
 
+def navegar(c, s, d: dict) -> dict:
+    """0.100.179: quem está com a palavra abre um caso da lista (`idx`) ou volta à lista (`idx` = -1)."""
+    with _LOCK:
+        sala = _sala(d.get("sala"))
+        pid = str(d.get("pid") or "")
+        _participante(sala, pid)
+        L = sala.get("lista")
+        if not L:
+            raise ValueError("esta sessão não é uma reunião")
+        if pid != sala["controlador"]:
+            raise PermissionError("só quem está com a palavra conduz a reunião")
+        idx = int(d.get("idx", -1))
+        if not -1 <= idx < len(L["casos"]):
+            raise ValueError("caso fora da lista")
+        L["idx"] = idx
+        sala["study"] = L["casos"][idx]["study"] if idx >= 0 else ""
+        sala["estado"] = None
+        sala["versao"] += 1
+        _avisar(sala, "lista")
+        out = _publico(sala)
+    return out
+
+
+def modo(c, s, d: dict) -> dict:
+    """0.100.179: o dono troca o modo da reunião (seguir ↔ livre)."""
+    with _LOCK:
+        sala = _sala(d.get("sala"))
+        if str(d.get("pid") or "") != sala["dono_pid"] or not sala.get("lista"):
+            raise PermissionError("só quem abriu a reunião muda o modo")
+        sala["lista"]["modo"] = "livre" if d.get("modo") == "livre" else "seguir"
+        _avisar(sala, "lista")
+        out = _publico(sala)
+    _audit(c, s, "mudou o modo da reunião", out["lista"]["modo"], sala["study"])
+    return out
+
+
+def revelar(c, s, d: dict) -> dict:
+    """0.100.179: o dono mostra a todos a resposta de um caso (diagnóstico, notas e tags da lista)."""
+    from ipe.central import listas_web as LW
+    with _LOCK:
+        sala = _sala(d.get("sala"))
+        if str(d.get("pid") or "") != sala["dono_pid"] or not sala.get("lista"):
+            raise PermissionError("só quem abriu a reunião revela a resposta")
+        L = sala["lista"]
+        study = str(d.get("study") or sala["study"])
+        if not _da_lista(sala, study):
+            raise ValueError("caso fora da lista")
+    if d.get("esconder"):
+        r = None
+    else:
+        r = LW.resposta(c, s, {"id": [str(L["id"])], "study": [study]})
+        r = {"resposta": r["resposta"], "notas": r["notas"], "tags": r["tags"]}
+    with _LOCK:
+        if r is None:
+            L["respostas"].pop(study, None)
+        else:
+            L["respostas"][study] = r
+        _avisar(sala, "lista")
+        out = _publico(sala)
+    _audit(c, s, "revelou a resposta" if r else "escondeu a resposta", sala["id"], study)
+    return out
+
+
 def convite(c, s, d: dict) -> dict:
     """Link de convidado sem conta: um link do exame (só ver, validade curta) que já entra na sala."""
     from ipe.central import links_exame as LE
@@ -235,6 +347,7 @@ def convite(c, s, d: dict) -> dict:
         if str(d.get("pid") or "") != sala["dono_pid"]:
             raise PermissionError("só quem abriu a sessão convida")
         study = sala["study"]
+        L = sala.get("lista")
     if not s.can("export"):
         raise PermissionError("seu perfil não cria links de exame")
     horas = float(d.get("horas") or 4)
@@ -245,12 +358,19 @@ def convite(c, s, d: dict) -> dict:
                 LE.revogar(c.repo, sala["link_id"], s.username)
             except Exception:  # noqa: BLE001
                 pass
-    token, lk = LE.criar(c.repo, study, [], horas, rotulo="Convidado da sessão ao vivo", criado_por=s.username)
+    if L:                                                     # 0.100.179: o convite da reunião vale para a lista toda
+        estudos = [x["study"] for x in L["casos"]]
+        token, lk = LE.criar(c.repo, estudos[0], [], horas, rotulo="Convidado da reunião", criado_por=s.username,
+                             estudos=estudos, anon=L["anon"], nomes={x["study"]: x["nome"] for x in L["casos"]})
+        caminho_sala = f"reuniao/{sala['id']}"
+    else:
+        token, lk = LE.criar(c.repo, study, [], horas, rotulo="Convidado da sessão ao vivo", criado_por=s.username)
+        caminho_sala = f"aovivo/{sala['id']}"
     lid = lk["id"]
     with _LOCK:
         sala["link_id"] = lid
     _audit(c, s, "criou o convite", sala["id"], study)
-    return {"caminho": f"#/link/{token}/aovivo/{sala['id']}", "horas": horas}
+    return {"caminho": f"#/link/{token}/{caminho_sala}", "horas": horas}
 
 
 def ouvir(c, s, q: dict, handler) -> None:
@@ -303,7 +423,7 @@ def ouvir(c, s, q: dict, handler) -> None:
                 return
             if "estado" in novos and est is not None:
                 mandar("estado", {"versao": pub["versao"], "controlador": pub["controlador"], "estado": est})
-            if "participantes" in novos or "controle" in novos:
+            if "participantes" in novos or "controle" in novos or "lista" in novos:
                 mandar("sala", pub)
             if not novos and _agora() - ultimo_ping >= PING_S - 0.5:
                 handler.wfile.write(b": ping\n\n")
@@ -321,7 +441,7 @@ def rota(c, s, method: str, acao: str, query: dict, corpo: dict) -> dict:
             return info(c, s, query)
     if method == "POST":
         f = {"criar": criar, "entrar": entrar, "estado": estado, "controle": controle, "sair": sair,
-             "convite": convite}.get(acao)
+             "convite": convite, "navegar": navegar, "modo": modo, "revelar": revelar}.get(acao)
         if f is not None:
             return f(c, s, corpo)
     raise LookupError("rota")

@@ -466,7 +466,7 @@ class CentralServer:
         from ipe.auth import visibilidade as V
         from ipe.db.repository import MUDANCAS
         if getattr(s, "so_exame", None):                     # 0.100.108: link de exame — só aquele
-            return study_uid == s.so_exame
+            return study_uid in (getattr(s, "so_exames", None) or {s.so_exame})    # 0.100.179: os da reunião
         v = self._visao(s)
         if v is None or v.admin:
             return True
@@ -732,7 +732,9 @@ class _Handler(BaseHTTPRequestHandler):
             c.lembrados[tok] = min(float(link["expira"]), agora + LEMBRAR_S)
         return self._json(200, {"token": tok, "study": link["study_uid"], "username": s.username,
                                 "full_name": s.full_name, "role": "link", "user_id": None, "perms": sorted(s.perms),
-                                "link": sorted(s.link_perms), "expira": int(link["expira"])}, raw=True)
+                                "link": sorted(s.link_perms), "expira": int(link["expira"]),
+                                "estudos": list(link.get("estudos") or [link["study_uid"]]),
+                                "anon": bool(link.get("anon"))}, raw=True)
 
     def _auth(self) -> UserSession | None:
         try:
@@ -1096,6 +1098,18 @@ class _Handler(BaseHTTPRequestHandler):
             except (TypeError, ValueError, KeyError) as e:
                 return self._error(400, str(e).strip("'"))
             return self._json(200, r, raw=True)
+        if path.startswith("/api/web/listas/"):                             # 0.100.179: listas de casos e reunião
+            from ipe.central import listas_web as LW
+            try:
+                corpo = json.loads(self._body() or b"{}") if method == "POST" else {}
+                r = LW.rota(c, s, method, path.rsplit("/", 1)[-1], parse_qs(parts.query), corpo)
+            except PermissionError as e:
+                return self._error(403, str(e))
+            except LookupError as e:
+                return self._error(404, str(e).strip("'"))
+            except (TypeError, ValueError, KeyError) as e:
+                return self._error(400, str(e).strip("'"))
+            return self._json(200, r, raw=True)
         if path.startswith("/api/web/odonto/"):                             # 0.100.178: odontologia no Ipê Web
             from ipe.central import odonto_web as OW
             try:
@@ -1421,7 +1435,11 @@ class _Handler(BaseHTTPRequestHandler):
                                              limit=int(first("limit") or 500))
             if first("StudyInstanceUID"):
                 rows = [r for r in rows if r.study_uid == first("StudyInstanceUID")]
-            return self._send(200, json.dumps([DW.study_json(r) for r in rows]).encode(), "application/dicom+json")
+            js = [DW.study_json(r) for r in rows]
+            if getattr(s, "anon_nomes", None) is not None:      # 0.100.179: reunião anonimizada (link de convidado)
+                from ipe.central import listas_web as LW
+                js = LW.anonimizar_json(js, s.anon_nomes)
+            return self._send(200, json.dumps(js).encode(), "application/dicom+json")
         if len(seg) == 3 and seg[0] == "studies" and seg[2] == "series":
             rows = c.repo.series_for_study(seg[1])
             return self._send(200, json.dumps([DW.series_json(r) for r in rows]).encode(), "application/dicom+json")
@@ -1440,6 +1458,10 @@ class _Handler(BaseHTTPRequestHandler):
             if not pronto:
                 return self._error(404, "nada encontrado")
             corpo, gz = pronto
+            if getattr(s, "anon_nomes", None) is not None:      # 0.100.179: reunião anonimizada
+                from ipe.central import listas_web as LW
+                corpo = json.dumps(LW.anonimizar_json(json.loads(corpo), s.anon_nomes)).encode()
+                return self._send(200, corpo, "application/dicom+json")
             # 0.99.96: as cópias de envio da série começam já (o navegador vai pedir os quadros em seguida)
             from ipe.central import envio
             envio.preparar_serie([p for p in WEB.CAMINHOS.da_serie(c.repo, seg[3]).values() if p])

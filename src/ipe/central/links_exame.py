@@ -13,6 +13,11 @@ criado dentro do Ipê (botão direito no exame ▸ "Criar link do exame…").
 - `portao()`: lista fechada de rotas permitidas e todo UID que aparecer no pedido (caminho, parâmetros, corpo) tem de
   ser o exame do link ou uma série/imagem dele.
 
+0.100.179: o link da **reunião** (lista de casos ao vivo) vale para vários exames (`estudos`) e pode ser
+**anonimizado** (`anon` + `nomes` = {exame: nome do caso}): o servidor troca nome e ID pelo nome do caso e tira o resto
+que identifica (data, nascimento, accession, instituição, médicos) das respostas DICOMweb; documentos anexados
+(PDF/imagem) não abrem num link anonimizado.
+
 Sem Qt.
 """
 from __future__ import annotations
@@ -41,7 +46,10 @@ _VER = ("/api/web/config", "/api/web/abriu", "/api/web/abertura", "/api/logout",
         "/api/web/calcvasc/previa", "/api/web/birads_texto",
         # 0.100.178: o convidado da sessão ao vivo
         "/api/web/aovivo/salas", "/api/web/aovivo/info", "/api/web/aovivo/entrar", "/api/web/aovivo/ouvir",
-        "/api/web/aovivo/estado", "/api/web/aovivo/controle", "/api/web/aovivo/sair")
+        "/api/web/aovivo/estado", "/api/web/aovivo/controle", "/api/web/aovivo/sair",
+        "/api/web/aovivo/navegar")                    # 0.100.179: a reunião (se o convidado ganhar a palavra)
+#: o que um link anonimizado não abre (os documentos anexados podem trazer o nome)
+_FORA_DO_ANONIMO = ("/api/web/documentos", "/api/web/documento")
 _POR_PERMISSAO = {
     "ia": ("/api/web/ia", "/api/web/ia/pedir", "/api/web/ia/tarefas", "/api/web/ia/cancelar",
            "/api/web/achados/revisar", "/api/web/densidade", "/api/web/calcvasc/medir", "/api/web/calcvasc/confirmar"),
@@ -71,10 +79,13 @@ def _gravar(repo, d: dict) -> None:
 
 
 def criar(repo, study_uid: str, perms, horas: float, rotulo: str = "", criado_por: str = "",
-          ips: list[str] | None = None) -> tuple[str, dict]:
-    """(token, link). O token só existe aqui: o servidor guarda o hash."""
+          ips: list[str] | None = None, estudos: list[str] | None = None, anon: bool = False,
+          nomes: dict | None = None) -> tuple[str, dict]:
+    """(token, link). O token só existe aqui: o servidor guarda o hash. `estudos`: os outros exames que o link
+    também abre (a lista da reunião); `anon` + `nomes`: link anonimizado (0.100.179)."""
     if not study_uid or repo.study_info(study_uid) is None:
         raise ValueError("exame não encontrado neste servidor")
+    estudos = [u for u in dict.fromkeys([study_uid, *(estudos or [])]) if u]
     perms = sorted({p for p in (perms or []) if p in PERMISSOES})
     horas = max(1.0, min(float(horas or 24), 24 * 365))
     token = secrets.token_urlsafe(32)
@@ -83,6 +94,11 @@ def criar(repo, study_uid: str, perms, horas: float, rotulo: str = "", criado_po
     link = {"id": lid, "hash": _hash(token), "study_uid": study_uid, "perms": perms, "rotulo": str(rotulo or "")[:120],
             "criado_por": criado_por, "criado_em": agora, "expira": agora + horas * 3600, "revogado": False,
             "usos": 0, "ultimo_uso": 0, "ips": [str(x).strip() for x in (ips or []) if str(x).strip()]}
+    if len(estudos) > 1:
+        link["estudos"] = estudos
+    if anon:
+        link["anon"] = True
+        link["nomes"] = {str(k): str(v)[:64] for k, v in (nomes or {}).items() if k in estudos}
     with _trava:
         d = _todos(repo)
         for k in [k for k, x in d.items() if x.get("expira", 0) < agora - 30 * 86400]:   # limpa os vencidos há 30 d
@@ -153,6 +169,8 @@ def sessao(link: dict):
     s = UserSession(username=f"link-{link['id']}", full_name=link.get("rotulo") or "Link do exame", role="link",
                     user_id=None, perms=perms)
     s.so_exame = link["study_uid"]
+    s.so_exames = set(link.get("estudos") or [link["study_uid"]])
+    s.anon_nomes = dict(link.get("nomes") or {}) if link.get("anon") else None
     s.link_id = link["id"]
     s.link_perms = set(link.get("perms") or [])
     return s
@@ -195,7 +213,11 @@ def _uids_em(obj, acc: list) -> None:
 def portao(repo, s, method: str, path: str, query: str, corpo: bytes) -> str | None:
     """None = pode; senão, o motivo do 403."""
     so = getattr(s, "so_exame", "")
+    todos = getattr(s, "so_exames", None) or {so}
     lp = getattr(s, "link_perms", set())
+
+    def do_link(u: str) -> bool:
+        return u in todos or any(u in _uids(repo, e) for e in todos)
     if path.startswith("/dicomweb"):
         if method != "GET":
             return "o link só lê imagens"
@@ -204,18 +226,25 @@ def portao(repo, s, method: str, path: str, query: str, corpo: bytes) -> str | N
             return "fora do exame do link"
         if len(partes) == 2:                                    # QIDO de exames: só o do link
             q = parse_qs(query)
-            if (q.get("StudyInstanceUID") or [""])[0] != so:
+            if (q.get("StudyInstanceUID") or [""])[0] not in todos:
                 return "o link não lista exames"
             return None
         uids = [p for p in partes[2:] if _UID.match(p)]
-        if not uids or uids[0] != so:
+        if not uids or uids[0] not in todos:
             return "fora do exame do link"
-        if any(u not in _uids(repo, so) for u in uids[1:]):
+        if any(u not in _uids(repo, uids[0]) for u in uids[1:]):
             return "fora do exame do link"
+        if getattr(s, "anon_nomes", None) is not None:          # 0.100.179: anonimizado — o arquivo DICOM não sai
+            n = len(partes)
+            if not ((n == 4 and partes[3] == "series") or (n == 6 and partes[5] in ("metadata", "thumbnail", "instances"))
+                    or (n == 9 and partes[7] == "frames")):
+                return "o link anonimizado não baixa o arquivo DICOM"
         return None
     permitidas = set(_VER)
     for p in lp:
         permitidas.update(_POR_PERMISSAO.get(p, ()))
+    if getattr(s, "anon_nomes", None) is not None:
+        permitidas.difference_update(_FORA_DO_ANONIMO)
     if path not in permitidas:
         return "o link deste exame não dá acesso a isto"
     if method == "POST" and path in _SO_LEITURA_SEM_IA and "ia" not in lp:
@@ -227,6 +256,6 @@ def portao(repo, s, method: str, path: str, query: str, corpo: bytes) -> str | N
             _uids_em(json.loads(corpo), achados)
         except ValueError:
             pass
-    if achados and any(u != so and u not in _uids(repo, so) for u in achados):
+    if achados and not all(do_link(u) for u in achados):
         return "fora do exame do link"
     return None

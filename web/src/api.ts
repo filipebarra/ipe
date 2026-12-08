@@ -89,7 +89,8 @@ export async function entrar(username: string, password: string, lembrar = false
 
 // 0.100.108: link de exame — abre só um exame, sem senha (o servidor prende a sessão a ele)
 const CHAVE_LINK = "ipe.web.link";
-export interface EntradaLink { token: string; study: string; perms: string[]; link: string[]; full_name: string; expira: number }
+export interface EntradaLink { token: string; study: string; perms: string[]; link: string[]; full_name: string; expira: number; estudos?: string[] }
+const CHAVE_LINK_ESTUDOS = "ipe.web.link.estudos";
 export async function entrarComLink(t: string): Promise<EntradaLink> {
   const r = await fetch(`${location.origin}/api/link/entrar`, {
     method: "POST", headers: { "Content-Type": "application/json", "X-Ipe-Web": "1" },
@@ -103,8 +104,15 @@ export async function entrarComLink(t: string): Promise<EntradaLink> {
   const d = (await r.json()) as EntradaLink;
   token = d.token;
   guardarToken(token);
-  try { sessionStorage.setItem(CHAVE_LINK, d.study); } catch { /* sem armazenamento */ }
+  try {
+    sessionStorage.setItem(CHAVE_LINK, d.study);
+    sessionStorage.setItem(CHAVE_LINK_ESTUDOS, JSON.stringify(d.estudos || [d.study]));   // 0.100.179: a reunião
+  } catch { /* sem armazenamento */ }
   return d;
+}
+/** 0.100.179: os exames que o link abre (a lista da reunião; senão, só o do link). */
+export function linkExames(): string[] {
+  try { const v = JSON.parse(sessionStorage.getItem(CHAVE_LINK_ESTUDOS) || "[]"); return Array.isArray(v) ? v.map(String) : []; } catch { return []; }
 }
 /** O exame do link (vazio = sessão comum). */
 export function linkExame(): string {
@@ -112,7 +120,7 @@ export function linkExame(): string {
 }
 
 export async function sair(): Promise<void> {
-  try { sessionStorage.removeItem(CHAVE_LINK); } catch { /* sem armazenamento */ }
+  try { sessionStorage.removeItem(CHAVE_LINK); sessionStorage.removeItem(CHAVE_LINK_ESTUDOS); } catch { /* sem armazenamento */ }
   try {
     await pedir(`${location.origin}/api/logout`);
   } catch {
@@ -188,18 +196,43 @@ export function texto(d: DicomJson, tag: string): string {
   return String(v);
 }
 
+// 0.100.179: reunião anonimizada — o que vem do DICOMweb passa por aqui (nome e ID viram o nome do caso; o resto que
+// identifica sai). O convidado por link já recebe anonimizado do servidor; isto cobre quem entrou com login.
+const APAGAR_ANON = ["00100030", "00100032", "00101040", "00101060", "00102154", "00101000", "00101001", "00100021",
+  "00080050", "00080080", "00080081", "00080090", "00081040", "00081048", "00081050", "00081060", "00081070", "00080092",
+  "00080094", "00321032", "00321033", "00400006", "00080020", "00080021", "00080022", "00080023", "00080012",
+  "00181000", "00081010", "00200010", "00102160", "00104000"];
+let nomesAnon: Record<string, string> | null = null;
+/** liga (com os nomes dos casos por StudyInstanceUID) ou desliga (null) a anonimização no navegador */
+export function usarAnonimo(nomes: Record<string, string> | null): void { nomesAnon = nomes; }
+export function anonimo(): boolean { return nomesAnon !== null; }
+export function anonimizar(objs: DicomJson[]): DicomJson[] {
+  if (!nomesAnon) return objs;
+  return objs.map((o) => {
+    const c = { ...o } as Record<string, unknown>;
+    const st = String(((o["0020000D"] as { Value?: unknown[] } | undefined)?.Value || [""])[0] || "");
+    const nome = nomesAnon![st] || tr0("Caso");
+    for (const k of APAGAR_ANON) delete c[k];
+    if ("00100010" in c) c["00100010"] = { vr: "PN", Value: [{ Alphabetic: nome }] };
+    if ("00100020" in c) c["00100020"] = { vr: "LO", Value: [nome.toUpperCase().slice(0, 64)] };
+    return c as DicomJson;
+  });
+}
+let tr0 = (t: string) => t;
+export function traduzirCom(f: (t: string) => string): void { tr0 = f; }
+
 export async function qido(caminho: string): Promise<DicomJson[]> {
   const r = await pedir(`${DICOMWEB}${caminho}`, { headers: { Accept: "application/dicom+json" } });
   if (r.status === 404) return [];
   if (!r.ok) throw new Error(String(r.status));
-  return (await r.json()) as DicomJson[];
+  return anonimizar((await r.json()) as DicomJson[]);
 }
 
 export async function metadados(study: string, series: string, fresco = false): Promise<DicomJson[]> {
   // 0.100.105: `fresco` — a série cresceu (exame chegando do PACS): o servidor relê a lista de imagens
   const r = await pedir(`${DICOMWEB}/studies/${study}/series/${series}/metadata${fresco ? "?fresco=1" : ""}`);
   if (!r.ok) return [];
-  return (await r.json()) as DicomJson[];
+  return anonimizar((await r.json()) as DicomJson[]);
 }
 
 export async function miniatura(study: string, series: string): Promise<string> {

@@ -1089,3 +1089,32 @@ table.lista-pacs th.ordenavel.desc::after { content: " ▼"; color: var(--acento
 .aovivo-n, .aovivo-lista { color: var(--suave); }
 .aovivo-lista { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 40ch; }
 .aovivo-palavra { color: var(--acento); }
+
+/* 0.100.179: listas de casos e modo reunião */
+.listas-web { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 16px; padding: 12px 16px; align-items: start; }
+.listas-arvore h2, .listas-itens h2 { margin: 0 0 8px; font-size: 1.1em; }
+.listas-arvore ul { list-style: none; margin: 0; padding-left: 12px; }
+.listas-arvore > ul { padding-left: 0; }
+.listas-arvore li { margin: 2px 0; }
+.listas-arvore .pasta { color: var(--suave); font-size: .92em; }
+.listas-arvore button.lista { background: none; border: 1px solid transparent; text-align: left; width: 100%; padding: 4px 6px; }
+.listas-arvore button.lista.ativa { border-color: var(--acento); color: var(--acento); }
+.listas-arvore button.lista .n { color: var(--suave); }
+.listas-arvore .nova-lista { margin-top: 10px; }
+.listas-acoes { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
+.listas-acoes .sep { width: 12px; }
+.lista-casos tr.ausente { opacity: .5; }
+.lista-casos td.historia { max-width: 36ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--suave); }
+.lista-casos button.tirar { padding: 0 8px; }
+.tela-reuniao .topo-casos button { margin-left: 6px; }
+.cartao-caso.atual { border-color: var(--acento); }
+.cartao-caso:disabled { cursor: default; opacity: .85; }
+.cartao-caso .resposta-revelada { white-space: pre-wrap; color: var(--acento); font-size: .92em; border-top: 1px solid var(--borda, #444); padding-top: 6px; }
+.reuniao { border-bottom: 1px solid var(--acento); background: rgba(80, 140, 220, 0.10); }
+.reuniao-barra { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 4px 10px; font-size: 13px; }
+.reuniao-barra button { padding: 2px 8px; font-size: 12px; }
+.reuniao-barra button.ligado { border-color: var(--acento); color: var(--acento); }
+.reuniao-caso { font-weight: 600; }
+.reuniao-painel { white-space: pre-wrap; padding: 6px 12px 8px; font-size: 13px; max-height: 22vh; overflow: auto; }
+.reuniao-painel[hidden] { display: none; }
+.aovivo-livre { color: var(--suave); }

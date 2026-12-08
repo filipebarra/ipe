@@ -17,6 +17,7 @@ import { carregarMedidas, recarregarMedidas, copiarRoi, propagarRoi, propagacaoA
 import { CORES, Extras, NOMES_COR, corAtual, mudarCor } from "./extras";
 import { abrirOdonto } from "./odonto";
 import { AoVivo, type Palco, conviteGuardado, esquecerConvite, guardarConvite, infoDaSala, salasDoExame } from "./aovivo";
+import * as REU from "./reuniao";
 import { abrirMenu, abrirPainel, fecharMenus, icone, type ItemMenu } from "./menu";
 import { META, partesDoImageId } from "./meta";
 import { COR_PADRAO, SUV_PADRAO, registrarCores } from "./pet";
@@ -208,7 +209,11 @@ async function senhaProvisoria(): Promise<void> {
   if (await trocarSenha(true)) config.usuario.must_change = false;
 }
 window.addEventListener("error", (e) => API.relatarErro("janela", e.error ?? e.message));
-window.addEventListener("unhandledrejection", (e) => { if (!(e.reason instanceof API.SessaoEncerrada)) API.relatarErro("promessa", e.reason); });
+window.addEventListener("unhandledrejection", (e) => {
+  // a sessão terminou (link revogado, reunião encerrada): o que ainda estava a caminho cai aqui — não é erro
+  if (e.reason instanceof API.SessaoEncerrada) { e.preventDefault(); return; }
+  API.relatarErro("promessa", e.reason);
+});
 
 /** A segunda tela da mamografia recebeu o token: lê a configuração e abre o exame. */
 async function entrouNaSegunda(): Promise<void> {
@@ -253,6 +258,8 @@ function cabecalho(...extra: Node[]): HTMLElement {
 function voltarALista(): void {
   soltarArquivos = null;
   if (CASO.emModoCaso()) { location.hash = "#/casos"; return; }     // 0.100.56: pacote de casos
+  const noCasoDaReuniao = location.hash.match(/^#\/exame\/([0-9.]+)$/);              // 0.100.179: reunião
+  if (REU.ativa() && noCasoDaReuniao && REU.noCaso(noCasoDaReuniao[1]) >= 0) { void REU.abrir(-1); return; }
   const k = JAN.estaJanela();
   if (!k) { location.hash = "#/lista"; return; }
   JAN.fecharNasJanelas();
@@ -373,7 +380,12 @@ async function telaLista(): Promise<void> {
     title: tr("Usuários e perfis, nós DICOM, impressoras DICOM, automações de IA e o registro de acesso") }, tr("Cadastros…")) as HTMLButtonElement;
   bCad.hidden = config?.usuario.role !== "admin";
   bCad.onclick = () => { location.hash = "#/cadastros"; };
-  const form = el("form", { class: "filtros" }, busca, el("button", { type: "submit" }, tr("Buscar")), bPacs, bGestao, bImp, bCad, bMon);
+  // 0.100.179: listas de casos e modo reunião
+  const bListas = el("button", { type: "button", class: "listas-abrir", hidden: true,
+    title: tr("Listas de casos, modo reunião e reunião ao vivo (anonimizada ou não)") }, tr("Listas de casos…")) as HTMLButtonElement;
+  bListas.hidden = !config?.usuario.perms?.includes("case_lists");
+  bListas.onclick = () => { location.hash = "#/listas"; };
+  const form = el("form", { class: "filtros" }, busca, el("button", { type: "submit" }, tr("Buscar")), bListas, bPacs, bGestao, bImp, bCad, bMon);
   const antes = lerBusca();
   if (antes) {
     busca.value = antes.texto || "";
@@ -1226,6 +1238,22 @@ async function telaExame(study: string, tela: 1 | 2 = 1, janela = 0, anteriorDe 
     try { vivo = await AoVivo.criar(palco); } catch (e) { aviso.textContent = `${tr("Não deu para abrir a sessão ao vivo")}: ${tr((e as Error).message)}`; }
   };
   (window as unknown as Record<string, unknown>).__ipeCompartilhar = compartilharAoVivo; // testes
+  // 0.100.179: "Adicionar à lista de casos" no menu do botão direito (as listas vêm ao abrir o exame)
+  let listasDoMenu: REU.NoLista[] = [];
+  if (config?.usuario.perms?.includes("case_lists") && !API.linkExame() && !caso) {
+    void REU.arvore().then((ls) => { listasDoMenu = ls.filter((x) => x.tipo !== "folder" && x.tipo !== "smart"); }).catch(() => undefined);
+  }
+  const adicionarALista = async (id: number, nome: string) => {
+    try {
+      const r = await REU.adicionar(id, study);
+      aviso.textContent = r.novo ? `${tr("Exame adicionado à lista")} ${nome}.` : `${tr("O exame já estava na lista")} ${nome}.`;
+    } catch (e) { aviso.textContent = (e as Error).message; }
+  };
+  // 0.100.179: caso de uma reunião — a barra da reunião em cima; e a reunião ao vivo (se houver) segue esta tela
+  const barraReuniao = janela ? null : REU.barraDoCaso(study);
+  if (barraReuniao) area.prepend(barraReuniao);
+  const naReuniao = !!barraReuniao;
+  if (naReuniao) vivo = REU.anexarAoCaso(study, (v) => v.anexar(palco));
   const teclaExtras = (e: KeyboardEvent) => {
     if (grade !== g) { window.removeEventListener("keydown", teclaExtras); return; }
     if (e.key === "Escape") { if (ex.cancelar()) e.preventDefault(); return; }
@@ -2014,6 +2042,20 @@ async function telaExame(study: string, tela: 1 | 2 = 1, janela = 0, anteriorDe 
       itens.push({ rotulo: tr("Compartilhar ao vivo (os convidados seguem a sua tela)"), icone: IC.aovivo,
         acao: () => void compartilharAoVivo() }, { separador: true });
     }
+    if (config?.usuario.perms?.includes("case_lists") && !API.linkExame() && !caso) {
+      itens.push({ rotulo: tr("Adicionar à lista de casos"), sub: [
+        ...listasDoMenu.map((l) => ({ rotulo: l.nome, acao: () => void adicionarALista(l.id, l.nome) })),
+        { rotulo: tr("Nova lista…"), acao: () => void (async () => {
+          const nome = prompt(tr("Nome da nova lista:"))?.trim();
+          if (!nome) return;
+          try {
+            const r = await REU.criarLista(nome);
+            listasDoMenu.push({ id: r.id, nome, tipo: "normal", n: 0, pai: null, descricao: "" });
+            await adicionarALista(r.id, nome);
+          } catch (e) { aviso.textContent = (e as Error).message; }
+        })() },
+      ] }, { separador: true });
+    }
     if ([bs.esq, bs.meio, bs.dir].some((f) => f === "laser" || f === "traco" || f === "setatemp")) {
       itens.push({ rotulo: tr("Cor do laser, do traço e da seta"), sub: Object.keys(CORES).map((c) => ({
         rotulo: tr(NOMES_COR[c]), marcado: corAtual() === c, acao: () => mudarCor(c) })) }, { separador: true });
@@ -2126,8 +2168,10 @@ async function telaExame(study: string, tela: 1 | 2 = 1, janela = 0, anteriorDe 
   // 0.100.178: convite da sessão ao vivo (#/aovivo/… ou link de convidado) — ou a sessão aberta neste exame
   {
     // a tela do exame às vezes é montada duas vezes ao chegar por um link: o convite só é usado pela que ficou
-    const convite = conviteGuardado();
-    if (convite) {
+    const convite = naReuniao ? "" : conviteGuardado();
+    if (naReuniao) {
+      /* a reunião já cuida da sessão */
+    } else if (convite) {
       window.setTimeout(() => {
         if (grade !== g || conviteGuardado() !== convite) return;
         esquecerConvite();
@@ -2137,9 +2181,13 @@ async function telaExame(study: string, tela: 1 | 2 = 1, janela = 0, anteriorDe 
       void salasDoExame(study).then((ss) => {
         if (grade !== g || vivo || !ss.length) return;
         const s0 = ss[0];
-        const entrar = el("button", { type: "button", onclick: () => { barraVivo.hidden = true; g.redimensionar(); void entrarNaSala(s0.sala); } }, tr("Entrar"));
+        const entrar = el("button", { type: "button", onclick: () => {
+          barraVivo.hidden = true; g.redimensionar();
+          if (s0.lista) location.hash = `#/reuniao/${s0.sala}`;       // 0.100.179: reunião com este exame
+          else void entrarNaSala(s0.sala);
+        } }, tr("Entrar"));
         barraVivo.replaceChildren(el("span", { class: "aovivo-ponto" }, "●"),
-          el("span", {}, `${tr("Sessão ao vivo de")} ${s0.dono_nome} ${tr("neste exame")}.`), entrar,
+          el("span", {}, s0.lista ? `${tr("Reunião ao vivo de")} ${s0.dono_nome} ${tr("com este exame")}.` : `${tr("Sessão ao vivo de")} ${s0.dono_nome} ${tr("neste exame")}.`), entrar,
           el("button", { type: "button", onclick: () => { barraVivo.hidden = true; requestAnimationFrame(() => g.redimensionar()); } }, tr("Agora não")));
         barraVivo.hidden = false;
         requestAnimationFrame(() => g.redimensionar());
@@ -2231,6 +2279,37 @@ async function telaDosCadastros(): Promise<void> {
   }
 }
 
+// ------------------------------------------------------------------ 0.100.179: listas de casos e reunião
+function pararTelaDoExame(): void {
+  pararDisponiveis();
+  mg?.encerrar(); mg = null;
+  din?.encerrar(); din = null;
+  grade?.encerrar(); grade = null;
+  painelCaso?.encerrar(); painelCaso = null;
+  soltarArquivos = null;
+}
+
+function telaDasListas(): void {
+  pararTelaDoExame();
+  document.title = `${tr("Listas de casos")} — ${tr("Ipê Web")}`;
+  const voltar = el("button", { type: "button", class: "link", onclick: () => { location.hash = "#/lista"; } }, `← ${tr("Lista de exames")}`);
+  if (!config?.usuario.perms?.includes("case_lists")) {
+    app.replaceChildren(cabecalho(voltar), el("div", { class: "estado" }, tr("Seu perfil não tem acesso às listas de casos.")));
+    return;
+  }
+  REU.definirPodeConvidar(!!config?.usuario.perms?.includes("export"));
+  app.replaceChildren(cabecalho(voltar), el("main", { class: "telalista" }, REU.telaListas(!!config?.usuario.perms?.includes("export"))), tarja());
+}
+
+function telaDaReuniao(sala: string): void {
+  pararTelaDoExame();
+  document.title = `${REU.atual()?.nome || tr("Reunião")} — ${tr("Ipê Web")}`;
+  REU.definirPodeConvidar(!!config?.usuario.perms?.includes("export") && !API.linkExame());
+  const voltar = API.linkExame() ? null : el("button", { type: "button", class: "link", onclick: () => { location.hash = "#/listas"; } }, `← ${tr("Listas de casos")}`);
+  const tela = sala ? REU.telaEntrando(sala) : REU.telaReuniao();
+  app.replaceChildren(cabecalho(...(voltar ? [voltar] : [])), tela);
+}
+
 async function telaDaGestao(): Promise<void> {
   pararDisponiveis();
   grade?.encerrar();
@@ -2246,13 +2325,13 @@ async function telaDaGestao(): Promise<void> {
 
 // ------------------------------------------------------------------ rotas
 /** 0.100.108: o link de exame — troca o token por uma sessão presa ao exame e abre o visualizador. */
-async function entrarPeloLink(t: string): Promise<void> {
+async function entrarPeloLink(t: string, destino = ""): Promise<void> {
   history.replaceState(null, "", `${location.pathname}${location.search}#/abrindo`);   // o token sai da barra
   app.replaceChildren(el("div", { class: "estado" }, tr("Abrindo o exame…")));
   try {
     const d = await API.entrarComLink(t);
     config = null;
-    location.replace(`${location.pathname}${location.search}#/exame/${d.study}`);
+    location.replace(`${location.pathname}${location.search}${destino || `#/exame/${d.study}`}`);
   } catch (e) {
     const entrar = el("button", { type: "button", onclick: () => { location.hash = "#/lista"; telaLogin(); } },
       tr("Entrar com usuário e senha"));
@@ -2268,12 +2347,20 @@ function telaLinkEncerrado(): void {
 }
 
 function rota(): void {
-  const ml = location.hash.match(/^#\/link\/([A-Za-z0-9_-]{20,})(?:\/aovivo\/([A-Za-z0-9_-]{6,}))?$/);
-  if (ml) { if (ml[2]) guardarConvite(ml[2]); void entrarPeloLink(ml[1]); return; }   // 0.100.178: convidado da sessão ao vivo
+  const ml = location.hash.match(/^#\/link\/([A-Za-z0-9_-]{20,})(?:\/(aovivo|reuniao)\/([A-Za-z0-9_-]{6,}))?$/);
+  if (ml) {                                          // 0.100.178: convidado da sessão ao vivo; 0.100.179: da reunião
+    if (ml[2] === "aovivo") guardarConvite(ml[3]);
+    void entrarPeloLink(ml[1], ml[2] === "reuniao" ? `#/reuniao/${ml[3]}` : "");
+    return;
+  }
+  if (location.hash === "#/fim" && !API.tokenAtual()) { telaLinkEncerrado(); return; }
   const so = API.linkExame();
   if (so && API.tokenAtual()) {                      // 0.100.108: com link, só o exame dele (e as janelas dele)
     const pode = [`#/exame/${so}`, `#/mg/${so}/2`];
-    if (!pode.includes(location.hash) && !new RegExp(`^#/exame/${so.replace(/\./g, "\\.")}/j[1-9]$|^#/espera/j[1-9]$`).test(location.hash)) {
+    const dosEstudos = API.linkExames().some((u) => location.hash === `#/exame/${u}`);   // 0.100.179: a reunião
+    if (location.hash === "#/fim") { telaLinkEncerrado(); return; }
+    if (!pode.includes(location.hash) && !dosEstudos && !/^#\/reuniao(\/[A-Za-z0-9_-]{6,})?$/.test(location.hash) &&
+        !new RegExp(`^#/exame/${so.replace(/\./g, "\\.")}/j[1-9]$|^#/espera/j[1-9]$`).test(location.hash)) {
       location.replace(`${location.pathname}${location.search}#/exame/${so}`);
       return;
     }
@@ -2304,6 +2391,9 @@ function rota(): void {
         el("p", { class: "detalhe" }, (e as Error).message), el("button", { type: "button", onclick: () => { location.hash = "#/lista"; } }, tr("Ir para a lista")))); });
     return;
   }
+  const mr = h.match(/^#\/reuniao(?:\/([A-Za-z0-9_-]{6,}))?$/);   // 0.100.179: listas de casos e reunião
+  if (mr) { telaDaReuniao(mr[1] || ""); return; }
+  if (h === "#/listas") { telaDasListas(); return; }
   const pAbrir = parametrosAbrir(h);                 // 0.100.103: chamada externa (#/abrir?acesso=… ou ?id=…&data=…)
   if (pAbrir) { void telaDaAbertura(pAbrir); return; }
   const m = h.match(/^#\/exame\/([0-9.]+)(?:\/j([1-9]))?$/);
@@ -2330,6 +2420,7 @@ function telaDeCasos(): void {
   app.replaceChildren(CASO.telaCasos((c) => { location.hash = `#/caso/${c.n}`; }));
 }
 
+API.traduzirCom(tr);                                 // 0.100.179: o "Caso" da reunião anonimizada
 window.addEventListener("hashchange", rota);
 // 0.100.5: fechar a aba (ou recarregar) com um exame aberto pede confirmação; a 2ª tela da mamografia não pede
 window.addEventListener("beforeunload", (e) => {
