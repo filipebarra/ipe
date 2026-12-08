@@ -605,6 +605,10 @@ class MeetingBar(QWidget):
         lay.addWidget(self.info)
         self.case: dict = {}
 
+    def set_ao_vivo(self, w: QWidget) -> None:
+        """0.100.179: a linha da reunião ao vivo (participantes pelo Ipê Web), abaixo dos botões."""
+        self.layout().insertWidget(1, w)
+
     def set_case(self, list_name: str, idx: int, total: int, case: dict, cases: list[dict]) -> None:
         self.case = case
         self.title.setText(f"{list_name} — {idx + 1}/{total}: {case.get('friendly_name') or f'Caso {idx + 1}'}")
@@ -647,10 +651,14 @@ class MeetingController(QObject):
     """Percorre os casos de uma lista com os dados do paciente ocultos em todo o programa."""
     finished = Signal()
 
-    def __init__(self, main, list_id: int, start: int = 0):
+    def __init__(self, main, list_id: int, start: int = 0, ao_vivo: dict | None = None):
         super().__init__(main)
         self.main = main
         self.list_id = list_id
+        self._op_ao_vivo = ao_vivo
+        self.ao_vivo = None                 # 0.100.179: Transmissao (reunião ao vivo conduzida daqui)
+        self._timer_vivo = None
+        self._linha_vivo = None
         info = main.repo.case_list_info(list_id) or {}
         self.list_name = info.get("name", "Reunião")
         self.cases = [c for c in main.repo.list_items(list_id) if c["present"]]
@@ -665,6 +673,8 @@ class MeetingController(QObject):
             QMessageBox.information(self.main, "Modo reunião", "A lista não tem casos com exame no banco.")
             return False
         m = self.main
+        if self._op_ao_vivo is not None and not self._abrir_ao_vivo():
+            return False
         m.set_privacy(True, {c["study_uid"]: c.get("friendly_name") or f"Caso {c['n']}" for c in self.cases})
         for seq, fn in (("Alt+Right", self.next), ("Alt+Left", self.prev), ("Alt+H", self._toggle_hist),
                         ("Alt+R", self._toggle_answer), ("F11", self.toggle_fullscreen)):
@@ -676,6 +686,79 @@ class MeetingController(QObject):
         if not self._was_full and m.settings.get("meeting.fullscreen", True):
             m.showFullScreen()
         return True
+
+    # ---------------------------------------------------------- 0.100.179: ao vivo
+    def _abrir_ao_vivo(self) -> bool:
+        from PySide6.QtCore import QTimer
+
+        from ipe.ui import reuniao_ao_vivo as RV
+        op = self._op_ao_vivo
+        try:
+            self.ao_vivo = RV.Transmissao(op["canal"], self.list_id, op["anon"], op["modo"])
+        except Exception as e:  # noqa: BLE001
+            QMessageBox.warning(self.main, "Reunião ao vivo", f"Não deu para abrir a reunião ao vivo: {e}")
+            return False
+        self._timer_vivo = QTimer(self)
+        self._timer_vivo.timeout.connect(self._tique_vivo)
+        self._timer_vivo.start(300)
+        return True
+
+    def _tique_vivo(self) -> None:
+        from ipe.ui import reuniao_ao_vivo as RV
+        v = self.ao_vivo
+        if v is None:
+            return
+        if not v.ativa:
+            self._timer_vivo.stop()
+            self.ao_vivo = None
+            if self._linha_vivo is not None:
+                self._linha_vivo.texto.setText("A reunião ao vivo terminou (o servidor encerrou a sala).")
+            return
+        if self.tab is not None and 0 <= self.index < len(self.cases):
+            try:
+                v.estado(self.cases[self.index]["study_uid"], RV.estado_da_tela(self.tab))
+            except Exception:  # noqa: BLE001
+                log.debug("reunião ao vivo: estado da tela", exc_info=True)
+        if self._linha_vivo is not None:
+            n = v.participantes
+            self._linha_vivo.texto.setText(
+                f"● Ao vivo — {n} participante{'s' if n != 1 else ''} pelo Ipê Web" + (f"  ({v.erro})" if v.erro else ""))
+
+    def _linha_ao_vivo(self) -> QWidget:
+        from PySide6.QtWidgets import QApplication, QComboBox, QPushButton
+        v = self.ao_vivo
+        w = QWidget()
+        w.setStyleSheet("background:#4a1f24;color:#ffe9ea")
+        h = QHBoxLayout(w)
+        h.setContentsMargins(8, 2, 8, 2)
+        w.texto = QLabel("● Ao vivo")
+        h.addWidget(w.texto, 1)
+
+        def copiar(texto: str, aviso: str) -> None:
+            QApplication.clipboard().setText(texto)
+            w.texto.setText(aviso)
+        b1 = QPushButton("Copiar convite")
+        b1.setToolTip("Para quem tem login no Ipê: abre no Ipê Web e entra na reunião")
+        b1.clicked.connect(lambda: copiar(v.convite_interno(), "Convite copiado."))
+        b2 = QPushButton("Link para quem não tem login")
+        b2.setToolTip("Só os casos da lista, só ver; vale 4 horas e é revogado quando a reunião termina")
+
+        def externo():
+            try:
+                copiar(v.convite_externo(), "Link de convidado copiado (vale 4 horas; revogado ao encerrar).")
+            except Exception as e:  # noqa: BLE001
+                w.texto.setText(f"Não deu para criar o link: {e}")
+        b2.clicked.connect(externo)
+        modo = QComboBox()
+        modo.addItem("Todos me seguem", "seguir")
+        modo.addItem("Modo livre", "livre")
+        modo.setToolTip("Seguir: os participantes vão junto para o caso que você abre. "
+                        "Livre: cada um abre o caso que quiser da lista.")
+        modo.setCurrentIndex(max(0, modo.findData(v.modo)))
+        modo.currentIndexChanged.connect(lambda _i: v.mudar_modo(modo.currentData()))
+        for x in (b1, b2, modo):
+            h.addWidget(x)
+        return w
 
     def _toggle_hist(self) -> None:
         if self.bar is not None and self.bar.btn_hist.isEnabled():
@@ -714,6 +797,12 @@ class MeetingController(QObject):
         self.bar.fullscreen_requested.connect(self.toggle_fullscreen)
         tab.set_meeting(label, self.bar)
         self.bar.set_case(self.list_name, i, len(self.cases), c, self.cases)
+        if self.ao_vivo is not None:                    # 0.100.179: os participantes vão para este caso
+            self._linha_vivo = self._linha_ao_vivo()
+            self.bar.set_ao_vivo(self._linha_vivo)
+            self.ao_vivo.navegar(i)
+            study = c["study_uid"]
+            self.bar.btn_answer.toggled.connect(lambda on, st=study: self.ao_vivo and self.ao_vivo.revelar(st, on))
         idx = m.tabs.addTab(tab, f"Reunião: {label}"[:40])
         m.tabs.setCurrentIndex(idx)
         self.tab = tab
@@ -730,6 +819,11 @@ class MeetingController(QObject):
 
     def end(self) -> None:
         m = self.main
+        if self._timer_vivo is not None:
+            self._timer_vivo.stop()
+        if self.ao_vivo is not None:                    # 0.100.179: encerra a sala (os participantes saem)
+            self.ao_vivo.encerrar()
+            self.ao_vivo = None
         for sc in self._shortcuts:
             sc.setEnabled(False)
             sc.deleteLater()
@@ -741,6 +835,46 @@ class MeetingController(QObject):
         m.tabs.setCurrentWidget(m.browser)
         m.browser.tree.select_id(self.list_id)
         self.finished.emit()
+
+
+def perguntar_reuniao_ao_vivo(parent, repo, list_id: int, central=None) -> dict | None:
+    """0.100.179: abrir a reunião ao vivo — modo (todos me seguem / livre) e se a lista vai anonimizada para os
+    participantes do Ipê Web. None = cancelou (ou não há servidor)."""
+    from PySide6.QtWidgets import QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout
+
+    from ipe.ui import reuniao_ao_vivo as RV
+    canal = RV.Canal(repo, central)
+    falta = canal.disponivel()
+    if falta:
+        QMessageBox.information(parent, "Reunião ao vivo", falta)
+        return None
+    info = repo.case_list_info(list_id) or {}
+    dlg = QDialog(parent)
+    dlg.setWindowTitle("Reunião ao vivo")
+    f = QFormLayout(dlg)
+    t = QLabel(f"“{info.get('name', '')}”: você conduz por aqui; os participantes assistem pelo Ipê Web (com o "
+               "convite, se têm login, ou com o link de convidado). Para começar outra reunião ao vivo — daqui ou do "
+               "Ipê Web — encerre esta antes.")
+    t.setWordWrap(True)
+    f.addRow(t)
+    modo = QComboBox()
+    modo.addItem("Todos me seguem", "seguir")
+    modo.addItem("Modo livre (cada um abre o caso que quiser)", "livre")
+    f.addRow("Modo:", modo)
+    anon = QCheckBox("Anonimizada para os participantes (nome e ID viram o nome do caso; sem datas, nascimento, "
+                     "instituição e médicos)")
+    anon.setChecked(True)
+    f.addRow(anon)
+    bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+    bb.button(QDialogButtonBox.Ok).setText("Começar")
+    bb.button(QDialogButtonBox.Cancel).setText("Cancelar")
+    bb.accepted.connect(dlg.accept)
+    bb.rejected.connect(dlg.reject)
+    f.addRow(bb)
+    parent._dlg_reuniao_ao_vivo = dlg                   # (testes)
+    if dlg.exec() != QDialog.Accepted:
+        return None
+    return {"canal": canal, "anon": anon.isChecked(), "modo": modo.currentData()}
 
 
 # ============================================================ exportar / importar (diálogos)

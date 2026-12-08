@@ -408,6 +408,7 @@ class Browser(QWidget):
     fix_tags_requested = Signal(str)               # corrigir as tags de um exame
     film_requested = Signal(dict)                  # filme: imagens-chave, filmes salvos
     meeting_requested = Signal(int, int)           # lista, caso inicial
+    meeting_live_requested = Signal(int)           # 0.100.179: reunião ao vivo (participantes pelo Ipê Web)
     open_case = Signal(str, list)                  # abrir exame (séries escolhidas)
     import_list_requested = Signal(object)         # pasta de destino (ou None)
     report_requested = Signal(str)                 # abrir o laudo do estudo
@@ -1280,9 +1281,11 @@ class Browser(QWidget):
             m.addSeparator()
             if node["kind"] == "smart":
                 m.addAction("▶ Iniciar reunião (modo apresentação)", lambda: self._start_meeting(lid))
+                m.addAction("▶ Reunião ao vivo (participantes pelo Ipê Web)…", lambda: self.meeting_live_requested.emit(lid))
                 m.addAction("Editar filtro…", lambda: self._new_smart(lid=lid))
             elif node["kind"] != "folder":
                 m.addAction("▶ Iniciar reunião (modo apresentação)", lambda: self._start_meeting(lid))
+                m.addAction("▶ Reunião ao vivo (participantes pelo Ipê Web)…", lambda: self.meeting_live_requested.emit(lid))
                 m.addAction("Organizar lista (ordem, nomes, respostas)…", lambda: self.edit_list(lid))
                 m.addAction("Duplicar", lambda: self._duplicate(lid))
             if node["kind"] in ("normal", "meeting"):

@@ -335,6 +335,10 @@ class CentralServer:
                                 user=s.username, study_uid=str(d.get("study") or ""))
                 return r
             return IAW.cancelar(self, s, d)
+        # 0.100.179: a reunião ao vivo conduzida pelo Ipê de mesa (os participantes assistem pelo Ipê Web)
+        from ipe.central import aovivo as AV
+        if method in AV.RPC:
+            return AV.rpc(self, s, method, args, kwargs, client_host)
         # 0.100.98: lote a partir de planilha rodando no servidor, pedido pelo Ipê cliente
         from ipe.central import lote_servidor as LS
         if method in LS.RPC:

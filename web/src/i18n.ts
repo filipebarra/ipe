@@ -5,6 +5,7 @@ type Trad = Record<string, [string, string]>;
 
 const T: Trad = {
   // 0.100.179: listas de casos e modo reunião
+  "Ipê de mesa": ["desktop Ipê", "Ipê de escritorio"],
   "A lista não tem exames neste servidor.": ["The list has no exams on this server.", "La lista no tiene exámenes en este servidor."],
   "Reunião": ["Meeting", "Reunión"],
   "Tags": ["Tags", "Etiquetas"],

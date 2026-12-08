@@ -130,6 +130,7 @@ class MainWindow(ImpressoesMixin, BancosMixin, FilmeUSMixin, DocumentosMixin, QM
         self.browser.fix_tags_requested.connect(self.fix_study_tags)
         self.browser.film_requested.connect(self.film_request)
         self.browser.meeting_requested.connect(self.start_meeting)
+        self.browser.meeting_live_requested.connect(self.start_meeting_live)
         self.browser.open_case.connect(lambda st, series: self.open_study(st, series or None))
         self.browser.import_list_requested.connect(self.import_case_list)
         self.browser.import_requested.connect(self.import_dialog)
@@ -2305,15 +2306,26 @@ class MainWindow(ImpressoesMixin, BancosMixin, FilmeUSMixin, DocumentosMixin, QM
             self.browser.export_selected()
 
     # ------------------------------------------------------------ listas e modo reunião
-    def start_meeting(self, list_id: int, start: int = 0) -> None:
+    def start_meeting(self, list_id: int, start: int = 0, ao_vivo=None) -> None:
         from ipe.ui.caselists import MeetingController
         if self.meeting is not None:
+            if getattr(self.meeting, "ao_vivo", None) is not None:      # 0.100.179: termina a que está ao vivo
+                QMessageBox.information(self, "Modo reunião",
+                                        "Há uma reunião ao vivo em andamento. Encerre-a antes de começar outra.")
+                return
             self.meeting.end()
-        mc = MeetingController(self, list_id)
+        mc = MeetingController(self, list_id, ao_vivo=ao_vivo)
         mc.finished.connect(lambda: setattr(self, "meeting", None))
         self.meeting = mc
         if not mc.start(start):
             self.meeting = None
+
+    def start_meeting_live(self, list_id: int) -> None:
+        """0.100.179: a reunião ao vivo conduzida daqui; os participantes assistem pelo Ipê Web."""
+        from ipe.ui.caselists import perguntar_reuniao_ao_vivo
+        op = perguntar_reuniao_ao_vivo(self, self.repo, list_id, self.central)
+        if op is not None:
+            self.start_meeting(list_id, 0, ao_vivo=op)
 
     def _perfil_mudou(self) -> None:
         """Perfil de ocultação novo: as abas ocultas e a lista do banco redesenham."""

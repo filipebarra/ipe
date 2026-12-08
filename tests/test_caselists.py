@@ -241,3 +241,76 @@ def test_lista_inteligente_filtra_por_instituicao(env, sample_dir):
     so_essa = repo.smart_study_uids({"institution": inst[:4].lower()})
     assert so_essa and set(so_essa) <= set(todos)
     assert repo.smart_study_uids({"institution": "unidade que não existe"}) == []
+
+
+def test_reuniao_ao_vivo_pelo_ipe_de_mesa(env, sample_dir):
+    """0.100.179: a reunião ao vivo conduzida pelo Ipê de mesa — a sala abre (origem "mesa"), vai para o caso que
+    está na tela, manda o estado da tela (a imagem pelo SOP), revela a resposta e fecha ao encerrar."""
+    import time
+
+    from ipe.central import aovivo as AV
+    from ipe.ui import reuniao_ao_vivo as RV
+    app, w, repo = _window(env, sample_dir)
+    st = _studies(repo)
+    lid = repo.create_case_list("Reunião", "meeting")
+    repo.add_to_case_list(lid, st["ACC1001"], "Nódulo pulmonar", hidden_diagnosis="Adenocarcinoma")
+    repo.add_to_case_list(lid, st["ACC2001"], "Realce na mama")
+
+    class Central:                                  # este computador como servidor (o mínimo que a sala usa)
+        scheme, port = "http", 8080
+
+        def __init__(self, repo):
+            self.repo = repo
+
+        def pode_ver(self, s, study):
+            return True
+
+        @staticmethod
+        def _visao(s):
+            return None
+    canal = RV.Canal(repo, Central(repo))
+    assert canal.disponivel() == ""
+
+    def esperar(cond, seg=10):
+        fim = time.time() + seg
+        while time.time() < fim:
+            app.processEvents()
+            if cond():
+                return True
+            time.sleep(0.05)
+        return False
+    w.start_meeting(lid, 0, ao_vivo={"canal": canal, "anon": True, "modo": "seguir"})
+    mc = w.meeting
+    v = mc.ao_vivo
+    sala = AV._SALAS[v.sala_id]
+    assert sala["origem"] == "mesa" and sala["lista"]["anon"]
+    assert esperar(lambda: sala["study"] == st["ACC1001"])
+    assert esperar(lambda: sala["estado"] is not None)
+    q0 = sala["estado"]["q"][0]
+    vp = mc.tab.viewports[0]
+    assert q0["s"] and q0["sop"] == vp.frames[vp.index].sop_uid and q0["fr"] >= 1
+    # rolar: o estado acompanha
+    if len(vp.frames) > 1:
+        vp.set_index(len(vp.frames) - 1) if hasattr(vp, "set_index") else None
+        assert esperar(lambda: sala["estado"]["q"][0]["i"] == vp.index)
+    # revelar a resposta
+    mc.bar.btn_answer.setChecked(True)
+    assert esperar(lambda: st["ACC1001"] in sala["lista"]["respostas"])
+    # próximo caso: a sala vai junto
+    mc.next()
+    assert esperar(lambda: sala["study"] == st["ACC2001"])
+    assert "Ao vivo" in mc._linha_vivo.texto.text()
+    # outra reunião ao vivo, com esta aberta: não
+    from PySide6.QtWidgets import QMessageBox
+    avisos = []
+    orig = QMessageBox.information
+    QMessageBox.information = staticmethod(lambda *a, **k: avisos.append(a))
+    try:
+        w.start_meeting(lid, 0)
+    finally:
+        QMessageBox.information = orig
+    assert avisos
+    assert w.meeting is mc
+    mc.end()
+    assert sala["fechada"] and w.meeting is None
+    w.close()

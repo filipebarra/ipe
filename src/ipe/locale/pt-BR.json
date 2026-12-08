@@ -8731,7 +8731,25 @@
   "parte do corpo para o protocolo",
   "protocolo antigo na barra",
   "etapas",
-  "desligado"
+  "desligado",
+  "Link para quem não tem login",
+  "Todos me seguem",
+  "Modo livre (cada um abre o caso que quiser)",
+  "Para quem tem login no Ipê: abre no Ipê Web e entra na reunião",
+  "A reunião ao vivo terminou (o servidor encerrou a sala).",
+  "Link de convidado copiado (vale 4 horas; revogado ao encerrar).",
+  "Reunião ao vivo",
+  "Há uma reunião ao vivo em andamento. Encerre-a antes de começar outra.",
+  "Convite copiado.",
+  "Só os casos da lista, só ver; vale 4 horas e é revogado quando a reunião termina",
+  "● Ao vivo",
+  "▶ Reunião ao vivo (participantes pelo Ipê Web)…",
+  "Copiar convite",
+  "Modo:",
+  "Modo livre",
+  "Anonimizada para os participantes (nome e ID viram o nome do caso; sem datas, nascimento, instituição e médicos)",
+  "Seguir: os participantes vão junto para o caso que você abre. Livre: cada um abre o caso que quiser da lista.",
+  "Os participantes assistem pelo Ipê Web do servidor central. Este computador não é servidor nem está ligado a um (Configurações ▸ Servidor central)."
  ],
  "patterns": [
   "\n\nAs zonas vieram de um {} (série “{}”).",
@@ -11188,6 +11206,10 @@
   "Usar “{}” sempre em exames como este",
   "“{}” vai abrir sozinho em exames como este ({}).",
   "Abre sozinho em ({}), descrição contém:",
-  "Pedaços da descrição do exame, separados por |. O protocolo abre sozinho nos exames de {} cuja descrição contém um deles. Vazio: todos dessa modalidade."
+  "Pedaços da descrição do exame, separados por |. O protocolo abre sozinho nos exames de {} cuja descrição contém um deles. Vazio: todos dessa modalidade.",
+  "“{}”: você conduz por aqui; os participantes assistem pelo Ipê Web (com o convite, se têm login, ou com o link de convidado). Para começar outra reunião ao vivo — daqui ou do Ipê Web — encerre esta antes.",
+  "Não deu para abrir a reunião ao vivo: {}",
+  "● Ao vivo — {} participante{} pelo Ipê Web",
+  "Não deu para criar o link: {}"
  ]
 }

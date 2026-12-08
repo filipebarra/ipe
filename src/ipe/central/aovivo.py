@@ -14,6 +14,10 @@ repassa (Server-Sent Events) a quem está na sala.
 - 0.100.179: sala de **reunião** — uma lista de casos inteira, anonimizada ou não. Modo "seguir": quem conduz volta à
   lista e abre o próximo caso, e todos vão junto; modo "livre": cada um abre o caso que quiser da lista. Quem conduz
   pode revelar a resposta de um caso a todos. O convite vale para os exames da lista (e só eles).
+- A reunião é aberta **ou** pelo Ipê de mesa **ou** pelo Ipê Web (`origem`), sem misturar: cada usuário tem uma
+  reunião ao vivo de cada vez — para começar pelo outro, termina a que está aberta. Na do Ipê de mesa quem conduz é
+  sempre ele (os participantes assistem pelo Ipê Web e não pegam a palavra). O Ipê de mesa fala com a sala pelo RPC
+  (`rpc()`, métodos "aovivo_*").
 
 Sem Qt.
 """
@@ -57,6 +61,7 @@ def _publico(sala: dict) -> dict:
            "controlador": sala["controlador"], "versao": sala["versao"], "fechada": sala["fechada"],
            "participantes": [{"pid": p, "nome": d["nome"], "mao": d.get("mao", False)} for p, d in sala["participantes"].items()],
            "criada": sala["criada"]}
+    out["origem"] = sala.get("origem", "web")
     if sala.get("lista"):
         L = sala["lista"]
         out["lista"] = {"id": L["id"], "nome": L["nome"], "anon": L["anon"], "modo": L["modo"], "idx": L["idx"],
@@ -132,9 +137,25 @@ def _participante(sala: dict, pid: str) -> dict:
 
 
 # ------------------------------------------------------------------ rotas
+ORIGENS = {"web": "no Ipê Web", "mesa": "no Ipê de mesa"}
+
+
+def reuniao_aberta(s, c=None) -> dict | None:
+    """A reunião ao vivo que este usuário conduz agora (uma de cada vez), ou None."""
+    with _LOCK:
+        _faxina(c)
+        return next((x for x in _SALAS.values() if x.get("lista") and not x["fechada"]
+                     and x["dono_user"] == getattr(s, "username", "")), None)
+
+
 def criar(c, s, d: dict) -> dict:
     lista = None
+    origem = "mesa" if d.get("origem") == "mesa" else "web"
     if d.get("lista"):                                          # 0.100.179: reunião com uma lista de casos
+        aberta = reuniao_aberta(s, c)
+        if aberta is not None:
+            raise ValueError(f"Você já tem uma reunião ao vivo aberta {ORIGENS[aberta.get('origem', 'web')]}. "
+                             "Encerre-a antes de começar outra.")
         from ipe.central import listas_web as LW
         LW._exigir(s)
         lid = int(d["lista"])
@@ -162,7 +183,7 @@ def criar(c, s, d: dict) -> dict:
         sala = {"id": sid, "study": study, "dono_pid": pid, "dono_user": s.username, "dono_nome": _nome(s),
                 "controlador": pid, "criada": _agora(), "dono_visto": _agora(), "estado": None, "versao": 0,
                 "participantes": {pid: {"nome": _nome(s), "user": s.username, "entrou": _agora(), "visto": _agora()}},
-                "seq": 0, "eventos": [], "fechada": False, "link_id": "", "lista": lista}
+                "seq": 0, "eventos": [], "fechada": False, "link_id": "", "lista": lista, "origem": origem}
         _SALAS[sid] = sala
         out = _publico(sala)
     _audit(c, s, "abriu a sala" if lista is None else
@@ -242,6 +263,8 @@ def controle(c, s, d: dict) -> dict:
             return _publico(sala)
         if pid != sala["dono_pid"]:
             raise PermissionError("só quem abriu a sessão passa a palavra")
+        if sala.get("origem") == "mesa" and str(d.get("para") or pid) != pid:
+            raise PermissionError("na reunião do Ipê de mesa a palavra fica com quem conduz")
         para = str(d.get("para") or "") or sala["dono_pid"]
         if para not in sala["participantes"]:
             raise ValueError("participante desconhecido")
@@ -274,6 +297,18 @@ def sair(c, s, d: dict) -> dict:
             acao = "saiu da sala"
     _audit(c, s, acao, sala["id"], sala["study"])
     return {"ok": True}
+
+
+def sala_info(c, s, d: dict) -> dict:
+    """O estado público da sala para um participante (o Ipê de mesa pergunta de tempos em tempos; vale como sinal de
+    vida de quem conduz)."""
+    with _LOCK:
+        sala = _sala(d.get("sala"))
+        pid = str(d.get("pid") or "")
+        _participante(sala, pid)
+        if pid == sala["dono_pid"]:
+            sala["dono_visto"] = _agora()
+        return _publico(sala)
 
 
 def navegar(c, s, d: dict) -> dict:
@@ -441,7 +476,22 @@ def rota(c, s, method: str, acao: str, query: dict, corpo: dict) -> dict:
             return info(c, s, query)
     if method == "POST":
         f = {"criar": criar, "entrar": entrar, "estado": estado, "controle": controle, "sair": sair,
-             "convite": convite, "navegar": navegar, "modo": modo, "revelar": revelar}.get(acao)
+             "convite": convite, "navegar": navegar, "modo": modo, "revelar": revelar, "sala": sala_info}.get(acao)
         if f is not None:
             return f(c, s, corpo)
     raise LookupError("rota")
+
+
+#: o Ipê de mesa (cliente do servidor central) conduz a reunião pelo RPC
+RPC = ("aovivo_criar", "aovivo_estado", "aovivo_navegar", "aovivo_modo", "aovivo_revelar", "aovivo_convite",
+       "aovivo_sair", "aovivo_sala")
+
+
+def rpc(c, s, method: str, args: list, kwargs: dict, host: str = ""):
+    corpo = dict((args[0] if args else kwargs.get("corpo")) or {})
+    acao = method[len("aovivo_"):]
+    if acao == "criar":
+        if not s.can("case_lists"):
+            raise PermissionError("seu perfil não permite listas de casos")
+        corpo["origem"] = "mesa"
+    return rota(c, s, "POST", acao, {}, corpo)

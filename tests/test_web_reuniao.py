@@ -212,3 +212,75 @@ def test_reuniao_ao_vivo_no_navegador(dois_exames):  # noqa: F811
         assert _esperar(lambda: cv.evaluate("location.hash") == "#/fim")
         b.close()
     assert not erros, erros
+
+
+def test_uma_reuniao_ao_vivo_por_usuario_e_rpc_do_ipe_de_mesa(dois_exames):  # noqa: F811
+    """0.100.179: a reunião é do Ipê de mesa OU do Ipê Web — o mesmo usuário termina uma para começar outra. O Ipê
+    de mesa conduz pelo RPC; na reunião dele a palavra não passa para os participantes."""
+    from ipe.central.remote import RemoteClient
+    srv, uid, outro = dois_exames
+    s = _admin()
+    lid = _lista(srv, uid, outro)
+    cli = RemoteClient(f"http://127.0.0.1:{srv.port}")
+    cli.login("admin", "admin123")
+    r = cli.rpc("aovivo_criar", {"lista": lid, "anon": True, "modo": "seguir"})
+    assert r["origem"] == "mesa" and r["lista"]["anon"]
+    sala, dono = r["sala"], r["pid"]
+    # o mesmo usuário não abre outra (nem pelo Web nem pelo Ipê de mesa)
+    with pytest.raises(ValueError, match="Ipê de mesa"):
+        AV.rota(srv, s, "POST", "criar", {}, {"lista": lid})
+    with pytest.raises(Exception, match="Encerre"):
+        cli.rpc("aovivo_criar", {"lista": lid})
+    # conduz: navegar, estado do caso, revelar, sala
+    cli.rpc("aovivo_navegar", {"sala": sala, "pid": dono, "idx": 0})
+    assert cli.rpc("aovivo_estado", {"sala": sala, "pid": dono, "study": uid, "estado": {"q": []}})["ok"]
+    assert cli.rpc("aovivo_revelar", {"sala": sala, "pid": dono, "study": uid})["lista"]["respostas"][uid]["resposta"]
+    conv = AV.rota(srv, s, "POST", "entrar", {}, {"sala": sala})["pid"]
+    with pytest.raises(PermissionError):
+        AV.rota(srv, s, "POST", "controle", {}, {"sala": sala, "pid": dono, "para": conv})
+    assert len(cli.rpc("aovivo_sala", {"sala": sala, "pid": dono})["participantes"]) == 2
+    cli.rpc("aovivo_sair", {"sala": sala, "pid": dono, "encerrar": True})
+    # encerrada: agora pode começar pelo Web
+    r2 = AV.rota(srv, s, "POST", "criar", {}, {"lista": lid})
+    assert r2["origem"] == "web"
+    AV.rota(srv, s, "POST", "sair", {}, {"sala": r2["sala"], "pid": r2["pid"]})
+
+
+def test_ipe_de_mesa_conduz_e_o_web_segue(dois_exames):  # noqa: F811
+    """0.100.179: a reunião conduzida pelo Ipê de mesa (aqui, este computador é o servidor): o convidado do Ipê Web
+    vai para o caso aberto e para a mesma imagem (pelo SOP, seja qual for a ordem), e sai quando ela termina."""
+    from ipe.central import web as WEB
+    if not WEB.site_instalado():
+        pytest.skip("o site (web_dist) não foi construído")
+    pw = pytest.importorskip("playwright.sync_api")
+    from ipe.ui import reuniao_ao_vivo as RV
+    srv, uid, outro = dois_exames
+    lid = _lista(srv, uid, outro)
+    t = RV.Transmissao(RV.Canal(srv.repo_, srv), lid, True, "seguir")
+    externo = t.convite_externo().replace(t.canal.base(), f"http://127.0.0.1:{srv.port}")
+    se = max(srv.repo_.series_for_study(outro), key=lambda x: x.num_images or 0).series_uid
+    sops = [i["sop_uid"] for i in srv.repo_.instances_for_series(se)]
+    erros = []
+    try:
+        with pw.sync_playwright() as p:
+            b = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
+            cv = b.new_context(viewport={"width": 1400, "height": 900}).new_page()
+            cv.on("pageerror", lambda e: erros.append(str(e)))
+            cv.goto(externo)
+            assert _esperar(lambda: cv.locator(".tela-reuniao .cartao-caso").count() == 2)
+            assert "Ipê de mesa" in cv.inner_text(".tela-reuniao .aovivo-barra")
+            assert not cv.locator(".aovivo-barra button:has-text('Pedir a palavra')").count()
+            t.navegar(1)
+            assert _esperar(lambda: cv.evaluate("location.hash") == f"#/exame/{outro}")
+            alvo = sops[-1]
+            est = {"l": 1, "c": 1, "a": 0, "ef": [], "mv": 0, "xv": 0, "q": [
+                {"s": se, "st": outro, "t": "pilha", "p": "AXIAL", "i": 0, "cam": None, "voi": [0, 200], "inv": False,
+                 "z": 1.5, "sop": alvo, "fr": 1}]}
+            t.estado(outro, est)
+            assert _esperar(lambda: alvo in cv.evaluate("() => window.__ipeGrade.viewport(0).getCurrentImageId()"), 30)
+            t.encerrar()
+            assert _esperar(lambda: cv.evaluate("location.hash") == "#/fim")
+            b.close()
+    finally:
+        t.encerrar()
+    assert not erros, erros

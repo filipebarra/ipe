@@ -12,12 +12,15 @@ import * as API from "./api";
 import { type Extras } from "./extras";
 import { tr } from "./i18n";
 import { versaoMedidas } from "./medidas";
+import { partesDoImageId } from "./meta";
 import { type Grade, type Plano, type Tipo } from "./visor";
 
 type V3 = [number, number, number];
 interface QuadroVivo {
   s: string; st: string; t: Tipo; p: Plano; i: number | null;
   cam: { fp: V3; pos: V3; ps: number; up: V3 } | null; voi: [number, number] | null; inv: boolean;
+  /** 0.100.179 (Ipê de mesa conduzindo): a imagem pelo SOP e o nº do quadro, e o zoom (sem câmera) */
+  sop?: string; fr?: number; z?: number;
 }
 interface EstadoVivo { l: number; c: number; a: number; q: QuadroVivo[]; ef: ReturnType<Extras["efemerosParaEnviar"]>; mv: number; xv: number }
 interface Participante { pid: string; nome: string; mao: boolean }
@@ -32,7 +35,7 @@ export interface ListaReuniao {
 }
 export interface Sala {
   sala: string; study: string; dono: string; dono_nome: string; controlador: string; versao: number; fechada: boolean;
-  participantes: Participante[]; pid?: string; estado?: EstadoVivo | null; lista?: ListaReuniao;
+  participantes: Participante[]; pid?: string; estado?: EstadoVivo | null; lista?: ListaReuniao; origem?: "web" | "mesa";
 }
 
 /** Onde a barra da sessão aparece (a tela do exame ou a tela dos casos da reunião). */
@@ -340,11 +343,18 @@ export class AoVivo {
         const vp = g.viewport(i) as (Types.IStackViewport & Types.IViewport) | null;
         if (!vp) continue;
         try {
-          if (q.tipo === "pilha" && qs.i !== null && vp.getCurrentImageIdIndex?.() !== qs.i) await vp.setImageIdIndex(qs.i);
+          let alvo = qs.i;
+          if (qs.sop && q.serie) {                     // Ipê de mesa: a mesma imagem, seja qual for a ordem
+            const k = q.serie.imageIds.findIndex((id) => { const pt = partesDoImageId(id); return !!pt && pt.sop === qs.sop && pt.quadro === (qs.fr || 1); });
+            if (k >= 0) alvo = k;
+          }
+          if (q.tipo === "pilha" && alvo !== null && vp.getCurrentImageIdIndex?.() !== alvo) await vp.setImageIdIndex(alvo);
           if (qs.voi) vp.setProperties({ voiRange: { lower: qs.voi[0], upper: qs.voi[1] }, invert: qs.inv });
           if (qs.cam) {
             vp.setCamera({ focalPoint: qs.cam.fp as Types.Point3, position: qs.cam.pos as Types.Point3,
               parallelScale: qs.cam.ps, viewUp: qs.cam.up as Types.Point3 });
+          } else if (qs.z && Math.abs((vp.getZoom?.() ?? 1) - qs.z) > 0.01) {
+            vp.setZoom(qs.z);
           }
           vp.render();
         } catch { /* a imagem ainda está chegando: o próximo estado acerta */ }
@@ -439,7 +449,7 @@ export class AoVivo {
     const outros = this.sala.participantes.filter((x) => x.pid !== this.pid);
     const comAPalavra = this.sala.participantes.find((x) => x.pid === this.sala.controlador);
     const L = this.sala.lista;
-    const titulo = L ? (this.souDono ? tr("Reunião ao vivo") : `${tr("Reunião ao vivo com")} ${this.sala.dono_nome}`)
+    const titulo = L ? (this.souDono ? tr("Reunião ao vivo") : `${tr("Reunião ao vivo com")} ${this.sala.dono_nome}${this.sala.origem === "mesa" ? ` (${tr("Ipê de mesa")})` : ""}`)
       : (this.souDono ? tr("Ao vivo") : `${tr("Ao vivo com")} ${this.sala.dono_nome}`);
     const itens: HTMLElement[] = [span("●", "aovivo-ponto"), span(titulo, "aovivo-titulo")];
     itens.push(span(`${outros.length} ${tr(outros.length === 1 ? "participante" : "participantes")}`, "aovivo-n"));
@@ -477,7 +487,7 @@ export class AoVivo {
         itens.push(botao(this.modo === "seguir" ? "Seguindo (clique para ficar livre)" : "Livre (clique para seguir)",
           () => this.seguir(this.modo !== "seguir"), this.modo === "seguir" ? "ligado" : ""));
       }
-      if (!this.comAPalavra) {
+      if (!this.comAPalavra && this.sala.origem !== "mesa") {     // na do Ipê de mesa a palavra fica com quem conduz
         const eu = this.sala.participantes.find((x) => x.pid === this.pid);
         itens.push(botao(eu?.mao ? "Baixar a mão" : "Pedir a palavra", () => void this.pedirAPalavra(!eu?.mao)));
       }
