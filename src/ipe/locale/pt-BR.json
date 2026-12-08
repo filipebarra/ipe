@@ -8749,7 +8749,35 @@
   "Modo livre",
   "Anonimizada para os participantes (nome e ID viram o nome do caso; sem datas, nascimento, instituição e médicos)",
   "Seguir: os participantes vão junto para o caso que você abre. Livre: cada um abre o caso que quiser da lista.",
-  "Os participantes assistem pelo Ipê Web do servidor central. Este computador não é servidor nem está ligado a um (Configurações ▸ Servidor central)."
+  "Os participantes assistem pelo Ipê Web do servidor central. Este computador não é servidor nem está ligado a um (Configurações ▸ Servidor central).",
+  "Classificações de exame",
+  "Concordância",
+  "Máscaras de IA: {} como rótulo, {} como negativo (descartadas), {} fora (não revisadas).",
+  "Aceite",
+  "IA × médico (linhas: IA; colunas: médico)",
+  "Desmarcado (recomendado): das IAs que apontam achados, só entra como rótulo o que foi confirmado ou corrigido.",
+  "Corrigidos",
+  "Concordância…",
+  "até",
+  "Só as IAs rodadas de",
+  "Quanto você aceita e recusa de cada IA, pelos achados revisados (confirmar, corrigir, descartar) e pelas classificações confirmadas. Só números, sem dados de paciente. Para melhorar um modelo com as suas recusas: Exportar ▸ Para treinar IA (o confirmado vira rótulo; o descartado, exemplo negativo).",
+  "O que você descartou nunca entra como rótulo. Marcado, vai à parte (negativos/ no 3D, annotations_descartadas.json no 2D) para quem quiser ensinar o modelo a não repetir o erro.",
+  "Descartados",
+  "Kappa",
+  "IA \\ médico",
+  "Detalhe da IA escolhida",
+  "IAs que apontam achados",
+  "Concordância das IAs (aceites e recusas)…",
+  "Não revisados",
+  "Revisor",
+  "Descarte",
+  "Concordância das IAs",
+  "Confirmados",
+  "Incluir também as sugestões de IA ainda não revisadas",
+  "Exames confirmados",
+  "Nenhum achado de IA nem classificação revisada ainda.",
+  "Quanto você aceita e recusa de cada IA (achados revisados e classificações)",
+  "Achados de IA descartados como exemplos negativos (pasta negativos/)"
  ],
  "patterns": [
   "\n\nAs zonas vieram de um {} (série “{}”).",
@@ -11210,6 +11238,8 @@
   "“{}”: você conduz por aqui; os participantes assistem pelo Ipê Web (com o convite, se têm login, ou com o link de convidado). Para começar outra reunião ao vivo — daqui ou do Ipê Web — encerre esta antes.",
   "Não deu para abrir a reunião ao vivo: {}",
   "● Ao vivo — {} participante{} pelo Ipê Web",
-  "Não deu para criar o link: {}"
+  "Não deu para criar o link: {}",
+  "{} IA(s) com achados, {} achado(s) revisado(s); {} classificação(ões) com confirmações.",
+  "Gravado: {}"
  ]
 }

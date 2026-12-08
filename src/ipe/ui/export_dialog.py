@@ -60,6 +60,10 @@ def mensagem_ia(res) -> str:
     txt = tr("Dataset para IA:") + " " + ", ".join(partes)
     if rot:
         txt += "\n" + tr("Rótulos:") + " " + ", ".join(rot[:20]) + (" …" if len(rot) > 20 else "")
+    rv = getattr(res, "revisao", None) or {}
+    if rv:                                          # 0.100.180
+        txt += "\n" + tr("Máscaras de IA: {} como rótulo, {} como negativo (descartadas), {} fora (não revisadas).").format(
+            rv.get("rotulo", 0), rv.get("negativo", 0), rv.get("fora", 0))
     return txt
 
 
@@ -217,6 +221,19 @@ class ExportDialog(QDialog):
         self.ia_mascaras_ia.setChecked(bool(cia.get("mascaras_ia", True)))
         self.ia_mascaras_ia.setToolTip("Desmarcado: só as segmentações manuais/semiautomáticas e as ROIs.")
         gl.addRow(self.ia_mascaras_ia)
+        # 0.100.180: a revisão do médico manda nas máscaras de IA
+        self.ia_sugeridas = QCheckBox("Incluir também as sugestões de IA ainda não revisadas")
+        self.ia_sugeridas.setChecked(bool(cia.get("ia_sugeridas", False)))
+        self.ia_sugeridas.setToolTip("Desmarcado (recomendado): das IAs que apontam achados, só entra como rótulo o que "
+                                     "foi confirmado ou corrigido.")
+        gl.addRow(self.ia_sugeridas)
+        self.ia_negativos = QCheckBox("Achados de IA descartados como exemplos negativos (pasta negativos/)")
+        self.ia_negativos.setChecked(bool(cia.get("negativos", True)))
+        self.ia_negativos.setToolTip("O que você descartou nunca entra como rótulo. Marcado, vai à parte "
+                                     "(negativos/ no 3D, annotations_descartadas.json no 2D) para quem quiser "
+                                     "ensinar o modelo a não repetir o erro.")
+        gl.addRow(self.ia_negativos)
+        self.ia_mascaras_ia.toggled.connect(lambda on: (self.ia_sugeridas.setEnabled(on), self.ia_negativos.setEnabled(on)))
         self.ia_identificar = QCheckBox("Incluir nome, ID e UIDs na tabela de casos (casos.csv)")
         self.ia_identificar.setChecked(False)
         self.ia_identificar.setEnabled(not force_anonymize)
@@ -463,7 +480,8 @@ class ExportDialog(QDialog):
         return Opcoes(formato_2d=self.ia_fmt.currentData() or "png8", so_marcadas=self.ia_so_marcadas.isChecked(),
                       identificar=self.ia_identificar.isChecked() and self.ia_identificar.isEnabled(),
                       mascaras_ia=self.ia_mascaras_ia.isChecked(), nome=self.ia_nome.text().strip() or "Ipe",
-                      numero=self.ia_num.value())
+                      numero=self.ia_num.value(), ia_sugeridas=self.ia_sugeridas.isChecked(),
+                      negativos=self.ia_negativos.isChecked())
 
     def pode_banco(self) -> bool:
         """Só com banco local (o cliente da central não grava arquivos aqui)."""
@@ -547,7 +565,8 @@ class ExportDialog(QDialog):
             "anon_names": self.c_anon_names.isChecked(), "new_folder": self.c_newdir.isChecked(),
             "ia": {"formato_2d": self.ia_fmt.currentData(), "so_marcadas": self.ia_so_marcadas.isChecked(),
                    "mascaras_ia": self.ia_mascaras_ia.isChecked(), "nome": self.ia_nome.text().strip() or "Ipe",
-                   "numero": self.ia_num.value()},
+                   "numero": self.ia_num.value(), "ia_sugeridas": self.ia_sugeridas.isChecked(),
+                   "negativos": self.ia_negativos.isChecked()},
             "anon": (self.anon_options() if self.mode() != "banco" else self._anon_para_lembrar()).to_dict(),
             "last_dir": self.dest.text().strip() if self.c_newdir.isChecked()
             else str(dest.parent if dest.suffix.lower() == ".zip" else dest)})

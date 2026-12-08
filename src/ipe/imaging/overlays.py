@@ -83,6 +83,8 @@ class MaskFrame:
     #: Sem isso, uma máscara medida em resolução reduzida sai desenhada do tamanho da própria
     #: grade, encolhida e encostada no canto de cima — foi o que aconteceu com a densidade (0.39.1).
     alvo: tuple | None = None
+    #: 0.100.180: o número do segmento na SEG (liga a máscara ao achado de IA revisado)
+    segmento: int = 0
 
 
 @dataclass
@@ -567,7 +569,7 @@ def parse_seg(ds, path: str | None = None) -> OverlayObject:
             r0, c0 = int(rs_[0]), int(cs_[0])
             m = m[r0:int(rs_[-1]) + 1, c0:int(cs_[-1]) + 1].copy()
             pos = pos + c0 * sp[1] * ori[:3] + r0 * sp[0] * ori[3:]
-        obj.masks.append(MaskFrame(m, col, lab, pos, ori, sp, ref))
+        obj.masks.append(MaskFrame(m, col, lab, pos, ori, sp, ref, segmento=int(num or 0)))
     return obj
 
 

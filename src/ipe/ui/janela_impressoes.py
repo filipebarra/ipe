@@ -364,6 +364,11 @@ class ImpressoesMixin:
         AcervoDialog(self.repo, self.settings, self.studies_in_use(), self).exec()
         self.browser.refresh()
 
+    def abrir_concordancia_ia(self):
+        """0.100.180: quanto o médico aceita e recusa de cada IA (só números)."""
+        from ipe.ui import concordancia_ia
+        return concordancia_ia.abrir(self)
+
     def abrir_densidades_medidas(self):
         """0.100.46: todas as densidades guardadas nos exames, com as confirmações."""
         from ipe.ui import densidades_medidas

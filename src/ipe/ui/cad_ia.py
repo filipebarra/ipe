@@ -107,6 +107,11 @@ class CadIaTab(QWidget):
                                    "ou num servidor)")
         self.b_externos.clicked.connect(self._modelos_externos)
         h.addWidget(self.b_externos)
+        # 0.100.180: quanto se aceita e recusa de cada IA
+        self.b_concord = QPushButton("Concordância…")
+        self.b_concord.setToolTip("Quanto você aceita e recusa de cada IA (achados revisados e classificações)")
+        self.b_concord.clicked.connect(self._concordancia)
+        h.addWidget(self.b_concord)
         lay.addLayout(h)
 
         # 0.100.124: o que todas as IAs gravam e mandam (o PACS dele não mostra SEG)
@@ -169,6 +174,11 @@ class CadIaTab(QWidget):
     def _modelos_externos(self) -> None:
         from ipe.ui.modelos_externos import abrir_lista
         abrir_lista(self, self.settings, self.repo)
+
+    def _concordancia(self) -> None:
+        from ipe.ui import concordancia_ia
+        main = self.parent() if self.parent() is not None else self
+        concordancia_ia.abrir(main, self.repo)
 
     _CHAVE_DA_FERRAMENTA = {"_grupo_segmentacao": "abdome", "_grupo_coluna": "coluna", "_grupo_implante": "implante",
                             "_grupo_mama": "mama", "_grupo_dce": "dce", "_grupo_cefalometria": "cefalometria",

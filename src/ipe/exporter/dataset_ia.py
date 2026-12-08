@@ -26,6 +26,20 @@ A saída:
         images/caso_0003_0001.png
         masks/caso_0003_0001.png             o mapa de rótulos da imagem (0 = fundo)
 
+0.100.180 — **a revisão do médico manda** (pedido dele: melhorar uma IA a partir das próprias recusas). Cada segmento
+de uma SEG feita por IA é ligado ao achado de IA revisado (pelo número do segmento e pelo rótulo):
+
+- confirmado ou corrigido → entra como rótulo (verdade);
+- descartado → **não** entra como rótulo; vai para `negativos/` (3D, mapa de rótulos na mesma grade) e para
+  `coco/annotations_descartadas.json` (2D) — exemplo negativo para quem quiser;
+- ainda sugerido (ninguém revisou) → fica fora, a não ser que se peça;
+- SEG de IA sem achados para revisar (órgãos do TotalSegmentator, por exemplo) → entra como antes, marcada "sem
+  revisão".
+
+`revisao_ia.json` lista cada máscara de IA com o estado, quem revisou, quando, modelo e versão, e para onde foi;
+`classificacoes.csv` traz as classificações de exame revisadas (densidade mamária, calcificação vascular): o que a IA
+sugeriu e o que o médico deixou.
+
 Nada sai com o nome do paciente: os arquivos se chamam `caso_NNNN`, o NIfTI e o PNG não têm cabeçalho DICOM, e as
 tarjas do exame são aplicadas aos PNG. O nome, o ID e os UIDs só vão ao `casos.csv` se a pessoa pedir (e tiver a
 permissão de exportar identificado). Sem Qt.
@@ -62,6 +76,9 @@ class Opcoes:
     so_marcadas: bool = True          # só as séries/imagens com marcação
     identificar: bool = False         # nome, ID e UIDs no casos.csv
     mascaras_ia: bool = True          # incluir as SEG feitas por IA (algoritmo AUTOMATIC)
+    # 0.100.180: a revisão manda
+    ia_sugeridas: bool = False        # máscaras de achados de IA ainda não revisados entram como rótulo
+    negativos: bool = True            # as descartadas vão para negativos/ e annotations_descartadas.json
     nome: str = "Ipe"                 # DatasetNNN_<nome>
     numero: int = 1
 
@@ -78,6 +95,7 @@ class Resultado:
     rotulos_2d: dict = field(default_factory=dict)
     warnings: list = field(default_factory=list)
     errors: list = field(default_factory=list)
+    revisao: dict = field(default_factory=dict)       # 0.100.180: destino -> quantas máscaras de IA
 
     @property
     def images(self) -> int:
@@ -230,6 +248,86 @@ class _Exame:
     info: dict
     anotacoes: dict            # series_uid -> [registros]
     segs: dict                 # series_uid (origem) -> [(OverlayObject, automatico)]
+    achados: dict = field(default_factory=dict)       # (id(obj), segmento) -> achado de IA ligado
+    registros: list = field(default_factory=list)     # revisao_ia.json deste exame
+
+
+# ------------------------------------------------------------------ 0.100.180: a revisão manda
+ESTADOS_VALEM = ("confirmado", "corrigido")
+
+
+def _tokens(txt: str) -> set:
+    import re
+    return {x.casefold() for x in re.findall(r"[\wÀ-ÿ]+", str(txt or ""))}
+
+
+def ligar_achados(obj, achados: list[dict], serie_ref: str) -> dict:
+    """{segmento: achado}: cada segmento da SEG ligado ao achado de IA do mesmo exame e da mesma série que tem o
+    mesmo número de segmento **ou** cujo rótulo (N1, DA, RZ…) ou local aparece no nome do segmento. Só achados com
+    segmento (os de resumo não têm máscara)."""
+    nomes: dict[int, str] = {}
+    for mf in obj.masks:
+        if getattr(mf, "segmento", 0):
+            nomes.setdefault(int(mf.segmento), mf.label)
+    cand = [a for a in achados if int(a.get("segmento") or 0) > 0
+            and (not a.get("series_uid") or not serie_ref or a["series_uid"] == serie_ref)]
+    out: dict[int, dict] = {}
+    for num, nome in nomes.items():
+        tk = _tokens(nome)
+        low = nome.casefold()
+
+        def casa(a):
+            rot = str(a.get("rotulo") or "").casefold()
+            loc = str(a.get("local") or "").casefold()
+            return (rot and rot in tk) or (loc and loc in low)
+        por_nome = [a for a in cand if casa(a)]
+        por_num = [a for a in cand if int(a["segmento"]) == num]
+        escolha = next((a for a in por_nome if int(a["segmento"]) == num), None)
+        if escolha is None and len(por_nome) == 1:
+            escolha = por_nome[0]
+        if escolha is None and len(por_num) == 1 and not por_nome:
+            escolha = por_num[0]
+        if escolha is not None:
+            out[num] = escolha
+    return out
+
+
+def destino_da_mascara(auto: bool, achado: dict | None, opcoes: Opcoes) -> str:
+    """"rotulo" (verdade), "negativo" (descartada pelo médico) ou "fora"."""
+    if not auto:
+        return "rotulo"
+    if achado is None:
+        return "rotulo"                               # SEG de IA sem achados para revisar: como antes
+    estado = achado.get("estado") or "sugerido"
+    if estado in ESTADOS_VALEM:
+        return "rotulo"
+    if estado == "descartado":
+        return "negativo" if opcoes.negativos else "fora"
+    return "rotulo" if opcoes.ia_sugeridas else "fora"
+
+
+def _registro(ex: "_Exame", caso: str, obj, mf, auto: bool, destino: str, res: "Resultado") -> None:
+    """Uma linha do revisao_ia.json por segmento de IA (uma vez por caso)."""
+    if not auto:
+        return
+    chave = (caso, id(obj), int(getattr(mf, "segmento", 0) or 0), mf.label)
+    if any(r.get("_chave") == chave for r in ex.registros):
+        return
+    a = ex.achados.get((id(obj), int(getattr(mf, "segmento", 0) or 0)))
+    d = {"_chave": chave, "caso": caso, "mascara": mf.label, "seg": obj.label, "destino": destino,
+         "estado": (a.get("estado") if a else "sem revisão") or "sugerido"}
+    if a:
+        d.update(ferramenta=a.get("ferramenta", ""), achado=a.get("rotulo", ""), tipo=a.get("tipo", ""),
+                 local=a.get("local", ""), modelo=a.get("modelo", ""), versao=a.get("versao", ""),
+                 revisor=a.get("revisor", ""), revisado_em=str(a.get("revisado_em") or ""),
+                 nota=a.get("nota", ""), corrigidos=a.get("corrigidos") or {}, posicao_mm=a.get("posicao"))
+    ex.registros.append(d)
+    res.revisao[destino] = res.revisao.get(destino, 0) + 1
+
+
+#: classificações de exame revisadas: módulo -> (nome, chave da sugestão da IA, chave do valor do médico)
+CLASSIFICACOES = {"densidade": ("Densidade mamária", "nyu", "categoria"),
+                  "calc_vascular": ("Calcificação vascular", "sugestao", "grau")}
 
 
 def _ler_exame(repo, study_uid: str, opcoes: Opcoes, res: Resultado) -> _Exame:
@@ -264,7 +362,25 @@ def _ler_exame(repo, study_uid: str, opcoes: Opcoes, res: Resultado) -> _Exame:
                 continue
             if ref:
                 segs.setdefault(ref, []).append((obj, auto))
-    return _Exame(study_uid, info, por_serie, segs)
+    ex = _Exame(study_uid, info, por_serie, segs)
+    # 0.100.180: cada segmento ligado ao achado de IA revisado; uma SEG semiautomática com achados é de IA
+    try:
+        achados = repo.achados(study_uid) or []
+    except Exception:  # noqa: BLE001
+        achados = []
+    if achados:
+        for ref, lista in segs.items():
+            for k, (obj, auto) in enumerate(lista):
+                lig = ligar_achados(obj, achados, ref) if obj.source == "SEG" else {}
+                for num, a in lig.items():
+                    ex.achados[(id(obj), num)] = a
+                if lig and not auto:
+                    if not opcoes.mascaras_ia:
+                        lista[k] = None
+                    else:
+                        lista[k] = (obj, True)
+            segs[ref] = [x for x in lista if x is not None]
+    return ex
 
 
 # ------------------------------------------------------------------ medidas (coordenadas)
@@ -302,10 +418,16 @@ def _caso_3d(repo, ex: _Exame, s, frames, vol, caso: str, raiz: Path, rot: Rotul
     normal = np.cross(vol.row_dir, vol.col_dir)
     d_cortes = np.array([float(np.dot(vol.voxel_to_patient(0, 0, k), normal)) for k in range(nz)])
     presentes: set[int] = set()
+    neg = None                                     # 0.100.180: as máscaras de IA que o médico descartou
+    neg_presentes: set[int] = set()
     # SEG e RTSTRUCT da série
     for obj, auto in ex.segs.get(s.series_uid, []):
         origem = "ia" if auto else "manual"
         for mf in obj.masks:
+            destino = destino_da_mascara(auto, ex.achados.get((id(obj), int(mf.segmento or 0))), opcoes)
+            _registro(ex, caso, obj, mf, auto, destino, res)
+            if destino == "fora":
+                continue
             k = corte.get(tuple(mf.ref)) if mf.ref else None
             if k is None and mf.position is not None:
                 dd = float(np.dot(np.asarray(mf.position, float), normal))
@@ -314,6 +436,11 @@ def _caso_3d(repo, ex: _Exame, s, frames, vol, caso: str, raiz: Path, rot: Rotul
             if k is None:
                 continue
             n = rot.id(mf.label, origem)
+            if destino == "negativo":
+                neg = np.zeros_like(lab) if neg is None else neg
+                if colocar_mascara(neg[k], mf, vol.voxel_to_patient(0, 0, k), ori, sp, n):
+                    neg_presentes.add(n)
+                continue
             if colocar_mascara(lab[k], mf, vol.voxel_to_patient(0, 0, k), ori, sp, n):
                 presentes.add(n)
         if obj.planar:
@@ -358,7 +485,8 @@ def _caso_3d(repo, ex: _Exame, s, frames, vol, caso: str, raiz: Path, rot: Rotul
                                                  for x, y in a.points],
                                "pontos_voxel", pontos))
     medidas_do_caso = [m for m in medidas if m["caso"] == caso]
-    if not presentes and not medidas_do_caso:
+    if not presentes and not medidas_do_caso and not neg_presentes:
+        ex.registros[:] = [r for r in ex.registros if r["caso"] != caso]
         return False
     if presentes:
         img = raiz / "nnUNet_raw" / nome_ds / "imagesTr" / f"{caso}_0000.nii.gz"
@@ -372,6 +500,9 @@ def _caso_3d(repo, ex: _Exame, s, frames, vol, caso: str, raiz: Path, rot: Rotul
         NI.gravar_volume(img, vol, descricao=f"Ipe {s.modality}")
         res.casos_sem_mascara += 1
         arquivo = str(img.relative_to(raiz)).replace("\\", "/")
+    if neg_presentes:
+        dados = neg if max(neg_presentes) > 255 else neg.astype(np.uint8)
+        NI.gravar_volume(raiz / "negativos" / f"{caso}.nii.gz", vol, dados, "Ipe IA descartada")
     for m in medidas_do_caso:
         m["arquivo"] = arquivo
     linhas_csv.append(_linha_csv(ex, s, caso, "3D", arquivo, nz, [rot.nomes[n] for n in sorted(presentes)],
@@ -421,8 +552,11 @@ def _serie_2d(repo, ex: _Exame, s, frames, caso_base: str, raiz: Path, rot: Rotu
     mascaras: dict[tuple, list] = {}
     for obj, auto in ex.segs.get(s.series_uid, []):
         for mf in obj.masks:
-            if mf.ref:
-                mascaras.setdefault((str(mf.ref[0]), int(mf.ref[1] or 0)), []).append((mf, "ia" if auto else "manual"))
+            destino = destino_da_mascara(auto, ex.achados.get((id(obj), int(mf.segmento or 0))), opcoes)
+            _registro(ex, caso_base, obj, mf, auto, destino, res)
+            if mf.ref and destino != "fora":
+                mascaras.setdefault((str(mf.ref[0]), int(mf.ref[1] or 0)), []).append(
+                    (mf, "ia" if auto else "manual", destino))
     tarjas = TJ.de_registros(repo.annotations_for_series([s.series_uid]))
     feitas = 0
     for n_img, f in enumerate(frames, 1):
@@ -446,15 +580,21 @@ def _serie_2d(repo, ex: _Exame, s, frames, caso_base: str, raiz: Path, rot: Rotu
         mapa = np.zeros((h, w), np.uint16)
         sp = img.pixel_spacing
         anots = []
-        for mf, origem in mfs:
+        descartadas = []
+        for mf, origem, destino in mfs:
             n = rot.id(mf.label, origem)
             unica = np.zeros((h, w), np.uint16)
             if colocar_mascara(unica, mf, f.position, f.orientation, sp, 1):
                 m = unica > 0
-                mapa[m] = n
                 bb = caixa(m)
-                anots.append({"category_id": n, "segmentation": rle(m), "area": int(m.sum()), "bbox": bb,
-                              "iscrowd": 0, "ipe_origem": origem})
+                an = {"category_id": n, "segmentation": rle(m), "area": int(m.sum()), "bbox": bb,
+                      "iscrowd": 0, "ipe_origem": origem}
+                if destino == "negativo":           # 0.100.180: descartada pelo médico: fora do mapa e das anotações
+                    an["ipe_estado"] = "descartado"
+                    descartadas.append(an)
+                    continue
+                mapa[m] = n
+                anots.append(an)
         for a in anns:
             if a.kind in ROI_KINDS:
                 r_ = M.roi_mask(a.kind, a.points, (h, w))
@@ -484,11 +624,18 @@ def _serie_2d(repo, ex: _Exame, s, frames, caso_base: str, raiz: Path, rot: Rotu
             an["id"] = len(coco["annotations"]) + 1
             an["image_id"] = img_id
             coco["annotations"].append(an)
+        for an in descartadas:
+            lista_d = coco.setdefault("_descartadas", [])
+            an["id"] = len(lista_d) + 1
+            an["image_id"] = img_id
+            lista_d.append(an)
         if mapa.any():
             _png(raiz / "coco" / "masks" / f"{nome}.png", mapa if mapa.max() > 255 else mapa.astype(np.uint8))
         res.imagens_2d += 1
         res.anotacoes_coco += len(anots)
         feitas += 1
+    if not feitas:
+        ex.registros[:] = [r for r in ex.registros if r["caso"] != caso_base]
     if feitas:
         nomes = sorted({rot.nomes[a["category_id"]] for a in coco["annotations"]
                         if coco["images"][a["image_id"] - 1]["ipe"]["caso"] == caso_base})
@@ -526,6 +673,11 @@ Exported on {datetime.now().strftime("%Y-%m-%d %H:%M")}.
   pixels/voxels (x = column, y = row, k = slice index) and in mm (DICOM patient coordinates, LPS), with the values
   Ipê displays.
 - `casos.csv` — one row per exported series.
+- AI masks follow the radiologist's review: confirmed/corrected findings are labels; rejected ones are **not**
+  labels and go to `negativos/<case>.nii.gz` (3D) and `coco/annotations_descartadas.json` (2D) as negatives;
+  unreviewed suggestions are left out unless asked. `revisao_ia.json` lists every AI mask with its review state,
+  reviewer, date, model/version and where it went; `classificacoes.csv` has reviewed exam-level classifications
+  (breast density, vascular calcification): the AI suggestion and the radiologist's final value.
 - No patient names in file names, NIfTI or PNG; burned-in text masks ("tarjas") were applied to the PNGs.
   Check images with burned-in text before sharing.
 
@@ -538,12 +690,41 @@ Exported on {datetime.now().strftime("%Y-%m-%d %H:%M")}.
 - `medidas.json` — o que não é máscara (régua, ângulo, seta, texto, pontos da ortopedia): pontos em pixel/voxel
   (x = coluna, y = linha, k = corte) e em mm (coordenadas do paciente do DICOM, LPS), com os valores que o Ipê mostra.
 - `casos.csv` — uma linha por série exportada.
+- As máscaras de IA seguem a revisão do médico: achado confirmado ou corrigido é rótulo; descartado **não** é rótulo
+  e vai para `negativos/<caso>.nii.gz` (3D) e `coco/annotations_descartadas.json` (2D), como exemplo negativo;
+  sugestão ainda não revisada fica fora, a não ser que se peça. `revisao_ia.json` lista cada máscara de IA com o
+  estado, quem revisou, quando, modelo e versão, e para onde foi; `classificacoes.csv` traz as classificações de
+  exame revisadas (densidade mamária, calcificação vascular): o que a IA sugeriu e o que o médico deixou.
 - Sem nome do paciente nos arquivos, no NIfTI ou no PNG; as tarjas do exame foram aplicadas aos PNG.
   Confira imagens com texto gravado antes de compartilhar.
 
 Resumo / summary: {res.casos_3d} volume(s) com máscara, {res.casos_sem_mascara} sem máscara,
 {res.imagens_2d} imagem(ns) 2D, {res.anotacoes_coco} anotação(ões) COCO, {res.medidas} medida(s).
+Máscaras de IA / AI masks: {res.revisao.get("rotulo", 0)} como rótulo, {res.revisao.get("negativo", 0)} como negativo,
+{res.revisao.get("fora", 0)} fora (não revisadas).
 """
+
+
+def _classificacoes(repo, study_uid: str, casos: list[str]) -> list[list]:
+    """As classificações do exame revisadas pelo médico (aceito = igual à IA; editado = outra)."""
+    out = []
+    for mod, (nome, k_ia, k_fim) in CLASSIFICACOES.items():
+        try:
+            r = repo.revisao_ia(study_uid, mod)
+        except Exception:  # noqa: BLE001
+            r = None
+        if not r or (r.get("estado") or "auto") == "auto":
+            continue
+        try:
+            d = json.loads(r.get("dados") or "{}")
+        except ValueError:
+            continue
+        if not d.get(k_fim):
+            continue
+        q = r.get("quando")
+        out.append([" ".join(casos), nome, d.get(k_ia) or "", d.get(k_fim) or "", r.get("estado") or "",
+                    r.get("usuario") or "", q.strftime("%Y-%m-%d %H:%M") if hasattr(q, "strftime") else str(q or "")])
+    return out
 
 
 # ------------------------------------------------------------------ principal
@@ -563,6 +744,8 @@ def exportar(repo, items: list[ExportItem], dest, opcoes: Opcoes | None = None, 
             "licenses": [], "images": [], "annotations": [], "categories": []}
     medidas: list[dict] = []
     linhas_csv: list[list] = []
+    registros: list[dict] = []                     # 0.100.180: revisao_ia.json
+    classif: list[list] = []                       # 0.100.180: classificacoes.csv
     estudos: dict[str, set | None] = {}
     for it in items:
         if it.series_uids:
@@ -582,6 +765,7 @@ def exportar(repo, items: list[ExportItem], dest, opcoes: Opcoes | None = None, 
         except Exception as e:  # noqa: BLE001
             res.errors.append(f"exame {i_ex}: {e}")
             continue
+        primeiro_caso = n_caso + 1
         for s in repo.series_for_study(study_uid):
             _checar(cancel)
             mod = (s.modality or "").upper()
@@ -624,6 +808,10 @@ def exportar(repo, items: list[ExportItem], dest, opcoes: Opcoes | None = None, 
             finally:
                 if hasattr(cache, "clear"):
                     cache.clear()
+        registros.extend({k: v for k, v in r.items() if k != "_chave"} for r in ex.registros)
+        casos_do_exame = [f"caso_{k:04d}" for k in range(primeiro_caso, n_caso + 1)]
+        if casos_do_exame:
+            classif.extend(_classificacoes(repo, study_uid, casos_do_exame))
     # arquivos do dataset
     res.medidas = len(medidas)
     res.rotulos_3d, res.rotulos_2d = rot3d.como_dict(), rot2d.como_dict()
@@ -643,15 +831,27 @@ def exportar(repo, items: list[ExportItem], dest, opcoes: Opcoes | None = None, 
     if coco["images"]:
         coco["categories"] = [{"id": n, "name": rot2d.nomes[n], "supercategory": "ipe",
                                "ipe_origem": sorted(rot2d.origem.get(n, ()))} for n in sorted(rot2d.nomes)]
+        descartadas = coco.pop("_descartadas", [])
         p = raiz / "coco" / "annotations.json"
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(coco, ensure_ascii=False), encoding="utf-8")
+        if descartadas:                            # 0.100.180: o mesmo COCO, só com o que o médico descartou
+            (raiz / "coco" / "annotations_descartadas.json").write_text(json.dumps(
+                {**coco, "annotations": descartadas}, ensure_ascii=False), encoding="utf-8")
     (raiz / "medidas.json").write_text(json.dumps({"versao": 1, "sistema_mm": "LPS (DICOM)", "medidas": medidas},
                                                   ensure_ascii=False, indent=1), encoding="utf-8")
     with open(raiz / "casos.csv", "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f, delimiter=";")
         w.writerow(COLUNAS_CSV + (COLUNAS_ID if opcoes.identificar else []))
         w.writerows(linhas_csv)
+    if registros:
+        (raiz / "revisao_ia.json").write_text(json.dumps({"versao": 1, "mascaras": registros}, ensure_ascii=False,
+                                                         indent=1, default=str), encoding="utf-8")
+    if classif:
+        with open(raiz / "classificacoes.csv", "w", encoding="utf-8-sig", newline="") as f:
+            w = csv.writer(f, delimiter=";")
+            w.writerow(["casos", "classificacao", "sugestao_ia", "valor_final", "estado", "revisor", "quando"])
+            w.writerows(classif)
     (raiz / "LEIA-ME.md").write_text(_leia_me(res, nome_ds), encoding="utf-8")
     _progresso(progress, total, total, "Pronto")
     if not res.images:

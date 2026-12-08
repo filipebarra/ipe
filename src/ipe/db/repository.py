@@ -1316,6 +1316,84 @@ class Repository:
             s.commit()
             return self._achado_dict(a)
 
+    def concordancia_ia(self, desde: str = "", ate: str = "") -> dict:
+        """0.100.180: quanto o médico concorda com cada IA — só números, sem dado de paciente.
+
+        - achados (IAs que apontam): por ferramenta, quantos sugeridos, confirmados, corrigidos e descartados, a taxa
+          de aceite (confirmados + corrigidos ÷ revisados), por tipo, por revisor e por versão do modelo;
+        - classificações de exame (densidade mamária, calcificação vascular): a tabela IA × médico, a concordância e
+          o kappa de Cohen.
+        `desde`/`ate`: AAAA-MM-DD (pela data em que a IA rodou)."""
+        import json
+        from collections import Counter, defaultdict
+
+        from ipe.exporter.dataset_ia import CLASSIFICACOES
+
+        def no_periodo(d) -> bool:
+            if d is None:
+                return not (desde or ate)
+            txt = d.strftime("%Y-%m-%d") if hasattr(d, "strftime") else str(d)[:10]
+            return (not desde or txt >= desde) and (not ate or txt <= ate)
+        ferr: dict = {}
+        with self.db.session() as s:
+            q = select(AchadoIA.ferramenta, AchadoIA.modelo, AchadoIA.versao, AchadoIA.tipo, AchadoIA.estado,
+                       AchadoIA.revisor, AchadoIA.criado_em, AchadoIA.study_uid, AchadoIA.segmento)
+            for f, modelo, versao, tipo, estado, revisor, criado, study, seg in s.execute(q):
+                if not no_periodo(criado):
+                    continue
+                d = ferr.setdefault(f or "?", {"ferramenta": f or "?", "modelos": Counter(), "estados": Counter(),
+                                               "por_tipo": defaultdict(Counter), "por_revisor": defaultdict(Counter),
+                                               "por_versao": defaultdict(Counter), "exames": set()})
+                estado = estado or "sugerido"
+                d["modelos"][modelo or ""] += 1
+                d["estados"][estado] += 1
+                d["por_tipo"][tipo or ""][estado] += 1
+                if estado != "sugerido":
+                    d["por_revisor"][revisor or "?"][estado] += 1
+                d["por_versao"][versao or ""][estado] += 1
+                d["exames"].add(study)
+            revs = [(r.modulo, r.estado, r.dados, r.quando) for r in
+                    s.scalars(select(RevisaoIA).where(RevisaoIA.modulo.in_(list(CLASSIFICACOES))))]
+
+        def taxas(c: Counter) -> dict:
+            rev = c["confirmado"] + c["corrigido"] + c["descartado"]
+            return {"total": sum(c.values()), "sugerido": c["sugerido"], "confirmado": c["confirmado"],
+                    "corrigido": c["corrigido"], "descartado": c["descartado"], "revisados": rev,
+                    "aceite": round((c["confirmado"] + c["corrigido"]) / rev, 4) if rev else None,
+                    "descarte": round(c["descartado"] / rev, 4) if rev else None}
+        achados = []
+        for d in sorted(ferr.values(), key=lambda x: -sum(x["estados"].values())):
+            achados.append({"ferramenta": d["ferramenta"], "modelo": d["modelos"].most_common(1)[0][0],
+                            "exames": len(d["exames"]), **taxas(d["estados"]),
+                            "por_tipo": {k: taxas(v) for k, v in sorted(d["por_tipo"].items())},
+                            "por_revisor": {k: taxas(v) for k, v in sorted(d["por_revisor"].items())},
+                            "por_versao": {k: taxas(v) for k, v in sorted(d["por_versao"].items())}})
+        classes = []
+        for mod, (nome, k_ia, k_fim) in CLASSIFICACOES.items():
+            pares = []
+            for m, estado, dados, quando in revs:
+                if m != mod or (estado or "auto") == "auto" or not no_periodo(quando):
+                    continue
+                try:
+                    dd = json.loads(dados or "{}")
+                except ValueError:
+                    continue
+                if dd.get(k_ia) and dd.get(k_fim):
+                    pares.append((str(dd[k_ia]), str(dd[k_fim])))
+            if not pares:
+                continue
+            cats = sorted({a for a, _ in pares} | {b for _, b in pares})
+            mat = {a: {b: 0 for b in cats} for a in cats}
+            for a, b in pares:
+                mat[a][b] += 1
+            n = len(pares)
+            po = sum(mat[c][c] for c in cats) / n
+            pe = sum(sum(mat[c].values()) * sum(mat[x][c] for x in cats) for c in cats) / (n * n)
+            kappa = round((po - pe) / (1 - pe), 4) if pe < 1 else 1.0
+            classes.append({"modulo": mod, "nome": nome, "n": n, "concordancia": round(po, 4), "kappa": kappa,
+                            "categorias": cats, "matriz": mat})
+        return {"achados": achados, "classificacoes": classes, "desde": desde, "ate": ate}
+
     def revisoes_ia_do_paciente(self, study_uid: str, modulo: str) -> list[dict]:
         """As conferências deste módulo nos **outros** exames do mesmo paciente (0.99.23: a numeração da
         coluna que ele confirmou num exame vale de aviso no seguinte). Mais recentes primeiro."""

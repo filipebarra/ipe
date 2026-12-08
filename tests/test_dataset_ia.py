@@ -189,3 +189,109 @@ def test_dialogo_de_exportacao_modo_ia(env, sample_dir, tmp_path):
     assert d2.mode() == "ia" and d2.ia_fmt.currentData() == "png16" and d2.newdir.text() == "Dataset_IA"
     d.close()
     d2.close()
+
+
+def _gravar_seg_tres(repo, db, paths, se, tmp_path, algoritmo):
+    """Uma SEG de IA com três segmentos (N1, N2, N3) em cortes diferentes."""
+    from types import SimpleNamespace
+
+    from ipe.imaging.seg_writer import build_seg
+    vol, frames = _volume(repo, se)
+    segs = []
+    for k, nome in enumerate(("N1 LSD 6 mm", "N2 LID 8 mm", "N3 LM 5 mm")):
+        m = np.zeros((2, 10, 10), bool)
+        m[:, 2:8, 2:8] = True
+        segs.append((SimpleNamespace(mask=m, offset=(10 + 4 * k, 100, 100)), nome, (200, 80, 80)))
+    ds = build_seg(vol, segs, vol.source_path, frames=frames, algoritmo=algoritmo)
+    d = tmp_path / "seg3"
+    d.mkdir()
+    ds.save_as(d / "seg.dcm", enforce_file_format=True)
+    Importer(db, paths.storage).import_paths([d])
+    return vol
+
+
+@pytest.mark.parametrize("alg", ["AUTOMATIC", "SEMIAUTOMATIC"])
+def test_a_revisao_manda_na_exportacao(env, sample_dir, tmp_path, alg):
+    """0.100.180: confirmado → rótulo; descartado → negativos/ e fora do rótulo; sugerido → fora (a não ser que se
+    peça); o revisao_ia.json conta tudo; a densidade revisada sai em classificacoes.csv."""
+    from ipe.exporter.core import ExportItem
+    from ipe.exporter.dataset_ia import Opcoes, exportar
+    from ipe.imaging import nifti as NI
+    paths, db, repo = env
+    Importer(db, paths.storage).import_paths([sample_dir])
+    ct = _por_acc(repo)["ACC1001"]
+    se = next(s for s in repo.series_for_study(ct) if s.modality == "CT")
+    _gravar_seg_tres(repo, db, paths, se, tmp_path, (alg, "Nódulos"))
+    ids = repo.gravar_achados(ct, "nodulos", [
+        {"series_uid": se.series_uid, "rotulo": f"N{k}", "tipo": "Nódulo pulmonar", "segmento": k,
+         "modelo": "TS lung_nodules", "versao": "2.0"} for k in (1, 2, 3)])
+    repo.revisar_achado(ids[0], "confirmado", "dra.ana")
+    repo.revisar_achado(ids[1], "descartado", "dra.ana", nota="cicatriz")
+    repo.salvar_revisao_ia(ct, "densidade", "editado", True, "dra.ana", json.dumps({"nyu": "B", "categoria": "C"}))
+    res = exportar(repo, [ExportItem(ct)], tmp_path / "d", Opcoes())
+    raiz = tmp_path / "d"
+    lab = NI.ler(raiz / "nnUNet_raw/Dataset001_Ipe/labelsTr/caso_0001.nii.gz").dados
+    neg = NI.ler(raiz / "negativos/caso_0001.nii.gz").dados
+    ds = json.loads((raiz / "nnUNet_raw/Dataset001_Ipe/dataset.json").read_text())
+    assert "N3 LM 5 mm" not in ds["labels"]
+    n1, n2 = ds["labels"]["N1 LSD 6 mm"], ds["labels"]["N2 LID 8 mm"]
+    assert (lab == n1).sum() == 2 * 36 and (lab == n2).sum() == 0           # o descartado não é verdade
+    assert (neg == n2).sum() == 2 * 36 and (neg == n1).sum() == 0           # é negativo
+    rev = json.loads((raiz / "revisao_ia.json").read_text())["mascaras"]
+    por = {r["achado"]: r for r in rev}
+    assert por["N1"]["destino"] == "rotulo" and por["N1"]["revisor"] == "dra.ana"
+    assert por["N2"]["destino"] == "negativo" and por["N2"]["nota"] == "cicatriz"
+    assert por["N3"]["destino"] == "fora" and por["N3"]["estado"] == "sugerido"
+    assert res.revisao == {"rotulo": 1, "negativo": 1, "fora": 1}
+    linhas = list(csv.reader(open(raiz / "classificacoes.csv", encoding="utf-8-sig"), delimiter=";"))
+    assert linhas[1][1:5] == ["Densidade mamária", "B", "C", "editado"]
+    # pedindo as sugestões e sem negativos
+    res = exportar(repo, [ExportItem(ct)], tmp_path / "e", Opcoes(ia_sugeridas=True, negativos=False))
+    lab = NI.ler(tmp_path / "e/nnUNet_raw/Dataset001_Ipe/labelsTr/caso_0001.nii.gz").dados
+    ds = json.loads((tmp_path / "e/nnUNet_raw/Dataset001_Ipe/dataset.json").read_text())
+    assert (lab == ds["labels"]["N3 LM 5 mm"]).sum() == 2 * 36 and "N2 LID 8 mm" not in ds["labels"]
+    assert not (tmp_path / "e/negativos").exists()
+
+
+def test_concordancia_das_ias(env, sample_dir, tmp_path):
+    """0.100.180: a tela da concordância — taxa de aceite por IA, detalhe por revisor e a tabela IA × médico."""
+    from PySide6.QtWidgets import QApplication
+
+    from ipe.ui import concordancia_ia as CI
+    paths, db, repo = env
+    Importer(db, paths.storage).import_paths([sample_dir])
+    st = _por_acc(repo)
+    ct = st["ACC1001"]
+    ids = repo.gravar_achados(ct, "nodulos", [{"rotulo": f"N{k}", "tipo": "Nódulo pulmonar", "segmento": k,
+                                                "versao": "2.0"} for k in (1, 2, 3, 4)])
+    repo.revisar_achado(ids[0], "confirmado", "ana")
+    repo.revisar_achado(ids[1], "corrigido", "ana")
+    repo.revisar_achado(ids[2], "descartado", "bia")
+    for k, (ia, fim) in enumerate([("B", "B"), ("C", "C"), ("B", "C")]):
+        uid = list(st.values())[k]
+        repo.salvar_revisao_ia(uid, "densidade", "aceito" if ia == fim else "editado", ia != fim, "ana",
+                               json.dumps({"nyu": ia, "categoria": fim}))
+    d = repo.concordancia_ia()
+    n = next(x for x in d["achados"] if x["ferramenta"] == "nodulos")
+    assert (n["total"], n["revisados"], n["sugerido"], n["descartado"]) == (4, 3, 1, 1)
+    assert abs(n["aceite"] - 2 / 3) < 1e-3 and n["por_revisor"]["bia"]["descartado"] == 1
+    dens = next(x for x in d["classificacoes"] if x["modulo"] == "densidade")
+    assert dens["n"] == 3 and abs(dens["concordancia"] - 2 / 3) < 1e-3 and dens["matriz"]["B"]["C"] == 1
+    assert repo.concordancia_ia(desde="2999-01-01")["achados"] == []
+    # a janela
+    app = QApplication.instance() or QApplication([])
+
+    class Main:
+        pass
+    m = Main()
+    m.repo = repo
+    j = CI.ConcordanciaIAJanela(m, repo)
+    app.processEvents()
+    linha = next(r for r in range(j.t_ias.rowCount()) if "ódulo" in j.t_ias.item(r, 0).text()
+                 or j.t_ias.item(r, 0).text() == "nodulos")
+    assert j.t_ias.item(linha, 8).text() == "67%" and j.t_cls.rowCount() == 1
+    j.t_ias.selectRow(linha)
+    assert any(j.t_det.item(r, 1).text() == "bia" for r in range(j.t_det.rowCount()))
+    CI.gravar_csv(j.dados, tmp_path / "c.csv")
+    assert "nodulos" in (tmp_path / "c.csv").read_text(encoding="utf-8-sig")
+    j.close()

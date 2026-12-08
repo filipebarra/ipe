@@ -417,6 +417,9 @@ class MainWindow(ImpressoesMixin, BancosMixin, FilmeUSMixin, DocumentosMixin, QM
         a = QAction("Composição corporal e densidade óssea: medidas e confirmações…", j)   # 0.100.132
         a.triggered.connect(self.abrir_composicao_medidos)
         lm.addAction(a)
+        a = QAction("Concordância das IAs (aceites e recusas)…", j)       # 0.100.180
+        a.triggered.connect(self.abrir_concordancia_ia)
+        lm.addAction(a)
         if janela is None:
             self.laudos_menu = lm
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 # método -> permissão exigida ("" = qualquer usuário logado)
 RPC_METHODS: dict[str, str] = {
     # leitura de exames
+    "concordancia_ia": "view",       # 0.100.180: só números (quanto o médico concorda com cada IA)
     "search_studies": "view", "find_study_uids": "view", "study_info": "view", "series_for_study": "view",
     "series_meta": "view", "series_info": "view", "instances_for_series": "view", "study_uids_present": "view",
     "instance_counts": "view", "studies_of_patient": "view", "other_studies_same_patient": "view",
