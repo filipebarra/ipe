@@ -41,6 +41,22 @@ assinar() {   # $1 = arquivo ou pasta
 
 case "$modo" in
   app)
+    # binários dentro de .tar.gz (o PostgreSQL embutido, ipe/pg/pg16.tar.gz): a Apple confere também o que vai
+    # compactado. Abre, assina cada Mach-O e compacta de novo, com os mesmos caminhos.
+    while IFS= read -r -d '' tgz; do
+      tmp="$(mktemp -d)"
+      tar -xzf "$tgz" -C "$tmp"
+      m=0
+      while IFS= read -r -d '' f; do
+        if file -b "$f" | grep -q "Mach-O"; then assinar "$f"; m=$((m+1)); fi
+      done < <(find "$tmp" -type f -print0)
+      if [ "$m" -gt 0 ]; then
+        abs="$(cd "$(dirname "$tgz")" && pwd)/$(basename "$tgz")"
+        ( cd "$tmp" && COPYFILE_DISABLE=1 tar -czf "$abs.novo" $(ls -A) ) && mv "$abs.novo" "$abs"
+        echo "$m binários assinados dentro de ${tgz##*/}"
+      fi
+      rm -rf "$tmp"
+    done < <(find "$alvo/Contents" -name "*.tar.gz" -type f -print0)
     # de dentro para fora: cada binário Mach-O, depois os frameworks, depois o aplicativo
     n=0
     while IFS= read -r -d '' f; do
