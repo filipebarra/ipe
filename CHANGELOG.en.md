@@ -3,6 +3,17 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.178 — Dentistry and live sharing in Ipê Web, orthopedics, mask, marks on the bar, presentation
+- **Share live (Ipê Web):** right-click on the image ▸ *Share live*. Guests follow your screen — layout, series, slice, zoom, window, laser and measurements — each loading the images from the server (not video). Invitation for people with a login and a view-only guest link (4 hours, revoked on closing). A guest can go free or follow and ask for the floor; the person who opened it hands over the floor and takes it back. Everything in the access log.
+- **Dentistry in Ipê Web:** right-click on a CT/CBCT ▸ *Dentistry*. Arch (drawn or detected), panoramic and cross-sections, manual and 1-click canal, implants from the library, FDI, automatic occlusal plane, structures at risk, bone height, airway, sinus, cyst, TMJ and metal artifact reduction. The calculations are desktop Ipê's, on the server; the plan is the same in both.
+- **Orthopedics** (Measurements menu ▸ Orthopedics, desktop and web): TT-TG (the TT may be on another slice), lower limb axes (HKA, MAD, mLDFA, mMPTA, JLCA), Miniaci high tibial osteotomy, foot arch (Costa-Bartani, calcaneal pitch, height) and sagittal balance (SVA, PI, PT, SS), with guided points.
+- **Mask**: hides text burned into the image; in the anonymized output (export, case package and case list) the pixels are erased.
+- **Marks on the position bar**: key image, measurement and AI; ▲▼ or Alt+, / Alt+. jump from one to the next.
+- **Presentation**: laser (L), fading stroke (Shift+L) and fading arrow, with selectable color.
+- **Propagate the ROI** to the other viewports: the copies follow when the source changes.
+- **Configurable toolbar** by right-click (icon size; show/hide) and a **skipped slices warning** that can be turned off.
+- **Fixed (Ipê Web):** with two or more viewports, the right-click menu did not find the measurement under the mouse; on a study link, a request could reach the server with the data of the previous request.
+
 ## 0.100.177 — Report button on by default, signed releases, notarized macOS
 - **Red "Report" button on by default:** reports go to the "Relatos do Ipê" form with no setup.
 - **Signed releases:** every version ships with a signed checksum list (`SHA256SUMS.txt.sig` and `.asc`) and GitHub build provenance. The Ipê updater checks the signature before downloading and refuses a new version that is unsigned or whose signature does not match. Public key on the site (Download page).

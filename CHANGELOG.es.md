@@ -3,6 +3,17 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.178 — Odontología y compartir en vivo en Ipê Web, ortopedia, franja, marcas en la barra, presentación
+- **Compartir en vivo (Ipê Web):** clic derecho en la imagen ▸ *Compartir en vivo*. Los invitados siguen su pantalla — layout, series, corte, zoom, ventana, láser y mediciones —, cada uno cargando las imágenes del servidor (no es video). Invitación para quien tiene usuario y enlace de invitado solo para ver (4 horas, revocado al cerrar). El invitado puede quedar libre o seguir y pedir la palabra; quien abrió cede la palabra y la recupera. Todo en el registro de acceso.
+- **Odontología en Ipê Web:** clic derecho en una TC/CBCT ▸ *Odontología*. Arcada (trazada o detectada), panorámica y cortes transversales, canal a mano y en 1 clic, implantes de la biblioteca, FDI, plano oclusal automático, riesgos, altura ósea, vía aérea, seno, quiste, ATM y reducción del artefacto metálico. Los cálculos son los de Ipê de escritorio, en el servidor; la planificación es la misma en los dos.
+- **Ortopedia** (menú Mediciones ▸ Ortopedia, escritorio y web): TA-GT (la TA puede estar en otro corte), ejes del miembro inferior (HKA, MAD, mLDFA, mMPTA, JLCA), osteotomía tibial alta de Miniaci, arco del pie (Costa-Bartani, inclinación del calcáneo, altura) y equilibrio sagital (SVA, PI, PT, SS), por puntos guiados.
+- **Franja**: oculta texto grabado en la imagen; en la salida anonimizada (exportación, paquete y lista de casos) los píxeles se borran.
+- **Marcas en la barra de posición**: imagen clave, medición e IA; ▲▼ o Alt+, / Alt+. saltan de una a otra.
+- **Presentación**: láser (L), trazo que desaparece (Shift+L) y flecha que desaparece, con color a elegir.
+- **Propagar la ROI** en los otros cuadros: las copias acompañan cuando cambia la de origen.
+- **Barra de herramientas configurable** con el clic derecho (tamaño de los íconos; mostrar/ocultar) y **aviso de cortes saltados** que se puede apagar.
+- **Corregido (Ipê Web):** con dos o más cuadros, el menú del clic derecho no encontraba la medición bajo el mouse; en el enlace de estudio, un pedido podía llegar al servidor con los datos del pedido anterior.
+
 ## 0.100.177 — Informar activo de fábrica, releases firmados, macOS notarizado
 - **Botón rojo "Informar" activo de fábrica:** los informes van al formulario "Relatos do Ipê" sin configurar nada.
 - **Releases firmados:** cada versión sale con la lista de sumas firmada (`SHA256SUMS.txt.sig` y `.asc`) y la atestación de origen de GitHub. El actualizador de Ipê comprueba la firma antes de descargar y rechaza una versión nueva sin firma o con firma que no coincide. Clave pública en el sitio (página Descargar).

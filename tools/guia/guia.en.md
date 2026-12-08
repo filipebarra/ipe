@@ -368,6 +368,20 @@ The **Measurements** button opens a window with everything measured in the study
 - **Mirrored ROI**: right-click on an ROI ▸ *Mirror to the other side (lesion / contralateral ratio)*. The new ROI ("Contralateral") goes to the mirror on the median sagittal plane: on an axial or coronal, the midline of the body on that image; on a sagittal series (bilateral breast MRI), the middle of the range of slices — and the frame goes to the slice on the other side. The original ROI now shows *lesion / contralateral* (its mean over that of the other side), on any map: ADC, enhancement, BPE. The status bar says where the axis ended up. Oblique plane, a series that does not cover the other side and a color image do not mirror, and the bar says why.
 - **Reference ROI**: right-click on an ROI ▸ *Use as reference ROI*. The other ROIs of the series now show their mean in % of the reference (lesion/liver, lesion/aorta, lesion/muscle). Only one per series; it is marked "Reference (100%)" and follows if you move it.
 
+### Marks, presentation, mask, propagated ROI and orthopedics (0.100.178)
+
+- **Marks on the position bar**: the frame's slice bar shows where there is a key image (gold), a measurement (green) and an AI finding (blue). The ▲▼ arrows next to the bar — or **Alt+,** and **Alt+.** — jump to the previous or next mark.
+- **Presentation** (at the end of the Measurements menu): **laser** (**L**: a dot that follows the mouse while the button is held), **fading stroke** (**Shift+L**) and **fading arrow**. They disappear by themselves in a few seconds and are not saved. The color is chosen in the same menu. Esc clears them at once.
+- **Mask**: a black rectangle that hides text burned into the image (name, date). It applies to the whole series (images of the same size) or only to that image (right-click on the mask). In the **anonymized output** — export, case package and case list — the pixels under the mask are really erased.
+- **Propagate the ROI**: right-click on an ROI ▸ *Propagate this ROI to the other viewports*. Like Clone, but the copies **follow**: editing the source ROI redoes the copies, each with the statistics of its own image. *Stop propagating* (or deleting the source) ends it; the copies stay as regular ROIs.
+- **Orthopedics** (Measurements menu ▸ Orthopedics), with guided points — the label says which point to click next:
+  - **TT-TG**: posterior condylar line, deepest point of the trochlear groove and tibial tuberosity; the TT may be marked on another slice of the same series (the points already marked are shown superimposed). Warns from 15 mm and above 20 mm.
+  - **Lower limb axes** (weight-bearing long-leg view): HKA (varus/valgus), MAD, mLDFA, mMPTA, JLCA and the lengths.
+  - **High tibial osteotomy (Miniaci)**: where the weight-bearing line passes today (% of the plateau), the correction to bring it to 62.5% and the wedge opening.
+  - **Foot arch** (weight-bearing lateral view): Costa-Bartani angle (flatfoot above 130°), calcaneal pitch and arch height.
+  - **Spinal sagittal balance** (full-spine lateral view): SVA, PI, PT and SS.
+- **Toolbar**: right-click on the bar ▸ icon size (small, medium, large), show or hide all icons or one by one, and the **skipped slices warning** when scrolling fast (also in Settings ▸ Viewer).
+
 ## Measurement scale and calibration
 
 To measure in millimeters the program needs to know the pixel size. In CT, MR and mammography this comes from the file (PixelSpacing). In ultrasound it does not: the scale changes at each image, because depth and zoom change during the exam, and the device records one calibrated region per rectangle of the screen. The program reads that region and measures in millimeters without you configuring anything.
@@ -1528,6 +1542,12 @@ Each change goes into the access log with the name of who did it. Staying in the
 - **Active search (0.100.4)**: on signing, BI-RADS 0 or 3 (the categories in Settings ▸ Active search) creates the request to call the patient, with the deadline; an amendment replaces the request. The patient's open requests appear at the top of the report.
 
 For now it is only on the clinic's network; from outside, come in through the VPN.
+
+### Ipê Web: dentistry and live sharing (0.100.178)
+
+- **Viewer news also in Ipê Web**: position bar with marks (and key image via right-click), laser/stroke/arrow, mask, Clone and Propagate ROI, orthopedics (in the *Angles and orthopedics* family) and the toolbar configurable by right-click (in the browser, the choice is kept in that browser).
+- **Dentistry**: right-click on a CT/CBCT ▸ *Dentistry: arch, panoramic, cross-sections and implants*. A screen opens with the panoramic on top, the axial and the cross-section below and the panel on the right. Draw the arch on the axial (or *Detect*), generate, and use the canal (manual or in 1 click), implants from the library, FDI numbering, automatic occlusal plane, structures at risk, bone height, airway, sinus, cyst, TMJ and metal artifact reduction (new series). The calculations are those of desktop Ipê, done on the server; the arch is stored in the same place, so a plan made in the browser opens in desktop Ipê and vice versa. The report gathers the texts for the report (*Copy the text*).
+- **Share live**: right-click on the image ▸ *Share live*. The "● Live" bar appears. *Copy invitation* gives the address for people with a login (it opens the study and joins); *Link for people without a login* gives a view-only link, valid for 4 hours and revoked when the session ends. Anyone who opens the same study sees the session notice and can join. Guests follow your screen — layout, series, slice, zoom, window, laser and measurements — each loading the images from the server (it is not video). A guest can go **free** and return to **following**, and **ask for the floor**; you hand the floor to a guest (everyone follows their screen) and take it back. *End* closes it for everyone; the session also closes if you leave the study or are silent for 45 s. Everything goes to the access log.
 
 ### HTTPS on the internal network (Ipê's certificate)
 

@@ -3,6 +3,17 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.178 — Odontologia e compartilhar ao vivo no Ipê Web, ortopedia, tarja, marcas na barra, apresentação
+- **Compartilhar ao vivo (Ipê Web):** botão direito na imagem ▸ *Compartilhar ao vivo*. Os convidados seguem a sua tela — layout, séries, corte, zoom, janela, laser e medidas —, cada um carregando as imagens do servidor (não é vídeo). Convite para quem tem login e link de convidado só de ver (4 horas, revogado ao fechar). O convidado pode ficar livre ou seguir e pedir a palavra; quem abriu passa a palavra e a retoma. Tudo no registro de acesso.
+- **Odontologia no Ipê Web:** botão direito numa TC/CBCT ▸ *Odontologia*. Arcada (traçada ou detectada), panorâmica e cortes transversais, canal à mão e em 1 clique, implante com a biblioteca, FDI, plano oclusal automático, riscos, altura óssea, via aérea, seio, cisto, ATM e redução do artefato metálico. As contas são as do Ipê de mesa, no servidor; o planejamento é o mesmo nos dois.
+- **Ortopedia** (menu Medidas ▸ Ortopedia, mesa e web): TT-TG (o TT pode ser em outro corte), eixos do membro inferior (HKA, MAD, mLDFA, mMPTA, JLCA), osteotomia tibial alta de Miniaci, arco do pé (Costa-Bartani, inclinação do calcâneo, altura) e equilíbrio sagital (SVA, PI, PT, SS), por pontos guiados.
+- **Tarja**: esconde texto gravado na imagem; na saída anonimizada (exportação, pacote e lista de casos) os pixels são apagados.
+- **Marcas na barra de posição**: imagem-chave, medida e IA; ▲▼ ou Alt+, / Alt+. pulam de uma à outra.
+- **Apresentação**: laser (L), traço que some (Shift+L) e seta que some, com cor escolhível.
+- **Propagar a ROI** nos outros quadros: as cópias acompanham quando a de origem muda.
+- **Barra de ferramentas configurável** pelo botão direito (tamanho dos ícones; mostrar/esconder) e **aviso de cortes saltados** que pode ser desligado.
+- **Corrigido (Ipê Web):** com dois ou mais quadros, o menu do botão direito não achava a medida debaixo do mouse; no link de exame, um pedido podia chegar ao servidor com os dados do pedido anterior.
+
 ## 0.100.177 — Relatar ligado de fábrica, releases assinados, macOS notarizado
 - **Botão vermelho "Relatar" ligado de fábrica:** os relatos vão para o formulário "Relatos do Ipê" sem configurar nada (antes era preciso colar o link em Configurações ▸ Relatos).
 - **Releases assinados:** cada versão sai com a lista de somas assinada (`SHA256SUMS.txt.sig` e `.asc`) e com a atestação de origem do GitHub. O atualizador do Ipê confere a assinatura antes de baixar e recusa versão nova sem assinatura ou com assinatura que não confere. Chave pública no site (página Baixar) e em `installer/ipe-releases.asc`.

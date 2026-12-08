@@ -367,6 +367,20 @@ El botón **Mediciones** abre una ventana con todo lo que se midió en el estudi
 - **ROI reflejada**: clic derecho en una ROI ▸ *Reflejar al otro lado (razón lesión / contralateral)*. La ROI nueva ("Contralateral") va al espejo en el plano sagital medio: en un axial o coronal, la línea media del cuerpo en esa imagen; en una serie sagital (RM de mama bilateral), el medio del rango de cortes, y el cuadro va al corte del otro lado. La ROI original pasa a mostrar *lesión / contralateral* (su media sobre la del otro lado), en cualquier mapa: ADC, realce, BPE. La barra de estado dice dónde quedó el eje. Plano oblicuo, serie que no cubre el otro lado e imagen en color no reflejan, y la barra dice por qué.
 - **ROI de referencia**: clic derecho en una ROI ▸ *Usar como ROI de referencia*. Las otras ROI de la serie pasan a mostrar su media en % de la referencia (lesión/hígado, lesión/aorta, lesión/músculo). Solo una por serie; queda marcada "Referencia (100 %)" y acompaña si usted la mueve.
 
+### Marcas, presentación, franja, ROI propagada y ortopedia (0.100.178)
+
+- **Marcas en la barra de posición**: la barra de cortes del cuadro muestra dónde hay imagen clave (dorado), medición (verde) y hallazgo de IA (azul). Las flechas ▲▼ junto a la barra — o **Alt+,** y **Alt+.** — saltan a la marca anterior o a la siguiente.
+- **Presentación** (al final del menú Mediciones): **láser** (**L**: un punto que sigue al mouse mientras se mantiene el botón), **trazo que desaparece** (**Shift+L**) y **flecha que desaparece**. Desaparecen solos en pocos segundos y no se guardan. El color se elige en el mismo menú. Esc los borra al instante.
+- **Franja**: un rectángulo negro que oculta texto grabado en la imagen (nombre, fecha). Vale para toda la serie (imágenes del mismo tamaño) o solo para esa imagen (clic derecho en la franja). En la **salida anonimizada** — exportación, paquete de casos y lista de casos — los píxeles bajo la franja se borran de verdad.
+- **Propagar la ROI**: clic derecho en una ROI ▸ *Propagar esta ROI en los otros cuadros*. Como Clonar, pero las copias **acompañan**: modificar la ROI de origen rehace las copias, cada una con la estadística de su imagen. *Dejar de propagar* (o borrar la de origen) termina; las copias quedan como ROIs comunes.
+- **Ortopedia** (menú Mediciones ▸ Ortopedia), por puntos guiados — la etiqueta dice qué punto pulsar a continuación:
+  - **TA-GT (TT-TG)**: línea condílea posterior, fondo del surco troclear y tuberosidad tibial; la TA puede marcarse en otro corte de la misma serie (los puntos ya marcados aparecen superpuestos). Avisa desde 15 mm y por encima de 20 mm.
+  - **Ejes del miembro inferior** (telerradiografía en carga): HKA (varo/valgo), MAD, mLDFA, mMPTA, JLCA y las longitudes.
+  - **Osteotomía tibial alta (Miniaci)**: por dónde pasa hoy la línea de carga (% de la meseta), la corrección para llevarla al 62,5 % y la apertura de la cuña.
+  - **Arco del pie** (perfil en carga): ángulo de Costa-Bartani (pie plano por encima de 130°), inclinación del calcáneo y altura del arco.
+  - **Equilibrio sagital de la columna** (perfil de columna completa): SVA, PI, PT y SS.
+- **Barra de herramientas**: clic derecho en la barra ▸ tamaño de los íconos (pequeño, mediano, grande), mostrar u ocultar todos o uno a uno, y el **aviso de cortes saltados** al desplazarse rápido (también en Configuración ▸ Visor).
+
 ## Escala de las mediciones y calibración
 
 Para medir en milímetros el programa necesita saber el tamaño del píxel. En la TC, la RM y la mamografía eso viene del archivo (PixelSpacing). En la ecografía no: la escala cambia en cada imagen, porque la profundidad y el zoom cambian durante el examen, y el aparato graba una región calibrada por rectángulo de la pantalla. El programa lee esa región y mide en milímetros sin que usted configure nada.
@@ -1527,6 +1541,12 @@ Cada cambio queda en el registro de acceso con el nombre de quien lo hizo. Queda
 - **Búsqueda activa (0.100.4)**: al firmar, el BI-RADS 0 o 3 (las categorías de Configuración ▸ Búsqueda activa) crea el pedido de llamar a la paciente, con el plazo; la rectificación cambia el pedido. Los pedidos abiertos de la paciente aparecen en lo alto del informe.
 
 Por ahora es solo en la red de la clínica; desde fuera, entre por la VPN.
+
+### Ipê Web: odontología y compartir en vivo (0.100.178)
+
+- **Novedades del visor también en Ipê Web**: barra de posición con marcas (e imagen clave con el clic derecho), láser/trazo/flecha, franja, Clonar y Propagar ROI, ortopedia (en la familia *Ángulos y ortopedia*) y la barra configurable con el clic derecho (en el navegador, la elección queda en ese navegador).
+- **Odontología**: clic derecho en una TC/CBCT ▸ *Odontología: arcada, panorámica, cortes e implantes*. Se abre una pantalla con la panorámica arriba, el axial y el corte transversal abajo y el panel a la derecha. Trace la arcada en el axial (o *Detectar*), genere, y use el canal (a mano o en 1 clic), implantes de la biblioteca, numeración FDI, plano oclusal automático, estructuras de riesgo, altura ósea, vía aérea, seno, quiste, ATM y la reducción del artefacto metálico (serie nueva). Los cálculos son los de Ipê de escritorio, hechos en el servidor; la arcada queda en el mismo lugar, así que la planificación hecha en el navegador se abre en Ipê de escritorio y viceversa. El informe reúne los textos para el informe (*Copiar el texto*).
+- **Compartir en vivo**: clic derecho en la imagen ▸ *Compartir en vivo*. Aparece la barra "● En vivo". *Copiar invitación* da la dirección para quien tiene usuario (abre el estudio y entra); *Enlace para quien no tiene usuario* da un enlace solo para ver, de 4 horas, revocado cuando termina la sesión. Quien abre el mismo estudio ve el aviso de la sesión y puede entrar. Los invitados siguen su pantalla — layout, series, corte, zoom, ventana, láser y mediciones —, cada uno cargando las imágenes del servidor (no es video). El invitado puede quedar **libre** y volver a **seguir**, y **pedir la palabra**; usted cede la palabra a un invitado (todos siguen su pantalla) y la recupera. *Terminar* la cierra para todos; la sesión también se cierra si usted sale del estudio o queda 45 s sin señal. Todo queda en el registro de acceso.
 
 ### HTTPS en la red interna (certificado de Ipê)
 

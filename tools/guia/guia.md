@@ -367,6 +367,20 @@ O botão **Medidas** abre uma janela com tudo o que foi medido no exame: série,
 - **ROI espelhada**: botão direito numa ROI ▸ *Espelhar no outro lado (razão lesão / contralateral)*. A ROI nova ("Contralateral") vai para o espelho no plano sagital mediano: num axial ou coronal, o meio do corpo naquela imagem; numa série sagital (RM de mama bilateral), o meio da faixa de cortes — e o quadro vai ao corte do outro lado. A ROI original passa a mostrar *lesão / contralateral* (a média dela sobre a do outro lado), em qualquer mapa: ADC, realce, BPE. A barra de status diz onde ficou o eixo. Plano oblíquo, série que não cobre o outro lado e imagem colorida não espelham, e a barra diz por quê.
 - **ROI de referência**: botão direito numa ROI ▸ *Usar como ROI de referência*. As outras ROIs da série passam a mostrar a média delas em % da referência (lesão/fígado, lesão/aorta, lesão/músculo). Só uma por série; ela fica marcada "Referência (100%)" e acompanha se você a mexer.
 
+### Marcas, apresentação, tarja, ROI propagada e ortopedia (0.100.178)
+
+- **Marcas na barra de posição**: a barra de cortes do quadro mostra onde há imagem-chave (dourado), medida (verde) e achado de IA (azul). As setas ▲▼ ao lado da barra — ou **Alt+,** e **Alt+.** — pulam para a marca anterior ou a próxima.
+- **Apresentação** (no fim do menu Medidas): **laser** (**L**: um ponto que segue o mouse enquanto o botão está apertado), **traço que some** (**Shift+L**) e **seta que some**. Desaparecem sozinhos em poucos segundos e não vão para o banco. A cor se escolhe no mesmo menu. Esc apaga na hora.
+- **Tarja**: um retângulo preto que esconde texto gravado na imagem (nome, data). Vale para a série toda (imagens do mesmo tamanho) ou só para aquela imagem (botão direito na tarja). Na **saída anonimizada** — exportação, pacote de casos e lista de casos — os pixels sob a tarja são apagados de verdade.
+- **Propagar a ROI**: botão direito numa ROI ▸ *Propagar esta ROI nos outros quadros*. Como o Clonar, mas as cópias **acompanham**: mexer na ROI de origem refaz as cópias, cada uma com a estatística da sua imagem. *Parar de propagar* (ou apagar a origem) termina; as cópias ficam como ROIs comuns.
+- **Ortopedia** (menu Medidas ▸ Ortopedia), por pontos guiados — o rótulo diz qual ponto clicar em seguida:
+  - **TT-TG**: linha condilar posterior, fundo do sulco troclear e tuberosidade tibial; o TT pode ser marcado em outro corte da mesma série (os pontos já marcados aparecem sobrepostos). Avisa a partir de 15 mm e acima de 20 mm.
+  - **Eixos do membro inferior** (panorâmica em carga): HKA (varo/valgo), MAD, mLDFA, mMPTA, JLCA e os comprimentos.
+  - **Osteotomia tibial alta (Miniaci)**: onde a linha de carga passa hoje (% do platô), a correção para levá-la a 62,5% e a abertura da cunha.
+  - **Arco do pé** (perfil em carga): ângulo de Costa-Bartani (pé plano acima de 130°), inclinação do calcâneo e altura do arco.
+  - **Equilíbrio sagital da coluna** (perfil da coluna inteira): SVA, PI, PT e SS.
+- **Barra de ferramentas**: botão direito na barra ▸ tamanho dos ícones (pequeno, médio, grande), mostrar ou esconder todos ou um a um, e o **aviso de cortes saltados** ao rolar depressa (também em Configurações ▸ Visualizador).
+
 ## Escala das medidas e calibração
 
 Para medir em milímetro o programa precisa saber o tamanho do pixel. Na TC, na RM e na mamografia isso vem do arquivo (PixelSpacing). No ultrassom não: a escala muda a cada imagem, porque a profundidade e o zoom mudam durante o exame, e o aparelho grava uma região calibrada por retângulo da tela. O programa lê essa região e mede em milímetro sem você configurar nada.
@@ -1527,6 +1541,12 @@ Cada mudança fica no registro de acesso com o nome de quem fez. Ficam no Ipê d
 - **Busca ativa (0.100.4)**: ao assinar, o BI-RADS 0 ou 3 (as categorias das Configurações ▸ Busca ativa) cria o pedido de chamar a paciente, com o prazo; a retificação troca o pedido. Os pedidos abertos da paciente aparecem no alto do laudo.
 
 Por enquanto é só na rede da clínica; de fora, entre pela VPN.
+
+### Ipê Web: odontologia e compartilhar ao vivo (0.100.178)
+
+- **Novidades do visualizador também no Ipê Web**: barra de posição com marcas (e imagem-chave pelo botão direito), laser/traço/seta, tarja, Clonar e Propagar ROI, ortopedia (na família *Ângulos e ortopedia*) e a barra configurável pelo botão direito (no navegador, a escolha fica naquele navegador).
+- **Odontologia**: botão direito numa TC/CBCT ▸ *Odontologia: arcada, panorâmica, cortes e implantes*. Abre uma tela com a panorâmica em cima, o axial e o corte transversal embaixo e o painel à direita. Trace a arcada no axial (ou *Detectar*), gere, e use canal (à mão ou em 1 clique), implante com a biblioteca, numeração FDI, plano oclusal automático, estruturas de risco, altura óssea, via aérea, seio, cisto, ATM e a redução do artefato metálico (série nova). As contas são as do Ipê de mesa, feitas no servidor; a arcada fica no mesmo lugar, então o planejamento feito no navegador abre no Ipê de mesa e vice-versa. O relatório junta os textos para o laudo (*Copiar o texto*).
+- **Compartilhar ao vivo**: botão direito na imagem ▸ *Compartilhar ao vivo*. Aparece a barra "● Ao vivo". *Copiar convite* dá o endereço para quem tem login (abre o exame e entra); *Link para quem não tem login* dá um link só de ver, de 4 horas, cancelado quando a sessão termina. Quem abre o mesmo exame vê o aviso da sessão e pode entrar. Os convidados seguem a sua tela — layout, séries, corte, zoom, janela, laser e medidas —, cada um carregando as imagens do servidor (não é vídeo). O convidado pode ficar **livre** e voltar a **seguir**, e **pedir a palavra**; você passa a palavra a um convidado (todos seguem a tela dele) e a retoma. *Encerrar* fecha para todos; a sessão também fecha se você sair do exame ou ficar 45 s sem sinal. Tudo fica no registro de acesso.
 
 ### HTTPS na rede interna (certificado do Ipê)
 
