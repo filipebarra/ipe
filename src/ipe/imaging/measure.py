@@ -34,7 +34,14 @@ KINDS = {
     "text": "Texto",
     "pencil": "Lápis",
     "seg": "Segmentação 3D (volume)",
+    # 0.100.178: ortopedia, por pontos guiados (imaging/ortopedia.py)
+    "tttg": "TT-TG",
+    "membro": "Eixos do membro inferior",
+    "hto": "Osteotomia tibial alta (Miniaci)",
+    "arco_pe": "Arco do pé (pé plano)",
+    "balanco": "Equilíbrio sagital da coluna",
 }
+GUIADAS = ("tttg", "membro", "hto", "arco_pe", "balanco")
 ROI_KINDS = ("ellipse", "polygon", "rect", "tic")
 SPINE_LABELS = ([f"C{i}" for i in range(1, 8)] + [f"T{i}" for i in range(1, 13)]
                 + [f"L{i}" for i in range(1, 6)] + ["S1", "S2", "S3", "S4", "S5", "Cóccix"])
@@ -248,6 +255,9 @@ def labels(ann: Annotation, pixels: np.ndarray | None, spacing: tuple[float, flo
     """Texto que acompanha a medida na tela."""
     pts, k = ann.points, ann.kind
     unit = "mm" if spacing else "px"
+    if k in GUIADAS:
+        from ipe.imaging import ortopedia as OR
+        return OR.rotulos(k, pts, spacing, ann.meta)
     if k in ("line", "calibration") and len(pts) >= 2:
         d = length_mm(pts[0], pts[1], spacing)
         if k == "calibration":
@@ -464,6 +474,11 @@ def hit(ann: Annotation, p: Point, tol: float) -> bool:
         return _dist_segment(p, pts[0], pts[1]) <= tol
     if k in ("angle", "polyline", "pencil"):
         return any(_dist_segment(p, pts[i], pts[i + 1]) <= tol for i in range(len(pts) - 1))
+    if k in GUIADAS:
+        from ipe.imaging import ortopedia as OR
+        if any(math.hypot(q[0] - p[0], q[1] - p[1]) <= tol * 2 for q in pts):
+            return True
+        return any(_dist_segment(p, pts[i], pts[j]) <= tol for i, j in OR.segmentos(k, pts))
     if k in ("cobb", "ctr"):
         return any(_dist_segment(p, pts[i], pts[i + 1]) <= tol for i in range(0, len(pts) - 1, 2))
     if k in ("rect", "tarja") and len(pts) >= 2:

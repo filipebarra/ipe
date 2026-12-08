@@ -81,7 +81,14 @@ TOOLS = {
     "seta_temp": "Apresentação: seta que some",
     # 0.100.178: tarja — esconde texto gravado na imagem; na saída anonimizada os pixels viram preto
     "tarja": "Tarja (esconde texto gravado na imagem)",
+    # 0.100.178: ortopedia — pontos guiados (o rótulo diz qual é o próximo)
+    "tttg": "TT-TG (linha condilar, sulco troclear e tuberosidade; o TT pode ser em outro corte)",
+    "membro": "Eixos do membro inferior (HKA, MAD, mLDFA, mMPTA, JLCA)",
+    "hto": "Osteotomia tibial alta (Miniaci: correção e abertura da cunha)",
+    "arco_pe": "Arco do pé (Costa-Bartani, inclinação do calcâneo, altura do arco)",
+    "balanco": "Equilíbrio sagital da coluna (SVA, PI, PT, SS)",
 }
+ORTOPEDIA = ("tttg", "membro", "hto", "arco_pe", "balanco")
 # ferramentas de "clique" (não de arrastar): no botão direito/meio, o botão age como o esquerdo
 CLICK_TOOLS = {"cross", "film", "oblique", "curve", "arcada", "canal", "canal1", "canal_editar", "implante", "regiao", "atm", "arcada_editar", "quadzoom", "loupe", "grow", "suvesfera"}
 
@@ -91,7 +98,7 @@ CLICK_TOOLS = {"cross", "film", "oblique", "curve", "arcada", "canal", "canal1",
 FERRAMENTAS_DE_MEDIDA = ("pick", "measure", "polyline", "angle", "cobb", "ellipse", "rect",
                          "polygon", "probe", "ruler3d", "height", "ctr", "spine", "tic", "calibration",
                          "grow", "suvesfera", "caixa_ia", "pincel", "arrow", "text", "dente", "pencil",
-                         "laser", "traco", "seta_temp", "tarja")
+                         "laser", "traco", "seta_temp", "tarja") + ORTOPEDIA
 #: as que só desenham (0.99.78): vão para "Desenhar" no menu do botão direito
 FERRAMENTAS_DE_DESENHO = ("arrow", "text", "pencil", "pincel", "laser", "traco", "seta_temp")
 
@@ -103,13 +110,13 @@ def ferramentas_divididas() -> tuple[dict, dict]:
     return mouse, medidas
 #: medidas que podem ser rascunho (0.99.41): as que viram número; calibração e coluna não
 RASCUNHAVEIS = {"line", "polyline", "angle", "cobb", "ellipse", "rect", "polygon", "probe", "height", "ctr",
-                "arrow", "text", "pencil", "tic", "ponto3d"}
+                "arrow", "text", "pencil", "tic", "ponto3d", *ORTOPEDIA}
 # ferramenta do botão esquerdo -> tipo de anotação
 ANNOT_TOOLS = {"measure": "line", "polyline": "polyline", "angle": "angle", "cobb": "cobb",
                "ellipse": "ellipse", "rect": "rect", "polygon": "polygon", "probe": "probe", "ruler3d": "ponto3d",
                "height": "height", "ctr": "ctr", "spine": "spine", "tic": "tic",
                "calibration": "calibration", "arrow": "arrow", "text": "text", "dente": "text", "pencil": "pencil",
-               "tarja": "tarja",
+               "tarja": "tarja", **{k: k for k in ORTOPEDIA},
                # "pick" passa pelo mesmo caminho das medidas, mas **não cria** nenhuma: só escolhe,
                # move e edita a que já está lá. Ferramenta que cria não serve para selecionar —
                # cada clique no vazio deixava uma medida nova para trás.
@@ -185,7 +192,11 @@ class AnnotationMixin:
 
     def frame_annotations(self) -> list[Annotation]:
         key = self.frame_key()
-        return [a for a in self.annotations if a.frame_key == key]
+        out = [a for a in self.annotations if a.frame_key == key]
+        d = self._draft
+        if d is not None and d.frame_key != key and d in self.annotations and self._guiada_noutro_corte(d):
+            out.append(d)                        # TT-TG: os pontos já marcados aparecem sobrepostos
+        return out
 
     def _load_annotations(self) -> list[Annotation]:
         frames = [f for ph in self.phases for f in ph] if getattr(self, "phases", None) else self.frames
@@ -449,8 +460,10 @@ class AnnotationMixin:
         for a in list(self.annotations):
             self.delete_annotation(a)
 
-    def cancel_draft(self) -> None:
+    def cancel_draft(self, ao_mudar_corte: bool = False) -> None:
         d = self._draft
+        if ao_mudar_corte and d is not None and self._guiada_noutro_corte(d, ao_mudar=True):
+            return                               # TT-TG: o rascunho atravessa os cortes da série
         if d is not None:
             self._draft = None
             if d in self.annotations:
@@ -681,6 +694,11 @@ class AnnotationMixin:
                 d.points.append(ip)
         elif d.kind == "spine":
             d.points.append(ip)
+        elif d.kind in ORTOPEDIA:
+            from ipe.imaging import ortopedia as OR
+            d.points.append(ip)
+            if OR.faltam(d.kind, len(d.points)) is None:
+                self._finish(d)
         self.update()
 
     def _annot_press(self, pos: QPointF) -> None:
@@ -689,6 +707,8 @@ class AnnotationMixin:
         tol = self._img_tol()
         d = self._draft
         if d is not None:
+            if d.frame_key != self.frame_key() and self._guiada_noutro_corte(d):
+                d.frame_key = self.frame_key()       # TT-TG: o TT em outro corte; a medida vem junto
             if d.frame_key != self.frame_key():
                 self.cancel_draft()
             elif d.kind in TWO_LINE and len(d.points) == 2:
@@ -742,6 +762,11 @@ class AnnotationMixin:
             self._draft = a
             self.update()
             return
+        if kind in ORTOPEDIA:                        # 0.100.178: um clique por ponto, na ordem do rótulo
+            self._draft = self._new_annotation(kind, [ip])
+            pr["draft_click"] = True
+            self.update()
+            return
         pts = [ip] if kind in ("polygon", "polyline", "pencil", "probe", "ponto3d") else [ip, ip]
         a = self._new_annotation(kind, pts)
         pr["new"] = a
@@ -778,6 +803,16 @@ class AnnotationMixin:
             return False
         self.update()
         return True
+
+    def _guiada_noutro_corte(self, d: Annotation, ao_mudar: bool = False) -> bool:
+        """O rascunho pode seguir para este corte? (TT-TG: mesma série, mesma matriz)"""
+        from ipe.imaging import ortopedia as OR
+        if ao_mudar:
+            return d.kind in OR.ENTRE_CORTES and bool(d.frame_key and d.frame_key[0])
+        f = self.current_frame()
+        if d.kind not in OR.ENTRE_CORTES or f is None or getattr(f, "is_virtual", False):
+            return False
+        return (f.series_uid or self.series_uid) == d.series_uid
 
     def _annot_hover(self, pos: QPointF) -> None:
         d = self._draft
@@ -952,6 +987,13 @@ class AnnotationMixin:
                 if k == "cobb" and len(pts) >= 4:
                     self._draw_cobb_perpendiculars(p, pts, color)
                 anchor = pts[-1]
+            elif k in ORTOPEDIA:
+                from ipe.imaging import ortopedia as OR
+                for i, j in OR.segmentos(k, a.points):
+                    p.drawLine(pts[i], pts[j])
+                for pt in pts:
+                    p.drawEllipse(pt, 3, 3)
+                anchor = pts[-1] if pts else anchor
             elif k in ("ellipse", "tic") and len(pts) >= 2:
                 rect = QRectF(pts[0], pts[1]).normalized()
                 p.drawEllipse(rect)
@@ -1003,7 +1045,7 @@ class AnnotationMixin:
                 p.setPen(QPen(color))
                 for pt in pts:
                     p.drawRect(QRectF(pt.x() - 3, pt.y() - 3, 6, 6))
-            show = a.done or k in ("seg", "line", "ellipse", "rect", "angle", "cobb", "ctr", "height",
+            show = a.done or k in ORTOPEDIA or k in ("seg", "line", "ellipse", "rect", "angle", "cobb", "ctr", "height",
                                    "probe", "polyline", "calibration")
             spacing = self.measure_spacing(a) if usa_regiao else spacing_base
             texts = M.labels(a, pix, spacing, self.modality, getattr(self, "suv_factor", None), getattr(self, "glic", None)) if show and k != "spine" else []

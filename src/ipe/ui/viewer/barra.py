@@ -34,7 +34,8 @@ SLAB_CHOICES = [0, 2, 5, 10, 20, 40]
 MEASURE_TOOLS = ("pick", "measure", "polyline", "angle", "cobb", "height", "ellipse", "rect", "polygon",
                  "probe", "ruler3d", "tic", "grow", "suvesfera", "caixa_ia", "pincel", "ctr", "spine", "calibration", "text", "arrow",
                  "pencil", "tarja", "laser", "traco", "seta_temp")
-TOOL_ICONS = {"tarja": "rect", "laser": "pick", "traco": "pencil", "seta_temp": "arrow", "measure": "measure", "ruler3d": "measure", "oblique": "mpr", "curve": "mpr", "arcada": "mpr", "dente": "pick", "canal": "mpr", "canal1": "mpr", "canal_editar": "pick", "arcada_editar": "pick", "implante": "pick", "regiao": "pick", "atm": "mpr", "rotplane": "mpr",
+TOOL_ICONS = {"tttg": "measure", "membro": "angle", "hto": "angle", "arco_pe": "angle", "balanco": "angle",
+              "tarja": "rect", "laser": "pick", "traco": "pencil", "seta_temp": "arrow", "measure": "measure", "ruler3d": "measure", "oblique": "mpr", "curve": "mpr", "arcada": "mpr", "dente": "pick", "canal": "mpr", "canal1": "mpr", "canal_editar": "pick", "arcada_editar": "pick", "implante": "pick", "regiao": "pick", "atm": "mpr", "rotplane": "mpr",
               "quadzoom": "quad", "loupe": "loupe",
               "grow": "segment", "suvesfera": "segment", "caixa_ia": "segment", "pick": "pick", "pincel": "pencil"}
 TOOL_SHORT = {"film": "Filme", "wl": "Janela", "zoom": "Zoom", "pan": "Pan", "scroll": "Rolar", "measure": "Régua",
@@ -44,7 +45,8 @@ TOOL_SHORT = {"film": "Filme", "wl": "Janela", "zoom": "Zoom", "pan": "Pan", "sc
               "arrow": "Seta", "text": "Texto", "pencil": "Lápis", "cross": "Cursor 3D",
               "oblique": "Oblíquo", "curve": "Curvo", "arcada": "Arcada", "dente": "Dente", "canal": "Canal manual", "canal1": "Canal", "canal_editar": "Corrigir canal", "arcada_editar": "Mover arcada", "implante": "Implante", "regiao": "Região", "atm": "ATM", "quadzoom": "Quadrante", "loupe": "Lupa",
               "grow": "Segmentar", "suvesfera": "Esfera SUV", "caixa_ia": "Caixa IA", "pick": "Selecionar", "pincel": "Pincel",
-              "laser": "Laser", "traco": "Traço", "seta_temp": "Seta (some)", "tarja": "Tarja"}
+              "laser": "Laser", "traco": "Traço", "seta_temp": "Seta (some)", "tarja": "Tarja",
+              "tttg": "TT-TG", "membro": "Membro inf.", "hto": "HTO", "arco_pe": "Arco do pé", "balanco": "Eq. sagital"}
 
 
 class BarraMixin:
@@ -835,6 +837,11 @@ class BarraMixin:
             if key in ("measure", "text", "laser"):
                 self.measure_menu.addSeparator()
             self.measure_menu.addAction(self.tool_actions[key])
+            if key == "spine":                           # 0.100.178: as medidas ortopédicas num submenu
+                orto = self.measure_menu.addMenu("Ortopedia")
+                orto.setStyleSheet(self.MENU_STYLE)
+                for k in ("tttg", "membro", "hto", "arco_pe", "balanco"):
+                    orto.addAction(self.tool_actions[k])
             if key == "seta_temp":                       # 0.100.178: a cor das ferramentas de apresentação
                 self.ap_cor_menu = self.measure_menu.addMenu("Cor do laser, do traço e da seta")
                 self.ap_cor_menu.setStyleSheet(self.MENU_STYLE)
@@ -1670,7 +1677,8 @@ class BarraMixin:
         self.left_tool = tool
         if tool in self.tool_actions:
             self.tool_actions[tool].setChecked(True)
-        if tool in MEASURE_TOOLS and hasattr(self, "measure_button"):
+        if (tool in MEASURE_TOOLS or tool in ("tttg", "membro", "hto", "arco_pe", "balanco")) \
+                and hasattr(self, "measure_button"):
             self.measure_button.setDefaultAction(self.tool_actions[tool])
             self.measure_button.setMenu(self.measure_menu)
         for v in self.viewports:

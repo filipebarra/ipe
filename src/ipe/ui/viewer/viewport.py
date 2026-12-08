@@ -739,7 +739,7 @@ class Viewport(VpDesenhoMixin, VpEventosMixin, VpMenusMixin, VpMamaMixin, Annota
         if new != self.index:
             if not wrap and not getattr(self, "_indo_direto", False):
                 self._rolagem = True                # para o aviso de cortes pulados (0.99.45)
-            self.cancel_draft()
+            self.cancel_draft(ao_mudar_corte=True)
             self.index = new
             self._load_current()
             self.update()
@@ -748,7 +748,7 @@ class Viewport(VpDesenhoMixin, VpEventosMixin, VpMenusMixin, VpMamaMixin, Annota
     def set_index_silently(self, index: int) -> None:
         index = max(0, min(len(self.frames) - 1, index))
         if index != self.index:
-            self.cancel_draft()
+            self.cancel_draft(ao_mudar_corte=True)
             self.index = index
             self._load_current()
             self.update()
@@ -944,7 +944,7 @@ class Viewport(VpDesenhoMixin, VpEventosMixin, VpMenusMixin, VpMamaMixin, Annota
         if tolerance_mm is not None and dists[best] > tolerance_mm:
             return False
         if best != self.index:
-            self.cancel_draft()
+            self.cancel_draft(ao_mudar_corte=True)
             self.index = best
             self._load_current()
         self.update()

@@ -207,3 +207,40 @@ def test_roi_propagada_acompanha_e_para(viewer):
     a.delete_annotation(roi)
     assert not tab.propagacao_ativa()
     assert copias[0] in b.annotations
+
+
+# ------------------------------------------------------------------ 5. ortopedia (pontos guiados)
+def _clique(vp, x, y):
+    pt = _w(vp, x, y)
+    QTest.mousePress(vp, Qt.LeftButton, Qt.NoModifier, pt)
+    QTest.mouseRelease(vp, Qt.LeftButton, Qt.NoModifier, pt)
+
+
+def test_ortopedia_por_cliques_e_tttg_entre_cortes(viewer):
+    app, w = viewer
+    tab, vp = _open(w, "ACC1001")
+    assert "Ortopedia" in [a.text() for a in tab.measure_menu.actions()]
+    tab.set_left_tool("arco_pe")
+    assert tab.measure_button.defaultAction() is tab.tool_actions["arco_pe"]
+    for x, y in ((5, 50), (20, 40), (30, 30), (60, 50)):
+        _clique(vp, x, y)
+    _pintar(vp)
+    arco = [a for a in vp.annotations if a.kind == "arco_pe"]
+    assert len(arco) == 1 and arco[0].done and len(arco[0].points) == 4
+    # TT-TG: três pontos num corte, o TT dois cortes abaixo
+    tab.set_left_tool("tttg")
+    i0 = vp.index
+    for x, y in ((10, 60), (60, 60), (35, 30)):
+        _clique(vp, x, y)
+    vp.go_to(i0 + 2)
+    QApplication.processEvents()
+    _clique(vp, 47, 40)
+    tt = [a for a in vp.annotations if a.kind == "tttg"]
+    assert len(tt) == 1 and tt[0].done and tt[0].frame_key == vp.frame_key()
+    rs, cs = vp.measure_spacing() or (1.0, 1.0)
+    assert M_labels(tt[0], vp)[0].startswith("TT-TG")
+
+
+def M_labels(a, vp):
+    from ipe.imaging import measure as M
+    return M.labels(a, None, vp.measure_spacing())
