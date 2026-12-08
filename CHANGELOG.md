@@ -3,6 +3,11 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.179 — Exportar para treinar IA e modelos de IA externos
+- **Exportar para treinar IA** (Exportar ▸ *Para treinar IA*): os volumes (TC, RM, PET) saem no formato do **nnU-Net** (imagens e mapas de rótulos em NIfTI, com o `dataset.json`) e as imagens 2D (mamografia, RX, US) em **COCO** (polígonos, máscaras e um PNG de rótulos por imagem). Segmentações e ROIs viram máscara; réguas, ângulos, setas, textos e pontos da ortopedia vão para `medidas.json`, em pixel/voxel e em mm. Sem identificação nos arquivos; as tarjas são aplicadas; nome e ID só no `casos.csv` se pedir.
+- **Modelos de IA externos**: abrir o resultado de um modelo rodado por fora (máscara NIfTI/PNG e achados em JSON), cadastrar um modelo local ou em Docker (sem rede) por um manifesto, ou usar um modelo num servidor HTTPS (vão só NIfTI/PNG, sem nome, ID, datas ou UIDs). O resultado vira SEG e SR no exame — no CAD/IA, no 3D e no Ipê Web. Tudo desligado de fábrica: o administrador liga, cadastra e aceita cada modelo (Configurações ▸ CAD/IA ▸ Modelos externos), com aviso antes de cada envio remoto e registro de acesso. O contrato está no guia e há um modelo de exemplo.
+- **Ipê Web**: os modelos externos aceitos no servidor aparecem na aba IA e rodam no servidor.
+
 ## 0.100.178 — Odontologia e compartilhar ao vivo no Ipê Web, ortopedia, tarja, marcas na barra, apresentação
 - **Compartilhar ao vivo (Ipê Web):** botão direito na imagem ▸ *Compartilhar ao vivo*. Os convidados seguem a sua tela — layout, séries, corte, zoom, janela, laser e medidas —, cada um carregando as imagens do servidor (não é vídeo). Convite para quem tem login e link de convidado só de ver (4 horas, revogado ao fechar). O convidado pode ficar livre ou seguir e pedir a palavra; quem abriu passa a palavra e a retoma. Tudo no registro de acesso.
 - **Odontologia no Ipê Web:** botão direito numa TC/CBCT ▸ *Odontologia*. Arcada (traçada ou detectada), panorâmica e cortes transversais, canal à mão e em 1 clique, implante com a biblioteca, FDI, plano oclusal automático, riscos, altura óssea, via aérea, seio, cisto, ATM e redução do artefato metálico. As contas são as do Ipê de mesa, no servidor; o planejamento é o mesmo nos dois.

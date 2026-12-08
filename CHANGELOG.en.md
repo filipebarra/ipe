@@ -3,6 +3,11 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.179 — Export to train AI and external AI models
+- **Export to train AI** (Export ▸ *To train AI*): volumes (CT, MR, PET) go out in the **nnU-Net** layout (NIfTI images and label maps, with `dataset.json`) and 2D images (mammography, X-ray, US) in **COCO** (polygons, masks and one label PNG per image). Segmentations and ROIs become masks; rulers, angles, arrows, texts and orthopedic points go to `medidas.json`, in pixel/voxel and mm. No identification in the files; redaction masks are applied; name and ID only in `casos.csv` if asked.
+- **External AI models**: open the result of a model run elsewhere (NIfTI/PNG mask and JSON findings), register a local or Docker model (no network) through a manifest, or use a model on an HTTPS server (only NIfTI/PNG go, without name, ID, dates or UIDs). The result becomes SEG and SR in the exam — in CAD/AI, 3D and Ipê Web. Everything is off by default: the administrator turns it on, registers and accepts each model (Settings ▸ CAD/AI ▸ External models), with a warning before each remote sending and an access log entry. The contract is in the guide and there is an example model.
+- **Ipê Web**: external models accepted on the server appear in the AI tab and run on the server.
+
 ## 0.100.178 — Dentistry and live sharing in Ipê Web, orthopedics, mask, marks on the bar, presentation
 - **Share live (Ipê Web):** right-click on the image ▸ *Share live*. Guests follow your screen — layout, series, slice, zoom, window, laser and measurements — each loading the images from the server (not video). Invitation for people with a login and a view-only guest link (4 hours, revoked on closing). A guest can go free or follow and ask for the floor; the person who opened it hands over the floor and takes it back. Everything in the access log.
 - **Dentistry in Ipê Web:** right-click on a CT/CBCT ▸ *Dentistry*. Arch (drawn or detected), panoramic and cross-sections, manual and 1-click canal, implants from the library, FDI, automatic occlusal plane, structures at risk, bone height, airway, sinus, cyst, TMJ and metal artifact reduction. The calculations are desktop Ipê's, on the server; the plan is the same in both.
