@@ -2588,6 +2588,16 @@ class ViewerTab(BarraMixin, MPRMixin, OdontoRegioesMixin, OdontoPlanejamentoMixi
                                                                  else (3, 4) if n <= 12 else (4, 4))
 
     def _initial_hanging(self) -> None:
+        try:
+            self._initial_hanging_()
+        finally:                                   # 0.100.179: a barra do protocolo aparece em todo exame
+            try:
+                from ipe.ui.viewer import etapas as E
+                E.sincronizar_barra(self)
+            except Exception:  # noqa: BLE001
+                log.debug("barra do protocolo", exc_info=True)
+
+    def _initial_hanging_(self) -> None:
         usable = [s for s in self.series if s.num_images]
         mods = {s.modality for s in usable}
         # Mamografia com vários monitores: o modo mamografia sobe inteiro em cada tela, com as
@@ -2614,6 +2624,15 @@ class ViewerTab(BarraMixin, MPRMixin, OdontoRegioesMixin, OdontoPlanejamentoMixi
         if "MG" in mods and self._apply_mg_protocol():
             return
         if self._apply_hanging_protocol(usable, mods):
+            # 0.100.179: o protocolo antigo (sem etapas) também aparece na barra, com o nome
+            try:
+                from ipe.ui.viewer import etapas as E
+                from ipe.ui.viewer import hanging as H
+                p = H.find_protocol(self.settings, mods, self.study_info.get("description", ""))
+                if p is not None and getattr(self, "exib", None) is None:
+                    self.exib = E.Sessao(H.convertido(p), self.monitor_idx, self.mg_telas)
+            except Exception:  # noqa: BLE001
+                log.debug("protocolo antigo na barra", exc_info=True)
             # Protocolo escrito manda. Então a memória também não **grava** este exame: guardar
             # uma grade que nunca vai ser aplicada é juntar lixo que parece configuração.
             self._arranjo_de_protocolo = True

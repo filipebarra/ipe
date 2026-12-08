@@ -109,7 +109,8 @@ def test_tc_abre_na_etapa_1_e_as_setas_passam(janela):
     assert t.exib.indice == 0
     from ipe.ui.viewer import etapas as E
     E.encerrar(t)
-    assert t.exib is None and not t.etapas_bar.isVisible()
+    # 0.100.179: a barra fica (para escolher outro protocolo), mas sem etapas nem "Sair"
+    assert t.exib is None and t.etapas_bar.isVisible() and not t.etapas_bar.a_sair.isVisible()
 
 
 def test_serie_que_falta_avisa_no_quadro(janela):

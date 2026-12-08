@@ -8711,7 +8711,27 @@
   "{} medida(s) em medidas.json",
   "{} volume(s) com máscara (nnU-Net)",
   "{} volume(s) só com medidas",
-  "Probabilidade"
+  "Probabilidade",
+  "A barra volta em Configurações ▸ Visualizador ▸ Barra do protocolo.",
+  "Barra do protocolo de exibição em todo exame (para escolher ou criar um)",
+  "Deixa os quadros como estão; a barra continua, para escolher outro protocolo",
+  "Esconder esta barra quando o exame não tiver protocolo",
+  "Este protocolo passa a abrir sozinho em exames com a mesma descrição",
+  "Nenhum (sair do protocolo)",
+  "Nenhum protocolo desta modalidade",
+  "Nome do protocolo novo:",
+  "Novo protocolo a partir da tela…",
+  "Novo protocolo…",
+  "Outros protocolos",
+  "Protocolo de exibição: clique para escolher outro, criar um novo ou sair",
+  "Usar sempre em exames como este",
+  "barra do protocolo",
+  "mesma modalidade",
+  "nenhum — escolher",
+  "parte do corpo para o protocolo",
+  "protocolo antigo na barra",
+  "etapas",
+  "desligado"
  ],
  "patterns": [
   "\n\nAs zonas vieram de um {} (série “{}”).",
@@ -11163,6 +11183,11 @@
   "à {}",
   "— {} —",
   "• {}\n{}",
-  "• {}: {} {}"
+  "• {}: {} {}",
+  "O protocolo “{}” não achou séries deste exame.",
+  "Usar “{}” sempre em exames como este",
+  "“{}” vai abrir sozinho em exames como este ({}).",
+  "Abre sozinho em ({}), descrição contém:",
+  "Pedaços da descrição do exame, separados por |. O protocolo abre sozinho nos exames de {} cuja descrição contém um deles. Vazio: todos dessa modalidade."
  ]
 }

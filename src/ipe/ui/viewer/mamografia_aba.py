@@ -43,8 +43,9 @@ class MamografiaMixin:
         from ipe.ui.viewer import etapas as E
         E.passo(self, d)
 
-    def gravar_tela_como_etapa(self) -> None:
-        """Pergunta em que protocolo e com que nome, e grava a tela como etapa."""
+    def gravar_tela_como_etapa(self, novo: bool = False) -> None:
+        """Pergunta em que protocolo e com que nome, e grava a tela como etapa. `novo`: já com "Novo protocolo"
+        escolhido (0.100.179). No protocolo novo, o nome e os exames que o usam vêm sugeridos pelo exame."""
         from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QFormLayout, QLineEdit,
                                        QRadioButton)
 
@@ -63,12 +64,18 @@ class MamografiaMixin:
         dlg = QDialog(self)
         dlg.setWindowTitle("Gravar a tela como etapa")
         proto = QComboBox()
+        pedir_novo = novo
         novo = f"{mod} — {desc}".strip(" —") or "Novo protocolo"
         for p in H.protocols(self.settings):
             if p.get("modality", "").upper() == mod.upper() or p.get("name") == atual:
                 proto.addItem(p.get("name", ""), p.get("name", ""))
-        proto.addItem(f"Novo protocolo: {novo}", "__novo__")
-        proto.setCurrentIndex(max(0, proto.findData(atual)))
+        proto.addItem("Novo protocolo…", "__novo__")
+        proto.setCurrentIndex(proto.findData("__novo__") if pedir_novo or not atual else max(0, proto.findData(atual)))
+        # 0.100.179: o protocolo novo com nome e regra sugeridos pelo exame (para repetir em exames iguais)
+        nome_novo = QLineEdit(novo)
+        regra = QLineEdit(E.padrao_sugerido(self))
+        regra.setToolTip("Pedaços da descrição do exame, separados por |. O protocolo abre sozinho nos exames de "
+                         f"{mod or 'mesma modalidade'} cuja descrição contém um deles. Vazio: todos dessa modalidade.")
         nome = QLineEdit(f"Etapa {len(self.exib.steps) + 1}" if self.exib is not None else "Etapa 1")
         acrescentar = QRadioButton("Acrescentar como etapa nova")
         acrescentar.setChecked(True)
@@ -76,6 +83,18 @@ class MamografiaMixin:
         substituir.setEnabled(self.exib is not None)
         f = QFormLayout(dlg)
         f.addRow("Protocolo:", proto)
+        f.addRow("Nome do protocolo novo:", nome_novo)
+        f.addRow(f"Abre sozinho em ({mod}), descrição contém:", regra)
+
+        def _mostrar_novo(*_a):
+            sim = proto.currentData() == "__novo__"
+            for w in (nome_novo, regra):
+                w.setVisible(sim)
+                lb = f.labelForField(w)
+                if lb is not None:
+                    lb.setVisible(sim)
+        proto.currentIndexChanged.connect(_mostrar_novo)
+        _mostrar_novo()
         f.addRow("Nome da etapa:", nome)
         f.addRow(acrescentar)
         f.addRow(substituir)
@@ -89,11 +108,11 @@ class MamografiaMixin:
             return
         etapa["name"] = nome.text().strip() or "Etapa"
         alvo = proto.currentData()
-        nome_proto = novo if alvo == "__novo__" else alvo
+        nome_proto = (nome_novo.text().strip() or novo) if alvo == "__novo__" else alvo
         trocar = self.exib.indice if (substituir.isChecked() and self.exib is not None
                                       and self.exib.nome == nome_proto) else None
-        gravado = E.salvar_etapa(self.settings, etapa, nome_proto, mod, desc if alvo == "__novo__" else "",
-                                 trocar)
+        gravado = E.salvar_etapa(self.settings, etapa, nome_proto, mod,
+                                 regra.text().strip() if alvo == "__novo__" else "", trocar)
         indice = trocar if trocar is not None else len(gravado["steps"]) - 1
         self.exib = E.Sessao(gravado, self.monitor_idx, self.mg_telas)
         self.exib.indice = indice

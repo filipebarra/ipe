@@ -565,7 +565,8 @@ def salvar_etapa(settings, etapa: dict, nome_proto: str, modalidade: str = "", d
     if proto is None:
         proto = {"name": nome_proto, "modality": modalidade.upper(), "description": descricao,
                  "enabled": True, "prior": False, "steps": []}
-        protos.append(proto)
+        # 0.100.179: o protocolo novo com regra própria vem antes dos genéricos da mesma modalidade (vale o 1º)
+        protos.insert(0, proto) if descricao else protos.append(proto)
     novo = H.convertido(proto)
     passos = list(novo.get("steps") or [])
     if not H.tem_etapas(proto) and not proto.get("layout") and not proto.get("cells"):
@@ -581,38 +582,200 @@ def salvar_etapa(settings, etapa: dict, nome_proto: str, modalidade: str = "", d
     return novo
 
 
+# ------------------------------------------------------------------ escolher e lembrar (0.100.179)
+CHAVE_BARRA = "viewer.barra_protocolo"
+
+
+def mods_do_exame(tab) -> set:
+    return {s.modality for s in tab.series if s.study_uid == tab.study_uid and s.modality
+            and s.modality not in ("SR", "PR", "KO", "SEG")}
+
+
+def padrao_sugerido(tab) -> str:
+    """O que o protocolo novo procura na descrição do exame para repetir em exames iguais: a descrição do exame
+    (sem números e datas) e, quando o arquivo diz, a parte do corpo. Ex.: "RM MAMAS|MAMA"."""
+    import re
+    desc = (tab.study_info.get("description", "") or "").upper().strip()
+    desc = re.sub(r"\b\d+([.,/-]\d+)*\b", " ", desc)
+    desc = " ".join(desc.split())
+    partes = [desc] if desc else []
+    try:
+        uid = next((s.series_uid for s in tab.series if s.study_uid == tab.study_uid and s.num_images), None)
+        inst = tab.repo.instances_for_series(uid) if uid else []
+        if inst:
+            import pydicom
+            ds = pydicom.dcmread(inst[0]["path"], stop_before_pixels=True, force=True)
+            corpo = str(ds.get("BodyPartExamined", "") or "").upper().strip()
+            if corpo and corpo not in desc:
+                partes.append(corpo)
+    except Exception:  # noqa: BLE001
+        log.debug("parte do corpo para o protocolo", exc_info=True)
+    return "|".join(partes)
+
+
+def protocolos_para(tab) -> tuple[list, list]:
+    """(os protocolos da modalidade do exame, os outros) — fora a mamografia, que tem a barra própria."""
+    mods = {m.upper() for m in mods_do_exame(tab)}
+    deste, outros = [], []
+    for p in H.protocols(tab.settings):
+        m = str(p.get("modality", "")).upper()
+        if m in H.SEM_PROTOCOLO_GENERICO:
+            continue
+        (deste if m in mods else outros).append(p)
+    return deste, outros
+
+
+def escolher(tab, proto: dict) -> bool:
+    """Abre o exame no protocolo escolhido (com etapas ou antigo, de um quadro só)."""
+    ok = iniciar(tab, H.convertido(proto), tab.monitor_idx, tab.mg_telas)
+    if not ok:
+        tab.status_message.emit(tr("O protocolo “{}” não achou séries deste exame.").format(proto.get("name", "")))
+        sincronizar_barra(tab)
+    return ok
+
+
+def combina_sozinho(tab, nome: str) -> bool:
+    """O protocolo `nome` já é o que este exame abre sozinho?"""
+    p = H.find_protocol(tab.settings, mods_do_exame(tab), tab.study_info.get("description", ""))
+    return p is not None and p.get("name") == nome
+
+
+def lembrar_para_exames_iguais(tab, nome: str) -> dict | None:
+    """Faz o protocolo `nome` abrir sozinho em exames como este: acrescenta a descrição sugerida às do protocolo e
+    o põe antes dos outros da mesma modalidade."""
+    protos = [dict(p) for p in H.protocols(tab.settings)]
+    p = next((x for x in protos if x.get("name") == nome), None)
+    if p is None:
+        return None
+    sugerido = padrao_sugerido(tab)
+    atuais = [x.strip() for x in str(p.get("description", "") or "").split("|") if x.strip()]
+    if atuais:
+        for x in sugerido.split("|"):
+            if x and x.upper() not in [a.upper() for a in atuais]:
+                atuais.append(x)
+        p["description"] = "|".join(atuais)
+    mods = mods_do_exame(tab)
+    if not p.get("modality") or str(p.get("modality")).upper() not in {m.upper() for m in mods}:
+        p["modality"] = next(iter(sorted(mods)), p.get("modality", ""))
+    p["enabled"] = True
+    protos = [x for x in protos if x.get("name") != nome]
+    protos.insert(0, p)
+    tab.settings.set("hanging_protocols", protos)
+    tab.settings.save()
+    return p
+
+
 # ------------------------------------------------------------------ barra
 class EtapasBar(QToolBar):
-    """Barra do protocolo com etapas: nome, etapa atual (escolher), ◀ ▶, gravar a tela, editar."""
+    """Barra do protocolo de exibição (0.88; 0.100.179: em todo exame). O nome do protocolo é um botão: escolher
+    outro, nenhum, criar um novo a partir da tela e fazê-lo abrir sozinho em exames iguais."""
 
     def __init__(self, tab):
         super().__init__()
+        from PySide6.QtWidgets import QMenu, QToolButton
         self.tab = tab
         self.setStyleSheet("QToolBar{background:#1f2c33;color:#ddd;spacing:6px}QLabel{color:#ddd}"
                            "QToolButton{color:#e8e8e8;padding:2px 6px}QToolButton:hover{background:#2f4450}")
-        self.l_nome = QLabel("")
-        self.l_nome.setStyleSheet("font-weight:bold;color:#9fd4ff;padding:0 4px")
-        self.addWidget(self.l_nome)
-        self.addWidget(QLabel(" etapa:"))
+        self.b_proto = QToolButton()
+        self.b_proto.setPopupMode(QToolButton.InstantPopup)
+        self.b_proto.setStyleSheet("QToolButton{font-weight:bold;color:#9fd4ff;padding:0 6px}"
+                                   "QToolButton::menu-indicator{subcontrol-position:right center}")
+        self.m_proto = QMenu(self.b_proto)
+        self.m_proto.aboutToShow.connect(self._encher_menu)
+        self.b_proto.setMenu(self.m_proto)
+        self.b_proto.setToolTip("Protocolo de exibição: clique para escolher outro, criar um novo ou sair")
+        self.addWidget(self.b_proto)
+        self.l_etapa = QLabel(" etapa:")
+        self.a_l_etapa = self.addWidget(self.l_etapa)
         self.c_step = QComboBox()
         self.c_step.setMinimumWidth(240)
         self.c_step.activated.connect(self._escolheu)
-        self.addWidget(self.c_step)
+        self.a_combo = self.addWidget(self.c_step)
+        self.a_setas = []
         for texto, dica, d in (("◀", "Etapa anterior (←)", -1), ("▶", "Próxima etapa (→)", 1)):
             a = self.addAction(texto)
             a.setToolTip(dica)
             a.triggered.connect(lambda _=False, k=d: passo(tab, k))
+            self.a_setas.append(a)
         self.addSeparator()
-        a = self.addAction("Gravar a tela como etapa…")
-        a.setToolTip("Grava o que está na tela agora (layout, séries, planos, MIP, janela, cor) como uma "
-                     "etapa deste protocolo, ou de um protocolo novo")
-        a.triggered.connect(lambda: tab.gravar_tela_como_etapa())
+        self.a_gravar = self.addAction("Gravar a tela como etapa…")
+        self.a_gravar.setToolTip("Grava o que está na tela agora (layout, séries, planos, MIP, janela, cor) como uma "
+                                 "etapa deste protocolo, ou de um protocolo novo")
+        self.a_gravar.triggered.connect(lambda: tab.gravar_tela_como_etapa())
+        self.a_lembrar = self.addAction("Usar sempre em exames como este")
+        self.a_lembrar.setToolTip("Este protocolo passa a abrir sozinho em exames com a mesma descrição")
+        self.a_lembrar.triggered.connect(self._lembrar)
         a = self.addAction("Editar protocolos…")
         a.triggered.connect(lambda: tab.editar_protocolos())
-        a = self.addAction("Sair do protocolo")
-        a.setToolTip("Deixa os quadros como estão e esconde esta barra")
-        a.triggered.connect(lambda: encerrar(tab))
+        self.a_sair = self.addAction("Sair do protocolo")
+        self.a_sair.setToolTip("Deixa os quadros como estão; a barra continua, para escolher outro protocolo")
+        self.a_sair.triggered.connect(lambda: encerrar(tab))
         self.setVisible(False)
+
+    # -------------------------------------------------------------- o menu do nome
+    def _encher_menu(self) -> None:
+        from PySide6.QtGui import QAction
+        m = self.m_proto
+        m.clear()
+        sess = getattr(self.tab, "exib", None)
+        atual = sess.nome if sess is not None else ""
+        deste, outros = protocolos_para(self.tab)
+        if hasattr(m, "addSection"):
+            m.addSection(tr("Para este exame"))
+        if not deste:
+            a = QAction(tr("Nenhum protocolo desta modalidade"), m)
+            a.setEnabled(False)
+            m.addAction(a)
+        for p in deste:
+            self._item(m, p, atual)
+        if outros:
+            sub = m.addMenu(tr("Outros protocolos"))
+            for p in outros:
+                self._item(sub, p, atual)
+        m.addSeparator()
+        a = m.addAction(tr("Novo protocolo a partir da tela…"))
+        a.triggered.connect(lambda: self.tab.gravar_tela_como_etapa(novo=True))
+        if sess is not None and not combina_sozinho(self.tab, atual):
+            a = m.addAction(tr("Usar “{}” sempre em exames como este").format(atual))
+            a.triggered.connect(self._lembrar)
+        a = m.addAction(tr("Editar protocolos…"))
+        a.triggered.connect(lambda: self.tab.editar_protocolos())
+        if sess is not None:
+            a = m.addAction(tr("Nenhum (sair do protocolo)"))
+            a.triggered.connect(lambda: encerrar(self.tab))
+        m.addSeparator()
+        a = m.addAction(tr("Esconder esta barra quando o exame não tiver protocolo"))
+        a.triggered.connect(self._esconder)
+
+    def _item(self, menu, p: dict, atual: str) -> None:
+        nome = p.get("name", "") or "Protocolo"
+        n = len(H.etapas(p))
+        rot = nome + (f"  ({n} {tr('etapas')})" if n > 1 else "")
+        a = menu.addAction(rot)
+        a.setCheckable(True)
+        a.setChecked(nome == atual)
+        if not p.get("enabled", True):
+            a.setText(rot + f" — {tr('desligado')}")
+        a.triggered.connect(lambda _=False, pp=p: escolher(self.tab, pp))
+
+    def _lembrar(self) -> None:
+        sess = getattr(self.tab, "exib", None)
+        if sess is None:
+            return
+        p = lembrar_para_exames_iguais(self.tab, sess.nome)
+        if p is not None:
+            self.tab.status_message.emit(tr("“{}” vai abrir sozinho em exames como este ({}).").format(
+                sess.nome, p.get("description") or p.get("modality", "")))
+        self.sync()
+
+    def _esconder(self) -> None:
+        self.tab.settings.set(CHAVE_BARRA, False)
+        try:
+            self.tab.settings.save()
+        except Exception:  # noqa: BLE001
+            pass
+        self.tab.status_message.emit(tr("A barra volta em Configurações ▸ Visualizador ▸ Barra do protocolo."))
+        self.sync()
 
     def _escolheu(self, i: int) -> None:
         sess = getattr(self.tab, "exib", None)
@@ -620,12 +783,23 @@ class EtapasBar(QToolBar):
             aplicar_etapa(self.tab, i)
 
     def sync(self) -> None:
-        sess = getattr(self.tab, "exib", None)
-        self.setVisible(sess is not None)
-        if sess is None:
+        tab = self.tab
+        sess = getattr(tab, "exib", None)
+        mg = getattr(tab, "mg_session", None) is not None or "MG" in mods_do_exame(tab)
+        sempre = bool(tab.settings.get(CHAVE_BARRA, True)) and bool(getattr(tab, "study_uid", ""))
+        self.setVisible(sess is not None or (sempre and not mg and not getattr(tab, "_em_reuniao", False)))
+        tem = sess is not None
+        self.a_l_etapa.setVisible(tem)
+        self.a_combo.setVisible(tem)
+        for a in self.a_setas:
+            a.setVisible(tem)
+        self.a_sair.setVisible(tem)
+        self.a_lembrar.setVisible(tem and not combina_sozinho(tab, sess.nome))
+        if not tem:
+            self.b_proto.setText(f"{tr('Protocolo')}: {tr('nenhum — escolher')} ")
+            self.a_gravar.setText(tr("Gravar a tela como etapa…"))
             return
-        self.l_nome.setText(f"  {tr('Protocolo')}: {sess.nome}")
-        self.l_nome.setToolTip(tr("Protocolo de exibição em uso"))
+        self.b_proto.setText(f"{tr('Protocolo')}: {sess.nome} ")
         self.c_step.blockSignals(True)
         self.c_step.clear()
         for k, st in enumerate(sess.steps):
