@@ -348,6 +348,55 @@ class BarraMixin:
         self.status_message.emit(msg)
         return out
 
+    # ------------------------------------------------- ROI propagada (0.100.178, "Propagate ROI" do MedDream)
+    # Como o "Clonar", mas as cópias acompanham: mexer (mover, redimensionar) na ROI de origem refaz as cópias nos
+    # outros quadros, com a estatística de cada imagem, até "Parar de propagar" (ou apagar a ROI de origem).
+    def propagar_roi(self, src, ann) -> None:
+        self.parar_propagacao(silencio=True)
+        self._propagacao = {"src": src, "ann": ann, "copias": []}
+        self._repropagar()
+
+    def propagacao_ativa(self, ann=None) -> bool:
+        p = getattr(self, "_propagacao", None)
+        return bool(p) and (ann is None or p["ann"] is ann)
+
+    def parar_propagacao(self, silencio: bool = False) -> None:
+        p = getattr(self, "_propagacao", None)
+        self._propagacao = None
+        if p and not silencio:
+            self.status_message.emit(f"ROI propagada: parou ({len(p['copias'])} cópia(s) ficam como ROIs comuns).")
+
+    def _repropagar(self) -> None:
+        p = getattr(self, "_propagacao", None)
+        if not p:
+            return
+        src, ann = p["src"], p["ann"]
+        p["_ocupado"] = True
+        try:
+            for w, cp in p["copias"]:
+                if cp in w.annotations:
+                    w.delete_annotation(cp)
+            p["copias"] = []
+            antes = {id(w): len(w.annotations) for w in self._shown()}
+            res = self.clonar_roi(src, ann)
+            for w, motivo in res:
+                if not motivo and len(w.annotations) > antes.get(id(w), 0):
+                    cp = w.annotations[-1]
+                    cp.meta["propagada"] = True
+                    p["copias"].append((w, cp))
+        finally:
+            p["_ocupado"] = False
+
+    def _medida_mudou_propagacao(self, vp) -> None:
+        p = getattr(self, "_propagacao", None)
+        if not p or p.get("_ocupado") or vp is not p["src"]:
+            return
+        if p["ann"] not in vp.annotations:                 # apagou a origem: a propagação acaba
+            self.parar_propagacao()
+            return
+        if p["ann"].done:
+            self._repropagar()
+
     def pacientes_no_layout(self) -> list[dict]:
         """A identidade de cada quadro com imagem (para o selo de mistura de pacientes, 0.99.22)."""
         return [vp.study_info for vp in getattr(self, "viewports", []) if vp.frames and vp.study_info]

@@ -175,3 +175,35 @@ def test_tarja_retangulos_por_escopo():
           {"sop": "", "frame": 0, "pts": [(0, 0), (3, 3)], "escopo": "serie", "tam": (20, 20)}]
     assert retangulos(ts, "A", 10, 10, 1) == {0: [(2, 1, 6, 6), (0, 0, 4, 4)]}
     assert retangulos(ts, "B", 10, 10, 2) == {0: [(0, 0, 4, 4)], 1: [(0, 0, 4, 4)]}
+
+
+# ------------------------------------------------------------------ 4. ROI propagada
+def test_roi_propagada_acompanha_e_para(viewer):
+    app, w = viewer
+    tab, vp = _open(w, "ACC1001")
+    tab.set_layout(1, 2)
+    QApplication.processEvents()
+    a, b = tab.viewports[0], tab.viewports[1]
+    if b.series_uid != a.series_uid:              # o 1×2 pode trazer um MPR: põe a mesma série nos dois
+        tab.load_series_into(b, a.series_uid)
+    b.go_to(a.index)
+    QApplication.processEvents()
+    tab.set_left_tool("ellipse")
+    _drag(a, _w(a, 20, 20), _w(a, 50, 40))
+    roi = next(x for x in a.annotations if x.kind == "ellipse")
+    tab.propagar_roi(a, roi)
+    copias = [x for x in b.annotations if (x.meta or {}).get("propagada")]
+    assert len(copias) == 1
+    c0 = copias[0]
+    assert abs(c0.points[0][0] - 20) < 1.5 and abs(c0.points[1][1] - 40) < 1.5
+    # mexer na origem refaz a cópia no outro quadro
+    roi.points = [(30.0, 30.0), (70.0, 60.0)]
+    a._store("save", roi)
+    copias = [x for x in b.annotations if (x.meta or {}).get("propagada")]
+    assert len(copias) == 1 and copias[0] is not c0 and c0 not in b.annotations
+    assert abs(copias[0].points[1][0] - 70) < 1.5
+    assert tab.propagacao_ativa(roi)
+    # apagar a origem para a propagação; as cópias ficam
+    a.delete_annotation(roi)
+    assert not tab.propagacao_ativa()
+    assert copias[0] in b.annotations

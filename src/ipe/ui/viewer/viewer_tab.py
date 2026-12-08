@@ -2040,6 +2040,7 @@ class ViewerTab(BarraMixin, MPRMixin, OdontoRegioesMixin, OdontoPlanejamentoMixi
         vp.sig.nodulo_requested.connect(self.nodulo_no_clique)
         vp.sig.fusion_requested.connect(self.fundir_por_arrastar)            # 0.99.59
         vp.sig.clone_roi_requested.connect(self.clonar_roi)
+        vp.sig.annotations_changed.connect(self._medida_mudou_propagacao)     # 0.100.178
         vp.referencial_da_sincronia = self.outros_referenciais_ligados
         vp.sig.segment_requested.connect(self.segment_at)
         vp.sig.suv_esfera_requested.connect(self.suv_esfera_at)

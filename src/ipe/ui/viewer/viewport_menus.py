@@ -449,6 +449,15 @@ class VpMenusMixin:
             a_cl = QAction("Clonar esta ROI nos outros quadros (mesma posição no paciente)", menu)
             a_cl.triggered.connect(lambda: self.sig.clone_roi_requested.emit(self, target))
             menu.addAction(a_cl)
+            tab = self._aba("propagar_roi")                    # 0.100.178: as cópias acompanham
+            if tab is not None:
+                if tab.propagacao_ativa(target):
+                    a_pp = QAction("Parar de propagar esta ROI", menu)
+                    a_pp.triggered.connect(lambda: tab.parar_propagacao())
+                else:
+                    a_pp = QAction("Propagar esta ROI nos outros quadros (as cópias acompanham quando você mexe)", menu)
+                    a_pp.triggered.connect(lambda: tab.propagar_roi(self, target))
+                menu.addAction(a_pp)
         if target.kind in ("line", "polyline") and self._img is not None and not self._img.is_color:
             a_perf = QAction("Perfil de intensidade…", menu)          # 0.99.31 (onda A4)
             a_perf.triggered.connect(lambda: self.abrir_perfil(target))
