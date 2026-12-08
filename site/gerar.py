@@ -34,6 +34,8 @@ ICONES = {   # traços simples, 24×24, herdam a cor
     "filme": '<rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
     "figado": '<path d="M3 9c0-3 3-5 8-5 5 0 10 1 10 4 0 4-5 6-8 9-2 2-4 3-6 1-2-2-4-5-4-9z"/><path d="M12 5c-1 3-1 6 1 10"/>',
     "dente": '<path d="M7 3c-2.5 0-4 2-4 4.5 0 2.5 1 4 1.5 6.5.5 3 1 7 2.5 7s1.6-3 2.2-5c.4-1.3 1.6-1.3 2 0 .6 2 .8 5 2.3 5s2-4 2.5-7c.5-2.5 1.5-4 1.5-6.5C21.5 5 20 3 17.5 3c-2 0-3 1-5 1S9 3 7 3z"/>',
+    "osso": '<path d="M7 4.5a2.5 2.5 0 1 0-2.5 4l11 11a2.5 2.5 0 1 0 4-2.5 2.5 2.5 0 1 0-2.5-4l-6-6a2.5 2.5 0 1 0-4-2.5z"/>',
+    "chip": '<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>',
     "baixar": '<path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/>',
     "seta": '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>',
     "voltar": '<path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/>',

@@ -792,7 +792,8 @@ def montar_sr(e: Entrada, s: Saida, nome_modelo: str, versao: str, fabricante: s
         cod.ConceptCodeSequence = [_codigo("EXT012", "99IPE", a["rotulo"])]
         filhos.append(cod)
         if a.get("prob") is not None:
-            p = _item("NUM", _codigo("EXT013", "99IPE", "Probability"))
+            from ipe.core.i18n import tr
+            p = _item("NUM", _codigo("EXT013", "99IPE", tr("Probabilidade")))
             mv = Dataset()
             pv = a["prob"] * 100 if a["prob"] <= 1 else a["prob"]
             mv.NumericValue = f"{pv:.3g}"
@@ -1180,19 +1181,20 @@ def rodar(repo, db, storage, settings, study_uid: str, series_uid: str, m: Manif
 
 
 def texto_do_resultado(out: dict) -> str:
-    """Resumo para a tela."""
+    """Resumo para a tela (no idioma do programa)."""
+    from ipe.core.i18n import tr
     partes = []
     if out.get("rotulos"):
-        partes.append(f"{out['rotulos']} estrutura(s) segmentada(s)")
+        partes.append(tr("{} estrutura(s) segmentada(s)").format(out["rotulos"]))
     if out.get("achados"):
-        partes.append(f"{out['achados']} achado(s) marcado(s)")
-    linhas = [", ".join(partes) + "." if partes else "Nada para marcar na imagem."]
+        partes.append(tr("{} achado(s) marcado(s)").format(out["achados"]))
+    linhas = [", ".join(partes) + "." if partes else tr("Nada para marcar na imagem.")]
     for md in out.get("medidas_lista") or []:
         linhas.append(f"• {md['nome']}: {md.get('valor', '')} {md.get('unidade', '')}".rstrip())
     if out.get("resumo"):
         linhas.append(out["resumo"])
     for a in out.get("avisos") or []:
-        linhas.append(f"Aviso: {a}")
+        linhas.append(tr("Aviso: {}").format(tr(a)))
     return "\n".join(linhas)
 
 

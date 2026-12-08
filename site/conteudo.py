@@ -69,6 +69,12 @@ GERAL = {
     "clipe_legenda": T("Recorded in Ipê with anonymized example studies.",
                        "Gravado no Ipê com exames de exemplo anonimizados.",
                        "Grabado en Ipê con estudios de ejemplo anonimizados."),
+    "clipe_legenda_desenho": T("Recorded in Ipê with a synthetic radiograph (a drawing, not a patient).",
+                               "Gravado no Ipê com uma radiografia sintética (um desenho, não um paciente).",
+                               "Grabado en Ipê con una radiografía sintética (un dibujo, no un paciente)."),
+    "clipe_legenda_modelo": T("Recorded in Ipê with an example study and a toy model written for the video.",
+                              "Gravado no Ipê com um exame de exemplo e um modelo de brinquedo feito para o vídeo.",
+                              "Grabado en Ipê con un estudio de ejemplo y un modelo de juguete hecho para el video."),
     "clipe_legenda_fantoma": T("Recorded in Ipê with a synthetic CBCT (a drawn phantom, not a patient).",
                                "Gravado no Ipê com uma CBCT sintética (um fantoma desenhado, não um paciente).",
                                "Grabado en Ipê con una CBCT sintética (un fantoma dibujado, no un paciente)."),
@@ -354,6 +360,68 @@ TAREFAS = [
                "Encontrado solo por las coronas; la panorámica y los cortes lo siguen."),
              T("Tooth ▸ Arch: automatic occlusal plane", "Dente ▸ Arcada: plano oclusal automático",
                "Diente ▸ Arcada: plano oclusal automático")),
+        ],
+        "videos": [],
+    },
+    {
+        "slug": "orthopedics",
+        "icone": "osso",
+        "titulo": T("Orthopedic measurements", "Medidas ortopédicas", "Medidas ortopédicas"),
+        "frase": T("TT-TG, lower limb axes, Miniaci osteotomy, foot arch and sagittal balance, by guided points.",
+                   "TT-TG, eixos do membro inferior, osteotomia de Miniaci, arco do pé e equilíbrio sagital, por pontos "
+                   "guiados.",
+                   "TT-TG, ejes del miembro inferior, osteotomía de Miniaci, arco del pie y equilibrio sagital, por "
+                   "puntos guiados."),
+        "clipe": "ortopedia",
+        "legenda": "clipe_legenda_desenho",
+        "extras": [],
+        "passos": [
+            T("Open the image: a standing long-leg radiograph, a lateral foot or spine view, or the knee CT/MR for "
+              "TT-TG.",
+              "Abra a imagem: a panorâmica dos membros inferiores em carga, o perfil do pé ou da coluna, ou a TC/RM "
+              "do joelho para o TT-TG.",
+              "Abra la imagen: la panorámica de miembros inferiores en carga, el perfil del pie o de la columna, o "
+              "la TC/RM de rodilla para el TT-TG."),
+            T("<b>Measurements ▸ Orthopedics</b> and choose the measurement.",
+              "<b>Medidas ▸ Ortopedia</b> e escolha a medida.",
+              "<b>Medidas ▸ Ortopedia</b> y elija la medida."),
+            T("Click the points one by one: the label next to the mouse says which point comes next (for TT-TG, "
+              "the tibial tuberosity can be on another slice).",
+              "Clique os pontos um a um: o rótulo ao lado do mouse diz qual é o próximo (no TT-TG, a tuberosidade "
+              "tibial pode estar em outro corte).",
+              "Haga clic en los puntos uno a uno: la etiqueta junto al ratón dice cuál sigue (en el TT-TG, la "
+              "tuberosidad tibial puede estar en otro corte)."),
+            T("The angles and distances appear on the image and in the Measurements panel, ready for the report. "
+              "The same tools are in Ipê Web.",
+              "Os ângulos e distâncias aparecem na imagem e no painel de Medidas, prontos para o laudo. As mesmas "
+              "ferramentas estão no Ipê Web.",
+              "Los ángulos y distancias aparecen en la imagen y en el panel de Medidas, listos para el informe. Las "
+              "mismas herramientas están en Ipê Web."),
+        ],
+        "recursos": [
+            (T("Lower limb axes", "Eixos do membro inferior", "Ejes del miembro inferior"),
+             T("HKA (varus/valgus), mechanical axis deviation, mLDFA, mMPTA, JLCA and lengths.",
+               "HKA (varo/valgo), desvio do eixo mecânico, mLDFA, mMPTA, JLCA e comprimentos.",
+               "HKA (varo/valgo), desviación del eje mecánico, mLDFA, mMPTA, JLCA y longitudes."),
+             T("Measurements ▸ Orthopedics", "Medidas ▸ Ortopedia", "Medidas ▸ Ortopedia")),
+            (T("High tibial osteotomy", "Osteotomia tibial alta", "Osteotomía tibial alta"),
+             T("Miniaci: where the load line passes today, the correction to reach 62.5% of the plateau and the wedge "
+               "opening.",
+               "Miniaci: onde passa a linha de carga hoje, a correção para chegar a 62,5% do platô e a abertura da "
+               "cunha.",
+               "Miniaci: por dónde pasa hoy la línea de carga, la corrección para llegar al 62,5% del platillo y la "
+               "apertura de la cuña."),
+             T("Measurements ▸ Orthopedics", "Medidas ▸ Ortopedia", "Medidas ▸ Ortopedia")),
+            (T("Foot and spine", "Pé e coluna", "Pie y columna"),
+             T("Costa-Bartani angle, calcaneal pitch and arch height; SVA, PI, PT and SS.",
+               "Ângulo de Costa-Bartani, inclinação do calcâneo e altura do arco; SVA, PI, PT e SS.",
+               "Ángulo de Costa-Bartani, inclinación del calcáneo y altura del arco; SVA, PI, PT y SS."),
+             T("Measurements ▸ Orthopedics", "Medidas ▸ Ortopedia", "Medidas ▸ Ortopedia")),
+            (T("Presenting", "Apresentar", "Presentar"),
+             T("Laser pointer, fading stroke and fading arrow, in the colour you choose; nothing is saved.",
+               "Laser, traço que some e seta que some, na cor que você escolher; nada é gravado.",
+               "Láser, trazo que se borra y flecha que se borra, en el color que elija; nada se guarda."),
+             T("Measurements ▸ Presentation", "Medidas ▸ Apresentação", "Medidas ▸ Presentación")),
         ],
         "videos": [],
     },
@@ -727,6 +795,83 @@ TAREFAS = [
         "videos": [],
     },
     {
+        "slug": "ai-models",
+        "icone": "chip",
+        "titulo": T("Your own AI models", "Seus modelos de IA", "Sus modelos de IA"),
+        "frase": T("Export annotated studies to train AI (nnU-Net and COCO) and bring the trained model back into Ipê.",
+                   "Exporte os exames marcados para treinar IA (nnU-Net e COCO) e traga o modelo treinado para dentro "
+                   "do Ipê.",
+                   "Exporte los estudios marcados para entrenar IA (nnU-Net y COCO) y traiga el modelo entrenado a "
+                   "Ipê."),
+        "clipe": "ia_modelos",
+        "legenda": "clipe_legenda_modelo",
+        "extras": [
+            ("ia_dataset", T("Export ▸ To train AI: volumes in the nnU-Net layout, 2D images in COCO, measurements in "
+                             "JSON — no patient names in the files.",
+                             "Exportar ▸ Para treinar IA: volumes no formato do nnU-Net, imagens 2D em COCO, medidas "
+                             "em JSON — sem nome do paciente nos arquivos.",
+                             "Exportar ▸ Para entrenar IA: volúmenes en el formato de nnU-Net, imágenes 2D en COCO, "
+                             "medidas en JSON — sin nombre del paciente en los archivos.")),
+        ],
+        "passos": [
+            T("Mark the studies: segment (Structures, 3D lesions) or draw ROIs; rulers, angles and points also go out, "
+              "as coordinates.",
+              "Marque os exames: segmente (Estruturas, lesões 3D) ou desenhe ROIs; réguas, ângulos e pontos também "
+              "saem, como coordenadas.",
+              "Marque los estudios: segmente (Estructuras, lesiones 3D) o dibuje ROI; reglas, ángulos y puntos "
+              "también salen, como coordenadas."),
+            T("<b>Export ▸ To train AI</b>: Ipê writes <code>nnUNet_raw</code> (images and label maps), "
+              "<code>coco/annotations.json</code>, <code>medidas.json</code> and a case table.",
+              "<b>Exportar ▸ Para treinar IA</b>: o Ipê grava <code>nnUNet_raw</code> (imagens e mapas de rótulos), "
+              "<code>coco/annotations.json</code>, <code>medidas.json</code> e uma tabela de casos.",
+              "<b>Exportar ▸ Para entrenar IA</b>: Ipê graba <code>nnUNet_raw</code> (imágenes y mapas de etiquetas), "
+              "<code>coco/annotations.json</code>, <code>medidas.json</code> y una tabla de casos."),
+            T("Bring the model back: a folder with <code>ipe-modelo.json</code> (a command or a Docker image), or an "
+              "HTTPS server. The administrator turns it on and accepts it in <b>Settings ▸ CAD/AI ▸ External "
+              "models</b>.",
+              "Traga o modelo de volta: uma pasta com <code>ipe-modelo.json</code> (um comando ou uma imagem Docker), "
+              "ou um servidor HTTPS. O administrador liga e aceita em <b>Configurações ▸ CAD/IA ▸ Modelos "
+              "externos</b>.",
+              "Traiga el modelo de vuelta: una carpeta con <code>ipe-modelo.json</code> (un comando o una imagen "
+              "Docker), o un servidor HTTPS. El administrador lo enciende y lo acepta en <b>Configuración ▸ CAD/IA ▸ "
+              "Modelos externos</b>."),
+            T("Run it from the <b>AI</b> button on the series: masks and findings come back as SEG and SR, in the viewer, "
+              "in 3D and in Ipê Web.",
+              "Rode pelo botão <b>IA</b> na série: máscaras e achados voltam como SEG e SR, no visualizador, no 3D e "
+              "no Ipê Web.",
+              "Ejecútelo desde el botón <b>IA</b> en la serie: máscaras y hallazgos vuelven como SEG y SR, en el "
+              "visor, en el 3D y en Ipê Web."),
+        ],
+        "recursos": [
+            (T("Results made elsewhere", "Resultado feito fora", "Resultado hecho afuera"),
+             T("Open a NIfTI/PNG mask and a findings JSON from any model on the active series.",
+               "Abra uma máscara NIfTI/PNG e um JSON de achados de qualquer modelo sobre a série ativa.",
+               "Abra una máscara NIfTI/PNG y un JSON de hallazgos de cualquier modelo sobre la serie activa."),
+             T("AI ▸ Open external model result", "IA ▸ Abrir resultado de modelo externo",
+               "IA ▸ Abrir resultado de modelo externo")),
+            (T("Safe by default", "Seguro de fábrica", "Seguro de fábrica"),
+             T("Off until the administrator turns it on; each model is accepted after showing its command or address; "
+               "remote models only receive de-identified NIfTI/PNG over HTTPS, and every sending is logged.",
+               "Desligado até o administrador ligar; cada modelo é aceito depois de mostrar o comando ou o endereço; "
+               "os remotos só recebem NIfTI/PNG sem identificação, por HTTPS, e cada envio fica registrado.",
+               "Apagado hasta que el administrador lo encienda; cada modelo se acepta después de mostrar su comando o "
+               "dirección; los remotos solo reciben NIfTI/PNG sin identificación, por HTTPS, y cada envío queda "
+               "registrado."),
+             T("Settings ▸ CAD/AI ▸ External models", "Configurações ▸ CAD/IA ▸ Modelos externos",
+               "Configuración ▸ CAD/IA ▸ Modelos externos")),
+            (T("Example model", "Modelo de exemplo", "Modelo de ejemplo"),
+             T("Ipê writes a folder with a manifest and a Python model that follows the contract — the starting point "
+               "for developers.",
+               "O Ipê grava uma pasta com um manifesto e um modelo em Python que segue o contrato — o ponto de partida "
+               "para quem desenvolve.",
+               "Ipê graba una carpeta con un manifiesto y un modelo en Python que sigue el contrato — el punto de "
+               "partida para quien desarrolla."),
+             T("External models ▸ Create the example model", "Modelos externos ▸ Criar o modelo de exemplo",
+               "Modelos externos ▸ Crear el modelo de ejemplo")),
+        ],
+        "videos": [],
+    },
+    {
         "slug": "reports",
         "icone": "folha",
         "titulo": T("Reports and diagrams", "Laudos e esquemas", "Informes y esquemas"),
@@ -881,6 +1026,14 @@ TAREFAS = [
         "clipe": "web",
         "extras": [
             ("web_celular", T("Ipê Web on a phone.", "O Ipê Web no celular.", "Ipê Web en el teléfono.")),
+            ("aovivo", T("Share live: right-click ▸ Share live. Guests follow your screen — slice, zoom, window, laser "
+                         "and measurements —, each loading the images from the server (it is not a video).",
+                         "Compartilhar ao vivo: botão direito ▸ Compartilhar ao vivo. Os convidados seguem a sua tela "
+                         "— corte, zoom, janela, laser e medidas —, cada um carregando as imagens do servidor (não é "
+                         "vídeo).",
+                         "Compartir en vivo: clic derecho ▸ Compartir en vivo. Los invitados siguen su pantalla — "
+                         "corte, zoom, ventana, láser y medidas —, cada uno cargando las imágenes del servidor (no es "
+                         "video).")),
         ],
         "passos": [
             T("Run Ipê as the central server on one machine (Windows or Linux; <code>ipe server</code> runs without a "
@@ -918,6 +1071,24 @@ TAREFAS = [
                "Roteamento, buscas agendadas, regras por modalidade e IA na chegada.",
                "Enrutamiento, búsquedas programadas, reglas por modalidad e IA a la llegada."),
              T("Settings ▸ Network", "Configurações ▸ Rede", "Configuración ▸ Red")),
+            (T("Share live", "Compartilhar ao vivo", "Compartir en vivo"),
+             T("Invite colleagues with a login, or a view-only guest link (4 hours, revoked when you end); they can "
+               "follow you, look around on their own or take the floor. Everything goes to the access log.",
+               "Convide colegas com login, ou um link de convidado só de ver (4 horas, cancelado quando você "
+               "encerra); eles seguem você, andam sozinhos ou pedem a palavra. Tudo vai para o registro de acesso.",
+               "Invite a colegas con usuario, o un enlace de invitado solo para ver (4 horas, revocado cuando usted "
+               "termina); lo siguen, recorren solos o piden la palabra. Todo va al registro de acceso."),
+             T("Ipê Web ▸ right-click ▸ Share live", "Ipê Web ▸ botão direito ▸ Compartilhar ao vivo",
+               "Ipê Web ▸ clic derecho ▸ Compartir en vivo")),
+            (T("Dentistry in the browser", "Odontologia no navegador", "Odontología en el navegador"),
+             T("Arch, panoramic, cross-sections, canal and implants in Ipê Web, computed on the server; the plan opens "
+               "the same in desktop Ipê.",
+               "Arcada, panorâmica, cortes, canal e implantes no Ipê Web, calculados no servidor; o planejamento abre "
+               "igual no Ipê de mesa.",
+               "Arcada, panorámica, cortes, canal e implantes en Ipê Web, calculados en el servidor; la planificación "
+               "abre igual en Ipê de escritorio."),
+             T("Ipê Web ▸ right-click ▸ Dentistry", "Ipê Web ▸ botão direito ▸ Odontologia",
+               "Ipê Web ▸ clic derecho ▸ Odontología")),
         ],
         "videos": [],
     },

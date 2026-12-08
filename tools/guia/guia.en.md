@@ -382,6 +382,8 @@ The **Measurements** button opens a window with everything measured in the study
   - **Spinal sagittal balance** (full-spine lateral view): SVA, PI, PT and SS.
 - **Toolbar**: right-click on the bar ▸ icon size (small, medium, large), show or hide all icons or one by one, and the **skipped slices warning** when scrolling fast (also in Settings ▸ Viewer).
 
+![Lower limb axes on a synthetic long-leg radiograph: HKA, MAD, mLDFA, mMPTA and JLCA next to the points.](ortopedia.png){65}
+
 ## Measurement scale and calibration
 
 To measure in millimeters the program needs to know the pixel size. In CT, MR and mammography this comes from the file (PixelSpacing). In ultrasound it does not: the scale changes at each image, because depth and zoom change during the exam, and the device records one calibrated region per rectangle of the screen. The program reads that region and measures in millimeters without you configuring anything.
@@ -1549,6 +1551,8 @@ For now it is only on the clinic's network; from outside, come in through the VP
 - **Dentistry**: right-click on a CT/CBCT ▸ *Dentistry: arch, panoramic, cross-sections and implants*. A screen opens with the panoramic on top, the axial and the cross-section below and the panel on the right. Draw the arch on the axial (or *Detect*), generate, and use the canal (manual or in 1 click), implants from the library, FDI numbering, automatic occlusal plane, structures at risk, bone height, airway, sinus, cyst, TMJ and metal artifact reduction (new series). The calculations are those of desktop Ipê, done on the server; the arch is stored in the same place, so a plan made in the browser opens in desktop Ipê and vice versa. The report gathers the texts for the report (*Copy the text*).
 - **Share live**: right-click on the image ▸ *Share live*. The "● Live" bar appears. *Copy invitation* gives the address for people with a login (it opens the study and joins); *Link for people without a login* gives a view-only link, valid for 4 hours and revoked when the session ends. Anyone who opens the same study sees the session notice and can join. Guests follow your screen — layout, series, slice, zoom, window, laser and measurements — each loading the images from the server (it is not video). A guest can go **free** and return to **following**, and **ask for the floor**; you hand the floor to a guest (everyone follows their screen) and take it back. *End* closes it for everyone; the session also closes if you leave the study or are silent for 45 s. Everything goes to the access log.
 
+![Share live: the presenter on the left, the guest on the right following the slice, zoom, laser and ruler.](aovivo.png)
+
 ### HTTPS on the internal network (Ipê's certificate)
 
 Without a certificate, the central server uses HTTP and each login's password travels in the open over the network. A public authority's certificate does not work for an address like 192.168.1.10, so Ipê itself plays the role of an internal **certificate authority (CA)**:
@@ -2068,6 +2072,10 @@ AI models from other developers can run inside Ipê and show their result like I
 
 **Security**: everything starts turned off. In **Settings ▸ CAD/AI ▸ External models…** the administrator turns on external models and, separately, remote ones, registers the models and **accepts** each one after seeing the command, container or address. If the manifest changes, it must be accepted again. The model output is read as data (NIfTI, PNG, JSON), never executed. Text burned into the image (ultrasound, scanned images) goes along — check that sending is allowed before turning remote models on. In Ipê Web, the models accepted on the server appear in the **AI** tab and run on the server.
 
+![Settings ▸ CAD/AI ▸ External models: turn on, register and accept each model.](modelos_externos.png){70}
+
+![The result of an external model on the CT: the SEG (lungs and nodule) and the SR finding with its probability.](modelo_externo_resultado.png){65}
+
 **The contract** (version 1):
 
 | | |
@@ -2567,6 +2575,8 @@ In the same window, **To train AI — NIfTI (nnU-Net) and COCO** builds a datase
 - **Mask or coordinate**: segmentations (structures, 3D lesions, SEG) and ROIs (ellipse, rectangle, polygon) become masks; rulers, angles, arrows, texts and the orthopedic points go to `medidas.json`, in pixel/voxel and in mm (DICOM coordinates, LPS), with the values Ipê shows.
 - The same name gets the same label number in the whole dataset. Masks made by AI (automatic SEG) are included or not, as you choose; `dataset.json` says where each label came from (manual or AI). Draft measurements and redaction masks are not exported.
 - No identification: files are named `caso_0001…`, NIfTI and PNG carry no DICOM header and the exam's redaction masks are applied to the PNGs. Name, ID and UIDs go to `casos.csv` only if you tick it (and have permission to export identified data).
+
+![Export ▸ To train AI: the dataset options.](exportar_ia.png){50}
 
 ### Anonymize
 

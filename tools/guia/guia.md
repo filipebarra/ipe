@@ -381,6 +381,8 @@ O botão **Medidas** abre uma janela com tudo o que foi medido no exame: série,
   - **Equilíbrio sagital da coluna** (perfil da coluna inteira): SVA, PI, PT e SS.
 - **Barra de ferramentas**: botão direito na barra ▸ tamanho dos ícones (pequeno, médio, grande), mostrar ou esconder todos ou um a um, e o **aviso de cortes saltados** ao rolar depressa (também em Configurações ▸ Visualizador).
 
+![Eixos do membro inferior numa panorâmica sintética: HKA, MAD, mLDFA, mMPTA e JLCA ao lado dos pontos.](ortopedia.png){65}
+
 ## Escala das medidas e calibração
 
 Para medir em milímetro o programa precisa saber o tamanho do pixel. Na TC, na RM e na mamografia isso vem do arquivo (PixelSpacing). No ultrassom não: a escala muda a cada imagem, porque a profundidade e o zoom mudam durante o exame, e o aparelho grava uma região calibrada por retângulo da tela. O programa lê essa região e mede em milímetro sem você configurar nada.
@@ -1548,6 +1550,8 @@ Por enquanto é só na rede da clínica; de fora, entre pela VPN.
 - **Odontologia**: botão direito numa TC/CBCT ▸ *Odontologia: arcada, panorâmica, cortes e implantes*. Abre uma tela com a panorâmica em cima, o axial e o corte transversal embaixo e o painel à direita. Trace a arcada no axial (ou *Detectar*), gere, e use canal (à mão ou em 1 clique), implante com a biblioteca, numeração FDI, plano oclusal automático, estruturas de risco, altura óssea, via aérea, seio, cisto, ATM e a redução do artefato metálico (série nova). As contas são as do Ipê de mesa, feitas no servidor; a arcada fica no mesmo lugar, então o planejamento feito no navegador abre no Ipê de mesa e vice-versa. O relatório junta os textos para o laudo (*Copiar o texto*).
 - **Compartilhar ao vivo**: botão direito na imagem ▸ *Compartilhar ao vivo*. Aparece a barra "● Ao vivo". *Copiar convite* dá o endereço para quem tem login (abre o exame e entra); *Link para quem não tem login* dá um link só de ver, de 4 horas, cancelado quando a sessão termina. Quem abre o mesmo exame vê o aviso da sessão e pode entrar. Os convidados seguem a sua tela — layout, séries, corte, zoom, janela, laser e medidas —, cada um carregando as imagens do servidor (não é vídeo). O convidado pode ficar **livre** e voltar a **seguir**, e **pedir a palavra**; você passa a palavra a um convidado (todos seguem a tela dele) e a retoma. *Encerrar* fecha para todos; a sessão também fecha se você sair do exame ou ficar 45 s sem sinal. Tudo fica no registro de acesso.
 
+![Compartilhar ao vivo: à esquerda quem apresenta, à direita o convidado seguindo o corte, o zoom, o laser e a régua.](aovivo.png)
+
 ### HTTPS na rede interna (certificado do Ipê)
 
 Sem certificado, o servidor central usa HTTP e a senha de cada login passa aberta pela rede. Um certificado de autoridade pública não serve para um endereço como 192.168.1.10, então o próprio Ipê faz o papel de **autoridade certificadora (AC) interna**:
@@ -2067,6 +2071,10 @@ Modelos de IA de outros desenvolvedores podem rodar dentro do Ipê e mostrar o r
 
 **Segurança**: tudo começa desligado. Em **Configurações ▸ CAD/IA ▸ Modelos externos…** quem administra liga os modelos externos e, à parte, os remotos, cadastra os modelos e **aceita** cada um depois de ver o comando, o contêiner ou o endereço. Se o manifesto mudar, é preciso aceitar de novo. A saída do modelo é lida como dado (NIfTI, PNG, JSON), nunca executada. Texto gravado na própria imagem (ultrassom, imagens escaneadas) vai junto — confira se o envio é permitido antes de ligar os remotos. No Ipê Web, os modelos aceitos no servidor aparecem na aba **IA** e rodam no servidor.
 
+![Configurações ▸ CAD/IA ▸ Modelos externos: ligar, cadastrar e aceitar cada modelo.](modelos_externos.png){70}
+
+![O resultado de um modelo externo sobre a TC: a SEG (pulmões e nódulo) e o achado do SR com a probabilidade.](modelo_externo_resultado.png){65}
+
 **O contrato** (versão 1):
 
 | | |
@@ -2566,6 +2574,8 @@ Na mesma janela, **Para treinar IA — NIfTI (nnU-Net) e COCO** monta um dataset
 - **Máscara ou coordenada**: segmentações (estruturas, lesões 3D, SEG) e ROIs (elipse, retângulo, polígono) viram máscara; réguas, ângulos, setas, textos e os pontos da ortopedia vão para `medidas.json`, em pixel/voxel e em mm (coordenadas do DICOM, LPS), com os valores que o Ipê mostra.
 - O mesmo nome dá o mesmo número de rótulo em todo o dataset. As máscaras feitas por IA (SEG automáticas) entram ou não, à escolha; o `dataset.json` diz a origem de cada rótulo (manual ou IA). Medidas rascunho e tarjas não saem.
 - Sem identificação: os arquivos se chamam `caso_0001…`, o NIfTI e o PNG não têm cabeçalho DICOM e as tarjas do exame são aplicadas aos PNG. Nome, ID e UIDs só vão ao `casos.csv` se você marcar (e tiver a permissão de exportar identificado).
+
+![Exportar ▸ Para treinar IA: as opções do dataset.](exportar_ia.png){50}
 
 ### Anonimizar
 

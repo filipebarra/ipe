@@ -381,6 +381,8 @@ El botón **Mediciones** abre una ventana con todo lo que se midió en el estudi
   - **Equilibrio sagital de la columna** (perfil de columna completa): SVA, PI, PT y SS.
 - **Barra de herramientas**: clic derecho en la barra ▸ tamaño de los íconos (pequeño, mediano, grande), mostrar u ocultar todos o uno a uno, y el **aviso de cortes saltados** al desplazarse rápido (también en Configuración ▸ Visor).
 
+![Ejes del miembro inferior en una panorámica sintética: HKA, MAD, mLDFA, mMPTA y JLCA junto a los puntos.](ortopedia.png){65}
+
 ## Escala de las mediciones y calibración
 
 Para medir en milímetros el programa necesita saber el tamaño del píxel. En la TC, la RM y la mamografía eso viene del archivo (PixelSpacing). En la ecografía no: la escala cambia en cada imagen, porque la profundidad y el zoom cambian durante el examen, y el aparato graba una región calibrada por rectángulo de la pantalla. El programa lee esa región y mide en milímetros sin que usted configure nada.
@@ -1548,6 +1550,8 @@ Por ahora es solo en la red de la clínica; desde fuera, entre por la VPN.
 - **Odontología**: clic derecho en una TC/CBCT ▸ *Odontología: arcada, panorámica, cortes e implantes*. Se abre una pantalla con la panorámica arriba, el axial y el corte transversal abajo y el panel a la derecha. Trace la arcada en el axial (o *Detectar*), genere, y use el canal (a mano o en 1 clic), implantes de la biblioteca, numeración FDI, plano oclusal automático, estructuras de riesgo, altura ósea, vía aérea, seno, quiste, ATM y la reducción del artefacto metálico (serie nueva). Los cálculos son los de Ipê de escritorio, hechos en el servidor; la arcada queda en el mismo lugar, así que la planificación hecha en el navegador se abre en Ipê de escritorio y viceversa. El informe reúne los textos para el informe (*Copiar el texto*).
 - **Compartir en vivo**: clic derecho en la imagen ▸ *Compartir en vivo*. Aparece la barra "● En vivo". *Copiar invitación* da la dirección para quien tiene usuario (abre el estudio y entra); *Enlace para quien no tiene usuario* da un enlace solo para ver, de 4 horas, revocado cuando termina la sesión. Quien abre el mismo estudio ve el aviso de la sesión y puede entrar. Los invitados siguen su pantalla — layout, series, corte, zoom, ventana, láser y mediciones —, cada uno cargando las imágenes del servidor (no es video). El invitado puede quedar **libre** y volver a **seguir**, y **pedir la palabra**; usted cede la palabra a un invitado (todos siguen su pantalla) y la recupera. *Terminar* la cierra para todos; la sesión también se cierra si usted sale del estudio o queda 45 s sin señal. Todo queda en el registro de acceso.
 
+![Compartir en vivo: a la izquierda quien presenta, a la derecha el invitado siguiendo el corte, el zoom, el láser y la regla.](aovivo.png)
+
 ### HTTPS en la red interna (certificado de Ipê)
 
 Sin certificado, el servidor central usa HTTP y la contraseña de cada inicio de sesión pasa abierta por la red. Un certificado de autoridad pública no sirve para una dirección como 192.168.1.10, así que el propio Ipê hace el papel de **autoridad certificadora (AC) interna**:
@@ -2067,6 +2071,10 @@ Modelos de IA de otros desarrolladores pueden ejecutarse dentro de Ipê y mostra
 
 **Seguridad**: todo empieza apagado. En **Configuración ▸ CAD/IA ▸ Modelos externos…** quien administra enciende los modelos externos y, aparte, los remotos, registra los modelos y **acepta** cada uno después de ver el comando, el contenedor o la dirección. Si el manifiesto cambia, hay que aceptarlo de nuevo. La salida del modelo se lee como dato (NIfTI, PNG, JSON), nunca se ejecuta. El texto grabado en la propia imagen (ecografía, imágenes escaneadas) va junto — confirme que el envío está permitido antes de encender los remotos. En Ipê Web, los modelos aceptados en el servidor aparecen en la pestaña **IA** y corren en el servidor.
 
+![Configuración ▸ CAD/IA ▸ Modelos externos: encender, registrar y aceptar cada modelo.](modelos_externos.png){70}
+
+![El resultado de un modelo externo sobre la TC: la SEG (pulmones y nódulo) y el hallazgo del SR con su probabilidad.](modelo_externo_resultado.png){65}
+
 **El contrato** (versión 1):
 
 | | |
@@ -2566,6 +2574,8 @@ En la misma ventana, **Para entrenar IA — NIfTI (nnU-Net) y COCO** arma un dat
 - **Máscara o coordenada**: las segmentaciones (estructuras, lesiones 3D, SEG) y las ROI (elipse, rectángulo, polígono) se vuelven máscara; reglas, ángulos, flechas, textos y los puntos de ortopedia van a `medidas.json`, en píxel/vóxel y en mm (coordenadas DICOM, LPS), con los valores que muestra Ipê.
 - El mismo nombre recibe el mismo número de etiqueta en todo el dataset. Las máscaras hechas por IA (SEG automáticas) entran o no, a elección; `dataset.json` dice el origen de cada etiqueta (manual o IA). Las medidas borrador y las franjas no salen.
 - Sin identificación: los archivos se llaman `caso_0001…`, NIfTI y PNG no llevan encabezado DICOM y las franjas del estudio se aplican a los PNG. Nombre, ID y UID solo van a `casos.csv` si lo marca (y tiene permiso para exportar identificado).
+
+![Exportar ▸ Para entrenar IA: las opciones del dataset.](exportar_ia.png){50}
 
 ### Anonimizar
 

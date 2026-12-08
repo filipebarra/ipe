@@ -8710,7 +8710,8 @@
   "{} imagem(ns) 2D (COCO)",
   "{} medida(s) em medidas.json",
   "{} volume(s) com máscara (nnU-Net)",
-  "{} volume(s) só com medidas"
+  "{} volume(s) só com medidas",
+  "Probabilidade"
  ],
  "patterns": [
   "\n\nAs zonas vieram de um {} (série “{}”).",

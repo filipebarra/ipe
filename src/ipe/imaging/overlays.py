@@ -372,7 +372,7 @@ def parse_sr(ds) -> OverlayObject:
                 if val and any(k in name.lower() for k in ("type", "finding", "tipo", "achado", "category",
                                                               "classification", "birads", "bi-rads")):
                     codes.append(val)
-            elif vt == "NUM" and any(k in name.lower() for k in ("certainty", "probability", "score",
+            elif vt == "NUM" and any(k in name.lower() for k in ("certainty", "probability", "probabilidad", "score",
                                                                    "likelihood", "suspicion")):
                 t = _num_text(it)
                 if t:
