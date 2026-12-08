@@ -1144,12 +1144,9 @@ COMECAR = {
                       "primeira tela pergunta o idioma.",
                       "<code>Ipe-&lt;versión&gt;-windows-installer.exe</code>: instala en su perfil, sin pedir administrador. "
                       "La primera pantalla pregunta el idioma.")),
-        ("macOS", T("<code>.dmg</code> for Apple silicon or Intel. Not signed by Apple: the first time, right-click ▸ "
-                    "Open. Experimental.",
-                    "<code>.dmg</code> para chip Apple ou Intel. Sem assinatura da Apple: na primeira vez, botão "
-                    "direito ▸ Abrir. Experimental.",
-                    "<code>.dmg</code> para chip Apple o Intel. Sin firma de Apple: la primera vez, clic derecho ▸ "
-                    "Abrir. Experimental.")),
+        ("macOS", T("<code>.dmg</code> for Apple silicon or Intel, signed and notarized by Apple. Experimental.",
+                    "<code>.dmg</code> para chip Apple ou Intel, assinado e notarizado pela Apple. Experimental.",
+                    "<code>.dmg</code> para chip Apple o Intel, firmado y notarizado por Apple. Experimental.")),
         ("Linux", T("<code>.deb</code> for Debian/Ubuntu (<code>sudo apt install ./Ipe-…deb</code>) or the portable "
                     "<code>.tar.gz</code> for any distribution.",
                     "<code>.deb</code> para Debian/Ubuntu (<code>sudo apt install ./Ipe-…deb</code>) ou o "
@@ -1191,24 +1188,27 @@ BAIXAR = {
                "Grátis. Escolha o seu sistema e clique no botão grande. Sem cadastro, sem conta.",
                "Gratis. Elija su sistema y haga clic en el botón grande. Sin registro, sin cuenta."),
     "versao": T("Latest version", "Última versão", "Última versión"),
-    "aviso_titulo": T("Read this first: your computer will show a security warning",
-                      "Leia antes: o seu computador vai mostrar um aviso de segurança",
-                      "Lea esto primero: su computadora mostrará un aviso de seguridad"),
+    "aviso_titulo": T("Read this first if you use Windows: it will show a security warning",
+                      "Leia antes, se usa Windows: ele vai mostrar um aviso de segurança",
+                      "Lea esto primero si usa Windows: mostrará un aviso de seguridad"),
     "aviso_texto": T(
-        "Ipê is free and open source, and its installers are <b>not digitally signed</b> (the certificates cost "
-        "hundreds of dollars a year). So Windows, macOS and some browsers will say the file is \"unknown\" or "
-        "\"unsafe\". <b>This is expected.</b> You have to allow it yourself, once. The steps are right below, for "
-        "each system. If in doubt, compare the file with the checksum (SHA-256) or read the source code on GitHub.",
-        "O Ipê é livre e de código aberto, e os instaladores <b>não são assinados digitalmente</b> (os certificados "
-        "custam centenas de dólares por ano). Por isso o Windows, o macOS e alguns navegadores vão dizer que o "
-        "arquivo é \"desconhecido\" ou \"não seguro\". <b>Isso é esperado.</b> Você precisa liberar sozinho, uma "
-        "vez. Os passos estão logo abaixo, para cada sistema. Na dúvida, confira o arquivo pela soma de "
-        "verificação (SHA-256) ou leia o código-fonte no GitHub.",
-        "Ipê es libre y de código abierto, y sus instaladores <b>no están firmados digitalmente</b> (los "
-        "certificados cuestan cientos de dólares al año). Por eso Windows, macOS y algunos navegadores dirán que "
-        "el archivo es \"desconocido\" o \"no seguro\". <b>Es lo esperado.</b> Debe permitirlo usted mismo, una "
-        "vez. Los pasos están justo abajo, para cada sistema. Si duda, compare el archivo con la suma de "
-        "verificación (SHA-256) o lea el código fuente en GitHub."),
+        "On <b>macOS</b> Ipê is signed and notarized by Apple, and on <b>Linux</b> there is no warning: just "
+        "install. The <b>Windows</b> installer is not digitally signed yet (the certificate is on its way), so "
+        "Windows and some browsers will say the file is \"unknown\" or \"unsafe\". <b>This is expected.</b> You "
+        "have to allow it yourself, once; the steps are below. Every release also publishes a <b>signed</b> list "
+        "of checksums (SHA-256), and Ipê checks that signature itself before installing an update.",
+        "No <b>macOS</b> o Ipê é assinado e notarizado pela Apple, e no <b>Linux</b> não há aviso: é só instalar. "
+        "O instalador do <b>Windows</b> ainda não é assinado digitalmente (o certificado está a caminho), por isso "
+        "o Windows e alguns navegadores vão dizer que o arquivo é \"desconhecido\" ou \"não seguro\". <b>Isso é "
+        "esperado.</b> Você precisa liberar sozinho, uma vez; os passos estão abaixo. Cada versão também publica "
+        "a lista das somas de verificação (SHA-256) <b>assinada</b>, e o próprio Ipê confere essa assinatura antes "
+        "de instalar uma atualização.",
+        "En <b>macOS</b> Ipê está firmado y notarizado por Apple, y en <b>Linux</b> no hay aviso: basta con "
+        "instalar. El instalador de <b>Windows</b> aún no está firmado digitalmente (el certificado está en "
+        "camino), por eso Windows y algunos navegadores dirán que el archivo es \"desconocido\" o \"no "
+        "seguro\". <b>Es lo esperado.</b> Debe permitirlo usted mismo, una vez; los pasos están abajo. Cada "
+        "versión también publica la lista de sumas de verificación (SHA-256) <b>firmada</b>, y el propio Ipê "
+        "comprueba esa firma antes de instalar una actualización."),
     "sugerido": T("Recommended for your system", "Recomendado para o seu sistema", "Recomendado para su sistema"),
     "baixar": T("Download", "Baixar", "Descargar"),
     "abrir_release": T("Download page on GitHub", "Página de download no GitHub", "Página de descarga en GitHub"),
@@ -1267,21 +1267,12 @@ BAIXAR = {
              T("Open the <code>.dmg</code> and drag <b>Ipe</b> to the <b>Applications</b> folder.",
                "Abra o <code>.dmg</code> e arraste o <b>Ipe</b> para a pasta <b>Aplicativos</b>.",
                "Abra el <code>.dmg</code> y arrastre <b>Ipe</b> a la carpeta <b>Aplicaciones</b>."),
-             T("Do <b>not</b> double-click the first time. Open Applications, <b>right-click Ipe ▸ Open</b>, and "
-               "click <b>Open</b> in the window that appears.",
-               "<b>Não</b> dê duplo clique na primeira vez. Abra Aplicativos, <b>botão direito no Ipe ▸ "
-               "Abrir</b>, e clique em <b>Abrir</b> na janela que aparecer.",
-               "<b>No</b> haga doble clic la primera vez. Abra Aplicaciones, <b>clic derecho en Ipe ▸ Abrir</b>, y "
-               "haga clic en <b>Abrir</b> en la ventana que aparezca."),
-             T("If there is no Open button: <b>System Settings ▸ Privacy &amp; Security</b>, scroll down to "
-               "\"Ipe was blocked\" and click <b>Open Anyway</b>.",
-               "Se não houver o botão Abrir: <b>Ajustes do Sistema ▸ Privacidade e Segurança</b>, role até "
-               "\"Ipe foi bloqueado\" e clique em <b>Abrir Mesmo Assim</b>.",
-               "Si no hay botón Abrir: <b>Ajustes del Sistema ▸ Privacidad y seguridad</b>, baje hasta \"Ipe fue "
-               "bloqueado\" y haga clic en <b>Abrir igualmente</b>."),
-             T("Still says \"damaged\"? In Terminal: <code>xattr -dr com.apple.quarantine /Applications/Ipe.app</code>",
-               "Ainda diz \"danificado\"? No Terminal: <code>xattr -dr com.apple.quarantine /Applications/Ipe.app</code>",
-               "¿Sigue diciendo \"dañado\"? En Terminal: <code>xattr -dr com.apple.quarantine /Applications/Ipe.app</code>"),
+             T("Double-click <b>Ipe</b> in Applications. The first time, macOS asks whether to open an app "
+               "downloaded from the internet and shows that Apple checked it: click <b>Open</b>.",
+               "Dê duplo clique no <b>Ipe</b> em Aplicativos. Na primeira vez, o macOS pergunta se quer abrir um app "
+               "baixado da internet e mostra que a Apple o verificou: clique em <b>Abrir</b>.",
+               "Haga doble clic en <b>Ipe</b> en Aplicaciones. La primera vez, macOS pregunta si desea abrir una app "
+               "descargada de internet y muestra que Apple la verificó: haga clic en <b>Abrir</b>."),
              T("After this, it opens normally. The macOS version is still experimental.",
                "Depois disso, abre normalmente. A versão para macOS ainda é experimental.",
                "Después de esto, abre con normalidad. La versión para macOS aún es experimental.")]},
