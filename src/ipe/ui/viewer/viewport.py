@@ -36,6 +36,7 @@ from ipe.ui.viewer.viewport_eventos import CBAR, HOTSPOTS_DOS_DOIS_BOTOES, TOMO_
 from ipe.ui.viewer.viewport_desenho import VpDesenhoMixin  # noqa: E402
 from ipe.ui.viewer.viewport_mama import VpMamaMixin  # noqa: E402
 from ipe.ui.viewer.viewport_menus import VpMenusMixin  # noqa: E402
+from ipe.ui.viewer.apresentacao import ApresentacaoMixin  # noqa: E402
 
 
 def _source_uid(uid: str) -> str:
@@ -142,7 +143,7 @@ class ViewportSignals(QObject):
                                                 # precisa ser refeito (o zoom depende do tamanho)
 
 
-class Viewport(VpDesenhoMixin, VpEventosMixin, VpMenusMixin, VpMamaMixin, AnnotationMixin, QWidget):
+class Viewport(VpDesenhoMixin, VpEventosMixin, VpMenusMixin, VpMamaMixin, AnnotationMixin, ApresentacaoMixin, QWidget):
     def __init__(self, cache: FrameCache, settings, parent: QWidget | None = None):
         super().__init__(parent)
         self.cache = cache

@@ -342,6 +342,7 @@ class VpDesenhoMixin:
                 draw_graphics(self, p)
             self._draw_reference_lines(p)
             self._draw_measurements(p)
+            self._draw_apresentacao(p)
             if self.ghosts and self._mostra("medidas"):
                 self._draw_ghosts(p)
             self._draw_overlay(p)

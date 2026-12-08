@@ -75,6 +75,10 @@ TOOLS = {
     "pincel": "Pincel de estruturas (pinta ou apaga a máscara; painel Estruturas)",
     "film": "Enviar ao filme (clique na imagem)",
     "pick": "Selecionar medida (clique para escolher; arraste as pontas para editar)",
+    # 0.100.178: apresentação — some sozinho, não vira medida
+    "laser": "Apresentação: laser (segure o botão; o ponto segue o mouse)",
+    "traco": "Apresentação: traço que some",
+    "seta_temp": "Apresentação: seta que some",
 }
 # ferramentas de "clique" (não de arrastar): no botão direito/meio, o botão age como o esquerdo
 CLICK_TOOLS = {"cross", "film", "oblique", "curve", "arcada", "canal", "canal1", "canal_editar", "implante", "regiao", "atm", "arcada_editar", "quadzoom", "loupe", "grow", "suvesfera"}
@@ -84,9 +88,10 @@ CLICK_TOOLS = {"cross", "film", "oblique", "curve", "arcada", "canal", "canal1",
 # nos dois casos — o que muda é onde ela está.
 FERRAMENTAS_DE_MEDIDA = ("pick", "measure", "polyline", "angle", "cobb", "ellipse", "rect",
                          "polygon", "probe", "ruler3d", "height", "ctr", "spine", "tic", "calibration",
-                         "grow", "suvesfera", "caixa_ia", "pincel", "arrow", "text", "dente", "pencil")
+                         "grow", "suvesfera", "caixa_ia", "pincel", "arrow", "text", "dente", "pencil",
+                         "laser", "traco", "seta_temp")
 #: as que só desenham (0.99.78): vão para "Desenhar" no menu do botão direito
-FERRAMENTAS_DE_DESENHO = ("arrow", "text", "pencil", "pincel")
+FERRAMENTAS_DE_DESENHO = ("arrow", "text", "pencil", "pincel", "laser", "traco", "seta_temp")
 
 
 def ferramentas_divididas() -> tuple[dict, dict]:
@@ -450,6 +455,7 @@ class AnnotationMixin:
             self.update()
 
     def escape(self) -> None:
+        self.ap_limpar()                         # 0.100.178: Esc apaga o laser, o traço e a seta na hora
         if self._draft is not None and self._draft.kind == "spine":
             self.finish_draft()
         else:
@@ -1020,8 +1026,84 @@ class AnnotationMixin:
         top, bottom = 70.0, max(80.0, self.height() - 70.0)
         return QRectF(self.width() - self.POSBAR_W - 3, top, self.POSBAR_W, bottom - top)
 
+    # ------------------------------------------------------------ marcas da série (0.100.178)
+    #: cor de cada tipo de marca na barra de posição
+    COR_MARCA = {"chave": QColor(255, 200, 0), "medida": QColor(80, 255, 120), "ia": QColor(90, 200, 255)}
+
+    def key_indices(self) -> list[int]:
+        keys = self.key_frames
+        return [i for i, f in enumerate(self.frames)
+                if not f.is_virtual and (f.sop_uid, f.frame_index) in keys]
+
+    def ia_indices(self) -> list[int]:
+        """Imagens da série com marca de CAD/IA, SR, GSPS ou segmentação (os objetos ligados no Overlay).
+
+        Gráficos e máscaras por imagem valem pela referência (SOP, quadro); a segmentação 3D (em mm) vale
+        nos cortes cuja posição cai dentro da caixa dela ao longo da normal do plano."""
+        if not self.frames or not getattr(self, "overlays", None):
+            return []
+        from ipe.ui.viewer.overlay_draw import active_overlays
+        try:
+            ativos = active_overlays(self)
+        except Exception:  # noqa: BLE001 — a barra nunca pode derrubar a pintura
+            return []
+        refs: set = set()
+        volumes = []
+        for o in ativos:
+            for (sop, fr), g in o.by_frame.items():
+                if g:
+                    refs.add((sop, fr))
+            for mf in o.masks:
+                if mf.ref:
+                    refs.add(tuple(mf.ref))
+            volumes.extend(getattr(o, "volumes", []) or [])
+        faixas = []
+        normal = None
+        if volumes:
+            f0 = next((f for f in self.frames if f.position is not None and f.orientation is not None), None)
+            if f0 is not None:
+                normal = np.cross(f0.orientation[:3], f0.orientation[3:])
+                for v in volumes:
+                    try:
+                        z = v.cantos() @ normal
+                        faixas.append((float(z.min()), float(z.max())))
+                    except Exception:  # noqa: BLE001
+                        continue
+        out = []
+        for i, f in enumerate(self.frames):
+            if (f.sop_uid, f.frame_index) in refs or (f.sop_uid, -1) in refs:
+                out.append(i)
+            elif faixas and f.position is not None:
+                z = float(np.asarray(f.position) @ normal)
+                if any(a - 0.5 <= z <= b + 0.5 for a, b in faixas):
+                    out.append(i)
+        return out
+
+    def marcas_da_serie(self) -> dict[int, set]:
+        """{índice da imagem: {"chave", "medida", "ia"}} — o que a barra de posição mostra."""
+        out: dict[int, set] = {}
+        for tipo, idx in (("chave", self.key_indices()), ("medida", self.annotated_indices()),
+                          ("ia", self.ia_indices())):
+            for i in idx:
+                out.setdefault(i, set()).add(tipo)
+        return out
+
+    def go_to_marca(self, direction: int, tipos: set | None = None) -> bool:
+        """Pula para a próxima (ou anterior) imagem marcada: imagem-chave, medida ou achado de IA."""
+        marcas = self.marcas_da_serie()
+        idx = sorted(i for i, t in marcas.items() if tipos is None or t & tipos)
+        if not idx:
+            return False
+        if direction > 0:
+            nxt = next((i for i in idx if i > self.index), idx[0])
+        else:
+            nxt = next((i for i in reversed(idx) if i < self.index), idx[-1])
+        self.go_to(nxt)
+        return True
+
     def _draw_posbar(self, p: QPainter) -> None:
-        """Barra fina à direita: posição na série, medidas (verde) e imagens-chave (dourado)."""
+        """Barra fina à direita: posição na série e as marcas — imagens-chave (dourado), medidas (verde) e
+        CAD/IA (azul) — com ▲ ▼ para pular entre as imagens marcadas (0.100.178)."""
         n = len(self.frames)
         if n < 2:
             return
@@ -1030,14 +1112,27 @@ class AnnotationMixin:
 
         def y_of(i: int) -> float:
             return r.top() + (i + 0.5) / n * r.height()
-        keys = self.key_frames
-        for i, f in enumerate(self.frames):
-            if not f.is_virtual and (f.sop_uid, f.frame_index) in keys:
-                p.fillRect(QRectF(r.left(), y_of(i) - 1.5, r.width(), 3), QColor(255, 200, 0))
-        for i in self.annotated_indices():
-            p.fillRect(QRectF(r.left() + 2, y_of(i) - 1.5, r.width() - 4, 3), QColor(80, 255, 120))
+        marcas = self.marcas_da_serie()
+        # três faixas lado a lado, para um corte com chave e IA mostrar as duas cores
+        terco = r.width() / 3
+        for i, tipos in marcas.items():
+            for k, tipo in enumerate(("chave", "medida", "ia")):
+                if tipo in tipos:
+                    p.fillRect(QRectF(r.left() + k * terco, y_of(i) - 1.5, terco, 3), self.COR_MARCA[tipo])
         y = y_of(self.index)
         p.fillRect(QRectF(r.left() - 3, y - 1, r.width() + 6, 2), QColor(255, 255, 255))
+        if marcas and not self._capturando:
+            lado = 14.0
+            cx = r.center().x()
+            for nome, topo, seta in (("marca_ant", r.top() - lado - 3, "▲"), ("marca_prox", r.bottom() + 3, "▼")):
+                caixa = QRectF(cx - lado / 2, topo, lado, lado)
+                p.fillRect(caixa, QColor(0, 0, 0, 150 if self._hover != nome else 220))
+                p.setPen(QColor(255, 255, 255))
+                f = QFont()
+                f.setPixelSize(10)
+                p.setFont(f)
+                p.drawText(caixa, Qt.AlignCenter, seta)
+                self._hotspots[nome] = caixa
 
     def _posbar_index(self, y: float) -> int:
         r = self.posbar_rect()

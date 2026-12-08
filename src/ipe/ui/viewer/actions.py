@@ -40,6 +40,10 @@ PADROES: dict[str, str] = {
     "tool.oblique": "O",         # Oblique MPR
     "annot.prev": ",",           # imagem anterior com medida
     "annot.next": ".",           # imagem seguinte com medida
+    "marca.prev": "Alt+,",       # 0.100.178: imagem marcada anterior (chave, medida ou IA)
+    "marca.next": "Alt+.",       # 0.100.178: próxima imagem marcada
+    "tool.laser": "L",           # 0.100.178: Laser (apresentação)
+    "tool.traco": "Shift+L",     # 0.100.178: traço que some (Line)
     # imagem
     "view.invert": "I",          # Invert
     "view.fit": "F",             # Fit
@@ -109,6 +113,11 @@ CATALOGO: list[tuple[str, str, str]] = [
     ("tool.calibration", "Ferramenta: linha de calibração", "Medidas"),
     ("annot.next", "Próxima imagem com medida", "Medidas"),
     ("annot.prev", "Imagem anterior com medida", "Medidas"),
+    ("marca.next", "Próxima imagem marcada (chave, medida ou IA)", "Medidas"),
+    ("marca.prev", "Imagem marcada anterior (chave, medida ou IA)", "Medidas"),
+    ("tool.laser", "Ferramenta: laser (apresentação)", "Apresentação"),
+    ("tool.traco", "Ferramenta: traço que some (apresentação)", "Apresentação"),
+    ("tool.seta_temp", "Ferramenta: seta que some (apresentação)", "Apresentação"),
     ("annot.continuous", "Medição contínua (a ferramenta continua ativa)", "Medidas"),
     ("tool.cross", "Ferramenta: cursor 3D", "Ferramentas"),
     ("view.invert", "Inverter tons", "Imagem"),

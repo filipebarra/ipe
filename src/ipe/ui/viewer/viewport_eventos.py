@@ -104,6 +104,8 @@ class VpEventosMixin:
             self._tomo_dial_jump(pos)
         if hot is None and tool == "cross":
             self._set_cursor_at(pos)
+        if hot is None and tool in ("laser", "traco", "seta_temp") and self._img is not None:
+            self.ap_press(tool, pos)                      # 0.100.178: apresentação
         if hot is None and tool == "loupe" and self._img is not None:
             self._loupe = pos
             self.setCursor(Qt.BlankCursor)
@@ -365,6 +367,9 @@ class VpEventosMixin:
             self._loupe = pos
             self.update()
             return
+        if not pr["hot"] and pr["tool"] in ("laser", "traco", "seta_temp"):
+            self.ap_move(pos)
+            return
         if not pr["hot"] and pr["tool"] in ("grow", "suvesfera"):
             return                      # crescer região é clique; arrastar com ela não faz nada
         if not pr["hot"] and pr["tool"] == "quadzoom":
@@ -472,6 +477,9 @@ class VpEventosMixin:
             if not pr["moved"] and self._img is not None:
                 ip = self.widget_to_image(pos)
                 self.sig.suv_esfera_requested.emit(self, ip.x(), ip.y())
+            return
+        if not pr["hot"] and pr["tool"] in ("laser", "traco", "seta_temp"):
+            self.ap_release(pos)
             return
         if not pr["hot"] and pr["tool"] == "loupe":
             self._loupe = None
@@ -612,6 +620,8 @@ class VpEventosMixin:
             self.show_phase_menu(global_pos)
         elif hot == "posbar":
             pass
+        elif hot in ("marca_ant", "marca_prox"):     # 0.100.178: ▲ ▼ da barra de posição
+            self.go_to_marca(-1 if hot == "marca_ant" else 1)
         elif hot == "sync":
             self.sig.sync_group_requested.emit(self)
         elif hot == "mouse":

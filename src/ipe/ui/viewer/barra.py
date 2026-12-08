@@ -33,8 +33,8 @@ LAYOUTS = [(1, 1), (1, 2), (2, 1), (2, 2), (1, 3), (2, 3), (3, 3), (1, 4), (2, 4
 SLAB_CHOICES = [0, 2, 5, 10, 20, 40]
 MEASURE_TOOLS = ("pick", "measure", "polyline", "angle", "cobb", "height", "ellipse", "rect", "polygon",
                  "probe", "ruler3d", "tic", "grow", "suvesfera", "caixa_ia", "pincel", "ctr", "spine", "calibration", "text", "arrow",
-                 "pencil")
-TOOL_ICONS = {"measure": "measure", "ruler3d": "measure", "oblique": "mpr", "curve": "mpr", "arcada": "mpr", "dente": "pick", "canal": "mpr", "canal1": "mpr", "canal_editar": "pick", "arcada_editar": "pick", "implante": "pick", "regiao": "pick", "atm": "mpr", "rotplane": "mpr",
+                 "pencil", "laser", "traco", "seta_temp")
+TOOL_ICONS = {"laser": "pick", "traco": "pencil", "seta_temp": "arrow", "measure": "measure", "ruler3d": "measure", "oblique": "mpr", "curve": "mpr", "arcada": "mpr", "dente": "pick", "canal": "mpr", "canal1": "mpr", "canal_editar": "pick", "arcada_editar": "pick", "implante": "pick", "regiao": "pick", "atm": "mpr", "rotplane": "mpr",
               "quadzoom": "quad", "loupe": "loupe",
               "grow": "segment", "suvesfera": "segment", "caixa_ia": "segment", "pick": "pick", "pincel": "pencil"}
 TOOL_SHORT = {"film": "Filme", "wl": "Janela", "zoom": "Zoom", "pan": "Pan", "scroll": "Rolar", "measure": "Régua",
@@ -43,7 +43,8 @@ TOOL_SHORT = {"film": "Filme", "wl": "Janela", "zoom": "Zoom", "pan": "Pan", "sc
               "ctr": "ICT", "spine": "Coluna", "tic": "Curva", "calibration": "Calibrar",
               "arrow": "Seta", "text": "Texto", "pencil": "Lápis", "cross": "Cursor 3D",
               "oblique": "Oblíquo", "curve": "Curvo", "arcada": "Arcada", "dente": "Dente", "canal": "Canal manual", "canal1": "Canal", "canal_editar": "Corrigir canal", "arcada_editar": "Mover arcada", "implante": "Implante", "regiao": "Região", "atm": "ATM", "quadzoom": "Quadrante", "loupe": "Lupa",
-              "grow": "Segmentar", "suvesfera": "Esfera SUV", "caixa_ia": "Caixa IA", "pick": "Selecionar", "pincel": "Pincel"}
+              "grow": "Segmentar", "suvesfera": "Esfera SUV", "caixa_ia": "Caixa IA", "pick": "Selecionar", "pincel": "Pincel",
+              "laser": "Laser", "traco": "Traço", "seta_temp": "Seta (some)"}
 
 
 class BarraMixin:
@@ -737,6 +738,16 @@ class BarraMixin:
         self.refresh_tool_badges()
         super().showEvent(e)
 
+    def _preencher_cor_apresentacao(self) -> None:
+        from ipe.ui.viewer.apresentacao import CORES, NOMES_COR, cor_atual
+        m = self.ap_cor_menu
+        m.clear()
+        atual = cor_atual(self.settings)
+        for k in CORES:
+            a = m.addAction(NOMES_COR[k], lambda kk=k: self.settings.set("apresentacao.cor", kk))
+            a.setCheckable(True)
+            a.setChecked(k == atual)
+
     def _plain(self, text: str, icon_name: str, tip: str = "") -> QAction:
         a = QAction(icon(icon_name), text, self)
         a.setToolTip(tip or text)
@@ -772,9 +783,13 @@ class BarraMixin:
         # --- medidas: o botão mostra a última ferramenta escolhida
         self.measure_menu = self._menu()
         for key in MEASURE_TOOLS:
-            if key in ("measure", "text"):
+            if key in ("measure", "text", "laser"):
                 self.measure_menu.addSeparator()
             self.measure_menu.addAction(self.tool_actions[key])
+            if key == "seta_temp":                       # 0.100.178: a cor das ferramentas de apresentação
+                self.ap_cor_menu = self.measure_menu.addMenu("Cor do laser, do traço e da seta")
+                self.ap_cor_menu.setStyleSheet(self.MENU_STYLE)
+                self.ap_cor_menu.aboutToShow.connect(self._preencher_cor_apresentacao)
         self.measure_menu.addSeparator()
         self.continuous_action = self._act(
             "annot.continuous", "Medição contínua (a ferramenta continua ativa)",
@@ -790,6 +805,13 @@ class BarraMixin:
         prv.setIcon(icon("prev"))
         self.measure_menu.addAction(nxt)
         self.measure_menu.addAction(prv)
+        # 0.100.178: a mesma navegação para todas as marcas da barra (chave, medida, CAD/IA)
+        mnx = self._act("marca.next", "Próxima imagem marcada (chave, medida ou IA)",
+                        lambda: self._on_active(lambda v: v.go_to_marca(1)))
+        mpv = self._act("marca.prev", "Imagem marcada anterior (chave, medida ou IA)",
+                        lambda: self._on_active(lambda v: v.go_to_marca(-1)))
+        self.measure_menu.addAction(mnx)
+        self.measure_menu.addAction(mpv)
         self.annot_list_menu = self.measure_menu.addMenu("Ir para a medida…")
         self.annot_list_menu.setStyleSheet(self.MENU_STYLE)
         self.annot_list_menu.aboutToShow.connect(self._fill_annotation_list)

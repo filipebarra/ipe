@@ -315,6 +315,8 @@ NOVOS_ATALHOS: dict[int, dict[str, str]] = {
     3: {"film.add": "F1", "film.series": "F2"},       # pedido dele (13/10/2026)
     4: {"view.copy": "Ctrl+C"},                       # pedido dele (29/10/2026)
     5: {},                                            # D5, 0.100.176: a lista de fábrica (preenchida abaixo)
+    6: {"marca.prev": "Alt+,", "marca.next": "Alt+.",   # 0.100.178: marcas da barra de posição
+        "tool.laser": "L", "tool.traco": "Shift+L"},     # e apresentação
 }
 
 
@@ -446,8 +448,9 @@ class Settings:
                 log.exception("gravar as preferências depois da migração")
         return migrados
 
-    ATALHOS_VERSAO = 5          # 2 = a lista de fábrica foi zerada (0.65); 3 = F1/F2 do filme (0.76);
-    #                             4 = Ctrl+C copia o quadro (0.99.9); 5 = a lista de fábrica (D5, 0.100.176)
+    ATALHOS_VERSAO = 6          # 2 = a lista de fábrica foi zerada (0.65); 3 = F1/F2 do filme (0.76);
+    #                             4 = Ctrl+C copia o quadro (0.99.9); 5 = a lista de fábrica (D5, 0.100.176);
+    #                             6 = marcas, laser e traço (0.100.178)
 
     def migrar_atalhos(self) -> bool:
         """Zera, **uma** vez, os atalhos de teclado que já estavam gravados. Devolve se mexeu.

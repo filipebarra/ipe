@@ -1,0 +1,130 @@
+"""0.100.178: marcas na barra de posição, ferramentas de apresentação, tarja, ROI propagada e medidas ortopédicas."""
+import pytest
+from PySide6.QtCore import QPointF, Qt
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication
+
+from ipe.core.config import Settings
+from ipe.imaging import overlays as O
+from ipe.importer.scanner import Importer
+
+
+@pytest.fixture()
+def viewer(env, sample_dir):
+    paths, db, repo = env
+    Importer(db, paths.storage).import_paths([sample_dir])
+    app = QApplication.instance() or QApplication([])
+    from ipe.ui.main_window import MainWindow
+    w = MainWindow(paths, Settings(paths.settings_file))
+    w.resize(1400, 850)
+    w.show()
+    yield app, w
+    w.close()
+
+
+def _open(w, acc):
+    w.handle_external({"accession": acc})
+    tab = w.all_viewer_tabs()[-1]
+    tab.set_layout(1, 1)
+    QApplication.processEvents()
+    return tab, tab.viewports[0]
+
+
+def _w(vp, x, y):
+    return vp.image_to_widget(QPointF(x, y)).toPoint()
+
+
+def _drag(vp, a, b, steps=6):
+    QTest.mousePress(vp, Qt.LeftButton, Qt.NoModifier, a)
+    for i in range(1, steps + 1):
+        QTest.mouseMove(vp, a + (b - a) * i / steps)
+    QTest.mouseRelease(vp, Qt.LeftButton, Qt.NoModifier, b)
+
+
+def _pintar(vp):
+    vp.repaint()
+    QApplication.processEvents()
+
+
+# ------------------------------------------------------------------ 1. marcas na barra de posição
+def test_marcas_na_barra_e_setas(viewer):
+    app, w = viewer
+    tab, vp = _open(w, "ACC1001")
+    f5 = vp.frames[5]
+    vp.key_frames.add((f5.sop_uid, f5.frame_index))
+    tab.set_left_tool("measure")
+    vp.go_to(10)
+    _drag(vp, _w(vp, 20, 20), _w(vp, 80, 20))
+    f20 = vp.frames[20]
+    o = O.OverlayObject(key="x", source="CAD", label="teste")
+    o.by_frame[(f20.sop_uid, f20.frame_index)] = [O.Graphic("point", [(30, 30)])]
+    vp.overlays = [o]
+    marcas = vp.marcas_da_serie()
+    assert marcas == {5: {"chave"}, 10: {"medida"}, 20: {"ia"}}
+    vp.go_to(0)
+    tab.actions_by_id["marca.next"].trigger()
+    assert vp.index == 5
+    tab.actions_by_id["marca.next"].trigger()
+    assert vp.index == 10
+    tab.actions_by_id["marca.next"].trigger()
+    assert vp.index == 20
+    tab.actions_by_id["marca.next"].trigger()          # dá a volta
+    assert vp.index == 5
+    tab.actions_by_id["marca.prev"].trigger()
+    assert vp.index == 20
+    # ▼ e ▲ na barra
+    _pintar(vp)
+    assert "marca_prox" in vp._hotspots and "marca_ant" in vp._hotspots
+    QTest.mouseClick(vp, Qt.LeftButton, Qt.NoModifier, vp._hotspots["marca_prox"].center().toPoint())
+    assert vp.index == 5
+    _pintar(vp)
+    QTest.mouseClick(vp, Qt.LeftButton, Qt.NoModifier, vp._hotspots["marca_ant"].center().toPoint())
+    assert vp.index == 20
+    # objeto desligado no Overlay não marca
+    o.enabled = False
+    assert 20 not in vp.marcas_da_serie()
+
+
+def test_sem_marcas_sem_setas(viewer):
+    app, w = viewer
+    tab, vp = _open(w, "ACC1001")
+    vp.key_frames.clear()
+    vp.overlays = []
+    _pintar(vp)
+    assert vp.marcas_da_serie() == {}
+    assert "marca_prox" not in vp._hotspots
+    assert vp.go_to_marca(1) is False
+
+
+# ------------------------------------------------------------------ 2. apresentação
+def test_laser_traco_e_seta_somem(viewer, monkeypatch):
+    from ipe.ui.viewer import apresentacao as AP
+    app, w = viewer
+    tab, vp = _open(w, "ACC1001")
+    n_medidas = len(vp.annotations)
+    agora = [1000.0]
+    monkeypatch.setattr(AP.time, "monotonic", lambda: agora[0])
+    for tool in ("traco", "seta_temp", "laser"):
+        tab.set_left_tool(tool)
+        _drag(vp, _w(vp, 20, 20), _w(vp, 90, 70))
+    assert [i["tipo"] for i in vp._efemeros] == ["traco", "seta", "laser"]
+    assert len(vp._efemeros[1]["pts"]) == 2                 # a seta guarda cauda e ponta
+    assert len(vp.annotations) == n_medidas                  # não vira medida
+    _pintar(vp)                                              # desenha sem erro
+    vp._ap_tique()
+    assert len(vp._efemeros) == 3
+    agora[0] += AP.FICA_S + AP.DESBOTA_S + 0.1                # passou o tempo: tudo some
+    vp._ap_tique()
+    assert vp._efemeros == [] and not vp._ap_timer.isActive()
+    # Esc apaga na hora
+    tab.set_left_tool("traco")
+    _drag(vp, _w(vp, 20, 20), _w(vp, 60, 60))
+    assert vp._efemeros
+    vp.escape()
+    assert vp._efemeros == []
+    # a cor é preferência
+    w.settings.set("apresentacao.cor", "azul")
+    tab.set_left_tool("seta_temp")
+    _drag(vp, _w(vp, 20, 20), _w(vp, 60, 60))
+    assert vp._efemeros[-1]["cor"] == "azul"
+    assert "tool.laser" in tab.actions_by_id and tab.actions_by_id["tool.laser"].shortcut().toString() == "L"
