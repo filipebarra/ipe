@@ -59,9 +59,15 @@ case "$modo" in
     printf '%s\n' "$APPLE_API_KEY" > "$RUNNER_TEMP/AuthKey.p8"
     xcrun notarytool submit "$alvo" --key "$RUNNER_TEMP/AuthKey.p8" --key-id "$APPLE_API_KEY_ID" \
           --issuer "$APPLE_API_ISSUER" --wait --timeout 40m --output-format json | tee "$RUNNER_TEMP/notarizacao.json"
+    if ! grep -q '"status" *: *"Accepted"' "$RUNNER_TEMP/notarizacao.json"; then
+      SUB="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["id"])' "$RUNNER_TEMP/notarizacao.json")"
+      echo "----- relatório da Apple ($SUB) -----"
+      xcrun notarytool log "$SUB" --key "$RUNNER_TEMP/AuthKey.p8" --key-id "$APPLE_API_KEY_ID" \
+            --issuer "$APPLE_API_ISSUER" || true
+      rm -f "$RUNNER_TEMP/AuthKey.p8"
+      echo "::error::a Apple não aceitou a notarização (o relatório está acima)"; exit 1
+    fi
     rm -f "$RUNNER_TEMP/AuthKey.p8"
-    grep -q '"status" *: *"Accepted"' "$RUNNER_TEMP/notarizacao.json" || {
-      echo "::error::a Apple não aceitou a notarização (o relatório sai com 'xcrun notarytool log ID')"; exit 1; }
     xcrun stapler staple "$alvo"
     xcrun stapler validate "$alvo"
     spctl --assess --type open --context context:primary-signature --verbose=2 "$alvo"
