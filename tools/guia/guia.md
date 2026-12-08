@@ -1000,6 +1000,17 @@ Serve para percorrer os casos de uma lista um a um com os dados do paciente ocul
 
 O botão **Ocultar** da tela inicial faz o mesmo esconder dos dados fora de uma reunião.
 
+
+### Reunião ao vivo (0.100.180)
+
+A reunião pode ser assistida por outras pessoas, cada uma no próprio navegador, pelo **Ipê Web** do servidor central. Você escolhe por onde conduz: pelo **Ipê de mesa** ou pelo **Ipê Web**. As duas não se misturam, e cada usuário tem **uma** reunião ao vivo aberta de cada vez: para começar pelo outro, encerre a que está aberta (o Ipê avisa onde ela está).
+
+- **Pelo Ipê de mesa**: botão direito na lista ▸ **▶ Reunião ao vivo (participantes pelo Ipê Web)…**. Escolha o modo e se vai **anonimizada** (vem marcada). Na barra da reunião aparece a linha "● Ao vivo", com os participantes, **Copiar convite** (para quem tem login no Ipê), **Link para quem não tem login** (só os casos da lista, só ver, 4 horas, revogado ao encerrar) e o modo. Precisa que este computador seja o servidor central ou esteja ligado a ele. A palavra fica sempre com você.
+- **Pelo Ipê Web**: botão **Listas de casos…** na lista de exames, escolha a lista e **Reunião ao vivo…** (ou **Modo reunião** para apresentar só na sua tela). No Web dá também para criar uma lista, tirar um caso dela e, no visualizador, botão direito ▸ *Adicionar à lista de casos*.
+- **Modos**: **Todos me seguem** — você abre um caso, volta aos casos e abre o próximo, e todos vão junto (o mesmo corte, a janela e o zoom); **Modo livre** — cada participante abre o caso que quiser da lista. Dá para trocar durante a reunião.
+- **Revelar resposta** mostra a resposta, as notas e as etiquetas do caso a todos.
+- **Anonimizada**: para os participantes, o nome e o ID viram o nome do caso e somem datas, nascimento, accession, instituição e médicos. O convidado sem login não baixa o arquivo DICOM nem abre os documentos anexados. Texto gravado dentro da imagem não é removido: confira antes.
+- **Encerrar reunião** fecha para todos e revoga o link de convidado. Tudo fica no registro de acesso.
 ## PET/CT: janela da fusão e protocolo de leitura (0.100.149)
 
 - **Janelar a CT e o PET separados**: com a fusão ligada, há duas zonas de janela no quadro. A de sempre (`W … L …`, canto inferior direito) janela a **CT**; a linha **Fusão: PET Se 12 55%  0.0–8.0 SUV** (canto inferior esquerdo) janela só o **PET**. Clique e segure, arraste: ← → largura, ↑ ↓ nível. Um clique sem arrastar abre os presets (SUV 0–3 até 0–20). A barra de Fusão acompanha.
@@ -2579,6 +2590,10 @@ Na mesma janela, **Para treinar IA — NIfTI (nnU-Net) e COCO** monta um dataset
 
 ![Exportar ▸ Para treinar IA: as opções do dataset.](exportar_ia.png){50}
 
+
+**A revisão manda (0.100.180).** As máscaras das IAs que apontam achados (nódulos, cálcio, aorta, modelos externos…) seguem o que você revisou: achado **confirmado ou corrigido** entra como rótulo; **descartado** não entra como rótulo e vai à parte como exemplo negativo (`negativos/caso_0001.nii.gz` no 3D, `coco/annotations_descartadas.json` no 2D); **sugerido** (ainda não revisado) fica fora, a não ser que você marque *Incluir também as sugestões de IA ainda não revisadas*. O `revisao_ia.json` lista cada máscara de IA com o estado, quem revisou, quando, o modelo e a versão e para onde foi; o `classificacoes.csv` traz a densidade mamária e a calcificação vascular confirmadas (o que a IA sugeriu e o que você deixou). Assim dá para melhorar um modelo com as suas próprias recusas. *Corrigido* troca os números do achado; a máscara continua a da IA.
+
+**Concordância das IAs.** Laudos ▸ **Concordância das IAs (aceites e recusas)…** (ou **Concordância…** na janela CAD/IA): para cada IA, quantos achados foram confirmados, corrigidos, descartados e quantos estão sem revisar, com a taxa de aceite e de descarte; ao escolher uma, o detalhe por tipo, por revisor e por versão do modelo. Para a densidade e as calcificações vasculares, a tabela IA × médico, a concordância e o kappa. Filtro por período e **Exportar CSV**. Só números, sem dados de paciente; no Ipê cliente, com o banco do servidor central.
 ### Anonimizar
 
 Botão direito num exame — ou em vários — e **Ferramentas ▸ Anonimizar uma cópia deste exame…**. A janela abre já marcada para anonimizar, e há três destinos: DICOM, Imagens, ou **Cópia anonimizada no meu banco** — vira outro exame na lista, e nada sai da máquina.

@@ -1000,6 +1000,17 @@ Sirve para recorrer los casos de una lista uno a uno con los datos del paciente 
 
 El botón **Ocultar** de la pantalla inicial hace lo mismo para ocultar los datos fuera de una reunión.
 
+
+### Reunión en vivo (0.100.180)
+
+Otras personas pueden asistir a la reunión, cada una en su navegador, por el **Ipê Web** del servidor central. Usted elige desde dónde conduce: el **Ipê de escritorio** o el **Ipê Web**. Las dos no se mezclan y cada usuario tiene **una** reunión en vivo abierta a la vez: para empezar por la otra, termine la que está abierta (Ipê avisa dónde está).
+
+- **Desde el Ipê de escritorio**: clic derecho en la lista ▸ **▶ Reunión en vivo (participantes por el Ipê Web)…**. Elija el modo y si va **anonimizada** (viene marcada). En la barra de la reunión aparece la línea "● En vivo", con los participantes, **Copiar invitación** (para quien tiene usuario en Ipê), **Enlace para quien no tiene usuario** (solo los casos de la lista, solo ver, 4 horas, revocado al terminar) y el modo. Esta computadora debe ser el servidor central o estar conectada a él. La palabra queda siempre con usted.
+- **Desde el Ipê Web**: botón **Listas de casos…** en la lista de exámenes, elija la lista y **Reunión en vivo…** (o **Modo reunión** para presentar solo en su pantalla). En el Web también se puede crear una lista, quitar un caso y, en el visor, clic derecho ▸ *Agregar a la lista de casos*.
+- **Modos**: **Todos me siguen** — usted abre un caso, vuelve a los casos y abre el siguiente, y todos van junto (el mismo corte, ventana y zoom); **Modo libre** — cada participante abre el caso que quiera de la lista. Se puede cambiar durante la reunión.
+- **Revelar respuesta** muestra a todos la respuesta, las notas y las etiquetas del caso.
+- **Anonimizada**: para los participantes, el nombre y el ID pasan a ser el nombre del caso y desaparecen fechas, nacimiento, accession, institución y médicos. El invitado sin usuario no descarga el archivo DICOM ni abre los documentos adjuntos. El texto grabado en la imagen no se quita: revise antes.
+- **Terminar reunión** cierra para todos y revoca el enlace de invitado. Todo queda en el registro de acceso.
 ## PET/TC: ventana de la fusión y protocolo de lectura (0.100.149)
 
 - **Ventanear TC y PET por separado**: con la fusión activa, hay dos zonas de ventana en el cuadro. La de siempre (`W … L …`, abajo a la derecha) ventanea la **TC**; la línea **Fusión: PET Se 12 55%  0.0–8.0 SUV** (abajo a la izquierda) ventanea solo el **PET**. Clic y mantener, arrastrar: ← → ancho, ↑ ↓ nivel. Un clic sin arrastrar abre los presets (SUV 0–3 hasta 0–20). La barra de Fusión acompaña.
@@ -2579,6 +2590,10 @@ En la misma ventana, **Para entrenar IA — NIfTI (nnU-Net) y COCO** arma un dat
 
 ![Exportar ▸ Para entrenar IA: las opciones del dataset.](exportar_ia.png){50}
 
+
+**La revisión manda (0.100.180).** Las máscaras de las IA que señalan hallazgos (nódulos, calcio, aorta, modelos externos…) siguen lo que usted revisó: el hallazgo **confirmado o corregido** entra como etiqueta; el **descartado** no entra como etiqueta y va aparte como ejemplo negativo (`negativos/caso_0001.nii.gz` en 3D, `coco/annotations_descartadas.json` en 2D); el **sugerido** (aún no revisado) queda fuera, salvo que marque *Incluir también las sugerencias de IA aún no revisadas*. `revisao_ia.json` lista cada máscara de IA con el estado, quién revisó, cuándo, el modelo y la versión y adónde fue; `classificacoes.csv` trae la densidad mamaria y la calcificación vascular confirmadas (lo que sugirió la IA y lo que usted dejó). Así se puede mejorar un modelo con sus propios rechazos. *Corregido* cambia los números del hallazgo; la máscara sigue siendo la de la IA.
+
+**Concordancia de las IA.** Informes ▸ **Concordancia de las IA (aceptaciones y rechazos)…** (o **Concordancia…** en la ventana CAD/IA): para cada IA, cuántos hallazgos se confirmaron, corrigieron, descartaron y cuántos están sin revisar, con la tasa de aceptación y de descarte; al elegir una, el detalle por tipo, revisor y versión del modelo. Para la densidad y las calcificaciones vasculares, la tabla IA × médico, la concordancia y el kappa. Filtro por período y **Exportar CSV**. Solo números, sin datos del paciente; en el Ipê cliente, con la base del servidor central.
 ### Anonimizar
 
 Clic derecho en un estudio, o en varios, y **Herramientas ▸ Anonimizar una copia de este estudio…**. La ventana se abre ya marcada para anonimizar, y hay tres destinos: DICOM, Imágenes, o **Copia anonimizada en mi base** (se vuelve otro estudio en la lista, y nada sale de la máquina).

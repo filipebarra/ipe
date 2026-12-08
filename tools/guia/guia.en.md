@@ -1001,6 +1001,17 @@ It serves to go through the cases of a list one by one with the patient data hid
 
 The **Hide** button on the start screen does the same hiding of data outside a meeting.
 
+
+### Live meeting (0.100.180)
+
+Other people can watch the meeting, each in their own browser, through the central server's **Ipê Web**. You choose where you lead from: **desktop Ipê** or **Ipê Web**. The two don't mix, and each user has **one** live meeting open at a time: to start from the other, end the open one (Ipê tells you where it is).
+
+- **From desktop Ipê**: right-click the list ▸ **▶ Live meeting (participants via Ipê Web)…**. Choose the mode and whether it is **anonymized** (checked by default). The meeting bar gets a "● Live" line with the participants, **Copy invitation** (for people with an Ipê login), **Link for people without a login** (only the cases of the list, view only, 4 hours, revoked when the meeting ends) and the mode. This computer must be the central server or be connected to one. You always keep the floor.
+- **From Ipê Web**: the **Case lists…** button in the exam list, choose the list and **Live meeting…** (or **Meeting mode** to present only on your screen). In the Web you can also create a list, remove a case from it and, in the viewer, right-click ▸ *Add to case list*.
+- **Modes**: **Everyone follows me** — you open a case, go back to the cases and open the next one, and everyone goes along (same slice, window and zoom); **Free mode** — each participant opens any case of the list. You can switch during the meeting.
+- **Reveal answer** shows the case's answer, notes and tags to everyone.
+- **Anonymized**: for the participants, the name and ID become the case name, and dates, birth date, accession, institution and physicians are hidden. A guest without a login cannot download the DICOM file or open attached documents. Text burned into the image is not removed: check first.
+- **End meeting** closes it for everyone and revokes the guest link. Everything goes to the access log.
 ## PET/CT: fusion window and reading protocol (0.100.149)
 
 - **Window CT and PET separately**: with fusion on, the pane has two window zones. The usual one (`W … L …`, lower right) windows the **CT**; the **Fusion: PET Se 12 55%  0.0–8.0 SUV** line (lower left) windows only the **PET**. Click and hold, drag: ← → width, ↑ ↓ level. A click without dragging opens the presets (SUV 0–3 up to 0–20). The Fusion bar follows.
@@ -2580,6 +2591,10 @@ In the same window, **To train AI — NIfTI (nnU-Net) and COCO** builds a datase
 
 ![Export ▸ To train AI: the dataset options.](exportar_ia.png){50}
 
+
+**The review rules (0.100.180).** Masks from AIs that point out findings (nodules, calcium, aorta, external models…) follow your review: a **confirmed or corrected** finding becomes a label; a **rejected** one is not a label and goes separately as a negative example (`negativos/caso_0001.nii.gz` in 3D, `coco/annotations_descartadas.json` in 2D); a **suggested** one (not reviewed yet) is left out unless you check *Also include AI suggestions not yet reviewed*. `revisao_ia.json` lists every AI mask with its state, reviewer, date, model and version and where it went; `classificacoes.csv` has the confirmed breast density and vascular calcification (what the AI suggested and what you kept). So a model can be improved with your own rejections. *Corrected* changes the finding's numbers; the mask is still the AI's.
+
+**AI agreement.** Reports ▸ **AI agreement (accepted and rejected)…** (or **Agreement…** in the CAD/AI window): for each AI, how many findings were confirmed, corrected, rejected and how many are not reviewed, with the acceptance and rejection rates; select one for the detail by type, reviewer and model version. For density and vascular calcifications, the AI × radiologist table, agreement and kappa. Period filter and **Export CSV**. Numbers only, no patient data; on an Ipê client, with the central server's database.
 ### Anonymize
 
 Right-click on a study — or on several — and **Tools ▸ Anonymize a copy of this study…**. The window opens already checked to anonymize, and there are three destinations: DICOM, Images, or **Anonymized copy in my database** — it becomes another study in the list, and nothing leaves the machine.
