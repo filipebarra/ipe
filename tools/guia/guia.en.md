@@ -2056,6 +2056,32 @@ In **Settings ▸ CAD/AI**, the **What the AIs save and send (all AIs)** group h
 
 The color series is only made for AIs run after turning the option on; for studies that already have a SEG, redo the AI.
 
+## External AI models (0.100.179)
+
+AI models from other developers can run inside Ipê and show their result like Ipê's own AIs: the SEG appears in CAD/AI, in 3D and in Ipê Web, and the findings appear marked on the image (SR).
+
+**1. View the result of a model run elsewhere.** **AI ▸ Open external model result** (files or folder), with the series open in the active viewport. It accepts a NIfTI mask (label map, on the series grid or on any grid — it is resampled), PNG/NIfTI masks per image (2D) and an `achados.json`. The result is saved in the exam.
+
+**2. Local model.** A folder with `ipe-modelo.json` (the manifest: name, modalities, labels, input format and the command — or a Docker image, which runs without network). Ipê writes the series to `entrada/` and runs the command; the model writes to `saida/`, and Ipê reads it and saves it in the exam. It appears in **AI ▸ External models** and in **AI tasks** (with cancel). Lines `IPE_PROGRESSO 42 text` printed by the model drive the progress bar.
+
+**3. Remote model.** An HTTPS server receives the input in a ZIP and returns the output in another ZIP (right away, or with 202 and an address to ask later). Only NIfTI or PNG goes, **without name, ID, dates or UIDs**; DICOM never goes to a remote model. HTTP only to the computer itself. Before each sending Ipê says where the images go, and each sending is recorded in the access log.
+
+**Security**: everything starts turned off. In **Settings ▸ CAD/AI ▸ External models…** the administrator turns on external models and, separately, remote ones, registers the models and **accepts** each one after seeing the command, container or address. If the manifest changes, it must be accepted again. The model output is read as data (NIfTI, PNG, JSON), never executed. Text burned into the image (ultrasound, scanned images) goes along — check that sending is allowed before turning remote models on. In Ipê Web, the models accepted on the server appear in the **AI** tab and run on the server.
+
+**The contract** (version 1):
+
+| | |
+|---|---|
+| `entrada/info.json` | modality, type (3d or 2d), shape, spacing, RAS affine, the images (2D) |
+| `entrada/imagem_0000.nii.gz` | the volume (3D, nifti format) — the name nnU-Net expects |
+| `entrada/imagens/img_0001_0000.nii.gz` or `img_0001.png` | one per image (2D) |
+| `entrada/dicom/` | the original files (dicom format, local model only) |
+| `saida/mascara.nii.gz` | the label map (0 = background) |
+| `saida/mascaras/img_0001.png` | the label map of each image (2D) |
+| `saida/achados.json` | `rotulos`, `achados` (label, probability and position: `voxel`, `mm`, `pixel` + `imagem`, `caixa` or `contorno`), `medidas` and `resumo` |
+
+**Create the example model…**, in the same window, writes a folder with a manifest and a `modelo.py` that follows the contract — the starting point for whoever wants to plug in their own model.
+
 ## AI tasks: progress and cancel
 
 Ipê's AIs (abdominal organs, spine levels, cephalometry, skull indices, lymph node levels, mammography implant) run requested by hand or **by themselves when the study arrives** (Settings ▸ CAD/AI). One at a time; the others wait in the queue.
@@ -2531,6 +2557,16 @@ Anonymization is an option in the window — and mandatory for those who do not 
 **Different patients in a single package**: exporting identified, on a CD/USB drive with viewer or in a .zip, studies of different patients asks first, showing where name and ID do not match — it is the package delivered to a patient with another patient's study inside. A loose folder, JPG/PNG images and anonymized copies do not ask (gathering cases for teaching or research is normal use).
 
 **Derived series say where they came from**: every series that Ipê writes from another (reconstruction, MIP, dynamic map, capture) carries in *Derivation Description* the program version and the parameters (plane, thickness and mode, step, pixel, orientation and source series; in the map, the phases and thresholds) and in *Source Image Sequence* the source images (up to 300 per image, evenly spaced when there are more — the description says how many out of how many).
+
+### To train AI (0.100.179)
+
+In the same window, **To train AI — NIfTI (nnU-Net) and COCO** builds a dataset with the annotations of the chosen exams (one exam, several in the database or a case list):
+
+- **Volumes** (CT, MR, PET): the **nnU-Net** layout — `nnUNet_raw/Dataset001_Ipe/imagesTr/caso_0001_0000.nii.gz` (real values, HU on CT) and `labelsTr/caso_0001.nii.gz` (the label map on the same grid), with the labels in `dataset.json`.
+- **2D images** (mammography, X-ray, ultrasound): **COCO** (`coco/annotations.json`), with the polygon of each ROI, the mask (RLE) of each segmentation and one label PNG per image in `coco/masks/`. 8-bit PNG (with the window) or 16-bit (original values).
+- **Mask or coordinate**: segmentations (structures, 3D lesions, SEG) and ROIs (ellipse, rectangle, polygon) become masks; rulers, angles, arrows, texts and the orthopedic points go to `medidas.json`, in pixel/voxel and in mm (DICOM coordinates, LPS), with the values Ipê shows.
+- The same name gets the same label number in the whole dataset. Masks made by AI (automatic SEG) are included or not, as you choose; `dataset.json` says where each label came from (manual or AI). Draft measurements and redaction masks are not exported.
+- No identification: files are named `caso_0001…`, NIfTI and PNG carry no DICOM header and the exam's redaction masks are applied to the PNGs. Name, ID and UIDs go to `casos.csv` only if you tick it (and have permission to export identified data).
 
 ### Anonymize
 

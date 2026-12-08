@@ -224,3 +224,70 @@ def test_mamografia_na_lista_do_navegador(servidor, tmp_path):
         srv.app.processEvents()
         time.sleep(0.05)
     assert any(i.sem_implante for i in M.read_images(srv.repo_, uid))
+
+
+def test_modelo_externo_pelo_navegador(servidor, tmp_path, monkeypatch):
+    """0.100.179: o modelo externo aceito no servidor aparece na aba IA do Ipê Web e roda lá."""
+    from ipe.ai import externos as X
+    sys.path.insert(0, str(Path(__file__).parent))
+    from test_modelos_externos import _modelo_local
+    monkeypatch.setattr(X, "pasta_padrao", lambda: tmp_path / "nada")
+    st = servidor.settings
+    m = _modelo_local(tmp_path, {"modalidades": []})
+    X.adicionar(st, m)
+    lista = _api(servidor, f"/api/web/ia?study={servidor.estudo}")["ferramentas"]
+    assert not any(f.get("externo") for f in lista)                   # desligado
+    st.set(X.CHAVE_LIGADO, True)
+    lista = _api(servidor, f"/api/web/ia?study={servidor.estudo}")["ferramentas"]
+    assert not any(f.get("externo") for f in lista)                   # ligado, mas não aceito
+    X.confiar(st, m)
+    lista = _api(servidor, f"/api/web/ia?study={servidor.estudo}")["ferramentas"]
+    ext = next(f for f in lista if f.get("externo"))
+    assert ext["tipo"] == "externo:teste" and ext["serie"] and not ext["remoto"]
+    r = _api(servidor, "/api/web/ia/pedir", {"study": servidor.estudo, "tipo": ext["tipo"], "serie": servidor.serie})
+    _esperar(servidor, lambda: next((x for x in TA.REGISTRO.tarefas() if x.id == r["tarefa"] and not x.ativa), None), 60)
+    t = next(x for x in TA.REGISTRO.tarefas() if x.id == r["tarefa"])
+    assert t is not None and t.estado == TA.PRONTO, t and t.mensagem
+    mods = [s.modality for s in servidor.repo_.series_for_study(servidor.estudo)]
+    assert "SEG" in mods and "SR" in mods
+    # o residente não pede
+    with pytest.raises(urllib.error.HTTPError):
+        _api(servidor, "/api/web/ia/pedir", {"study": servidor.estudo, "tipo": ext["tipo"], "serie": servidor.serie},
+             tok=_token(servidor, "res", "resid123"))
+
+
+def test_modelo_externo_na_aba_do_navegador(servidor, tmp_path, monkeypatch):
+    pw = pytest.importorskip("playwright.sync_api")
+    from ipe.ai import externos as X
+    sys.path.insert(0, str(Path(__file__).parent))
+    from test_modelos_externos import _modelo_local
+    monkeypatch.setattr(X, "pasta_padrao", lambda: tmp_path / "nada")
+    st = servidor.settings
+    m = _modelo_local(tmp_path, {"modalidades": [], "descricao": "Meu modelo de teste"})
+    X.adicionar(st, m)
+    st.set(X.CHAVE_LIGADO, True)
+    X.confiar(st, m)
+    srv = servidor
+    erros = []
+    with pw.sync_playwright() as p:
+        b = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
+        pg = b.new_page(viewport={"width": 1920, "height": 1080})
+        pg.on("pageerror", lambda e: erros.append(str(e)))
+        pg.goto(f"http://127.0.0.1:{srv.port}/web/")
+        pg.evaluate("() => localStorage.setItem('ipe.web.painelDir', 'true')")
+        pg.fill("#usuario", "admin")
+        pg.fill("#senha", "admin123")
+        pg.click("button[type=submit]")
+        pg.wait_for_selector("table.lista tbody tr")
+        pg.locator("table.lista tbody tr").first.dblclick()
+        pg.wait_for_selector(".quadro canvas")
+        pg.locator(".lateral .abas button[data-aba='IA']").click()
+        linha = pg.locator(".aba-ia .ferramenta-ia[data-tipo='externo:teste']")
+        assert _esperar(srv, lambda: linha.count() == 1, 20)
+        assert "Teste local" in linha.inner_text() and "modelo externo · pesquisa" in linha.inner_text()
+        assert linha.get_attribute("title") == "Meu modelo de teste"
+        assert linha.locator("button").is_enabled()
+        faltam = pg.evaluate("() => [...(window.__ipeFaltam || [])]")
+        assert not [f for f in faltam if "modelo" in f.lower() or "série vai" in f], faltam
+        b.close()
+    assert not erros, erros

@@ -101,6 +101,12 @@ class CadIaTab(QWidget):
                                "sem eles, a IA vai para o servidor.")
         h.addWidget(self.c_onde)
         h.addStretch(1)
+        # 0.100.179: modelos de IA de terceiros (locais, Docker e remotos), desligados por padrão
+        self.b_externos = QPushButton("Modelos externos…")
+        self.b_externos.setToolTip("Modelos de IA de outros desenvolvedores: cadastrar, aceitar e ligar (locais, Docker "
+                                   "ou num servidor)")
+        self.b_externos.clicked.connect(self._modelos_externos)
+        h.addWidget(self.b_externos)
         lay.addLayout(h)
 
         # 0.100.124: o que todas as IAs gravam e mandam (o PACS dele não mostra SEG)
@@ -159,6 +165,10 @@ class CadIaTab(QWidget):
         corpo.setSizes([230, 900])
         lay.addWidget(corpo, 1)
         self.l_ferramentas.setCurrentRow(0)
+
+    def _modelos_externos(self) -> None:
+        from ipe.ui.modelos_externos import abrir_lista
+        abrir_lista(self, self.settings, self.repo)
 
     _CHAVE_DA_FERRAMENTA = {"_grupo_segmentacao": "abdome", "_grupo_coluna": "coluna", "_grupo_implante": "implante",
                             "_grupo_mama": "mama", "_grupo_dce": "dce", "_grupo_cefalometria": "cefalometria",

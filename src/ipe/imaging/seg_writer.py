@@ -194,3 +194,108 @@ def build_seg(vol, segments: list[tuple], src_path: str, frames=None, series_num
         bits += b"\x00"
     ds.PixelData = bits
     return ds
+
+
+def build_seg_2d(imagens: list[tuple], nomes: dict, cores: dict, description: str = "Segmentação (Ipe)",
+                 algoritmo: tuple[str, str] = ("AUTOMATIC", "Ipe"), series_number: int = 990,
+                 fabricante: str = "Ipe") -> list[Dataset]:
+    """SEG das imagens 2D (mamografia, RX, US — sem posição no espaço), 0.100.179: uma instância por imagem, todas na
+    mesma série. `imagens`: [(caminho da imagem, índice do quadro, mapa de rótulos 2D do tamanho da imagem)].
+    Cada quadro aponta para a imagem de origem (Derivation Image), que é como o Ipê a desenha (sem posição, pelo SOP)."""
+    serie = generate_uid()
+    out = []
+    for n_inst, (caminho, quadro, rotulos) in enumerate(imagens, 1):
+        rotulos = np.asarray(rotulos)
+        presentes = [int(v) for v in np.unique(rotulos) if int(v) > 0]
+        if not presentes:
+            continue
+        src = pydicom.dcmread(caminho, stop_before_pixels=True, force=True)
+        ds = Dataset()
+        for kw in _COPY:
+            if kw in src:
+                setattr(ds, kw, src.data_element(kw).value)
+        meta = FileMetaDataset()
+        meta.MediaStorageSOPClassUID = SEG_CLASS
+        sop = generate_uid()
+        meta.MediaStorageSOPInstanceUID = sop
+        meta.TransferSyntaxUID = ExplicitVRLittleEndian
+        ds.file_meta = meta
+        now = datetime.now()
+        ds.SOPClassUID, ds.SOPInstanceUID = SEG_CLASS, sop
+        ds.Modality = "SEG"
+        ds.SeriesInstanceUID = serie
+        ds.SeriesNumber, ds.InstanceNumber = series_number, n_inst
+        ds.SeriesDescription = description[:64]
+        ds.ContentLabel = "SEGMENTACAO"
+        ds.ContentDescription = description[:64]
+        ds.ContentCreatorName = "Ipe"
+        ds.ContentDate, ds.ContentTime = now.strftime("%Y%m%d"), now.strftime("%H%M%S")
+        ds.SeriesDate, ds.SeriesTime = ds.ContentDate, ds.ContentTime
+        ds.Manufacturer = fabricante[:64]
+        ds.ManufacturerModelName = algoritmo[1][:64]
+        ds.DeviceSerialNumber = "1"
+        ds.SoftwareVersions = "1"
+        ds.ImageType = ["DERIVED", "PRIMARY"]
+        ds.SamplesPerPixel, ds.PhotometricInterpretation = 1, "MONOCHROME2"
+        ny, nx = rotulos.shape
+        ds.Rows, ds.Columns = ny, nx
+        ds.BitsAllocated, ds.BitsStored, ds.HighBit, ds.PixelRepresentation = 1, 1, 0, 0
+        ds.LossyImageCompression = "00"
+        ds.SegmentationType = "BINARY"
+        dim_uid = generate_uid()
+        d1 = Dataset()
+        d1.DimensionOrganizationUID = dim_uid
+        d1.DimensionIndexPointer = 0x0062000B
+        d1.FunctionalGroupPointer = 0x0062000A
+        org = Dataset()
+        org.DimensionOrganizationUID = dim_uid
+        ds.DimensionOrganizationSequence = Sequence([org])
+        ds.DimensionIndexSequence = Sequence([d1])
+        src_class = str(src.get("SOPClassUID", ""))
+        src_sop = str(src.get("SOPInstanceUID", ""))
+        n_quadros_src = int(src.get("NumberOfFrames", 1) or 1)
+        seg_items, per_frame, planos = [], [], []
+        for n, v in enumerate(presentes, 1):
+            s = Dataset()
+            s.SegmentNumber = n
+            s.SegmentLabel = str(nomes.get(v) or f"Segmento {v}")[:64]
+            s.SegmentAlgorithmType = algoritmo[0]
+            s.SegmentAlgorithmName = algoritmo[1][:64]
+            s.SegmentedPropertyCategoryCodeSequence = Sequence([_code("49755003", "SCT", "Morphologically Altered Structure")])
+            s.SegmentedPropertyTypeCodeSequence = Sequence([_code("4147007", "SCT", "Mass")])
+            s.RecommendedDisplayCIELabValue = rgb_to_lab16(cores.get(v) or (255, 80, 80))
+            seg_items.append(s)
+            planos.append((rotulos == v).astype(np.uint8))
+            fg = Dataset()
+            fc = Dataset()
+            fc.DimensionIndexValues = [n]
+            fg.FrameContentSequence = Sequence([fc])
+            si = Dataset()
+            si.ReferencedSegmentNumber = n
+            fg.SegmentIdentificationSequence = Sequence([si])
+            der = Dataset()
+            srci = Dataset()
+            srci.ReferencedSOPClassUID = src_class
+            srci.ReferencedSOPInstanceUID = src_sop
+            if n_quadros_src > 1:
+                srci.ReferencedFrameNumber = int(quadro) + 1
+            srci.PurposeOfReferenceCodeSequence = Sequence([_code("121322", "DCM", "Source image for image processing operation")])
+            der.SourceImageSequence = Sequence([srci])
+            der.DerivationCodeSequence = Sequence([_code("113076", "DCM", "Segmentation")])
+            fg.DerivationImageSequence = Sequence([der])
+            per_frame.append(fg)
+        ds.SegmentSequence = Sequence(seg_items)
+        ds.PerFrameFunctionalGroupsSequence = Sequence(per_frame)
+        ds.NumberOfFrames = len(planos)
+        rs = Dataset()
+        rs.SeriesInstanceUID = str(src.get("SeriesInstanceUID", ""))
+        it = Dataset()
+        it.ReferencedSOPClassUID, it.ReferencedSOPInstanceUID = src_class, src_sop
+        rs.ReferencedInstanceSequence = Sequence([it])
+        ds.ReferencedSeriesSequence = Sequence([rs])
+        bits = np.packbits(np.stack(planos).ravel(), bitorder="little").tobytes()
+        if len(bits) % 2:
+            bits += b"\x00"
+        ds.PixelData = bits
+        out.append(ds)
+    return out

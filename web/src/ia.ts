@@ -13,6 +13,11 @@ export interface Ferramenta {
   ja_feita: boolean;
   andando: boolean;
   sem_pacote?: boolean;   // 0.100.106: mamografia (densidade, calcificações, tirar o silicone): roda o exame todo
+  externo?: boolean;      // 0.100.179: modelo de IA de terceiros (cadastrado no servidor)
+  remoto?: boolean;       // ... que manda a série para outro servidor
+  destino?: string;
+  descricao?: string;
+  pesquisa?: boolean;
 }
 
 export interface TarefaIA {
@@ -190,30 +195,34 @@ export class AbaIA {
 
   private linha(f: Ferramenta, atual: { uid: string; rotulo: string } | null, antes: string | undefined,
     instalado: boolean): HTMLElement {
-    const sSerie = el("select", { "aria-label": `${tr("Série")}: ${tr(f.titulo)}` });
+    const titulo = f.externo ? f.titulo : tr(f.titulo);
+    const sSerie = el("select", { "aria-label": `${tr("Série")}: ${titulo}` });
     if (f.sem_pacote && f.serie) sSerie.append(el("option", { value: f.serie }, tr("todas as imagens de mamografia do exame")));
     else if (f.serie) sSerie.append(el("option", { value: f.serie }, `${tr("sugerida")}: ${f.serie_rotulo}`));
     if (!f.sem_pacote && atual && atual.uid !== f.serie) sSerie.append(el("option", { value: atual.uid }, `${tr("do quadro")}: ${atual.rotulo}`));
     if (antes && [...sSerie.options].some((o) => o.value === antes)) sSerie.value = antes;
     const b = el("button", { type: "button", class: "primario" }, f.ja_feita ? tr("Refazer") : tr("Rodar"));
-    b.disabled = (!instalado && !f.sem_pacote) || f.andando || !sSerie.options.length;
+    b.disabled = (!instalado && !f.sem_pacote && !f.externo) || f.andando || !sSerie.options.length;
     b.onclick = async () => {
+      if (f.remoto && !window.confirm(`${tr("A série vai para")} ${f.destino || ""} ${tr("(sem nome, ID, datas ou UIDs). Texto gravado na própria imagem vai junto. Enviar?")}`)) return;
       b.disabled = true;
       this.nota.textContent = tr("Pondo na fila…");
       try {
         const r = (await pedirJson("/api/web/ia/pedir", { study: this.study, tipo: f.tipo, serie: sSerie.value || null })) as { tarefa: number };
         this.tarefas.pedidas.add(r.tarefa);
-        this.nota.textContent = `${tr(f.titulo)}: ${tr("na fila")}.`;
+        this.nota.textContent = `${titulo}: ${tr("na fila")}.`;
         await Promise.all([this.tarefas.atualizar(), this.carregar()]);
       } catch (e) {
         this.nota.textContent = `${tr("Não foi possível pedir")}: ${(e as Error).message}`;
         b.disabled = false;
       }
     };
-    const info = f.andando ? tr("na fila ou rodando") : f.ja_feita ? tr("já feita neste exame")
+    let info = f.andando ? tr("na fila ou rodando") : f.ja_feita ? tr("já feita neste exame")
       : f.serie ? "" : (f.motivo || tr("sem série que sirva; escolha um quadro com a série"));
-    return el("div", { class: `ferramenta-ia${f.serie ? "" : " sem-serie"}`, "data-tipo": f.tipo },
-      el("div", { class: "ferramenta-titulo" }, tr(f.titulo)),
+    if (f.externo) info = [f.remoto ? `${tr("modelo externo remoto")}: ${f.destino || ""}` : tr("modelo externo"),
+      f.pesquisa ? tr("pesquisa") : "", info].filter(Boolean).join(" · ");
+    return el("div", { class: `ferramenta-ia${f.serie ? "" : " sem-serie"}`, "data-tipo": f.tipo, ...(f.descricao ? { title: f.descricao } : {}) },
+      el("div", { class: "ferramenta-titulo" }, titulo),
       ...(sSerie.options.length ? [sSerie] : []),
       ...(info ? [el("small", {}, info)] : []), b);
   }

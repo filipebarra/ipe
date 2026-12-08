@@ -2055,6 +2055,32 @@ Em **Configurações ▸ CAD/IA**, o grupo **O que as IAs gravam e enviam (todas
 
 A série colorida só é feita para IAs rodadas depois de ligar a opção; para exames que já têm SEG, refaça a IA.
 
+## Modelos de IA externos (0.100.179)
+
+Modelos de IA de outros desenvolvedores podem rodar dentro do Ipê e mostrar o resultado como as IAs do próprio Ipê: a SEG aparece no CAD/IA, no 3D e no Ipê Web, e os achados aparecem marcados na imagem (SR).
+
+**1. Ver o resultado de um modelo rodado por fora.** Botão **IA ▸ Abrir resultado de modelo externo** (arquivos ou pasta), com a série aberta no quadro ativo. Aceita uma máscara NIfTI (mapa de rótulos, na grade da série ou em qualquer grade — é reamostrada), máscaras PNG/NIfTI por imagem (2D) e um `achados.json`. O resultado é gravado no exame.
+
+**2. Modelo local.** Uma pasta com `ipe-modelo.json` (o manifesto: nome, modalidades, rótulos, formato de entrada e o comando — ou uma imagem Docker, que roda sem rede). O Ipê grava a série em `entrada/` e roda o comando; o modelo escreve em `saida/`, e o Ipê lê e grava no exame. Aparece em **IA ▸ Modelos externos** e em **Tarefas de IA** (com cancelar). Linhas `IPE_PROGRESSO 42 texto` no terminal do modelo viram a barra de andamento.
+
+**3. Modelo remoto.** Um servidor HTTPS recebe a entrada num ZIP e devolve a saída noutro ZIP (na hora, ou com 202 e um endereço para perguntar depois). Vai só NIfTI ou PNG, **sem nome, ID, datas ou UIDs**; o DICOM nunca vai a modelo remoto. HTTP só para o próprio computador. Antes de cada envio o Ipê diz para onde vão as imagens, e cada envio fica no registro de acesso.
+
+**Segurança**: tudo começa desligado. Em **Configurações ▸ CAD/IA ▸ Modelos externos…** quem administra liga os modelos externos e, à parte, os remotos, cadastra os modelos e **aceita** cada um depois de ver o comando, o contêiner ou o endereço. Se o manifesto mudar, é preciso aceitar de novo. A saída do modelo é lida como dado (NIfTI, PNG, JSON), nunca executada. Texto gravado na própria imagem (ultrassom, imagens escaneadas) vai junto — confira se o envio é permitido antes de ligar os remotos. No Ipê Web, os modelos aceitos no servidor aparecem na aba **IA** e rodam no servidor.
+
+**O contrato** (versão 1):
+
+| | |
+|---|---|
+| `entrada/info.json` | modalidade, tipo (3d ou 2d), forma, espaçamento, afim RAS, as imagens (2D) |
+| `entrada/imagem_0000.nii.gz` | o volume (3D, formato nifti) — o nome que o nnU-Net espera |
+| `entrada/imagens/img_0001_0000.nii.gz` ou `img_0001.png` | uma por imagem (2D) |
+| `entrada/dicom/` | os arquivos originais (formato dicom, só modelo local) |
+| `saida/mascara.nii.gz` | o mapa de rótulos (0 = fundo) |
+| `saida/mascaras/img_0001.png` | o mapa de rótulos de cada imagem (2D) |
+| `saida/achados.json` | `rotulos`, `achados` (rótulo, probabilidade e posição: `voxel`, `mm`, `pixel` + `imagem`, `caixa` ou `contorno`), `medidas` e `resumo` |
+
+**Criar o modelo de exemplo…**, na mesma janela, grava uma pasta com um manifesto e um `modelo.py` que segue o contrato — o ponto de partida para quem quer ligar o próprio modelo.
+
 ## Tarefas de IA: andamento e cancelar
 
 As IAs do Ipê (órgãos abdominais, níveis da coluna, cefalometria, índices do crânio, níveis linfonodais, implante na mamografia) rodam pedidas à mão ou **sozinhas quando o exame chega** (Configurações ▸ CAD/IA). Uma por vez; as outras esperam na fila.
@@ -2530,6 +2556,16 @@ A anonimização é opção da janela — e obrigatória para quem não tem a pe
 **Pacientes diferentes num pacote só**: exportar identificado, num CD/pendrive com visualizador ou num .zip, exames de pacientes diferentes pergunta antes, mostrando onde nome e ID não batem — é o pacote que se entrega a um paciente com o exame de outro dentro. Pasta solta, imagens JPG/PNG e cópias anonimizadas não perguntam (juntar casos para aula ou pesquisa é uso normal).
 
 **Séries derivadas dizem de onde vieram**: toda série que o Ipê grava a partir de outra (reconstrução, MIP, mapa da dinâmica, captura) leva em *Derivation Description* a versão do programa e os parâmetros (plano, espessura e modo, passo, pixel, orientação e série de origem; no mapa, as fases e os limiares) e em *Source Image Sequence* as imagens de origem (até 300 por imagem, espaçadas por igual quando há mais — a descrição diz quantas de quantas).
+
+### Para treinar IA (0.100.179)
+
+Na mesma janela, **Para treinar IA — NIfTI (nnU-Net) e COCO** monta um dataset com as marcações dos exames escolhidos (de um exame, de vários no banco ou de uma lista de casos):
+
+- **Volumes** (TC, RM, PET): o formato do **nnU-Net** — `nnUNet_raw/Dataset001_Ipe/imagesTr/caso_0001_0000.nii.gz` (valores reais, HU na TC) e `labelsTr/caso_0001.nii.gz` (o mapa de rótulos na mesma grade), com o `dataset.json` dos rótulos.
+- **Imagens 2D** (mamografia, RX, ultrassom): **COCO** (`coco/annotations.json`), com o polígono de cada ROI, a máscara (RLE) de cada segmentação e um PNG de rótulos por imagem em `coco/masks/`. PNG de 8 bits (com a janela) ou de 16 bits (valores originais).
+- **Máscara ou coordenada**: segmentações (estruturas, lesões 3D, SEG) e ROIs (elipse, retângulo, polígono) viram máscara; réguas, ângulos, setas, textos e os pontos da ortopedia vão para `medidas.json`, em pixel/voxel e em mm (coordenadas do DICOM, LPS), com os valores que o Ipê mostra.
+- O mesmo nome dá o mesmo número de rótulo em todo o dataset. As máscaras feitas por IA (SEG automáticas) entram ou não, à escolha; o `dataset.json` diz a origem de cada rótulo (manual ou IA). Medidas rascunho e tarjas não saem.
+- Sem identificação: os arquivos se chamam `caso_0001…`, o NIfTI e o PNG não têm cabeçalho DICOM e as tarjas do exame são aplicadas aos PNG. Nome, ID e UIDs só vão ao `casos.csv` se você marcar (e tiver a permissão de exportar identificado).
 
 ### Anonimizar
 

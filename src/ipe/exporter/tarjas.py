@@ -38,23 +38,32 @@ def _tarjas_da_serie(series_uid: str) -> list[dict]:
     c = _CACHE.get(series_uid)
     if c is not None and agora - c[0] < _VALIDADE_S:
         return c[1]
-    out = []
     try:
-        for r in _FONTE.annotations_for_series([series_uid]):
-            if r.get("kind") != "tarja":
-                continue
-            d = json.loads(r.get("data") or "{}")
-            pts = d.get("points") or []
-            if len(pts) < 2:
-                continue
-            meta = d.get("meta") or {}
-            out.append({"sop": r.get("sop_uid", ""), "frame": int(r.get("frame_index", 0) or 0),
-                        "pts": [tuple(map(float, p[:2])) for p in pts[:2]],
-                        "escopo": meta.get("escopo", "serie"), "tam": tuple(meta.get("tam") or ())})
+        out = de_registros(_FONTE.annotations_for_series([series_uid]))
     except Exception:  # noqa: BLE001 — sem banco, sai sem tarja (e diz no registro)
         log.warning("não consegui ler as tarjas da série %s", series_uid, exc_info=True)
         return []
     _CACHE[series_uid] = (agora, out)
+    return out
+
+
+def de_registros(registros) -> list[dict]:
+    """As tarjas de uma lista de registros de anotação do banco (as outras anotações são ignoradas)."""
+    out = []
+    for r in registros or []:
+        if r.get("kind") != "tarja":
+            continue
+        try:
+            d = json.loads(r.get("data") or "{}")
+        except ValueError:
+            continue
+        pts = d.get("points") or []
+        if len(pts) < 2:
+            continue
+        meta = d.get("meta") or {}
+        out.append({"sop": r.get("sop_uid", ""), "frame": int(r.get("frame_index", 0) or 0),
+                    "pts": [tuple(map(float, p[:2])) for p in pts[:2]],
+                    "escopo": meta.get("escopo", "serie"), "tam": tuple(meta.get("tam") or ())})
     return out
 
 

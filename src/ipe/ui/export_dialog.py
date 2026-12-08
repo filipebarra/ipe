@@ -48,6 +48,21 @@ def unique_path(p: Path) -> Path:
         n += 1
 
 
+def mensagem_ia(res) -> str:
+    """O resumo do dataset para treinar IA (0.100.179)."""
+    from ipe.core.i18n import tr
+    partes = [tr("{} volume(s) com máscara (nnU-Net)").format(res.casos_3d)]
+    if res.casos_sem_mascara:
+        partes.append(tr("{} volume(s) só com medidas").format(res.casos_sem_mascara))
+    partes.append(tr("{} imagem(ns) 2D (COCO)").format(res.imagens_2d))
+    partes.append(tr("{} medida(s) em medidas.json").format(res.medidas))
+    rot = list(res.rotulos_3d) + [r for r in res.rotulos_2d if r not in res.rotulos_3d]
+    txt = tr("Dataset para IA:") + " " + ", ".join(partes)
+    if rot:
+        txt += "\n" + tr("Rótulos:") + " " + ", ".join(rot[:20]) + (" …" if len(rot) > 20 else "")
+    return txt
+
+
 class _Bridge(QObject):
     progress = Signal(int, int, str)
     done = Signal(object, object)
@@ -106,6 +121,10 @@ class ExportDialog(QDialog):
 
         self.r_dicom = QRadioButton("DICOM — pasta, CD ou pendrive (abre em outros visualizadores)")
         self.r_img = QRadioButton("Imagens — JPG ou PNG (para aulas, apresentações, artigos)")
+        # 0.100.179: para treinar IA (NIfTI/nnU-Net nos volumes, COCO nas imagens 2D, medidas em JSON)
+        self.r_ia = QRadioButton("Para treinar IA — NIfTI (nnU-Net) e COCO, com as máscaras e as medidas")
+        self.r_ia.setToolTip("Segmentações e ROIs viram máscara; réguas, ângulos, setas e pontos viram coordenadas "
+                             "(medidas.json). Sem nome do paciente nos arquivos.")
         # cópia anonimizada que fica no banco, como outro exame — nada sai da máquina
         self.storage_root = storage_root
         self.r_banco = QRadioButton("Cópia anonimizada no meu banco — vira outro exame na lista (nada sai da máquina)")
@@ -116,6 +135,7 @@ class ExportDialog(QDialog):
             self.r_banco.setChecked(True)
         # anonimizar é sobre o arquivo DICOM: JPG/PNG não guardam tag nenhuma para tirar
         (self.r_img if cfg.get("mode") == "images" and not self.anonimizar_pedido
+         else self.r_ia if cfg.get("mode") == "ia" and not self.anonimizar_pedido
          else self.r_dicom).setChecked(True)
 
         # --- DICOM
@@ -180,6 +200,40 @@ class ExportDialog(QDialog):
         self.c_anon_names.setEnabled(not force_anonymize)
         il.addRow(self.c_anon_names)
         self.g_img = ig
+
+        # --- para treinar IA (0.100.179)
+        cia = cfg.get("ia", {}) or {}
+        gia = QGroupBox("Opções do dataset para IA")
+        gl = QFormLayout(gia)
+        self.ia_fmt = QComboBox()
+        self.ia_fmt.addItem("PNG 8 bits (com a janela do arquivo)", "png8")
+        self.ia_fmt.addItem("PNG 16 bits (valores originais)", "png16")
+        self.ia_fmt.setCurrentIndex(max(0, self.ia_fmt.findData(cia.get("formato_2d", "png8"))))
+        gl.addRow("Imagens 2D:", self.ia_fmt)
+        self.ia_so_marcadas = QCheckBox("Só as séries e imagens com marcação (segmentação, ROI ou medida)")
+        self.ia_so_marcadas.setChecked(bool(cia.get("so_marcadas", True)))
+        gl.addRow(self.ia_so_marcadas)
+        self.ia_mascaras_ia = QCheckBox("Incluir as máscaras feitas por IA (SEG automáticas)")
+        self.ia_mascaras_ia.setChecked(bool(cia.get("mascaras_ia", True)))
+        self.ia_mascaras_ia.setToolTip("Desmarcado: só as segmentações manuais/semiautomáticas e as ROIs.")
+        gl.addRow(self.ia_mascaras_ia)
+        self.ia_identificar = QCheckBox("Incluir nome, ID e UIDs na tabela de casos (casos.csv)")
+        self.ia_identificar.setChecked(False)
+        self.ia_identificar.setEnabled(not force_anonymize)
+        gl.addRow(self.ia_identificar)
+        self.ia_nome = QLineEdit(str(cia.get("nome", "Ipe")))
+        self.ia_num = QSpinBox(minimum=1, maximum=999, value=int(cia.get("numero", 1) or 1))
+        nr = QHBoxLayout()
+        nr.addWidget(QLabel("Dataset"))
+        nr.addWidget(self.ia_num)
+        nr.addWidget(self.ia_nome, 1)
+        gl.addRow("Nome (nnU-Net):", nr)
+        dica = QLabel("Volumes (TC, RM, PET): imagesTr/labelsTr do nnU-Net. Imagens 2D (MG, RX, US): COCO com polígonos "
+                      "e máscaras. O que não é máscara vai para medidas.json, em pixels e em mm.")
+        dica.setWordWrap(True)
+        dica.setStyleSheet("color:#9a9a9a")
+        gl.addRow(dica)
+        self.g_ia = gia
 
         # --- anonimização
         a = AnonOptions.from_dict(cfg.get("anon"))
@@ -261,9 +315,11 @@ class ExportDialog(QDialog):
         lay.addWidget(self.g_series)
         lay.addWidget(self.r_dicom)
         lay.addWidget(self.r_img)
+        lay.addWidget(self.r_ia)
         lay.addWidget(self.r_banco)
         lay.addWidget(self.g_dicom)
         lay.addWidget(self.g_img)
+        lay.addWidget(self.g_ia)
         lay.addWidget(self.g_anon)
         self.w_dest = QWidget()
         wl = QVBoxLayout(self.w_dest)
@@ -287,7 +343,7 @@ class ExportDialog(QDialog):
         bb.accepted.connect(self._run)
         bb.rejected.connect(self.reject)
         lay.addWidget(bb)
-        for w in (self.r_dicom, self.r_img, self.r_banco, self.c_zip, self.c_newdir):
+        for w in (self.r_dicom, self.r_img, self.r_ia, self.r_banco, self.c_zip, self.c_newdir):
             w.toggled.connect(self._update)
         self.g_anon.toggled.connect(self._anon_toggled)
         self._encher_series()
@@ -295,6 +351,8 @@ class ExportDialog(QDialog):
             w.setVisible(False)
         self._update()
         self._auto_name = self.newdir.text()
+        if self.mode() == "ia":
+            self._update()
         self.result_obj = None
 
     # ---------------------------------------------------------- séries (0.100.84)
@@ -396,7 +454,16 @@ class ExportDialog(QDialog):
     def mode(self) -> str:
         if self.r_banco.isChecked():
             return "banco"
+        if self.r_ia.isChecked():
+            return "ia"
         return "images" if self.r_img.isChecked() else "dicom"
+
+    def opcoes_ia(self):
+        from ipe.exporter.dataset_ia import Opcoes
+        return Opcoes(formato_2d=self.ia_fmt.currentData() or "png8", so_marcadas=self.ia_so_marcadas.isChecked(),
+                      identificar=self.ia_identificar.isChecked() and self.ia_identificar.isEnabled(),
+                      mascaras_ia=self.ia_mascaras_ia.isChecked(), nome=self.ia_nome.text().strip() or "Ipe",
+                      numero=self.ia_num.value())
 
     def pode_banco(self) -> bool:
         """Só com banco local (o cliente da central não grava arquivos aqui)."""
@@ -417,6 +484,12 @@ class ExportDialog(QDialog):
         self.newdir.setEnabled(self.c_newdir.isChecked())
         self.g_dicom.setVisible(dicom)
         self.g_img.setVisible(self.mode() == "images")
+        self.g_ia.setVisible(self.mode() == "ia")
+        auto = getattr(self, "_auto_name", None)
+        if auto is not None and self.newdir.text() == auto:      # o nome que o programa deu: segue o modo
+            novo = "Dataset_IA" if self.mode() == "ia" else self._default_folder_name()
+            self.newdir.setText(novo)
+            self._auto_name = novo
         self.g_anon.setVisible(dicom or banco)
         self.w_dest.setVisible(not banco)
         self.banco_hint.setVisible(banco)
@@ -448,6 +521,8 @@ class ExportDialog(QDialog):
             self.dest_hint.setText("Arquivo .zip de destino.")
         elif dicom:
             self.dest_hint.setText("Pasta vazia (ex.: a raiz do pendrive, ou uma pasta nova para gravar no CD).")
+        elif self.mode() == "ia":
+            self.dest_hint.setText("Pasta onde o dataset será criado (nnUNet_raw, coco, medidas.json, casos.csv).")
         else:
             self.dest_hint.setText("Pasta onde as imagens serão salvas (uma subpasta por exame/série).")
 
@@ -470,6 +545,9 @@ class ExportDialog(QDialog):
             "mode": modo, "anon_destino": destino, "dicomdir": self.c_dicomdir.isChecked(), "viewer": self.c_viewer.currentData(),
             "zip": self.c_zip.isChecked(), "format": self.fmt.currentText(), "quality": self.quality.value(),
             "anon_names": self.c_anon_names.isChecked(), "new_folder": self.c_newdir.isChecked(),
+            "ia": {"formato_2d": self.ia_fmt.currentData(), "so_marcadas": self.ia_so_marcadas.isChecked(),
+                   "mascaras_ia": self.ia_mascaras_ia.isChecked(), "nome": self.ia_nome.text().strip() or "Ipe",
+                   "numero": self.ia_num.value()},
             "anon": (self.anon_options() if self.mode() != "banco" else self._anon_para_lembrar()).to_dict(),
             "last_dir": self.dest.text().strip() if self.c_newdir.isChecked()
             else str(dest.parent if dest.suffix.lower() == ".zip" else dest)})
@@ -505,6 +583,9 @@ class ExportDialog(QDialog):
             return copiar_anonimizado(self.repo, self.repo.db, self.storage_root, items, self.anon_options(),
                                       progress, cancel)
         dest = getattr(self, "_fixed_target", None) or self.target()
+        if self.mode() == "ia":
+            from ipe.exporter.dataset_ia import exportar
+            return exportar(self.repo, items, dest, self.opcoes_ia(), progress, cancel)
         if self.mode() == "dicom":
             return export_dicom(self.repo, items, dest, self.anon_options(), self.c_dicomdir.isChecked(),
                                 self.c_viewer.currentData() or False, self.c_zip.isChecked(), progress, cancel)
@@ -642,7 +723,10 @@ class ExportDialog(QDialog):
             S.audit(self.repo, "anonimizar" if anon else "exportar",
                     f"{self.mode()} → {getattr(self, '_fixed_target', None) or self.target()}",
                     study_uid=getattr(it, "study_uid", "") or "")
-        if self.mode() == "dicom":
+        if self.mode() == "ia":
+            what = mensagem_ia(res)
+            extra = []
+        elif self.mode() == "dicom":
             what = f"{res.files} arquivo(s) DICOM de {res.studies} exame(s)"
             extra = [("DICOMDIR criado" if res.dicomdir else "sem DICOMDIR")]
             if res.viewer is not None or (res.zip_path and self.c_viewer.currentData()):
@@ -650,7 +734,7 @@ class ExportDialog(QDialog):
         else:
             what = f"{res.images} imagem(ns)"
             extra = []
-        msg = f"{what} exportado(s).\n{res.dest}"
+        msg = f"{what}\n{res.dest}" if self.mode() == "ia" else f"{what} exportado(s).\n{res.dest}"
         if extra:
             msg += "\n" + " · ".join(extra)
         if res.warnings:

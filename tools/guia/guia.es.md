@@ -2055,6 +2055,32 @@ En **Configuración ▸ CAD/IA**, el grupo **Qué graban y envían las IA (todas
 
 La serie coloreada solo se hace para IA ejecutadas después de activar la opción; para estudios que ya tienen SEG, rehaga la IA.
 
+## Modelos de IA externos (0.100.179)
+
+Modelos de IA de otros desarrolladores pueden ejecutarse dentro de Ipê y mostrar el resultado como las IA del propio Ipê: la SEG aparece en CAD/IA, en el 3D y en Ipê Web, y los hallazgos aparecen marcados en la imagen (SR).
+
+**1. Ver el resultado de un modelo ejecutado afuera.** **IA ▸ Abrir resultado de modelo externo** (archivos o carpeta), con la serie abierta en el cuadro activo. Acepta una máscara NIfTI (mapa de etiquetas, en la grilla de la serie o en cualquier grilla — se remuestrea), máscaras PNG/NIfTI por imagen (2D) y un `achados.json`. El resultado se graba en el estudio.
+
+**2. Modelo local.** Una carpeta con `ipe-modelo.json` (el manifiesto: nombre, modalidades, etiquetas, formato de entrada y el comando — o una imagen Docker, que corre sin red). Ipê graba la serie en `entrada/` y ejecuta el comando; el modelo escribe en `saida/`, e Ipê lo lee y lo graba en el estudio. Aparece en **IA ▸ Modelos externos** y en **Tareas de IA** (con cancelar). Las líneas `IPE_PROGRESSO 42 texto` que imprime el modelo mueven la barra de avance.
+
+**3. Modelo remoto.** Un servidor HTTPS recibe la entrada en un ZIP y devuelve la salida en otro ZIP (en el acto, o con 202 y una dirección para preguntar después). Solo va NIfTI o PNG, **sin nombre, ID, fechas ni UID**; el DICOM nunca va a un modelo remoto. HTTP solo para la propia computadora. Antes de cada envío Ipê dice a dónde van las imágenes, y cada envío queda en el registro de acceso.
+
+**Seguridad**: todo empieza apagado. En **Configuración ▸ CAD/IA ▸ Modelos externos…** quien administra enciende los modelos externos y, aparte, los remotos, registra los modelos y **acepta** cada uno después de ver el comando, el contenedor o la dirección. Si el manifiesto cambia, hay que aceptarlo de nuevo. La salida del modelo se lee como dato (NIfTI, PNG, JSON), nunca se ejecuta. El texto grabado en la propia imagen (ecografía, imágenes escaneadas) va junto — confirme que el envío está permitido antes de encender los remotos. En Ipê Web, los modelos aceptados en el servidor aparecen en la pestaña **IA** y corren en el servidor.
+
+**El contrato** (versión 1):
+
+| | |
+|---|---|
+| `entrada/info.json` | modalidad, tipo (3d o 2d), forma, espaciado, afín RAS, las imágenes (2D) |
+| `entrada/imagem_0000.nii.gz` | el volumen (3D, formato nifti) — el nombre que espera nnU-Net |
+| `entrada/imagens/img_0001_0000.nii.gz` o `img_0001.png` | una por imagen (2D) |
+| `entrada/dicom/` | los archivos originales (formato dicom, solo modelo local) |
+| `saida/mascara.nii.gz` | el mapa de etiquetas (0 = fondo) |
+| `saida/mascaras/img_0001.png` | el mapa de etiquetas de cada imagen (2D) |
+| `saida/achados.json` | `rotulos`, `achados` (etiqueta, probabilidad y posición: `voxel`, `mm`, `pixel` + `imagem`, `caixa` o `contorno`), `medidas` y `resumo` |
+
+**Crear el modelo de ejemplo…**, en la misma ventana, graba una carpeta con un manifiesto y un `modelo.py` que sigue el contrato — el punto de partida para quien quiera conectar su propio modelo.
+
 ## Tareas de IA: avance y cancelar
 
 Las IA de Ipê (órganos abdominales, niveles de la columna, cefalometría, índices del cráneo, niveles ganglionares, implante en la mamografía) se ejecutan pedidas a mano o **solas cuando llega el estudio** (Configuración ▸ CAD/IA). Una por vez; las otras esperan en la cola.
@@ -2530,6 +2556,16 @@ La anonimización es una opción de la ventana, y obligatoria para quien no tien
 **Pacientes distintos en un solo paquete**: exportar identificado, en un CD/memoria USB con visor o en un .zip, estudios de pacientes distintos pregunta antes, mostrando dónde nombre e ID no coinciden: es el paquete que se entrega a un paciente con el estudio de otro dentro. Carpeta suelta, imágenes JPG/PNG y copias anonimizadas no preguntan (juntar casos para clase o investigación es uso normal).
 
 **Las series derivadas dicen de dónde vinieron**: toda serie que Ipê graba a partir de otra (reconstrucción, MIP, mapa de la dinámica, captura) lleva en *Derivation Description* la versión del programa y los parámetros (plano, grosor y modo, paso, píxel, orientación y serie de origen; en el mapa, las fases y los umbrales) y en *Source Image Sequence* las imágenes de origen (hasta 300 por imagen, espaciadas por igual cuando hay más; la descripción dice cuántas de cuántas).
+
+### Para entrenar IA (0.100.179)
+
+En la misma ventana, **Para entrenar IA — NIfTI (nnU-Net) y COCO** arma un dataset con las marcas de los estudios elegidos (uno, varios de la base o una lista de casos):
+
+- **Volúmenes** (TC, RM, PET): el formato de **nnU-Net** — `nnUNet_raw/Dataset001_Ipe/imagesTr/caso_0001_0000.nii.gz` (valores reales, UH en la TC) y `labelsTr/caso_0001.nii.gz` (el mapa de etiquetas en la misma grilla), con las etiquetas en `dataset.json`.
+- **Imágenes 2D** (mamografía, RX, ecografía): **COCO** (`coco/annotations.json`), con el polígono de cada ROI, la máscara (RLE) de cada segmentación y un PNG de etiquetas por imagen en `coco/masks/`. PNG de 8 bits (con la ventana) o de 16 bits (valores originales).
+- **Máscara o coordenada**: las segmentaciones (estructuras, lesiones 3D, SEG) y las ROI (elipse, rectángulo, polígono) se vuelven máscara; reglas, ángulos, flechas, textos y los puntos de ortopedia van a `medidas.json`, en píxel/vóxel y en mm (coordenadas DICOM, LPS), con los valores que muestra Ipê.
+- El mismo nombre recibe el mismo número de etiqueta en todo el dataset. Las máscaras hechas por IA (SEG automáticas) entran o no, a elección; `dataset.json` dice el origen de cada etiqueta (manual o IA). Las medidas borrador y las franjas no salen.
+- Sin identificación: los archivos se llaman `caso_0001…`, NIfTI y PNG no llevan encabezado DICOM y las franjas del estudio se aplican a los PNG. Nombre, ID y UID solo van a `casos.csv` si lo marca (y tiene permiso para exportar identificado).
 
 ### Anonimizar
 

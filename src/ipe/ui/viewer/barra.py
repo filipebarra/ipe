@@ -621,6 +621,11 @@ class BarraMixin:
         a = QAction("Tarefas de IA (andamento e cancelar)…", m)
         a.triggered.connect(self.abrir_tarefas_ia)
         m.addAction(a)
+        try:                                        # 0.100.179: modelos de terceiros e resultados de fora
+            from ipe.ui import modelos_externos as MX
+            MX.encher_menu(self, m)
+        except Exception:  # noqa: BLE001
+            log.debug("menu dos modelos externos", exc_info=True)
         if outras:
             sub = QMenu("Outras IAs (não são deste exame; rodam mesmo assim)", m)
             sub.setStyleSheet(self.MENU_STYLE)
