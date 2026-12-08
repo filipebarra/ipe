@@ -380,7 +380,28 @@ async function gravar(a: Anot): Promise<void> {
   const r = await fetch(`${location.origin}/api/web/medidas`, {
     method: "POST", headers: { ...cabecalhos(), "Content-Type": "application/json" }, body: JSON.stringify(reg),
   });
-  if (r.ok) DB.set(a.annotationUID!, (await r.json()).id);
+  if (r.ok) { DB.set(a.annotationUID!, (await r.json()).id); versaoMed++; }
+}
+
+/** 0.100.178: muda a cada medida gravada ou apagada (a sessão ao vivo avisa os convidados para recarregar) */
+let versaoMed = 0;
+export function versaoMedidas(): number {
+  return versaoMed;
+}
+
+/** 0.100.178: o convidado da sessão ao vivo — tira da tela as medidas que vieram do banco e as traz de novo (sem
+ * apagar nada no banco): o que o apresentador criou, mexeu ou apagou aparece igual. */
+export async function recarregarMedidas(quadros: { study: string; series: string; ids: string[]; el: HTMLDivElement }[]): Promise<void> {
+  carregando = true;
+  try {
+    for (const [uid] of [...DB]) {
+      if (csTools.annotation.state.getAnnotation(uid)) csTools.annotation.state.removeAnnotation(uid);
+      DB.delete(uid);
+    }
+  } finally {
+    carregando = false;
+  }
+  for (const q of quadros) await carregarMedidas(q.study, q.series, q.ids, q.el);
 }
 
 async function apagar(uid: string): Promise<void> {
@@ -391,6 +412,7 @@ async function apagar(uid: string): Promise<void> {
   await fetch(`${location.origin}/api/web/medidas/apagar`, {
     method: "POST", headers: { ...cabecalhos(), "Content-Type": "application/json" }, body: JSON.stringify({ db_id: id }),
   });
+  versaoMed++;
   renderizarTudo();
 }
 
@@ -441,6 +463,7 @@ export function ouvirAnotacoes(): void {
     ESPERA.set(a.annotationUID!, window.setTimeout(() => void gravar(a), 500));
   }) as EventListener);
   eventTarget.addEventListener(E.ANNOTATION_REMOVED, ((ev: CustomEvent) => {
+    if (carregando) return;                  // 0.100.178: tirar da tela para recarregar não apaga no banco
     const a = ev.detail.annotation as Anot;
     void apagar(a.annotationUID!);
   }) as EventListener);

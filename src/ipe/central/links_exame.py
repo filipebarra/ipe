@@ -38,7 +38,10 @@ _VER = ("/api/web/config", "/api/web/abriu", "/api/web/abertura", "/api/logout",
         "/api/web/medidas/apagar", "/api/web/overlays", "/api/web/seg", "/api/web/series_ia", "/api/web/suv",
         "/api/web/dinamica", "/api/web/dinamica_movimento", "/api/web/mamografia", "/api/web/documentos",
         "/api/web/documento", "/api/web/achados", "/api/web/densidade", "/api/web/calcvasc",
-        "/api/web/calcvasc/previa", "/api/web/birads_texto")
+        "/api/web/calcvasc/previa", "/api/web/birads_texto",
+        # 0.100.178: o convidado da sessão ao vivo
+        "/api/web/aovivo/salas", "/api/web/aovivo/info", "/api/web/aovivo/entrar", "/api/web/aovivo/ouvir",
+        "/api/web/aovivo/estado", "/api/web/aovivo/controle", "/api/web/aovivo/sair")
 _POR_PERMISSAO = {
     "ia": ("/api/web/ia", "/api/web/ia/pedir", "/api/web/ia/tarefas", "/api/web/ia/cancelar",
            "/api/web/achados/revisar", "/api/web/densidade", "/api/web/calcvasc/medir", "/api/web/calcvasc/confirmar"),

@@ -66,6 +66,45 @@ export class Extras {
   /** as referências (sop|quadro, quadro a partir de 0) com IA ligada — vem do overlay */
   refsIA: () => Set<string> = () => new Set();
   aoMudar: () => void = () => {};
+  /** 0.100.178: muda a cada tarja ou medida ortopédica gravada/apagada (a sessão ao vivo avisa os convidados) */
+  versao = 0;
+
+  /** sessão ao vivo (convidado): traz de novo do banco as tarjas e as medidas ortopédicas */
+  recarregar(): void {
+    this.regs = [];
+    this.carregadas.clear();
+    this.redesenhar();
+  }
+
+  /** sessão ao vivo: o laser, o traço e a seta de cada quadro, para mandar (pontos na imagem, idade em ms) */
+  efemerosParaEnviar(): { q: number; tipo: string; pts: P2[]; cor: string; solto_ha: number | null }[] {
+    const agora = performance.now();
+    const out: { q: number; tipo: string; pts: P2[]; cor: string; solto_ha: number | null }[] = [];
+    this.g.quadros.forEach((q, i) => {
+      const id = this.vpDe(q)?.getCurrentImageId();
+      for (const e of this.efemeros) {
+        if (e.imageId !== id) continue;
+        out.push({ q: i, tipo: e.tipo, pts: e.pts.slice(-40).map(([x, y]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10] as P2),
+          cor: e.cor, solto_ha: e.solto === null ? null : Math.round(agora - e.solto) });
+      }
+    });
+    return out;
+  }
+
+  /** sessão ao vivo (convidado): o laser, o traço e a seta de quem apresenta, no quadro de mesmo número */
+  receberEfemeros(lista: { q: number; tipo: string; pts: P2[]; cor: string; solto_ha: number | null }[]): void {
+    const agora = performance.now();
+    this.efemeros = [];
+    for (const e of lista || []) {
+      const q = this.g.quadros[e.q];
+      const id = q ? this.vpDe(q)?.getCurrentImageId() : null;
+      if (!id || !["laser", "traco", "seta"].includes(e.tipo)) continue;
+      this.efemeros.push({ tipo: e.tipo as Efemero["tipo"], imageId: id, pts: e.pts, cor: e.cor,
+        solto: e.solto_ha === null ? null : agora - e.solto_ha });
+    }
+    this.redesenhar();
+    if (this.efemeros.length) this.animar();
+  }
 
   constructor(private g: Grade, private study: string) {
     g.aoDesenharMais.push((q) => this.desenhar(q));
@@ -118,7 +157,7 @@ export class Extras {
     try {
       const resp = await fetch(`${location.origin}/api/web/medidas`, { method: "POST",
         headers: { ...API.cabecalhos(), "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
-      if (resp.ok) r.id = (await resp.json()).id;
+      if (resp.ok) { r.id = (await resp.json()).id; this.versao++; }
     } catch { /* fica só na sessão */ }
     this.aoMudar();
   }
@@ -127,6 +166,7 @@ export class Extras {
     this.regs = this.regs.filter((x) => x !== r);
     this.redesenhar();
     this.aoMudar();
+    this.versao++;
     if (r.id === null) return;
     await fetch(`${location.origin}/api/web/medidas/apagar`, { method: "POST",
       headers: { ...API.cabecalhos(), "Content-Type": "application/json" }, body: JSON.stringify({ db_id: r.id }) }).catch(() => undefined);

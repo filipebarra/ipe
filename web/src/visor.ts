@@ -1727,7 +1727,9 @@ export class Grade {
   }
 
   redimensionar(): void {
-    motor?.resize(true, true);
+    // 0.100.178: chamado também pelo ResizeObserver, que pode cair no meio de uma troca de layout (quadro já sem tela)
+    if (this.quadros.some((q) => !q.el.isConnected)) return;
+    try { motor?.resize(true, true); } catch { /* o layout está sendo trocado: o próximo resize acerta */ }
   }
 
   /** Sai do exame: tira também o ouvinte do botão direito. */

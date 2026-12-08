@@ -1075,3 +1075,17 @@ table.lista-pacs th.ordenavel.desc::after { content: " ▼"; color: var(--acento
 .odonto-item button { padding: 1px 6px; font-size: 11px; }
 .odonto-relatorio p { margin: 4px 0; font-size: 12px; }
 .odonto-mar { font-size: 12px; margin-top: 4px; }
+
+/* 0.100.178: compartilhar ao vivo */
+.aovivo-barra { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 4px 10px; font-size: 13px;
+  background: rgba(200, 40, 40, 0.14); border-bottom: 1px solid rgba(220, 60, 60, 0.5); }
+.aovivo-barra[hidden] { display: none; }
+.aovivo-barra button, .aovivo-barra select { padding: 2px 8px; font-size: 12px; }
+.aovivo-barra button.ligado { border-color: var(--acento); color: var(--acento); }
+.aovivo-barra button.perigo:hover { color: var(--erro); border-color: var(--erro); }
+.aovivo-ponto { color: #ff4d4d; animation: aovivo-pisca 1.4s infinite; }
+@keyframes aovivo-pisca { 50% { opacity: 0.35; } }
+.aovivo-titulo { font-weight: 600; }
+.aovivo-n, .aovivo-lista { color: var(--suave); }
+.aovivo-lista { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 40ch; }
+.aovivo-palavra { color: var(--acento); }

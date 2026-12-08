@@ -13,9 +13,10 @@ import {
 } from "./medidas";
 import { Overlay } from "./overlay";
 import * as CASO from "./caso";
-import { carregarMedidas, copiarRoi, propagarRoi, propagacaoAtiva, pararPropagacao, type AlvoRoi } from "./medidas";
+import { carregarMedidas, recarregarMedidas, copiarRoi, propagarRoi, propagacaoAtiva, pararPropagacao, type AlvoRoi } from "./medidas";
 import { CORES, Extras, NOMES_COR, corAtual, mudarCor } from "./extras";
 import { abrirOdonto } from "./odonto";
+import { AoVivo, type Palco, conviteGuardado, esquecerConvite, guardarConvite, infoDaSala, salasDoExame } from "./aovivo";
 import { abrirMenu, abrirPainel, fecharMenus, icone, type ItemMenu } from "./menu";
 import { META, partesDoImageId } from "./meta";
 import { COR_PADRAO, SUV_PADRAO, registrarCores } from "./pet";
@@ -654,6 +655,7 @@ const IC: Record<string, string> = {
   hto: "M6 3l3 9-3 9M14 3l2 18M9 12h7",
   arcope: "M3 18h18M4 18c3-10 9-10 16 0M11 11v7",
   balanco: "M12 3v18M12 3c-4 5 4 9 0 14M9 21h6",
+  aovivo: "M12 10a2 2 0 1 0 0.01 0M8.5 7.5a5 5 0 0 0 0 7M15.5 7.5a5 5 0 0 1 0 7M5.6 4.6a9 9 0 0 0 0 12.8M18.4 4.6a9 9 0 0 1 0 12.8",
   odonto: "M7 3c-2 0-3 2-3 5 0 3 1 5 2 8 1 3 1 5 3 5s2-4 3-6c1 2 1 6 3 6s2-2 3-5c1-3 2-5 2-8 0-3-1-5-3-5-2 0-3 1-5 1S9 3 7 3z",
   layout: "M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z",
   mpr: "M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5",
@@ -1203,6 +1205,27 @@ async function telaExame(study: string, tela: 1 | 2 = 1, janela = 0, anteriorDe 
     return s;
   };
   void ovPronto.then(() => ex.redesenhar());
+  // 0.100.178: compartilhar ao vivo — a barra da sessão fica em cima dos quadros
+  const barraVivo = el("div", { class: "aovivo-barra", role: "status" });
+  barraVivo.hidden = true;
+  area.prepend(barraVivo);
+  let vivo: AoVivo | null = null;
+  const palco: Palco = {
+    g, study, ex, barra: barraVivo,
+    mostrar: (s, i, st) => mostrarNoAtivo(s, i, false, st),
+    recarregarMedidas: () => recarregarMedidas(g.quadros.filter((q) => q.tipo === "pilha" && q.serie && q.serie.imageIds.length)
+      .map((q) => ({ study: q.serie!.study, series: q.serie!.series, ids: q.serie!.imageIds, el: q.el }))),
+    aviso: (t) => { aviso.textContent = t; },
+    vivo: () => grade === g,
+    podeConvidar: !!config?.usuario.perms?.includes("export") && !API.linkExame(),
+  };
+  const entrarNaSala = async (sala: string) => {
+    try { vivo = await AoVivo.entrar(palco, sala); } catch (e) { aviso.textContent = `${tr("Não deu para entrar na sessão ao vivo")}: ${tr((e as Error).message)}`; }
+  };
+  const compartilharAoVivo = async () => {
+    try { vivo = await AoVivo.criar(palco); } catch (e) { aviso.textContent = `${tr("Não deu para abrir a sessão ao vivo")}: ${tr((e as Error).message)}`; }
+  };
+  (window as unknown as Record<string, unknown>).__ipeCompartilhar = compartilharAoVivo; // testes
   const teclaExtras = (e: KeyboardEvent) => {
     if (grade !== g) { window.removeEventListener("keydown", teclaExtras); return; }
     if (e.key === "Escape") { if (ex.cancelar()) e.preventDefault(); return; }
@@ -1983,6 +2006,14 @@ async function telaExame(study: string, tela: 1 | 2 = 1, janela = 0, anteriorDe 
     const bs = botoes();
     const itens: ItemMenu[] = [];
     itens.push(...(q ? ex.itensDoMenu(q, x, y) : []));
+    // 0.100.178: compartilhar ao vivo
+    if (vivo && !(vivo as unknown as { encerrada: boolean }).encerrada) {
+      itens.push({ rotulo: vivo.souDono ? tr("Encerrar a sessão ao vivo") : tr("Sair da sessão ao vivo"), icone: IC.aovivo,
+        acao: () => { vivo?.sair(); vivo = null; } }, { separador: true });
+    } else {
+      itens.push({ rotulo: tr("Compartilhar ao vivo (os convidados seguem a sua tela)"), icone: IC.aovivo,
+        acao: () => void compartilharAoVivo() }, { separador: true });
+    }
     if ([bs.esq, bs.meio, bs.dir].some((f) => f === "laser" || f === "traco" || f === "setatemp")) {
       itens.push({ rotulo: tr("Cor do laser, do traço e da seta"), sub: Object.keys(CORES).map((c) => ({
         rotulo: tr(NOMES_COR[c]), marcado: corAtual() === c, acao: () => mudarCor(c) })) }, { separador: true });
@@ -2092,6 +2123,29 @@ async function telaExame(study: string, tela: 1 | 2 = 1, janela = 0, anteriorDe 
     montar(...inicial);
   }
   mostrarAba(abaAtual);
+  // 0.100.178: convite da sessão ao vivo (#/aovivo/… ou link de convidado) — ou a sessão aberta neste exame
+  {
+    // a tela do exame às vezes é montada duas vezes ao chegar por um link: o convite só é usado pela que ficou
+    const convite = conviteGuardado();
+    if (convite) {
+      window.setTimeout(() => {
+        if (grade !== g || conviteGuardado() !== convite) return;
+        esquecerConvite();
+        void entrarNaSala(convite);
+      }, 400);
+    } else if (!caso) {
+      void salasDoExame(study).then((ss) => {
+        if (grade !== g || vivo || !ss.length) return;
+        const s0 = ss[0];
+        const entrar = el("button", { type: "button", onclick: () => { barraVivo.hidden = true; g.redimensionar(); void entrarNaSala(s0.sala); } }, tr("Entrar"));
+        barraVivo.replaceChildren(el("span", { class: "aovivo-ponto" }, "●"),
+          el("span", {}, `${tr("Sessão ao vivo de")} ${s0.dono_nome} ${tr("neste exame")}.`), entrar,
+          el("button", { type: "button", onclick: () => { barraVivo.hidden = true; requestAnimationFrame(() => g.redimensionar()); } }, tr("Agora não")));
+        barraVivo.hidden = false;
+        requestAnimationFrame(() => g.redimensionar());
+      });
+    }
+  }
   // pré-carga: primeiro as séries que estão nos quadros, depois as outras, na ordem da tira
   void (async () => {
     await new Promise((r) => setTimeout(r, 300));
@@ -2214,8 +2268,8 @@ function telaLinkEncerrado(): void {
 }
 
 function rota(): void {
-  const ml = location.hash.match(/^#\/link\/([A-Za-z0-9_-]{20,})$/);
-  if (ml) { void entrarPeloLink(ml[1]); return; }
+  const ml = location.hash.match(/^#\/link\/([A-Za-z0-9_-]{20,})(?:\/aovivo\/([A-Za-z0-9_-]{6,}))?$/);
+  if (ml) { if (ml[2]) guardarConvite(ml[2]); void entrarPeloLink(ml[1]); return; }   // 0.100.178: convidado da sessão ao vivo
   const so = API.linkExame();
   if (so && API.tokenAtual()) {                      // 0.100.108: com link, só o exame dele (e as janelas dele)
     const pode = [`#/exame/${so}`, `#/mg/${so}/2`];
@@ -2243,6 +2297,13 @@ function rota(): void {
     return;
   }
   const h = location.hash || "#/lista";
+  const mv = h.match(/^#\/aovivo\/([A-Za-z0-9_-]{6,})$/);       // 0.100.178: convite da sessão ao vivo
+  if (mv) {
+    void infoDaSala(mv[1]).then((i) => { guardarConvite(i.sala); location.replace(`${location.pathname}${location.search}#/exame/${i.study}`); })
+      .catch((e) => { app.replaceChildren(el("div", { class: "estado link-invalido" }, el("p", {}, tr("A sessão ao vivo terminou ou não existe.")),
+        el("p", { class: "detalhe" }, (e as Error).message), el("button", { type: "button", onclick: () => { location.hash = "#/lista"; } }, tr("Ir para a lista")))); });
+    return;
+  }
   const pAbrir = parametrosAbrir(h);                 // 0.100.103: chamada externa (#/abrir?acesso=… ou ?id=…&data=…)
   if (pAbrir) { void telaDaAbertura(pAbrir); return; }
   const m = h.match(/^#\/exame\/([0-9.]+)(?:\/j([1-9]))?$/);

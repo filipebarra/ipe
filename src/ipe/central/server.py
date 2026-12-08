@@ -768,6 +768,7 @@ class _Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:  # noqa: N802
         if self._para_https():
             return
+        self._corpo_guardado = None
         try:
             self._route("GET")
         except (BrokenPipeError, ConnectionResetError):
@@ -780,6 +781,9 @@ class _Handler(BaseHTTPRequestHandler):
         if self._para_https():
             return
         self._corpo_lido = False
+        # 0.100.178: a conexão é reaproveitada (HTTP/1.1): o corpo guardado pelo portão do link no pedido anterior não
+        # pode valer para este — o "entrar" da sessão ao vivo chegava com o corpo de outro pedido
+        self._corpo_guardado = None
         try:
             self._route("POST")
         except (BrokenPipeError, ConnectionResetError):
@@ -1076,6 +1080,21 @@ class _Handler(BaseHTTPRequestHandler):
                 return self._error(400, str(e))
             if isinstance(r, bytes):
                 return self._send(200, r, "image/png", {"Cache-Control": "no-store"})
+            return self._json(200, r, raw=True)
+        if path.startswith("/api/web/aovivo/"):                             # 0.100.178: compartilhar ao vivo
+            from ipe.central import aovivo as AV
+            acao = path.rsplit("/", 1)[-1]
+            try:
+                if method == "GET" and acao == "ouvir":
+                    return AV.ouvir(c, s, parse_qs(parts.query), self)
+                corpo = json.loads(self._body() or b"{}") if method == "POST" else {}
+                r = AV.rota(c, s, method, acao, parse_qs(parts.query), corpo)
+            except PermissionError as e:
+                return self._error(403, str(e))
+            except LookupError as e:
+                return self._error(404, str(e).strip("'"))
+            except (TypeError, ValueError, KeyError) as e:
+                return self._error(400, str(e).strip("'"))
             return self._json(200, r, raw=True)
         if path.startswith("/api/web/odonto/"):                             # 0.100.178: odontologia no Ipê Web
             from ipe.central import odonto_web as OW
