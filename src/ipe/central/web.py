@@ -417,7 +417,9 @@ def configuracao(settings, prefs: dict | None, usuario: dict) -> dict:
 
 # ------------------------------------------------------------------ medidas (0.99.93, W2)
 #: os tipos que o site desenha e grava (os outros do Ipê ficam no banco, intocados)
-TIPOS_MEDIDA = ("line", "angle", "cobb", "ellipse", "rect", "polygon", "probe", "arrow", "calibration")
+TIPOS_MEDIDA = ("line", "angle", "cobb", "ellipse", "rect", "polygon", "probe", "arrow", "calibration",
+                # 0.100.178: tarja (a saída anonimizada apaga os pixels) e ortopedia por pontos guiados
+                "tarja", "tttg", "membro", "hto", "arco_pe", "balanco")
 
 
 def medidas(repo, s, method: str, path: str, q: dict, corpo: dict, pode_ver) -> object:

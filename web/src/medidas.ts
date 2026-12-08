@@ -3,7 +3,7 @@
 // mesma regra da ROI (pixel conta se o centro está dentro), mesmo texto. As medidas feitas nos quadros de corte
 // (pilha) vão para o banco do servidor no formato do Ipê e aparecem lá; as do MPR ficam só na sessão, como no Ipê.
 
-import { cache, eventTarget, getRenderingEngines, utilities as csUtils, type Types } from "@cornerstonejs/core";
+import { cache, eventTarget, getEnabledElement, getRenderingEngines, utilities as csUtils, type Types } from "@cornerstonejs/core";
 import * as csTools from "@cornerstonejs/tools";
 
 import { cabecalhos, valor, type DicomJson } from "./api";
@@ -597,12 +597,27 @@ export function medidaPorUid(uid: string): ResumoMedida | null {
 /** A medida debaixo do ponto (x, y na página) no quadro, ou null. */
 export function medidaNoPonto(el: HTMLDivElement, x: number, y: number): string | null {
   const r = el.getBoundingClientRect();
+  const pt = [x - r.left, y - r.top] as Types.Point2;
+  // 0.100.178: só as ferramentas de medida — a das linhas de referência (ativa com 2+ quadros) vinha primeiro e
+  // "achava" a linha dela, e o menu não oferecia a medida debaixo do mouse
   try {
-    const a = csTools.utilities.getAnnotationNearPoint(el, [x - r.left, y - r.top] as Types.Point2, 8);
-    return a?.annotationUID && TIPO[(a as Anot).metadata?.toolName] ? a.annotationUID : null;
-  } catch {
-    return null;
-  }
+    const en = getEnabledElement(el);
+    if (!en) return null;
+    const tg = csTools.ToolGroupManager.getToolGroupForViewport(en.viewportId, en.renderingEngineId);
+    const atual = (en.viewport as Types.IStackViewport).getCurrentImageId?.();
+    for (const nome of Object.keys(TIPO)) {
+      const tool = tg?.getToolInstance(nome) as unknown as {
+        isPointNearTool?: (e: HTMLDivElement, a: unknown, p: Types.Point2, d: number, t: string) => boolean;
+        getHandleNearImagePoint?: (e: HTMLDivElement, a: unknown, p: Types.Point2, d: number) => unknown } | undefined;
+      if (!tool?.isPointNearTool) continue;
+      for (const a of (csTools.annotation.state.getAnnotations(nome, el) || []) as Anot[]) {
+        const ref = (a.metadata as { referencedImageId?: string }).referencedImageId;
+        if (atual && ref && atual !== ref) continue;
+        if (tool.isPointNearTool(el, a, pt, 8, "") || tool.getHandleNearImagePoint?.(el, a, pt, 8)) return a.annotationUID ?? null;
+      }
+    }
+  } catch { /* sem quadro */ }
+  return null;
 }
 
 export function apagarMedida(uid: string): void {
@@ -655,7 +670,17 @@ export function aoMudarMedidas(fn: () => void): () => void {
 
 (window as unknown as Record<string, unknown>).__ipeMed = { estatRoi, compMm, anguloGraus, cobbGraus, espacamentoUS, regioesUS, linhas, DB,
   selecionadas: () => csTools.annotation.selection.getAnnotationsSelected(),
-  todas: () => csTools.annotation.state.getAllAnnotations().map((a) => a.metadata?.toolName ?? "") };
+  todas: () => csTools.annotation.state.getAllAnnotations().map((a) => a.metadata?.toolName ?? ""),
+  /** testes: as alças da 1ª ROI elíptica do quadro, em coordenadas da página */
+  alcas: (el: HTMLDivElement) => {
+    const en = getEnabledElement(el);
+    const a = (csTools.annotation.state.getAnnotations("EllipticalROI", el) || [])[0];
+    if (!en || !a) return [];
+    const r = el.getBoundingClientRect();
+    return ((a.data as { handles: { points: number[][] } }).handles.points || [])
+      .map((w) => en.viewport.worldToCanvas(w as Types.Point3)).map(([x, y]) => [x + r.left, y + r.top]);
+  },
+  refs: () => csTools.annotation.state.getAllAnnotations().map((a) => (a.metadata as { referencedImageId?: string }).referencedImageId ?? "") };
 
 /** W5 (0.99.98): as ROIs desenhadas (elipse, retângulo, polígono), com os pontos no espaço da imagem — também nas
  * imagens que não são do banco (os mapas da dinâmica). Para as curvas tempo-intensidade. */
@@ -672,4 +697,105 @@ export function roisDaTela(): { uid: string; kind: string; imageId: string; pts:
     } catch { /* a imagem ainda não chegou */ }
   }
   return out;
+}
+
+// ------------------------------------------------------------------ ROI propagada (0.100.178, como no Ipê de mesa)
+// A ROI vai para os outros quadros de corte na mesma posição no paciente (mm): mesmo referencial, cortes paralelos, o
+// corte mais perto do centro (a menos de meio intervalo + 2 mm). Propagada, as cópias acompanham: mexer na de origem
+// refaz as cópias, cada uma com a estatística da sua imagem. Apagar a de origem encerra; as cópias ficam.
+export interface AlvoRoi { el: HTMLDivElement; ids: string[]; irPara: (i: number) => void; rotulo: string }
+
+function planoDe(id: string): { ipp: V3; n: V3; ref: string } | null {
+  const m = META.get(id);
+  const ipp = (m?.["00200032"]?.Value as number[] | undefined)?.map(Number);
+  if (!m || !ipp || ipp.length !== 3 || !m["00200037"]?.Value) return null;
+  return { ipp: ipp as V3, n: normalDa(id), ref: String(m["00200052"]?.Value?.[0] ?? "") };
+}
+
+/** Copia a ROI `uid` para os alvos; devolve [uids criados, motivos de quem ficou sem]. */
+export function copiarRoi(uid: string, alvos: AlvoRoi[], meta: Record<string, unknown> = {}): [string[], string[]] {
+  const a = csTools.annotation.state.getAnnotation(uid) as Anot | undefined;
+  const kind = a ? TIPO[a.metadata.toolName] : "";
+  const origem = a ? imagemDa(a) : null;
+  if (!a || !origem || !["ellipse", "rect", "polygon"].includes(kind)) return [[], [tr("só ROIs (elipse, retângulo, polígono) se copiam")]];
+  const po = planoDe(origem);
+  if (!po) return [[], [tr("sem geometria (posição do corte) no arquivo")]];
+  const mundo = pontosDaAnotacao(a, kind);
+  const c = [0, 1, 2].map((k) => mundo.reduce((s, p) => s + p[k], 0) / mundo.length) as V3;
+  const feitos: string[] = [], faltas: string[] = [];
+  for (const alvo of alvos) {
+    if (alvo.ids.includes(origem)) continue;
+    let melhor = -1, dmin = Infinity, pl0: ReturnType<typeof planoDe> = null;
+    alvo.ids.forEach((id, i) => {
+      const pl = planoDe(id);
+      if (!pl) return;
+      pl0 ??= pl;
+      const d = Math.abs((c[0] - pl.ipp[0]) * pl.n[0] + (c[1] - pl.ipp[1]) * pl.n[1] + (c[2] - pl.ipp[2]) * pl.n[2]);
+      if (d < dmin) { dmin = d; melhor = i; }
+    });
+    const pl = pl0 as ReturnType<typeof planoDe>;
+    if (melhor < 0 || !pl) { faltas.push(`${alvo.rotulo}: ${tr("sem geometria no quadro de destino")}`); continue; }
+    if (pl.ref && po.ref && pl.ref !== po.ref) { faltas.push(`${alvo.rotulo}: ${tr("outro referencial")}`); continue; }
+    if (Math.abs(pl.n[0] * po.n[0] + pl.n[1] * po.n[1] + pl.n[2] * po.n[2]) < 0.99) { faltas.push(`${alvo.rotulo}: ${tr("plano diferente")}`); continue; }
+    const p1 = alvo.ids.length > 1 ? planoDe(alvo.ids[Math.min(1, alvo.ids.length - 1)]) : null;
+    const inter = p1 ? Math.abs((p1.ipp[0] - pl.ipp[0]) * pl.n[0] + (p1.ipp[1] - pl.ipp[1]) * pl.n[1] + (p1.ipp[2] - pl.ipp[2]) * pl.n[2]) : 0;
+    if (dmin > inter / 2 + 2) { faltas.push(`${alvo.rotulo}: ${tr("fora dos cortes desta série")}`); continue; }
+    const id = alvo.ids[melhor];
+    const pts = pontosIpe(kind, paraImagem(id, mundo));
+    const novo = deRegistro(a.metadata.toolName, kind, pts, "", { ...meta }, id);
+    if (!novo) continue;
+    csTools.annotation.state.addAnnotation(novo as never, alvo.el);
+    void gravar(novo);
+    alvo.irPara(melhor);
+    feitos.push(novo.annotationUID!);
+  }
+  renderizarTudo();
+  return [feitos, faltas];
+}
+
+let propagacao: { uid: string; copias: string[]; alvos: () => AlvoRoi[]; ocupado: boolean } | null = null;
+let ouvindoPropagacao = false;
+
+export function propagacaoAtiva(uid?: string): boolean {
+  return !!propagacao && (uid === undefined || propagacao.uid === uid);
+}
+
+export function pararPropagacao(): void {
+  propagacao = null;
+}
+
+function repropagar(): string[] {
+  const p = propagacao;
+  if (!p) return [];
+  p.ocupado = true;
+  try {
+    for (const u of p.copias) if (csTools.annotation.state.getAnnotation(u)) csTools.annotation.state.removeAnnotation(u);
+    const [feitos, faltas] = copiarRoi(p.uid, p.alvos(), { propagada: true });
+    p.copias = feitos;
+    return faltas;
+  } finally {
+    p.ocupado = false;
+  }
+}
+
+/** Liga a propagação da ROI `uid`; devolve [quantas cópias, motivos de quem ficou sem]. */
+export function propagarRoi(uid: string, alvos: () => AlvoRoi[]): [number, string[]] {
+  propagacao = { uid, copias: [], alvos, ocupado: false };
+  if (!ouvindoPropagacao) {
+    ouvindoPropagacao = true;
+    const E = TE.Events;
+    const espera = { t: 0 };
+    eventTarget.addEventListener(E.ANNOTATION_MODIFIED, ((ev: CustomEvent) => {
+      const p = propagacao;
+      if (!p || p.ocupado || (ev.detail.annotation as Anot).annotationUID !== p.uid) return;
+      clearTimeout(espera.t);
+      espera.t = window.setTimeout(() => repropagar(), 150);
+    }) as EventListener);
+    eventTarget.addEventListener(E.ANNOTATION_REMOVED, ((ev: CustomEvent) => {
+      const p = propagacao;
+      if (p && !p.ocupado && (ev.detail.annotation as Anot).annotationUID === p.uid) propagacao = null;
+    }) as EventListener);
+  }
+  const faltas = repropagar();
+  return [propagacao?.copias.length ?? 0, faltas];
 }

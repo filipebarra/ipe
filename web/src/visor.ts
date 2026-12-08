@@ -102,7 +102,10 @@ let iniciado = false;
 let motor: RenderingEngine | null = null;
 
 export type Ferramenta = "janela" | "mover" | "zoom" | "rolar" | "linhas" | "regua" | "angulo" | "cobb" | "elipse"
-  | "retangulo" | "poligono" | "pixel" | "seta" | "calibracao" | "suvmax" | "lupa";
+  | "retangulo" | "poligono" | "pixel" | "seta" | "calibracao" | "suvmax" | "lupa"
+  // 0.100.178: tratadas por extras.ts (apresentação, tarja e ortopedia), fora do Cornerstone3D
+  | "laser" | "traco" | "setatemp" | "tarja" | "tttg" | "membro" | "hto" | "arcope" | "balanco";
+export const FERR_EXTRA = new Set<Ferramenta>(["laser", "traco", "setatemp", "tarja", "tttg", "membro", "hto", "arcope", "balanco"]);
 export type Plano = "AXIAL" | "CORONAL" | "SAGITTAL";
 export type Projecao = "fino" | "mip" | "minip" | "media";
 const NOME: Record<string, string> = {
@@ -201,7 +204,7 @@ export function aplicarBotoes(f: Ferramenta | Partial<Botoes>): void {
     if (id === TG_MIP) fixos[MIPJumpToClickTool.toolName] = [MB.Primary];
     for (const [botao, mb] of Object.entries(MB_DO_BOTAO) as [keyof Botoes, number][]) {
       const t = botoesAtuais[botao];
-      if (t === "suvmax" || t === "lupa") continue;  // tratados pela grade (SUV máximo perto do ponto; a lupa)
+      if (t === "suvmax" || t === "lupa" || FERR_EXTRA.has(t)) continue;  // tratados pela grade (SUV máximo perto do ponto; a lupa)
       if (id === TG_MIP) {
         // no MIP o esquerdo leva os cortes ao ponto clicado; os outros botões só movem, ampliam ou ajustam a janela
         if (botao !== "esq" && (t === "janela" || t === "mover" || t === "zoom")) fixos[NOME[t]].push(mb);
@@ -455,6 +458,10 @@ export class Grade {
   aoMontar: () => void = () => {};
   /** 0.100.2: cada vez que um quadro desenha (para a camada do overlay) */
   aoDesenhar: (q: Quadro) => void = () => {};
+  /** 0.100.178: outras camadas (extras.ts: barra de posição, tarja, ortopedia, apresentação) */
+  aoDesenharMais: ((q: Quadro) => void)[] = [];
+  /** 0.100.178: o clique de uma ferramenta de extras.ts; devolve true se tratou */
+  aoCliqueExtra: ((e: MouseEvent, q: Quadro, f: Ferramenta) => boolean) | null = null;
   aviso: (msg: string) => void = () => {};
   /** soltaram uma série (arrastada da tira) no quadro i */
   aoSoltar: (series: string, i: number, estudo: string) => void = () => {};
@@ -538,6 +545,10 @@ export class Grade {
       }, true);
       el.addEventListener("mousedown", (e) => this.cliqueSuvMax(e, q), true);
       el.addEventListener("mousedown", (e) => this.cliqueLupa(e, q), true);
+      el.addEventListener("mousedown", (e) => {
+        const f = botoesAtuais[BOTAO_DO_EVENTO[e.button]];
+        if (f && FERR_EXTRA.has(f) && this.aoCliqueExtra?.(e, q, f)) { e.stopImmediatePropagation(); e.preventDefault(); }
+      }, true);
       el.addEventListener("mousedown", (e) => this.cliqueLinhas(e, q), true);
       el.addEventListener("mousedown", (e) => this.arrastoSuv(e, q), true);
       this.quadros.push(q);
@@ -566,6 +577,7 @@ export class Grade {
         q.el.addEventListener(ev, () => this.escreverTextos(q));
       }
       q.el.addEventListener(Enums.Events.IMAGE_RENDERED, () => this.aoDesenhar(q));
+      q.el.addEventListener(Enums.Events.IMAGE_RENDERED, () => { for (const fn of this.aoDesenharMais) fn(q); });
       // 0.100.20: o que o médico faz no quadro ativo segue para as outras janelas de visualização
       q.el.addEventListener(Enums.Events.STACK_NEW_IMAGE, () => this.contar(q, "pos"));
       q.el.addEventListener(Enums.Events.VOI_MODIFIED, () => this.contar(q, "voi"));

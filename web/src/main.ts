@@ -13,7 +13,8 @@ import {
 } from "./medidas";
 import { Overlay } from "./overlay";
 import * as CASO from "./caso";
-import { carregarMedidas } from "./medidas";
+import { carregarMedidas, copiarRoi, propagarRoi, propagacaoAtiva, pararPropagacao, type AlvoRoi } from "./medidas";
+import { CORES, Extras, NOMES_COR, corAtual, mudarCor } from "./extras";
 import { abrirMenu, abrirPainel, fecharMenus, icone, type ItemMenu } from "./menu";
 import { META, partesDoImageId } from "./meta";
 import { COR_PADRAO, SUV_PADRAO, registrarCores } from "./pet";
@@ -613,6 +614,11 @@ const NOMES_FERRAMENTAS: Record<Ferramenta, string> = {
   regua: "Régua", angulo: "Ângulo", cobb: "Ângulo de Cobb", elipse: "ROI elíptica", retangulo: "ROI retangular",
   poligono: "ROI livre", pixel: "Valor do pixel", seta: "Seta", calibracao: "Calibração",
   suvmax: "SUV máximo perto do cursor", lupa: "Lupa",
+  // 0.100.178
+  laser: "Apresentação: laser", traco: "Apresentação: traço que some", setatemp: "Apresentação: seta que some",
+  tarja: "Tarja (esconde texto gravado na imagem)",
+  tttg: "TT-TG", membro: "Eixos do membro inferior", hto: "Osteotomia tibial alta (Miniaci)",
+  arcope: "Arco do pé (pé plano)", balanco: "Equilíbrio sagital da coluna",
 };
 
 /** Ícones (24×24, traço). */
@@ -638,6 +644,15 @@ const IC: Record<string, string> = {
   calibracao: "M3 12h18M3 8v8M21 8v8M8 10v4M13 10v4",
   suvmax: "M12 3v4M12 17v4M3 12h4M17 12h4M12 9a3 3 0 1 0 0.01 0",
   lupa: "M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13zM15.5 15.5L21 21M8 10.5h5M10.5 8v5",
+  laser: "M12 9a3 3 0 1 0 0.01 0M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2",
+  traco: "M3 17c3-6 6 2 9-4s6-2 9-6",
+  setatemp: "M5 19L19 5M19 5h-7M19 5v7M4 8h0M8 4h0",
+  tarja: "M3 8h18v8H3z",
+  tttg: "M4 18h16M8 18V7M16 18v-8M8 7h8",
+  membro: "M12 2v7M12 9l-2 13M12 9l2 13M9 9h6",
+  hto: "M6 3l3 9-3 9M14 3l2 18M9 12h7",
+  arcope: "M3 18h18M4 18c3-10 9-10 16 0M11 11v7",
+  balanco: "M12 3v18M12 3c-4 5 4 9 0 14M9 21h6",
   layout: "M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z",
   mpr: "M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5",
   espessura: "M4 6h16M4 10h16M4 14h16M4 18h16",
@@ -786,9 +801,11 @@ async function telaExame(study: string, tela: 1 | 2 = 1, janela = 0, anteriorDe 
     [{ nome: "Janela/nível", membros: ["janela"] }, { nome: "Mover", membros: ["mover"] },
       { nome: "Zoom e lupa", membros: ["zoom", "lupa"] }, { nome: "Rolar cortes", membros: ["rolar"] },
       { nome: "Linhas de referência", membros: ["linhas"] }],
-    [{ nome: "Régua", membros: ["regua"] }, { nome: "Ângulos", membros: ["angulo", "cobb"] },
+    [{ nome: "Régua", membros: ["regua"] }, { nome: "Ângulos e ortopedia", membros: ["angulo", "cobb", "tttg", "membro", "hto", "arcope", "balanco"] },
       { nome: "ROIs", membros: ["elipse", "retangulo", "poligono"] }, { nome: "Valor do pixel", membros: ["pixel"] },
-      { nome: "Seta", membros: ["seta"] }, { nome: "Calibração", membros: ["calibracao"] },
+      // 0.100.178: a seta com o que também só desenha — a tarja e as de apresentação (somem sozinhas)
+      { nome: "Seta, tarja e apresentação", membros: ["seta", "tarja", "laser", "traco", "setatemp"] },
+      { nome: "Calibração", membros: ["calibracao"] },
       { nome: "SUV máximo perto do cursor", membros: ["suvmax"] }],
   ];
   const BOTAO_DO_EVENTO: Record<number, keyof Botoes> = { 0: "esq", 1: "meio", 2: "dir" };
@@ -827,6 +844,7 @@ async function telaExame(study: string, tela: 1 | 2 = 1, janela = 0, anteriorDe 
   GRUPOS.forEach((linha, n) => {
     for (const g of linha) {
       const b = el("button", { type: "button", class: "ic ferr" }) as HTMLButtonElement;
+      b.dataset.idBarra = tr(g.nome);
       const marcas = [el("span"), el("span"), el("span")];
       const caixa = el("span", { class: "marcas", "aria-hidden": "true" }, ...marcas);
       b.append(caixa);
@@ -934,7 +952,45 @@ async function telaExame(study: string, tela: 1 | 2 = 1, janela = 0, anteriorDe 
     el("div", { class: "grupo" }, bInverter, bRestaurar, bOverlay, bOverlayMenu),
     el("div", { class: "grupo" }, bLaudo, bEsquema, bPirads, bEnviar, bIA),
     el("div", { class: "grupo" }, bLigar, bLeitura, bAparencia));
-  barraComTransbordo(nav);   // 0.100.53: o que não cabe vai para o "»"
+  const transbordo = barraComTransbordo(nav);   // 0.100.53: o que não cabe vai para o "»"
+  // 0.100.178: botão direito na barra — tamanho dos ícones e quais aparecem (lembrado neste navegador)
+  const idDoBotao = (b: HTMLButtonElement) => b.dataset.idBarra || b.getAttribute("aria-label") || b.title || "";
+  const botoesDaBarra = () => [...nav.querySelectorAll<HTMLButtonElement>("button")].filter((b) =>
+    !b.classList.contains("mais") && !b.closest(".so-cel") && !b.classList.contains("estreito") && idDoBotao(b));
+  const aplicarBarra = () => {
+    const fora = new Set(lerPreferencia<string[]>("barraEscondidos", []));
+    for (const b of botoesDaBarra()) {
+      b.classList.toggle("escondido-usuario", fora.has(idDoBotao(b)));
+      // a setinha que abre o menu do botão (o "estreito" logo depois) vai junto
+      const prox = b.nextElementSibling;
+      if (prox instanceof HTMLButtonElement && prox.classList.contains("estreito")) prox.classList.toggle("escondido-usuario", fora.has(idDoBotao(b)));
+    }
+    const tam = lerPreferencia<string>("barraTamanho", "medio");
+    nav.classList.toggle("icones-p", tam === "pequeno");
+    nav.classList.toggle("icones-g", tam === "grande");
+    transbordo.ajustar();
+  };
+  nav.addEventListener("contextmenu", (e) => {
+    e.preventDefault();
+    if ((e.target as HTMLElement).closest("button.ferr")) return;     // nas ferramentas, o direito escolhe o botão do mouse
+    const fora = new Set(lerPreferencia<string[]>("barraEscondidos", []));
+    const tam = lerPreferencia<string>("barraTamanho", "medio");
+    const mudar = (novo: Set<string>) => { gravarPreferencia("barraEscondidos", [...novo]); aplicarBarra(); };
+    const todos = botoesDaBarra();
+    abrirMenu([
+      { titulo: tr("Tamanho dos ícones") },
+      ...([["pequeno", "Pequeno"], ["medio", "Médio"], ["grande", "Grande"]] as const).map(([k, n]) => ({
+        rotulo: tr(n), marcado: tam === k, acao: () => { gravarPreferencia("barraTamanho", k); aplicarBarra(); } })),
+      { separador: true },
+      { rotulo: tr("Mostrar todos os ícones"), acao: () => mudar(new Set()) },
+      { rotulo: tr("Esconder todos os ícones"), acao: () => mudar(new Set(todos.map(idDoBotao))) },
+      { rotulo: tr("Ícones na barra"), sub: todos.map((b) => {
+        const id = idDoBotao(b);
+        return { rotulo: id, marcado: !fora.has(id), acao: () => { const s = new Set(fora); if (s.has(id)) s.delete(id); else s.add(id); mudar(s); } };
+      }) },
+    ], e.clientX, e.clientY, tr("Barra de ferramentas"));
+  });
+  aplicarBarra();
 
   // ---------------------------------------------------------------- painéis
   const tira = el("aside", { class: "tira", "aria-label": tr("Séries") },
@@ -1131,6 +1187,30 @@ async function telaExame(study: string, tela: 1 | 2 = 1, janela = 0, anteriorDe 
   bOverlay.onclick = () => ov.alternar();
   bOverlayMenu.onclick = () => ov.menu(bOverlayMenu);
   const ovPronto = ov.carregar();
+  // 0.100.178: barra de posição com marcas, apresentação, tarja e ortopedia
+  const ex = new Extras(g, study);
+  (window as unknown as Record<string, unknown>).__ipeExtras = ex;
+  ex.refsIA = () => {
+    const s = new Set<string>();
+    if (!ov.ligado || !ov.iaOn) return s;
+    for (const o of ov.objetos) {
+      if (!ov.visivel(o)) continue;
+      for (const [sop, gs] of Object.entries(o.por_sop || {})) for (const gr of gs as { quadro?: number }[]) s.add(`${sop}|${gr.quadro === undefined || gr.quadro < 0 ? 0 : gr.quadro}`);
+      for (const m of o.mascaras || []) s.add(`${m.sop}|${m.quadro < 0 ? 0 : m.quadro}`);
+    }
+    return s;
+  };
+  void ovPronto.then(() => ex.redesenhar());
+  const teclaExtras = (e: KeyboardEvent) => {
+    if (grade !== g) { window.removeEventListener("keydown", teclaExtras); return; }
+    if (e.key === "Escape") { if (ex.cancelar()) e.preventDefault(); return; }
+    // Alt+, e Alt+. : marca anterior e próxima (as do Ipê de mesa)
+    if (e.altKey && (e.key === "," || e.key === ".")) {
+      const q = g.quadros[g.ativo];
+      if (q) { e.preventDefault(); ex.irParaMarca(q, e.key === "." ? 1 : -1); }
+    }
+  };
+  window.addEventListener("keydown", teclaExtras);
   const d = new Disponiveis();
   disp = d;
   const cron = new Cronometro();
@@ -1900,8 +1980,28 @@ async function telaExame(study: string, tela: 1 | 2 = 1, janela = 0, anteriorDe 
     const imageId = imagemAtual();
     const bs = botoes();
     const itens: ItemMenu[] = [];
+    itens.push(...(q ? ex.itensDoMenu(q, x, y) : []));
+    if ([bs.esq, bs.meio, bs.dir].some((f) => f === "laser" || f === "traco" || f === "setatemp")) {
+      itens.push({ rotulo: tr("Cor do laser, do traço e da seta"), sub: Object.keys(CORES).map((c) => ({
+        rotulo: tr(NOMES_COR[c]), marcado: corAtual() === c, acao: () => mudarCor(c) })) }, { separador: true });
+    }
     if (m) {
       itens.push({ titulo: `${m.nome}${m.linhas[0] ? ` · ${m.linhas[0]}` : ""}` });
+      if (["ellipse", "rect", "polygon"].includes(m.kind)) {
+        const alvos = (): AlvoRoi[] => g.quadros.flatMap((qq, k) => qq.tipo === "pilha" && qq.serie && k !== i
+          ? [{ el: qq.el, ids: qq.serie.imageIds, rotulo: `Se ${qq.serie.numero}`,
+            irPara: (n: number) => { const v = g.viewport(k) as unknown as { setImageIdIndex?: (n: number) => unknown }; void v?.setImageIdIndex?.(n); } }]
+          : []);
+        const contar = ([n, faltas]: [number | string[], string[]]) => {
+          const feitos = Array.isArray(n) ? n.length : n;
+          aviso.textContent = `${tr("ROI copiada em")} ${feitos} ${tr("quadro(s).")}${faltas.length ? ` ${tr("Sem cópia")} — ${faltas.slice(0, 3).join("; ")}` : ""}`;
+        };
+        itens.push({ rotulo: tr("Clonar esta ROI nos outros quadros (mesma posição no paciente)"), icone: IC.copiar,
+          acao: () => contar(copiarRoi(m.uid, alvos(), { clonada_de: q?.serie ? `Se ${q.serie.numero}` : "" })) });
+        if (propagacaoAtiva(m.uid)) itens.push({ rotulo: tr("Parar de propagar esta ROI"), acao: () => { pararPropagacao(); aviso.textContent = tr("ROI propagada: parou."); } });
+        else itens.push({ rotulo: tr("Propagar esta ROI nos outros quadros (as cópias acompanham quando você mexe)"),
+          acao: () => contar(propagarRoi(m.uid, alvos)) });
+      }
       if (m.kind === "arrow") itens.push({ rotulo: tr("Editar texto da seta"), icone: IC.texto, acao: () => editarTexto(m.uid) });
       itens.push({ rotulo: tr("Copiar valor"), icone: IC.copiar, acao: async () => { aviso.textContent = (await copiarValor(m.uid)) ? tr("Valor copiado.") : tr("Não deu para copiar."); } });
       itens.push({ rotulo: tr("Apagar esta medida"), icone: IC.lixo, perigo: true, acao: () => apagarMedida(m.uid) });
