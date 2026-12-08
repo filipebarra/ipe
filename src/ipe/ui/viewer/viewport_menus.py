@@ -408,6 +408,13 @@ class VpMenusMixin:
         a_del = QAction(f"Apagar esta medida ({name})", menu)
         a_del.triggered.connect(lambda: self.delete_annotation(target))
         menu.addAction(a_del)
+        if target.kind == "tarja":                     # 0.100.178
+            serie = (target.meta or {}).get("escopo", "serie") == "serie"
+            a_esc = QAction("A tarja vale para toda a série (imagens do mesmo tamanho)", menu)
+            a_esc.setCheckable(True)
+            a_esc.setChecked(serie)
+            a_esc.toggled.connect(lambda _on: self.trocar_escopo_da_tarja(target))
+            menu.addAction(a_esc)
         if target.kind in ("text", "arrow"):
             a_txt = QAction("Editar texto…", menu)
             a_txt.triggered.connect(lambda: self.edit_text(target))

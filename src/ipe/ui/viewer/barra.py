@@ -33,8 +33,8 @@ LAYOUTS = [(1, 1), (1, 2), (2, 1), (2, 2), (1, 3), (2, 3), (3, 3), (1, 4), (2, 4
 SLAB_CHOICES = [0, 2, 5, 10, 20, 40]
 MEASURE_TOOLS = ("pick", "measure", "polyline", "angle", "cobb", "height", "ellipse", "rect", "polygon",
                  "probe", "ruler3d", "tic", "grow", "suvesfera", "caixa_ia", "pincel", "ctr", "spine", "calibration", "text", "arrow",
-                 "pencil", "laser", "traco", "seta_temp")
-TOOL_ICONS = {"laser": "pick", "traco": "pencil", "seta_temp": "arrow", "measure": "measure", "ruler3d": "measure", "oblique": "mpr", "curve": "mpr", "arcada": "mpr", "dente": "pick", "canal": "mpr", "canal1": "mpr", "canal_editar": "pick", "arcada_editar": "pick", "implante": "pick", "regiao": "pick", "atm": "mpr", "rotplane": "mpr",
+                 "pencil", "tarja", "laser", "traco", "seta_temp")
+TOOL_ICONS = {"tarja": "rect", "laser": "pick", "traco": "pencil", "seta_temp": "arrow", "measure": "measure", "ruler3d": "measure", "oblique": "mpr", "curve": "mpr", "arcada": "mpr", "dente": "pick", "canal": "mpr", "canal1": "mpr", "canal_editar": "pick", "arcada_editar": "pick", "implante": "pick", "regiao": "pick", "atm": "mpr", "rotplane": "mpr",
               "quadzoom": "quad", "loupe": "loupe",
               "grow": "segment", "suvesfera": "segment", "caixa_ia": "segment", "pick": "pick", "pincel": "pencil"}
 TOOL_SHORT = {"film": "Filme", "wl": "Janela", "zoom": "Zoom", "pan": "Pan", "scroll": "Rolar", "measure": "Régua",
@@ -44,7 +44,7 @@ TOOL_SHORT = {"film": "Filme", "wl": "Janela", "zoom": "Zoom", "pan": "Pan", "sc
               "arrow": "Seta", "text": "Texto", "pencil": "Lápis", "cross": "Cursor 3D",
               "oblique": "Oblíquo", "curve": "Curvo", "arcada": "Arcada", "dente": "Dente", "canal": "Canal manual", "canal1": "Canal", "canal_editar": "Corrigir canal", "arcada_editar": "Mover arcada", "implante": "Implante", "regiao": "Região", "atm": "ATM", "quadzoom": "Quadrante", "loupe": "Lupa",
               "grow": "Segmentar", "suvesfera": "Esfera SUV", "caixa_ia": "Caixa IA", "pick": "Selecionar", "pincel": "Pincel",
-              "laser": "Laser", "traco": "Traço", "seta_temp": "Seta (some)"}
+              "laser": "Laser", "traco": "Traço", "seta_temp": "Seta (some)", "tarja": "Tarja"}
 
 
 class BarraMixin:

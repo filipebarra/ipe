@@ -242,7 +242,7 @@ def test_toolbar_with_icons(viewer):
         assert name in texts
     # Desde a 0.65 nenhuma ferramenta tem tecla de fábrica (ele zerou a lista); o que tem de
     # continuar funcionando é aplicar a tecla que ele escolher.
-    assert tab.tool_actions["probe"].shortcut().toString() == ""
+    assert tab.tool_actions["probe"].shortcut().toString() == "V"     # D5 (0.100.176): V = Value
     tab.settings.set("shortcuts", {"tool.probe": "V"})
     tab.apply_shortcuts()
     assert tab.tool_actions["probe"].shortcut().toString() == "V"

@@ -79,6 +79,8 @@ TOOLS = {
     "laser": "Apresentação: laser (segure o botão; o ponto segue o mouse)",
     "traco": "Apresentação: traço que some",
     "seta_temp": "Apresentação: seta que some",
+    # 0.100.178: tarja — esconde texto gravado na imagem; na saída anonimizada os pixels viram preto
+    "tarja": "Tarja (esconde texto gravado na imagem)",
 }
 # ferramentas de "clique" (não de arrastar): no botão direito/meio, o botão age como o esquerdo
 CLICK_TOOLS = {"cross", "film", "oblique", "curve", "arcada", "canal", "canal1", "canal_editar", "implante", "regiao", "atm", "arcada_editar", "quadzoom", "loupe", "grow", "suvesfera"}
@@ -89,7 +91,7 @@ CLICK_TOOLS = {"cross", "film", "oblique", "curve", "arcada", "canal", "canal1",
 FERRAMENTAS_DE_MEDIDA = ("pick", "measure", "polyline", "angle", "cobb", "ellipse", "rect",
                          "polygon", "probe", "ruler3d", "height", "ctr", "spine", "tic", "calibration",
                          "grow", "suvesfera", "caixa_ia", "pincel", "arrow", "text", "dente", "pencil",
-                         "laser", "traco", "seta_temp")
+                         "laser", "traco", "seta_temp", "tarja")
 #: as que só desenham (0.99.78): vão para "Desenhar" no menu do botão direito
 FERRAMENTAS_DE_DESENHO = ("arrow", "text", "pencil", "pincel", "laser", "traco", "seta_temp")
 
@@ -107,6 +109,7 @@ ANNOT_TOOLS = {"measure": "line", "polyline": "polyline", "angle": "angle", "cob
                "ellipse": "ellipse", "rect": "rect", "polygon": "polygon", "probe": "probe", "ruler3d": "ponto3d",
                "height": "height", "ctr": "ctr", "spine": "spine", "tic": "tic",
                "calibration": "calibration", "arrow": "arrow", "text": "text", "dente": "text", "pencil": "pencil",
+               "tarja": "tarja",
                # "pick" passa pelo mesmo caminho das medidas, mas **não cria** nenhuma: só escolhe,
                # move e edita a que já está lá. Ferramenta que cria não serve para selecionar —
                # cada clique no vazio deixava uma medida nova para trás.
@@ -145,7 +148,7 @@ def pedir_calibracao(parent, so_imagem: bool, mm: float = 10.0) -> tuple[float, 
         return None
     return float(campo.value()), ("imagem" if r_img.isChecked() else "serie")
 
-TWO_POINT = {"line", "arrow", "ellipse", "rect", "height", "calibration", "tic"}
+TWO_POINT = {"line", "arrow", "ellipse", "rect", "height", "calibration", "tic", "tarja"}
 TWO_LINE = {"cobb", "ctr"}
 RUBBER = {"angle", "polygon", "polyline"}          # último ponto segue o mouse enquanto desenha
 MEASURE_COLOR = QColor(80, 255, 120)
@@ -508,7 +511,7 @@ class AnnotationMixin:
 
     # ------------------------------------------------------------ navegação pelas medidas
     def annotated_indices(self) -> list[int]:
-        keys = {a.frame_key for a in self.annotations if a.done}
+        keys = {a.frame_key for a in self.annotations if a.done and a.kind != "tarja"}
         if not keys:
             return []
         out = []
@@ -536,7 +539,7 @@ class AnnotationMixin:
             pos[("", f.frame_index) if f.is_virtual else (f.sop_uid, f.frame_index)] = i
         out = []
         for a in self.annotations:
-            if not a.done or a.frame_key not in pos:
+            if not a.done or a.frame_key not in pos or a.kind == "tarja":
                 continue
             i = pos[a.frame_key]
             lab = ""
@@ -649,6 +652,10 @@ class AnnotationMixin:
         a = Annotation(kind, self.frame_key(), pts, study_uid=self.study_uid,
                        series_uid=(f.series_uid if f is not None and f.series_uid else self.series_uid),
                        done=False)
+        if kind == "tarja" and self._img is not None:      # vale na série toda (imagens do mesmo tamanho)
+            px = getattr(self._img, "pixels", None)
+            if px is not None:
+                a.meta.update(escopo="serie", tam=[int(px.shape[0]), int(px.shape[1])])
         if kind in RASCUNHAVEIS and self.settings is not None and self.settings.get("viewer.medidas_rascunho", False):
             a.meta["rascunho"] = True          # 0.99.41: a preferência faz a medida nova nascer rascunho
         self.annotations.append(a)
@@ -840,8 +847,46 @@ class AnnotationMixin:
         self.update()
 
     # ------------------------------------------------------------ desenho
+    # ------------------------------------------------------------ tarja (0.100.178)
+    def tarjas_do_quadro(self) -> list[Annotation]:
+        """As tarjas que cobrem a imagem de agora: as desta imagem e as da série (do mesmo tamanho)."""
+        key = self.frame_key()
+        px = getattr(self._img, "pixels", None) if self._img is not None else None
+        tam = [int(px.shape[0]), int(px.shape[1])] if px is not None else None
+        out = []
+        for a in self.annotations:
+            if a.kind != "tarja" or len(a.points) < 2:
+                continue
+            if a.frame_key == key:
+                out.append(a)
+            elif a.done and (a.meta or {}).get("escopo", "serie") == "serie" and not getattr(self, "mpr_plane", None) \
+                    and (tam is None or list((a.meta or {}).get("tam") or tam) == tam):
+                out.append(a)
+        return out
+
+    def _draw_tarjas(self, p: QPainter) -> None:
+        for a in self.tarjas_do_quadro():
+            (xa, ya), (xb, yb) = a.points[:2]
+            canto = [self.image_to_widget(QPointF(x, y)) for x, y in ((xa, ya), (xb, ya), (xb, yb), (xa, yb))]
+            p.save()
+            p.setPen(Qt.NoPen)
+            p.setBrush(QColor(0, 0, 0))
+            p.drawPolygon(QPolygonF(canto))
+            if not self._capturando and (a is self.selected or not a.done):
+                pen = QPen(SELECTED_COLOR, 1.5, Qt.DashLine)
+                p.setPen(pen)
+                p.setBrush(Qt.NoBrush)
+                p.drawPolygon(QPolygonF(canto))
+            p.restore()
+
+    def trocar_escopo_da_tarja(self, ann: Annotation) -> None:
+        ann.meta["escopo"] = "imagem" if (ann.meta or {}).get("escopo", "serie") == "serie" else "serie"
+        self._store("save", ann)
+        self.update()
+
     def _draw_measurements(self, p: QPainter) -> None:
-        anns = self.frame_annotations()
+        self._draw_tarjas(p)
+        anns = [a for a in self.frame_annotations() if a.kind != "tarja"]
         if not self._mostra("medidas"):
             # nível de anotação sem medidas: só a que está selecionada (a que ele está mexendo)
             # aparece, para a ferramenta não ficar desenhando no escuro; a cópia sai limpa

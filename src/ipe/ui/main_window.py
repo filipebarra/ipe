@@ -82,6 +82,8 @@ class MainWindow(ImpressoesMixin, BancosMixin, FilmeUSMixin, DocumentosMixin, QM
             self.location = LOC.default_location(paths)
         self.db = db or Database(paths.database if self.location.is_default else self.location.database)
         self.repo = repo or Repository(self.db)
+        from ipe.exporter import tarjas as _tarjas
+        _tarjas.definir_fonte(self.repo)            # 0.100.178: a exportação anonimizada aplica as tarjas manuais
         # o servidor do grupo (cache + RPC), para voltar a ele depois de abrir um banco deste computador
         self._central = (self.db, self.repo, storage) if getattr(self.repo, "remote", False) else None
         self.auth = auth

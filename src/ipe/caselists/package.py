@@ -58,6 +58,8 @@ def new_uid(old: str, salt: str) -> str:
 
 def anonymize_dataset(ds, case_no: int, case_name: str, salt: str, keep_age: bool = True) -> None:
     """Anonimiza o dataset na memória (a cópia a ser gravada)."""
+    from ipe.exporter import tarjas as _tarjas
+    _tarjas.aplicar(ds)                 # 0.100.178: tarjas manuais (antes de trocar os UIDs)
     ds.PatientName = f"CASO^{case_no:03d}"
     ds.PatientID = f"CASO{case_no:03d}"
     if not keep_age and "PatientAge" in ds:

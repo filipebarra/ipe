@@ -24,6 +24,8 @@ def run_server(args) -> int:
     settings = Settings(paths.settings_file)
     db = Database(paths.database)
     repo = Repository(db)
+    from ipe.exporter import tarjas as _tarjas
+    _tarjas.definir_fonte(repo)              # 0.100.178: tarjas manuais na saída anonimizada
     auth = LocalAuth(repo)
     if args.create_admin:
         if not auth.needs_first_admin():

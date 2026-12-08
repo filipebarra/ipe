@@ -73,6 +73,8 @@ def anonymize(ds, opts: AnonOptions, n: int, salt: str) -> None:
     """Anonimiza o dataset na memória. `n` = número do paciente/exame nesta exportação."""
     if not opts.enabled:
         return
+    from ipe.exporter import tarjas as _tarjas
+    _tarjas.aplicar(ds)                 # 0.100.178: as tarjas manuais, antes de trocar os UIDs (achadas pela série)
     chave_original = str(ds.get("PatientID", "") or ds.get("PatientName", "") or "")
     ds.PatientName = _fmt(opts.name, n)[:64] or "ANONIMO"
     ds.PatientID = _fmt(opts.patient_id, n)[:64] or f"ANON{n:03d}"

@@ -280,7 +280,7 @@ def exportar(repo, list_id: int, destino: Path, titulo: str = "", settings=None,
                 # as marcações do Ipê nesta série — no pacote, ficam para o resultado
                 regs = []
                 for k, r in enumerate(repo.annotations_for_series([se.series_uid]), 1):
-                    if r.get("study_uid") != study_orig or r.get("sop_uid") not in mapa:
+                    if r.get("study_uid") != study_orig or r.get("sop_uid") not in mapa or r.get("kind") == "tarja":
                         continue
                     try:
                         d = json.loads(r.get("data") or "{}")

@@ -107,7 +107,7 @@ class MeasuresPanel(QDialog):
         from ipe.reporting.fill import _spacings
         tab = self.tab
         uids = list(tab.study_order)
-        recs = tab.repo.annotations_for_studies(uids)
+        recs = [r for r in tab.repo.annotations_for_studies(uids) if r.get("kind") != "tarja"]
         if not recs:
             return []
         spac = _spacings(tab.repo, sorted({r["sop_uid"] for r in recs}))

@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 KINDS = {
+    "tarja": "Tarja",
     "line": "Régua",
     "polyline": "Polilinha",
     "angle": "Ângulo",
@@ -81,9 +82,13 @@ class Annotation:
 def e_rascunho(a) -> bool:
     """Medida rascunho (0.99.41, como no OHIF): fica na tela e no banco, mas não sai — nem no SR, nem no
     GSPS, nem no laudo, nem na planilha, nem no acompanhamento de lesões. Aceita a `Annotation` ou o
-    registro do banco (dict com "data" em JSON)."""
+    registro do banco (dict com "data" em JSON).
+
+    0.100.178: a **tarja** conta como rascunho para as saídas — não é medida; ela age nos pixels da saída anonimizada."""
     if isinstance(a, Annotation):
-        return bool((a.meta or {}).get("rascunho"))
+        return a.kind == "tarja" or bool((a.meta or {}).get("rascunho"))
+    if (a or {}).get("kind") == "tarja":
+        return True
     try:
         d = json.loads((a or {}).get("data") or "{}")
     except (TypeError, ValueError):
@@ -461,7 +466,7 @@ def hit(ann: Annotation, p: Point, tol: float) -> bool:
         return any(_dist_segment(p, pts[i], pts[i + 1]) <= tol for i in range(len(pts) - 1))
     if k in ("cobb", "ctr"):
         return any(_dist_segment(p, pts[i], pts[i + 1]) <= tol for i in range(0, len(pts) - 1, 2))
-    if k == "rect" and len(pts) >= 2:
+    if k in ("rect", "tarja") and len(pts) >= 2:
         xs, ys = (pts[0][0], pts[1][0]), (pts[0][1], pts[1][1])
         return min(xs) - tol <= p[0] <= max(xs) + tol and min(ys) - tol <= p[1] <= max(ys) + tol
     if k in ("ellipse", "tic") and len(pts) >= 2:

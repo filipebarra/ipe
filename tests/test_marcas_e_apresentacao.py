@@ -128,3 +128,50 @@ def test_laser_traco_e_seta_somem(viewer, monkeypatch):
     _drag(vp, _w(vp, 20, 20), _w(vp, 60, 60))
     assert vp._efemeros[-1]["cor"] == "azul"
     assert "tool.laser" in tab.actions_by_id and tab.actions_by_id["tool.laser"].shortcut().toString() == "L"
+
+
+# ------------------------------------------------------------------ 3. tarja
+def test_tarja_na_tela_na_serie_e_na_saida(viewer, tmp_path):
+    import numpy as np
+    import pydicom
+    from ipe.exporter import tarjas as T
+    from ipe.exporter.anonymize import AnonOptions, anonymize
+    from ipe.imaging import measure as M
+    app, w = viewer
+    tab, vp = _open(w, "ACC1001")
+    vp.go_to(3)
+    tab.set_left_tool("tarja")
+    _drag(vp, _w(vp, 2, 2), _w(vp, 40, 12))
+    t = next(a for a in vp.annotations if a.kind == "tarja")
+    assert t.done and t.meta["escopo"] == "serie" and t.meta["tam"]
+    assert vp.annotated_indices() == [] and M.e_rascunho(t)      # não é medida: não sai no SR/laudo/GSPS
+    vp.go_to(7)                                                   # vale na série toda
+    assert vp.tarjas_do_quadro() == [t]
+    _pintar(vp)
+    vp.trocar_escopo_da_tarja(t)
+    assert t.meta["escopo"] == "imagem" and vp.tarjas_do_quadro() == []
+    vp.go_to(3)
+    assert vp.tarjas_do_quadro() == [t]
+    vp.trocar_escopo_da_tarja(t)
+    # na saída anonimizada, os pixels debaixo da tarja viram preto (a fonte é o banco do programa)
+    T._CACHE.clear()
+    f = vp.frames[7]
+    path = next(r["path"] for r in w.repo.instances_for_series(vp.series_uid) if r["sop_uid"] == f.sop_uid)
+    ds = pydicom.dcmread(path)
+    antes = ds.pixel_array.copy()
+    anonymize(ds, AnonOptions(enabled=True), 1, "sal")
+    depois = ds.pixel_array
+    (xa, ya), (xb, yb) = t.points
+    x0, x1 = sorted((int(xa), int(round(xb))))
+    y0, y1 = sorted((int(ya), int(round(yb))))
+    assert np.all(depois[y0 + 1:y1, x0 + 1:x1] == 0)
+    assert np.array_equal(depois[y1 + 3:, :], antes[y1 + 3:, :])   # fora da tarja nada muda
+
+
+def test_tarja_retangulos_por_escopo():
+    from ipe.exporter.tarjas import retangulos
+    ts = [{"sop": "A", "frame": 0, "pts": [(5, 5), (2, 1)], "escopo": "imagem", "tam": (10, 10)},
+          {"sop": "", "frame": 0, "pts": [(0, 0), (3, 3)], "escopo": "serie", "tam": (10, 10)},
+          {"sop": "", "frame": 0, "pts": [(0, 0), (3, 3)], "escopo": "serie", "tam": (20, 20)}]
+    assert retangulos(ts, "A", 10, 10, 1) == {0: [(2, 1, 6, 6), (0, 0, 4, 4)]}
+    assert retangulos(ts, "B", 10, 10, 2) == {0: [(0, 0, 4, 4)], 1: [(0, 0, 4, 4)]}

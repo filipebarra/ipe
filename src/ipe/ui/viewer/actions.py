@@ -115,6 +115,7 @@ CATALOGO: list[tuple[str, str, str]] = [
     ("annot.prev", "Imagem anterior com medida", "Medidas"),
     ("marca.next", "Próxima imagem marcada (chave, medida ou IA)", "Medidas"),
     ("marca.prev", "Imagem marcada anterior (chave, medida ou IA)", "Medidas"),
+    ("tool.tarja", "Ferramenta: tarja (esconde texto gravado na imagem)", "Medidas"),
     ("tool.laser", "Ferramenta: laser (apresentação)", "Apresentação"),
     ("tool.traco", "Ferramenta: traço que some (apresentação)", "Apresentação"),
     ("tool.seta_temp", "Ferramenta: seta que some (apresentação)", "Apresentação"),
