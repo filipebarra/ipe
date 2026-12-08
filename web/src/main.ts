@@ -15,6 +15,7 @@ import { Overlay } from "./overlay";
 import * as CASO from "./caso";
 import { carregarMedidas, copiarRoi, propagarRoi, propagacaoAtiva, pararPropagacao, type AlvoRoi } from "./medidas";
 import { CORES, Extras, NOMES_COR, corAtual, mudarCor } from "./extras";
+import { abrirOdonto } from "./odonto";
 import { abrirMenu, abrirPainel, fecharMenus, icone, type ItemMenu } from "./menu";
 import { META, partesDoImageId } from "./meta";
 import { COR_PADRAO, SUV_PADRAO, registrarCores } from "./pet";
@@ -653,6 +654,7 @@ const IC: Record<string, string> = {
   hto: "M6 3l3 9-3 9M14 3l2 18M9 12h7",
   arcope: "M3 18h18M4 18c3-10 9-10 16 0M11 11v7",
   balanco: "M12 3v18M12 3c-4 5 4 9 0 14M9 21h6",
+  odonto: "M7 3c-2 0-3 2-3 5 0 3 1 5 2 8 1 3 1 5 3 5s2-4 3-6c1 2 1 6 3 6s2-2 3-5c1-3 2-5 2-8 0-3-1-5-3-5-2 0-3 1-5 1S9 3 7 3z",
   layout: "M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z",
   mpr: "M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5",
   espessura: "M4 6h16M4 10h16M4 14h16M4 18h16",
@@ -2024,6 +2026,13 @@ async function telaExame(study: string, tela: 1 | 2 = 1, janela = 0, anteriorDe 
       { rotulo: tr("Espelhar na horizontal"), acao: () => g.espelhar("h") },
       { rotulo: tr("Espelhar na vertical"), acao: () => g.espelhar("v") },
     ] });
+    // 0.100.178: odontologia (TC/CBCT com cortes axiais): arcada, panorâmica, cortes, canal, implantes, ATM…
+    if (q?.serie && !q.serie.semVolume && q.serie.modalidade === "CT") {
+      const abrir = (serie: string, desc: string) => void abrirOdonto({ study: q.serie!.study, series: serie, descricao: desc,
+        abrirSerie: (nova) => abrir(nova, tr("MAR do Ipê (NMAR)")) });
+      itens.push({ rotulo: tr("Odontologia: arcada, panorâmica, cortes e implantes"), icone: IC.odonto,
+        acao: () => abrir(q.serie!.series, `Se ${q.serie!.numero} ${q.serie!.descricao}`.trim()) });
+    }
     if (q?.serie && !q.serie.semVolume) {
       itens.push({ rotulo: tr("Plano"), icone: IC.mpr, dica: q.tipo === "pilha" ? tr("Original") : q.tipo === "mip" ? "MIP" : "", sub: [
         { rotulo: tr("Original"), marcado: q.tipo === "pilha", acao: () => g.mudarPlano(i, null) },
