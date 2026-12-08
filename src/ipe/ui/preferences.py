@@ -652,6 +652,9 @@ class PreferencesDialog(QDialog):
         self.cb_dial = QCheckBox("Indicador de profundidade da tomossíntese no canto do quadro")
         self.cb_dial.setChecked(bool(self.settings.get("viewer.tomo_dial", True)))
         f2.addRow(self.cb_dial)
+        self.cb_pulados = QCheckBox("Avisar os cortes saltados ao rolar depressa (\"N corte(s) não mostrado(s)\")")
+        self.cb_pulados.setChecked(bool(self.settings.get("viewer.aviso_cortes_pulados", True)))
+        f2.addRow(self.cb_pulados)
         self.cb_incerteza = QCheckBox("Mostrar a incerteza ao lado da medida (± pixel na régua, ± na área)")
         self.cb_incerteza.setChecked(bool(self.settings.get("viewer.incerteza_medidas", False)))
         self.cb_incerteza.setToolTip("O erro de pôr cada ponta num pixel. O aviso de cortes grossos e de "
@@ -930,6 +933,7 @@ class PreferencesDialog(QDialog):
         s.set("viewer.invert_wheel", self.cb_invert_wheel.isChecked())
         s.set("import.copy_to_storage", self.cb_copy.isChecked())
         s.set("viewer.overlay_hotspots", self.cb_hot.isChecked())
+        s.set("viewer.aviso_cortes_pulados", self.cb_pulados.isChecked())
         s.set("viewer.measure_font_scale", round(self.s_letra_med.value() / 100.0, 2))
         s.set("viewer.incerteza_medidas", self.cb_incerteza.isChecked())
         s.set("viewer.medidas_rascunho", self.cb_rascunho.isChecked())

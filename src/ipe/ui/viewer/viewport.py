@@ -783,7 +783,7 @@ class Viewport(VpDesenhoMixin, VpEventosMixin, VpMenusMixin, VpMamaMixin, Annota
 
     def _draw_pulados(self, p: QPainter) -> None:
         d = self.cortes_pulados()
-        if not d:
+        if not d or (self.settings is not None and not self.settings.get("viewer.aviso_cortes_pulados", True)):
             return
         txt = tr(f"{d} corte(s) não mostrado(s)")
         f = QFont()

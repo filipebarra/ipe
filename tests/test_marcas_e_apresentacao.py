@@ -244,3 +244,35 @@ def test_ortopedia_por_cliques_e_tttg_entre_cortes(viewer):
 def M_labels(a, vp):
     from ipe.imaging import measure as M
     return M.labels(a, None, vp.measure_spacing())
+
+
+# ------------------------------------------------------------------ barra configurável e aviso de cortes
+def test_barra_configuravel_tamanho_e_icones(viewer):
+    app, w = viewer
+    tab, vp = _open(w, "ACC1001")
+    itens = dict(tab.itens_da_barra())
+    assert len(itens) > 10
+    alvo = next(i for i, n in itens.items() if n == "Pan")
+    acao = next(x[2] for x in tab._itens_barra if x[0] == alvo)
+    assert acao.isVisible()
+    tab.mudar_barra(escondidos={alvo})
+    assert not acao.isVisible() and tab.settings.get("viewer.barra_escondidos") == [alvo]
+    tab.mudar_barra(escondidos=set(itens))
+    assert not any(x[2].isVisible() for x in tab._itens_barra)
+    tab.mudar_barra(escondidos=set())
+    assert acao.isVisible()
+    tab.mudar_barra(tamanho="grande")
+    assert tab.toolbar.iconSize().width() == 36
+    tab.mudar_barra(tamanho="pequeno")
+    assert tab.toolbar.iconSize().width() == 18
+
+
+def test_aviso_de_cortes_pulados_pode_sair(viewer):
+    app, w = viewer
+    tab, vp = _open(w, "ACC1001")
+    import time
+    vp._pulados = (3, time.monotonic())
+    assert vp.cortes_pulados() == 3
+    tab.settings.set("viewer.aviso_cortes_pulados", False)
+    _pintar(vp)                                   # não desenha nem quebra
+    tab.settings.set("viewer.aviso_cortes_pulados", True)

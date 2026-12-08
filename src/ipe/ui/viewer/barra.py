@@ -15,7 +15,7 @@ from __future__ import annotations
 import logging
 
 from PySide6.QtCore import QEvent, QSize, Qt
-from PySide6.QtGui import QAction, QActionGroup, QIcon, QKeySequence
+from PySide6.QtGui import QAction, QActionGroup, QCursor, QIcon, QKeySequence
 from PySide6.QtWidgets import (
     QComboBox, QLabel, QMenu, QMessageBox, QTabWidget, QToolBar, QToolButton, QWidget,
 )
@@ -264,6 +264,9 @@ class BarraMixin:
         # o QToolBar embrulha o widget numa QAction; quem manda na visibilidade é ela,
         # não o botão — esconder o widget direto é desfeito no próximo layout da barra
         acao = tb.addWidget(btn)
+        tipo = "opcional" if opcional else ("mods" if (mods or modulo) else "comum")
+        self._registrar_na_barra(opcional or action.data() or action.iconText() or action.text(),
+                                 action.iconText() or action.text(), acao, btn, tipo, opcional)
         if opcional:
             acao.setVisible(opcional not in self.botoes_fora())
             self.__dict__.setdefault("_opcionais", {})[opcional] = acao
@@ -429,6 +432,8 @@ class BarraMixin:
             btn = pendentes.get(aid)
             if btn is not None:
                 self._apps[aid] = (btn, tb.addWidget(btn))
+                self._registrar_na_barra(f"app:{aid}", btn.defaultAction().iconText() if btn.defaultAction() else aid,
+                                         self._apps[aid][1], btn, "app")
         self.todas_menu = self._menu()
         self.todas_menu.aboutToShow.connect(self._encher_todas_as_aplicacoes)
         todas = self._plain("Aplicações", "apps", "Todas as aplicações: as deste exame e as outras, "
@@ -466,6 +471,99 @@ class BarraMixin:
         return bool(par and par[1].isVisible())
 
     def _atualizar_aplicacoes(self) -> None:
+        self._atualizar_aplicacoes_base()
+        self._aplicar_barra_do_usuario()
+
+    # ------------------------------------------------- barra configurável (0.100.178)
+    # Botão direito na barra: tamanho dos ícones (pequeno, médio, grande) e quais ícones aparecem.
+    # Fica em `viewer.barra_tamanho` e `viewer.barra_escondidos` (ids); vale em todas as abas.
+    TAMANHOS_DA_BARRA = {"pequeno": 18, "medio": 26, "grande": 36}
+    NOMES_DOS_TAMANHOS = {"pequeno": "Pequeno", "medio": "Médio", "grande": "Grande"}
+
+    def _registrar_na_barra(self, ident, nome, acao, btn, tipo, opcional="") -> None:
+        itens = self.__dict__.setdefault("_itens_barra", [])
+        ident = str(ident)
+        usados = {i[0] for i in itens}
+        base, n = ident, 2
+        while ident in usados:                    # dois botões com o mesmo texto: ids distintos
+            ident, n = f"{base}#{n}", n + 1
+        itens.append((ident, str(nome or ident).replace("&", ""), acao, btn, tipo, opcional))
+
+    def itens_da_barra(self) -> list[tuple[str, str]]:
+        return [(i[0], i[1]) for i in getattr(self, "_itens_barra", [])]
+
+    def barra_escondidos(self) -> set:
+        return set(self.settings.get("viewer.barra_escondidos", []) or [])
+
+    def tamanho_da_barra(self) -> str:
+        t = self.settings.get("viewer.barra_tamanho", "medio")
+        return t if t in self.TAMANHOS_DA_BARRA else "medio"
+
+    def _aplicar_barra_do_usuario(self) -> None:
+        fora = self.barra_escondidos()
+        for ident, _n, acao, _b, _t, _o in getattr(self, "_itens_barra", []):
+            if ident in fora:
+                acao.setVisible(False)
+        tb = getattr(self, "toolbar", None)
+        lado = self.TAMANHOS_DA_BARRA[self.tamanho_da_barra()]
+        if tb is not None and tb.iconSize().width() != lado:
+            tb.setIconSize(QSize(lado, lado))
+            for _i, _n, _a, btn, _t, _o in getattr(self, "_itens_barra", []):
+                btn.setIconSize(QSize(lado, lado))
+        if tb is not None:
+            tb.setMinimumHeight(14)               # tudo escondido: ainda dá para clicar com o direito
+
+    def mudar_barra(self, escondidos: set | None = None, tamanho: str | None = None, propagar: bool = True) -> None:
+        antes = self.barra_escondidos()
+        if escondidos is not None:
+            self.settings.set("viewer.barra_escondidos", sorted(escondidos))
+        if tamanho is not None:
+            self.settings.set("viewer.barra_tamanho", tamanho)
+        agora = self.barra_escondidos()
+        fora_mais = self.botoes_fora()
+        for ident, _n, acao, _b, tipo, opcional in getattr(self, "_itens_barra", []):
+            if ident in antes and ident not in agora:          # volta ao que a regra de cada um manda
+                acao.setVisible(opcional not in fora_mais if tipo == "opcional" else True)
+        self.update_modality_buttons()            # refaz modalidade e aplicações e aplica a escolha
+        if not getattr(self, "_apps", None):
+            self._aplicar_barra_do_usuario()
+        if propagar:
+            for t in self.irmaos():
+                if hasattr(t, "mudar_barra"):
+                    t.mudar_barra(propagar=False)
+
+    def _menu_da_barra(self, pos) -> None:
+        m = self._menu()
+        tam = m.addMenu("Tamanho dos ícones")
+        tam.setStyleSheet(self.MENU_STYLE)
+        atual = self.tamanho_da_barra()
+        for k, nome in self.NOMES_DOS_TAMANHOS.items():
+            a = tam.addAction(nome)
+            a.setCheckable(True)
+            a.setChecked(k == atual)
+            a.triggered.connect(lambda _=False, kk=k: self.mudar_barra(tamanho=kk))
+        m.addSeparator()
+        todos = {i for i, _ in self.itens_da_barra()}
+        m.addAction("Mostrar todos os ícones").triggered.connect(lambda: self.mudar_barra(escondidos=set()))
+        m.addAction("Esconder todos os ícones").triggered.connect(lambda: self.mudar_barra(escondidos=todos))
+        lista = m.addMenu("Ícones na barra")
+        lista.setStyleSheet(self.MENU_STYLE)
+        fora = self.barra_escondidos()
+        for ident, nome in self.itens_da_barra():
+            a = lista.addAction(nome)
+            a.setCheckable(True)
+            a.setChecked(ident not in fora)
+            a.toggled.connect(lambda on, ii=ident: self.mudar_barra(
+                escondidos=(self.barra_escondidos() - {ii}) if on else (self.barra_escondidos() | {ii})))
+        m.addSeparator()
+        av = m.addAction("Avisar os cortes saltados ao rolar depressa")
+        av.setCheckable(True)
+        av.setChecked(bool(self.settings.get("viewer.aviso_cortes_pulados", True)))
+        av.toggled.connect(lambda on: self.settings.set("viewer.aviso_cortes_pulados", on))
+        tb = getattr(self, "toolbar", None)
+        m.exec((tb.mapToGlobal(pos)) if tb is not None else QCursor.pos())
+
+    def _atualizar_aplicacoes_base(self) -> None:
         apps = getattr(self, "_apps", None)
         if not apps:
             return
@@ -1583,6 +1681,10 @@ class BarraMixin:
         self.mg_bar = MgBar(self)
         from ipe.ui.viewer.etapas import EtapasBar
         self.etapas_bar = EtapasBar(self)
+        tb.setContextMenuPolicy(Qt.CustomContextMenu)          # 0.100.178: configurar a barra
+        tb.customContextMenuRequested.connect(self._menu_da_barra)
+        self.toolbar = tb
+        self._aplicar_barra_do_usuario()
         return tb
 
     def _fill_cmap_menu(self) -> None:
