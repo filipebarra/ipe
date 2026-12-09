@@ -3,6 +3,11 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.181 — Instalador do Windows assinado, compressão sem perda de fábrica, Ocultar em todo exame
+- **Windows assinado**: o instalador, o desinstalador e o Ipe.exe saem com assinatura Authenticode do certificado **Open Source Developer Filipe Ramos Barra** (Certum), com carimbo de tempo. O Windows mostra o editor em vez de "editor desconhecido".
+- **Compressão automática ligada de fábrica**: o exame é comprimido sem perda (JPEG-LS, conferido pixel a pixel) alguns minutos depois de chegar. Na primeira abertura, um aviso explica e mostra onde mudar ou desligar (Configurações ▸ Banco de dados ▸ Compressão do acervo), com o botão vermelho **Entendi, não mostrar mais**. O aviso das IAs não instaladas ganhou o mesmo botão.
+- **Ocultar** (tela inicial) vale também para o exame aberto depois: a aba e as imagens vêm sem o nome do paciente (antes, só no modo reunião).
+
 ## 0.100.180 — Listas e reunião ao vivo no Ipê Web e no Ipê de mesa, IA que aprende com as recusas, barra do protocolo
 - **Listas de casos no Ipê Web** (botão *Listas de casos…*): as pastas e listas, os casos de cada uma, criar lista, tirar caso; no visualizador, botão direito ▸ *Adicionar à lista de casos*. **Modo reunião** no navegador: os casos em cartões e, em cada caso, a barra ◀ ▶, Casos, História e Revelar resposta.
 - **Reunião ao vivo**, conduzida pelo **Ipê Web** ou pelo **Ipê de mesa** (botão direito na lista ▸ *Reunião ao vivo*), com os participantes no navegador. **Todos me seguem** (você abre o caso ou volta aos casos e todos vão junto, no mesmo corte, janela e zoom) ou **Modo livre** (cada um abre o caso que quiser). **Anonimizada**: nome e ID viram o nome do caso e somem datas, nascimento, accession, instituição e médicos; o convidado sem login vê só os casos da lista, sem baixar o DICOM nem abrir anexos. Reuniões do Ipê de mesa e do Web não se misturam: uma reunião ao vivo por usuário de cada vez.

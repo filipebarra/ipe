@@ -3,6 +3,11 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.181 — Signed Windows installer, lossless compression by default, Hide on every exam
+- **Signed Windows build**: the installer, the uninstaller and Ipe.exe carry an Authenticode signature from the **Open Source Developer Filipe Ramos Barra** certificate (Certum), with a timestamp. Windows shows the publisher instead of "unknown publisher".
+- **Automatic compression on by default**: studies are compressed losslessly (JPEG-LS, checked pixel by pixel) a few minutes after arrival. On first launch, a notice explains it and shows where to change or turn it off (Settings ▸ Database ▸ Archive compression), with a red **Got it, don't show again** button. The "AI not installed" notice got the same button.
+- **Hide** (home screen) now also applies to studies opened afterwards: the tab and the images come without the patient's name (before, only in meeting mode).
+
 ## 0.100.180 — Lists and live meeting in Ipê Web and desktop Ipê, AI that learns from rejections, protocol bar
 - **Case lists in Ipê Web** (*Case lists…* button): folders and lists, the cases of each, create a list, remove a case; in the viewer, right-click ▸ *Add to case list*. **Meeting mode** in the browser: the cases as cards and, in each case, the ◀ ▶, Cases, History and Reveal answer bar.
 - **Live meeting**, led from **Ipê Web** or **desktop Ipê** (right-click the list ▸ *Live meeting*), with the participants in the browser. **Everyone follows me** (you open a case or go back to the cases and everyone goes along, same slice, window and zoom) or **Free mode** (each one opens any case). **Anonymized**: name and ID become the case name and dates, birth date, accession, institution and physicians are hidden; a guest without a login sees only the cases of the list, cannot download the DICOM or open attachments. Desktop and Web meetings don't mix: one live meeting per user at a time.

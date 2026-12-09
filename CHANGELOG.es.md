@@ -3,6 +3,11 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.181 — Instalador de Windows firmado, compresión sin pérdida de fábrica, Ocultar en todo estudio
+- **Windows firmado**: el instalador, el desinstalador e Ipe.exe llevan firma Authenticode del certificado **Open Source Developer Filipe Ramos Barra** (Certum), con sello de tiempo. Windows muestra el editor en lugar de "editor desconocido".
+- **Compresión automática activada de fábrica**: el estudio se comprime sin pérdida (JPEG-LS, verificado píxel a píxel) algunos minutos después de llegar. En la primera apertura, un aviso lo explica y muestra dónde cambiarla o desactivarla (Configuración ▸ Base de datos ▸ Compresión del archivo), con el botón rojo **Entendido, no mostrar más**. El aviso de IA no instaladas ganó el mismo botón.
+- **Ocultar** (pantalla inicial) vale también para el estudio abierto después: la pestaña y las imágenes vienen sin el nombre del paciente (antes, solo en el modo reunión).
+
 ## 0.100.180 — Listas y reunión en vivo en Ipê Web y en el Ipê de escritorio, IA que aprende de los rechazos, barra del protocolo
 - **Listas de casos en Ipê Web** (botón *Listas de casos…*): carpetas y listas, los casos de cada una, crear lista, quitar caso; en el visor, clic derecho ▸ *Agregar a la lista de casos*. **Modo reunión** en el navegador: los casos en tarjetas y, en cada caso, la barra ◀ ▶, Casos, Historia y Revelar respuesta.
 - **Reunión en vivo**, conducida desde **Ipê Web** o desde el **Ipê de escritorio** (clic derecho en la lista ▸ *Reunión en vivo*), con los participantes en el navegador. **Todos me siguen** (usted abre el caso o vuelve a los casos y todos van junto, en el mismo corte, ventana y zoom) o **Modo libre** (cada uno abre el caso que quiera). **Anonimizada**: nombre e ID pasan a ser el nombre del caso y desaparecen fechas, nacimiento, accession, institución y médicos; el invitado sin usuario ve solo los casos de la lista, sin descargar el DICOM ni abrir adjuntos. Las reuniones de escritorio y Web no se mezclan: una reunión en vivo por usuario a la vez.
