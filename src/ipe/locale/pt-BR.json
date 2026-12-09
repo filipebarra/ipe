@@ -8777,7 +8777,14 @@
   "Exames confirmados",
   "Nenhum achado de IA nem classificação revisada ainda.",
   "Quanto você aceita e recusa de cada IA (achados revisados e classificações)",
-  "Achados de IA descartados como exemplos negativos (pasta negativos/)"
+  "Achados de IA descartados como exemplos negativos (pasta negativos/)",
+  "Entendi, não mostrar mais",
+  "Compressão do banco de dados",
+  "O banco de dados está com compressão automática.",
+  "Abrir as configurações",
+  "{} dias depois de chegar",
+  "alguns minutos depois de chegar",
+  "Os exames deste computador são comprimidos automaticamente, {}, em {}. É compressão sem perda: cada imagem é conferida pixel a pixel antes de trocar o arquivo, e o banco ocupa bem menos disco. Exames protegidos não são mexidos.\n\nPara mudar o formato, o prazo e as modalidades, ou para desligar: Configurações ▸ Banco de dados ▸ Compressão do acervo."
  ],
  "patterns": [
   "\n\nAs zonas vieram de um {} (série “{}”).",

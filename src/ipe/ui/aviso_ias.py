@@ -31,12 +31,18 @@ def avisar(win, f: dict | None = None) -> str:
         rotulo = tr("Instalar os modelos extras")
     b_inst = caixa.addButton(rotulo, QMessageBox.AcceptRole)
     caixa.addButton(tr("Depois"), QMessageBox.RejectRole)
+    # 0.100.181: o botão vermelho, como no aviso da compressão
+    from ipe.ui.aviso_compressao import ESTILO_VERMELHO
+    b_nunca = caixa.addButton(tr("Entendi, não mostrar mais"), QMessageBox.DestructiveRole)
+    b_nunca.setStyleSheet(ESTILO_VERMELHO)
     nunca = QCheckBox(tr("Não me notificar mais"))
     caixa.setCheckBox(nunca)
     caixa.exec()
     res = "depois"
     if caixa.clickedButton() is b_inst:
         res = "instalar"
+    if caixa.clickedButton() is b_nunca:
+        nunca.setChecked(True)
     if nunca.isChecked():
         s.set(AV.CHAVE_AVISAR, False)
         s.save()

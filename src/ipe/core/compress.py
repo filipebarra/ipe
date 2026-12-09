@@ -35,8 +35,8 @@ HTJ2K = "1.2.840.10008.1.2.4.202"        # 0.100.151: HTJ2K sem perda (RPCL), o 
 SINTAXES = (JPEGLS, J2K, RLE, HTJ2K)
 
 PADROES = {
-    "compress.enabled": False,      # desligada até o usuário ligar
-    "compress.days": 5,             # dias desde a entrada no sistema
+    "compress.enabled": True,       # 0.100.181: ligada de fábrica (sem perda); o aviso ao abrir diz onde mudar
+    "compress.days": 0,             # 0.100.181: assim que o exame chega (antes: 5 dias desde a entrada)
     "compress.syntax": JPEGLS,
     "compress.skip_locked": True,   # exame protegido não é mexido
     "compress.min_bytes": 64 * 1024,
@@ -47,8 +47,8 @@ PADROES = {
 
 @dataclass
 class Politica:
-    ligada: bool = False
-    dias: int = 5
+    ligada: bool = True
+    dias: int = 0
     sintaxe: str = JPEGLS
     pular_protegidos: bool = True
     minimo_bytes: int = 64 * 1024
@@ -65,8 +65,8 @@ class Politica:
         g = settings.get
         sint = str(g("compress.syntax", JPEGLS))
         return Politica(
-            ligada=bool(g("compress.enabled", False)),
-            dias=max(0, int(g("compress.days", 5) or 0)),
+            ligada=bool(g("compress.enabled", PADROES["compress.enabled"])),
+            dias=max(0, int(g("compress.days", PADROES["compress.days"]) or 0)),
             sintaxe=sint if sint in SINTAXES else JPEGLS,
             pular_protegidos=bool(g("compress.skip_locked", True)),
             minimo_bytes=max(0, int(g("compress.min_bytes", 64 * 1024) or 0)),

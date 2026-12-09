@@ -1218,7 +1218,7 @@ class MainWindow(ImpressoesMixin, BancosMixin, FilmeUSMixin, DocumentosMixin, QM
         elif self._central is None:
             QTimer.singleShot(8000, lambda: self.procurar_versao_github(silencioso=True))  # 0.99.70
         QTimer.singleShot(600, self.oferecer_retomar)                          # 0.100.8
-        QTimer.singleShot(12000, self.avisar_ias_nao_instaladas)               # 0.100.121
+        QTimer.singleShot(12000, self.avisos_ao_abrir)                         # 0.100.121 / 0.100.181
 
     # ------------------------------------------------------------------ perfis e atualizações (0.99.56)
     _perfil: dict = {}
@@ -1273,6 +1273,15 @@ class MainWindow(ImpressoesMixin, BancosMixin, FilmeUSMixin, DocumentosMixin, QM
         d = AtualizacoesDialog(b, self)
         d.exec()
         return d
+
+    def avisos_ao_abrir(self) -> None:
+        """Um aviso de cada vez: primeiro a compressão do banco (0.100.181), depois as IAs não instaladas."""
+        try:
+            from ipe.ui import aviso_compressao
+            aviso_compressao.avisar(self)
+        except Exception:  # noqa: BLE001
+            log.warning("aviso da compressão", exc_info=True)
+        self.avisar_ias_nao_instaladas()
 
     def avisar_ias_nao_instaladas(self) -> None:
         """0.100.121: ao abrir, se faltam as IAs neste computador, avisa (com "Não me notificar mais")."""
@@ -2285,6 +2294,11 @@ class MainWindow(ImpressoesMixin, BancosMixin, FilmeUSMixin, DocumentosMixin, QM
             tab.anon_action.setEnabled(False)
             self._privacy_restore.append(tab)   # volta a mostrar quando a reunião acabar
         else:
+            if getattr(self, "_privacy_on", False):   # 0.100.181: "Ocultar" ligado vale também para o que abrir depois
+                tab.set_anonymize(True)
+                tab.anon_action.setChecked(True)
+                tab.anon_action.setEnabled(False)
+                self._privacy_restore.append(tab)
             CR.marca("janela")
             reaberto = False
             try:                               # 0.99.58: reabrir como ele deixou

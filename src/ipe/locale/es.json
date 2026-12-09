@@ -12086,5 +12086,12 @@
  "Quanto você aceita e recusa de cada IA (achados revisados e classificações)": "Cuánto acepta y rechaza de cada IA (hallazgos revisados y clasificaciones)",
  "Achados de IA descartados como exemplos negativos (pasta negativos/)": "Hallazgos de IA descartados como ejemplos negativos (carpeta negativos/)",
  "{} IA(s) com achados, {} achado(s) revisado(s); {} classificação(ões) com confirmações.": "{} IA(s) con hallazgos, {} hallazgo(s) revisado(s); {} clasificación(es) con confirmaciones.",
- "Gravado: {}": "Guardado: {}"
+ "Gravado: {}": "Guardado: {}",
+ "Entendi, não mostrar mais": "Entendido, no mostrar más",
+ "Compressão do banco de dados": "Compresión de la base de datos",
+ "O banco de dados está com compressão automática.": "La base de datos tiene compresión automática.",
+ "Abrir as configurações": "Abrir la configuración",
+ "{} dias depois de chegar": "{} días después de llegar",
+ "alguns minutos depois de chegar": "algunos minutos después de llegar",
+ "Os exames deste computador são comprimidos automaticamente, {}, em {}. É compressão sem perda: cada imagem é conferida pixel a pixel antes de trocar o arquivo, e o banco ocupa bem menos disco. Exames protegidos não são mexidos.\n\nPara mudar o formato, o prazo e as modalidades, ou para desligar: Configurações ▸ Banco de dados ▸ Compressão do acervo.": "Los estudios de esta computadora se comprimen automáticamente, {}, en {}. Es compresión sin pérdida: cada imagen se verifica píxel a píxel antes de reemplazar el archivo, y la base ocupa mucho menos disco. Los estudios protegidos no se tocan.\n\nPara cambiar el formato, el plazo y las modalidades, o para desactivarla: Configuración ▸ Base de datos ▸ Compresión del archivo."
 }

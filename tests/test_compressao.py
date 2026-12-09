@@ -135,7 +135,8 @@ def test_politica_le_e_grava_as_preferencias(env):
     from ipe.core.config import Settings
     paths, _db, _repo = env
     s = Settings(paths.settings_file)
-    assert K.Politica.from_settings(s).ligada is False        # desligada até mandarem ligar
+    p0 = K.Politica.from_settings(s)
+    assert p0.ligada is True and p0.ao_chegar               # 0.100.181: ligada de fábrica, assim que chega
     K.Politica(ligada=True, dias=5, sintaxe=K.J2K).save(s)
     p = K.Politica.from_settings(Settings(paths.settings_file))
     assert p.ligada and p.dias == 5 and p.sintaxe == K.J2K
@@ -256,8 +257,9 @@ def test_passagem_automatica_so_roda_se_estiver_ligada(env, tmp_path, monkeypatc
     chamou = []
     monkeypatch.setattr(janela.net, "run_async", lambda fn, done: chamou.append(fn))
     janela._comprimindo = False
+    K.Politica(ligada=False).save(janela.settings)       # 0.100.181: ligada de fábrica; aqui, desligada
     janela.compress_pass()
-    assert chamou == []                                  # desligada por padrão
+    assert chamou == []
     K.Politica(ligada=True, dias=5, minimo_bytes=0).save(janela.settings)
     janela.compress_pass()
     assert len(chamou) == 1

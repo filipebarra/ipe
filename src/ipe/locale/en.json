@@ -12092,5 +12092,12 @@
  "Quanto você aceita e recusa de cada IA (achados revisados e classificações)": "How much you accept and reject from each AI (reviewed findings and classifications)",
  "Achados de IA descartados como exemplos negativos (pasta negativos/)": "Rejected AI findings as negative examples (negativos/ folder)",
  "{} IA(s) com achados, {} achado(s) revisado(s); {} classificação(ões) com confirmações.": "{} AI(s) with findings, {} reviewed finding(s); {} classification(s) with confirmations.",
- "Gravado: {}": "Saved: {}"
+ "Gravado: {}": "Saved: {}",
+ "Entendi, não mostrar mais": "Got it, don't show again",
+ "Compressão do banco de dados": "Database compression",
+ "O banco de dados está com compressão automática.": "The database has automatic compression on.",
+ "Abrir as configurações": "Open the settings",
+ "{} dias depois de chegar": "{} days after arrival",
+ "alguns minutos depois de chegar": "a few minutes after arrival",
+ "Os exames deste computador são comprimidos automaticamente, {}, em {}. É compressão sem perda: cada imagem é conferida pixel a pixel antes de trocar o arquivo, e o banco ocupa bem menos disco. Exames protegidos não são mexidos.\n\nPara mudar o formato, o prazo e as modalidades, ou para desligar: Configurações ▸ Banco de dados ▸ Compressão do acervo.": "Studies on this computer are compressed automatically, {}, in {}. It is lossless: every image is checked pixel by pixel before the file is replaced, and the database takes much less disk space. Protected studies are not touched.\n\nTo change the format, the delay and the modalities, or to turn it off: Settings ▸ Database ▸ Archive compression."
 }
