@@ -37,6 +37,11 @@ OutputDir=..\dist
 OutputBaseFilename={#Arq}-{#Versao}-windows-installer
 SetupIconFile=ipe.ico
 UninstallDisplayIcon={app}\{#Exe}
+#ifdef Assinar
+; 0.100.181: assinatura Authenticode (Certum, no build do GitHub: ISCC /DAssinar=1 /Sipesign=...)
+SignTool=ipesign
+SignedUninstaller=yes
+#endif
 UninstallDisplayName={#Nome} {#Versao}
 Compression=lzma2/max
 SolidCompression=yes

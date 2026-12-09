@@ -1,0 +1,51 @@
+# 0.100.181: confere a assinatura Authenticode (Certum SimplySign) sem fazer release — compila só o lançador do
+# pacote de casos (um .exe pequeno), assina e verifica. Rodar à mão: Actions ▸ Windows: assinatura (teste).
+name: "Windows: assinatura (teste)"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  assinar:
+    runs-on: windows-latest
+    env:
+      CERTUM_SHA1: 7896C74631EF9DBAAE1C59D9B279B4025764E416
+    steps:
+      - uses: actions/checkout@v5
+      - name: Os secrets existem?
+        shell: pwsh
+        env:
+          E: ${{ secrets.CERTUM_EMAIL }}
+          O: ${{ secrets.CERTUM_OTP }}
+        run: |
+          if (-not $env:E) { throw "falta o secret CERTUM_EMAIL" }
+          if (-not $env:O) { throw "falta o secret CERTUM_OTP" }
+          if (-not $env:O.StartsWith("otpauth://")) { throw "CERTUM_OTP deve ser o endereço otpauth:// inteiro do QR" }
+      - uses: actions/setup-go@v6
+        with:
+          go-version: "1.22"
+          cache: false
+      - name: Um executável para assinar
+        shell: bash
+        run: cd tools/lancador && CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -o ../../teste-assinatura.exe .
+      - name: SimplySign (Certum)
+        uses: dismine/windows-app-signing-setup-action@89ae3b032d4bc7a5b98d1a42a34e61ecb6faad64   # v1.2.5
+        with:
+          certum-username: ${{ secrets.CERTUM_EMAIL }}
+          certum-otp-uri: ${{ secrets.CERTUM_OTP }}
+          certum-key-id: ${{ env.CERTUM_SHA1 }}
+      - name: Assinar e conferir
+        shell: pwsh
+        run: |
+          $st = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Recurse -Filter signtool.exe |
+                Where-Object { $_.FullName -match '\\x64\\' } | Sort-Object FullName -Descending | Select-Object -First 1
+          & $st.FullName sign /sha1 $env:CERTUM_SHA1 /fd sha256 /tr http://time.certum.pl /td sha256 /d "Ipê" teste-assinatura.exe
+          if ($LASTEXITCODE -ne 0) { throw "falhou ao assinar" }
+          & $st.FullName verify /pa /v teste-assinatura.exe | Select-Object -Last 8
+          if ($LASTEXITCODE -ne 0) { throw "assinatura inválida" }
+          $s = Get-AuthenticodeSignature teste-assinatura.exe
+          if ($s.SignerCertificate.Thumbprint -ne $env:CERTUM_SHA1) { throw "assinado por outro certificado" }
+          Write-Host "OK — $($s.SignerCertificate.Subject); carimbo: $($s.TimeStamperCertificate.Subject)"

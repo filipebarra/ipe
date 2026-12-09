@@ -23,6 +23,11 @@ permissions:
 jobs:
   windows:
     runs-on: windows-latest
+    env:
+      # 0.100.181: assinatura Authenticode (Certum "Open Source Code Signing in the Cloud", SimplySign) só quando
+      # os secrets existem; sem eles, sai como antes (sem assinatura)
+      TEM_CERTUM: ${{ secrets.CERTUM_OTP != '' && secrets.CERTUM_EMAIL != '' }}
+      CERTUM_SHA1: 7896C74631EF9DBAAE1C59D9B279B4025764E416   # "Open Source Developer Filipe Ramos Barra", até 09/12/2027
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -49,6 +54,28 @@ jobs:
           python -m PyInstaller --noconfirm --clean --workpath build-pyi --distpath dist installer/ipe.spec
       - name: Conferir o pacote (abre, idiomas, 180 exames de teste)
         run: python installer/verifica.py
+      - name: SimplySign (Certum) — liga a chave na nuvem a este computador
+        if: env.TEM_CERTUM == 'true'
+        # revisado em 09/12/2026: instala o SimplySign Desktop oficial (files.certum.eu) e entra com o TOTP
+        uses: dismine/windows-app-signing-setup-action@89ae3b032d4bc7a5b98d1a42a34e61ecb6faad64   # v1.2.5
+        with:
+          certum-username: ${{ secrets.CERTUM_EMAIL }}
+          certum-otp-uri: ${{ secrets.CERTUM_OTP }}
+          certum-key-id: ${{ env.CERTUM_SHA1 }}
+      - name: Assinar os executáveis do Ipê
+        if: env.TEM_CERTUM == 'true'
+        shell: pwsh
+        run: |
+          $st = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Recurse -Filter signtool.exe |
+                Where-Object { $_.FullName -match '\\x64\\' } | Sort-Object FullName -Descending | Select-Object -First 1
+          if (-not $st) { throw "signtool.exe não encontrado" }
+          "SIGNTOOL=$($st.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $alvos = @("dist\Ipe\Ipe.exe", "dist\Ipe\ipe-cli.exe") +
+                   (Get-ChildItem dist\Ipe -Recurse -Filter "ipe-casos-windows-*.exe" | ForEach-Object FullName)
+          foreach ($f in $alvos) {
+            & $st.FullName sign /sha1 $env:CERTUM_SHA1 /fd sha256 /tr http://time.certum.pl /td sha256 /d "Ipê" /du "https://filipebarra.github.io/ipe" $f
+            if ($LASTEXITCODE -ne 0) { throw "falhou ao assinar $f" }
+          }
       - name: Portátil
         shell: pwsh
         run: Compress-Archive -Path 'dist\Ipe\*' -DestinationPath "dist\Ipe-${{ steps.v.outputs.versao }}-windows-portable.zip" -Force
@@ -56,7 +83,27 @@ jobs:
         shell: pwsh
         run: |
           choco install innosetup --no-progress -y
-          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DVersao=${{ steps.v.outputs.versao }}" installer\ipe.iss
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if ($env:TEM_CERTUM -eq 'true') {
+            # o instalador e o desinstalador saem assinados pelo Inno (SignTool=ipesign no ipe.iss)
+            $cmd = "`$q$env:SIGNTOOL`$q sign /sha1 $env:CERTUM_SHA1 /fd sha256 /tr http://time.certum.pl /td sha256 /d `$qIpe`$q `$f"
+            & $iscc "/DVersao=${{ steps.v.outputs.versao }}" "/DAssinar=1" "/Sipesign=$cmd" installer\ipe.iss
+          } else {
+            & $iscc "/DVersao=${{ steps.v.outputs.versao }}" installer\ipe.iss
+          }
+          if ($LASTEXITCODE -ne 0) { throw "ISCC falhou" }
+      - name: Conferir a assinatura (instalador e Ipe.exe)
+        if: env.TEM_CERTUM == 'true'
+        shell: pwsh
+        run: |
+          foreach ($f in @((Get-ChildItem dist\Ipe-*-installer.exe).FullName, "dist\Ipe\Ipe.exe")) {
+            & $env:SIGNTOOL verify /pa /v $f | Select-Object -Last 6
+            if ($LASTEXITCODE -ne 0) { throw "assinatura inválida: $f" }
+            $s = Get-AuthenticodeSignature $f
+            if ($s.SignerCertificate.Thumbprint -ne $env:CERTUM_SHA1) { throw "assinado por outro certificado: $f" }
+            if (-not $s.TimeStamperCertificate) { throw "sem carimbo de tempo: $f" }
+            Write-Host "OK $f — $($s.SignerCertificate.Subject)"
+          }
       - uses: actions/upload-artifact@v6
         with:
           name: windows
