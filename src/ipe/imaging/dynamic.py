@@ -892,6 +892,55 @@ class DynamicMaps:
             n += int(sel.sum())
         return (soma / n).astype(np.float32) if n else None
 
+    def _grade(self):
+        """(origem, matriz 3x3 com os passos em i, j, k) da grade dos mapas, em mm — a mesma do volume_do_mapa."""
+        g = getattr(self, "_grade_cache", None)
+        if g is not None:
+            return g
+        ref = self.dset.phases[self.pre]
+        if len(ref) < 2 or ref[0].position is None or ref[0].orientation is None:
+            return None
+        ori = np.asarray(ref[0].orientation, float)
+        rs, cs = self.pixel_spacing or (1.0, 1.0)
+        passo = np.asarray(ref[1].position, float) - np.asarray(ref[0].position, float)
+        m = np.column_stack([ori[:3] * float(cs), ori[3:] * float(rs), passo])
+        if abs(np.linalg.det(m)) < 1e-9:
+            return None
+        self._grade_cache = (np.asarray(ref[0].position, float), m, np.linalg.inv(m))
+        return self._grade_cache
+
+    def ponto_na_grade(self, p) -> tuple[int, float, float] | None:
+        """0.100.182: (corte, coluna, linha) da dinâmica no ponto do paciente (mm) — a curva sob o cursor em
+        qualquer quadro (reconstrução, T2, outra série), não só nos quadros da dinâmica. None fora dela."""
+        g = self._grade()
+        if g is None or p is None:
+            return None
+        origem, _m, inv = g
+        i, j, k = inv @ (np.asarray(p, float) - origem)
+        kk = int(round(float(k)))
+        if not (0 <= kk < self.n) or abs(k - kk) > 0.75:
+            return None
+        h, w = self.shape
+        u, v = float(i) + 0.5, float(j) + 0.5
+        if not (0 <= u < w and 0 <= v < h):
+            return None
+        return kk, u, v
+
+    def recorte_na_grade(self, origem, matriz):
+        """Deslocamento (k, j, i) de uma máscara 3D (MaskVolume) na grade dos mapas, ou None se ela foi medida
+        em outra grade (outra série) e não dá para ler a curva voxel a voxel."""
+        g = self._grade()
+        if g is None:
+            return None
+        o, m, inv = g
+        if not np.allclose(np.asarray(matriz, float), m, atol=1e-3):
+            return None
+        i, j, k = inv @ (np.asarray(origem, float) - o)
+        r = np.rint([k, j, i])
+        if np.abs(np.array([k, j, i]) - r).max() > 0.05:
+            return None
+        return tuple(int(x) for x in r)
+
     def mascara_da_mama(self, progresso=None):
         """(máscara booleana da mama, explicação). Monta só o pré-contraste, corte a corte."""
         from ipe.imaging.mama_mascara import mascara_da_mama

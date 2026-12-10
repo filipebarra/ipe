@@ -444,6 +444,22 @@ class DynamicPanel(QWidget):
         opts.addWidget(self.c_worst)
         opts.addStretch(1)
         lay.addLayout(opts)
+        # 0.100.182: ele escolhe o que a curva e o mapa mostram — as ROIs, as lesões segmentadas (todas ou só a
+        # escolhida com Selecionar medida) e o cursor
+        opts2 = QHBoxLayout()
+        self.c_rois = QCheckBox("ROIs e pontos")
+        self.c_rois.setChecked(True)
+        self.c_rois.toggled.connect(lambda _on: self.s.refresh())
+        opts2.addWidget(self.c_rois)
+        opts2.addWidget(QLabel("Lesões:"))
+        self.c_lesoes = QComboBox()
+        for rot, chave in (("Todas", "todas"), ("Só a selecionada", "selecionada"), ("Nenhuma", "nenhuma")):
+            self.c_lesoes.addItem(rot, chave)
+        self.c_lesoes.setToolTip("Lesões segmentadas na curva e no mapa. Para escolher uma, use Selecionar medida "
+                                 "e clique na lesão, em qualquer quadro.")
+        self.c_lesoes.currentIndexChanged.connect(lambda _i: self.s.lesoes_mudaram())
+        opts2.addWidget(self.c_lesoes, 1)
+        lay.addLayout(opts2)
         self.table = QTableWidget(0, len(self.COLS))
         self.table.setHorizontalHeaderLabels(self.COLS)
         self.table.verticalHeader().setVisible(False)
@@ -621,6 +637,8 @@ class DynamicSession:
         self.hover: tuple[int, float, float] | None = None
         self.row_colors: list = []
         self.panel = DynamicPanel(self)
+        self.lesao_escolhida = None      # 0.100.182: a medida de segmentação escolhida com Selecionar medida
+        self._curvas_lesao: dict = {}
         self._refreshing = False
         self.avisos: list[str] = []
 
@@ -918,10 +936,77 @@ class DynamicSession:
 
     # ------------------------------------------------------------------ curvas
     def on_hover(self, vp, u: float, v: float) -> None:
-        if not self.panel.c_hover.isChecked() or not self.is_dyn(vp):
+        if not self.panel.c_hover.isChecked():
             return
-        self.hover = (vp.index, u, v)
+        if self.is_dyn(vp) and str(getattr(vp, "dyn_key", "") or ""):
+            self.hover = (vp.index, u, v)
+        else:
+            # 0.100.182: em qualquer quadro (reconstrução do mapa, outra sequência): o ponto do paciente na grade
+            try:
+                p = vp.pixel_to_patient(u - 0.5, v - 0.5)
+            except Exception:  # noqa: BLE001
+                p = None
+            h = self.maps.ponto_na_grade(p) if p is not None else None
+            if h is None:
+                return
+            self.hover = h
         self.refresh()
+
+    # ------------------------------------------------------------------ lesões segmentadas
+    def lesao_selecionada(self, ann) -> None:
+        """Selecionar medida escolheu (ou desfez) uma medida: se for lesão, a curva e o mapa acompanham."""
+        self.lesao_escolhida = ann if ann is not None and getattr(ann, "kind", "") == "seg" else None
+        self.lesoes_mudaram()
+
+    def _eh_a_escolhida(self, o) -> bool:
+        a = self.lesao_escolhida
+        if a is None:
+            return False
+        if getattr(o, "ann", None) is a:
+            return True
+        return bool(a.db_id) and o.key == f"segann:{a.db_id}"
+
+    def _filtro(self, o) -> bool:
+        if o.source != "Segmentação":
+            return True
+        modo = self.panel.c_lesoes.currentData()
+        if modo == "nenhuma":
+            return False
+        if modo == "selecionada":
+            return self._eh_a_escolhida(o)
+        return True
+
+    def lesoes_mudaram(self) -> None:
+        for vp in getattr(self.tab, "viewports", []):
+            vp.filtro_overlays = (lambda o, _vp=vp: self._filtro(o) if self._do_mapa(_vp) else True)
+            vp.update()
+        self.refresh()
+
+    def _do_mapa(self, vp) -> bool:
+        if hasattr(self.tab, "_dyn_do_quadro"):
+            return self.tab._dyn_do_quadro(vp) is not None
+        return self.is_dyn(vp)
+
+    def _lesoes_na_curva(self) -> list:
+        """(rótulo, curva, cor) de cada lesão segmentada na grade da dinâmica, conforme a escolha do painel."""
+        if self.panel.c_lesoes.currentData() == "nenhuma":
+            return []
+        out = []
+        for o in getattr(self.tab, "overlay_objects", []):
+            if o.source != "Segmentação" or not o.enabled or not o.volumes or not self._filtro(o):
+                continue
+            for mv in o.volumes:
+                chave = (id(mv.mascara), mv.mascara.shape)
+                if chave not in self._curvas_lesao:
+                    off = self.maps.recorte_na_grade(mv.origem, mv.matriz)
+                    self._curvas_lesao[chave] = (None if off is None else
+                                                 self.maps.curva_da_lesao(mv.mascara, off))
+                vals = self._curvas_lesao[chave]
+                if len(self._curvas_lesao) > 200:
+                    self._curvas_lesao.clear()
+                if vals is not None:
+                    out.append((o.label, vals, QColor(*o.color[:3])))
+        return out
 
     def refresh(self) -> None:
         if self._refreshing:
@@ -945,7 +1030,7 @@ class DynamicSession:
         for vp in dyn:
             vp.ann_colors = {}
             k = vp.index
-            for a in vp.frame_annotations():
+            for a in (vp.frame_annotations() if self.panel.c_rois.isChecked() else []):
                 vals = None
                 if a.kind == "probe" and a.points:
                     vals = mp.curve(k, point=a.points[0], radius=1)
@@ -981,6 +1066,13 @@ class DynamicSession:
             vp.ghosts = [(kind, pts, color) for owner, k, kind, pts, color in drawn
                          if k == vp.index and owner is not vp]
             vp.update()
+        for rot, vals, cor in self._lesoes_na_curva():
+            n += 1
+            st = mp.curve_stats(vals)
+            st["values"] = vals
+            curves.append((cor, f"{n}: {rot}", vals, False))
+            rows.append((cor, rot, st))
+            self.row_colors.append(cor)
         if self.hover is not None and self.panel.c_hover.isChecked():
             k, u, v = self.hover
             vals = mp.curve(k, point=(u, v), radius=0)

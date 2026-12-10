@@ -55,8 +55,11 @@ def active_overlays(vp) -> list:
     # em outra série a mesma posição em mm não cai no mesmo lugar (o paciente mexe entre as séries).
     serie = None
     out = []
+    filtro = getattr(vp, "filtro_overlays", None)     # 0.100.182: a dinâmica mostra só a lesão escolhida
     for o in getattr(vp, "overlays", []) or []:
         if not o.enabled or (o.study_uid and o.study_uid != vp.study_uid):
+            continue
+        if filtro is not None and not filtro(o):
             continue
         if getattr(o, "so_series", ""):
             if serie is None:

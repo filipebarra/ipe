@@ -12098,5 +12098,9 @@
  "esquerda": "izquierda",
  "Padrões:": "Patrones:",
  "Continuar editando": "Seguir editando",
- "Esta segmentação ainda não foi guardada.\n\nGuardar como medida antes de fechar? Sem guardar, ela não fica acessível depois.": "Esta segmentación aún no se ha guardado.\n\n¿Guardarla como medida antes de cerrar? Sin guardar, no quedará accesible después."
+ "Esta segmentação ainda não foi guardada.\n\nGuardar como medida antes de fechar? Sem guardar, ela não fica acessível depois.": "Esta segmentación aún no se ha guardado.\n\n¿Guardarla como medida antes de cerrar? Sin guardar, no quedará accesible después.",
+ "Lesões segmentadas na curva e no mapa. Para escolher uma, use Selecionar medida e clique na lesão, em qualquer quadro.": "Lesiones segmentadas en la curva y el mapa. Para elegir una, use Seleccionar medida y haga clic en la lesión, en cualquier cuadro.",
+ "Lesões:": "Lesiones:",
+ "ROIs e pontos": "ROIs y puntos",
+ "Só a selecionada": "Solo la seleccionada"
 }

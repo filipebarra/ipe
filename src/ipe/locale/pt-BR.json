@@ -8789,7 +8789,11 @@
   "esquerda",
   "Padrões:",
   "Continuar editando",
-  "Esta segmentação ainda não foi guardada.\n\nGuardar como medida antes de fechar? Sem guardar, ela não fica acessível depois."
+  "Esta segmentação ainda não foi guardada.\n\nGuardar como medida antes de fechar? Sem guardar, ela não fica acessível depois.",
+  "Lesões segmentadas na curva e no mapa. Para escolher uma, use Selecionar medida e clique na lesão, em qualquer quadro.",
+  "Lesões:",
+  "ROIs e pontos",
+  "Só a selecionada"
  ],
  "patterns": [
   "\n\nAs zonas vieram de um {} (série “{}”).",

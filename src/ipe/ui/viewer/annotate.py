@@ -654,6 +654,38 @@ class AnnotationMixin:
         scale = r.width() / w if w and r.width() else 1.0
         return px / scale
 
+    def _segmentacao_em(self, ip: tuple[float, float]) -> Annotation | None:
+        """A medida de segmentação cuja máscara 3D cobre o ponto clicado (a de cima, se várias)."""
+        from ipe.ui.viewer.overlay_draw import active_overlays
+        segs = [o for o in active_overlays(self) if o.source == "Segmentação" and o.volumes]
+        if not segs:
+            return None
+        try:
+            p = self.pixel_to_patient(ip[0] - 0.5, ip[1] - 0.5)
+        except Exception:  # noqa: BLE001
+            p = None
+        if p is None:
+            return None
+        for o in reversed(segs):
+            if not any(mv.contem(p) for mv in o.volumes):
+                continue
+            ann = getattr(o, "ann", None)
+            if ann is not None:
+                return ann
+            if o.key.startswith("segann:"):
+                try:
+                    db_id = int(o.key.split(":", 1)[1])
+                except ValueError:
+                    continue
+                viva = next((a for a in self.annotations if a.db_id == db_id), None)
+                if viva is not None:
+                    return viva
+                repo = getattr(self.annotation_store, "repo", None)
+                r = repo.annotation_by_id(db_id) if repo is not None else None
+                if r is not None:
+                    return Annotation.from_record(r)
+        return None
+
     def _annotation_at(self, ip: tuple[float, float], tol: float) -> Annotation | None:
         for a in reversed(self.frame_annotations()):
             if a.done and M.hit(a, ip, tol):
@@ -739,7 +771,9 @@ class AnnotationMixin:
                 self.selected = hit
                 pr["move"], pr["move_last"] = hit, ip   # já sai arrastando a que acabou de escolher
             else:
-                self.selected = None
+                # 0.100.182: a lesão segmentada se escolhe clicando nela, em qualquer corte e em qualquer quadro
+                # (o mapa da dinâmica inclusive) — antes só o ponto do clique original, no corte original, pegava
+                self.selected = self._segmentacao_em(ip)
             self.sig.annotation_picked.emit(self, self.selected)
             self.update()
             return

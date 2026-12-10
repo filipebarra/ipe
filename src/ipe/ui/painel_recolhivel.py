@@ -56,6 +56,8 @@ class PainelRecolhivel(QWidget):
     def __init__(self, titulo: str, conteudo: QWidget, lado: str = "esq", settings=None, chave: str = "",
                  parent=None):
         super().__init__(parent)
+        from ipe.core.i18n import tr
+        titulo = tr(titulo)             # 0.100.182: o título vai em texto rico montado aqui — traduzir já
         self.titulo, self.conteudo, self.lado = titulo, conteudo, lado
         self.settings, self.chave = settings, chave
         self._max_aberto = conteudo.maximumWidth()

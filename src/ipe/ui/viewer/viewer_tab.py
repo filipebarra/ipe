@@ -260,12 +260,15 @@ class ViewerTab(BarraMixin, MPRMixin, OdontoRegioesMixin, OdontoPlanejamentoMixi
         self.filtro_exames.setStyleSheet("QComboBox{background:#26272b;color:#ddd;border:none;padding:3px}")
         self.filtro_exames.activated.connect(self._filtro_de_exames_escolhido)
         self.filtro_exames.hide()
-        self.strip_col = QWidget()
-        col = QVBoxLayout(self.strip_col)
+        strip_dentro = QWidget()
+        col = QVBoxLayout(strip_dentro)
         col.setContentsMargins(0, 0, 0, 0)
         col.setSpacing(0)
         col.addWidget(self.filtro_exames)
         col.addWidget(self.strip, 1)
+        # 0.100.182: a tira recolhe para a borda, como os painéis do banco de dados (pedido dele, 10/12/2026)
+        from ipe.ui.painel_recolhivel import PainelRecolhivel
+        self.strip_col = PainelRecolhivel("Séries", strip_dentro, "esq", self.settings, "viewer.tira_recolhida")
         body.addWidget(self.strip_col)
         self._ajustar_tira()
         QTimer.singleShot(0, self._encher_filtro_de_exames)
@@ -1247,6 +1250,11 @@ class ViewerTab(BarraMixin, MPRMixin, OdontoRegioesMixin, OdontoPlanejamentoMixi
             QTimer.singleShot(0, panel.refresh)
 
     def medida_escolhida(self, _vp, ann) -> None:
+        if getattr(self, "dyn", None) is not None:
+            try:
+                self.dyn.lesao_selecionada(ann)
+            except Exception:  # noqa: BLE001
+                log.exception("lesão escolhida na dinâmica")
         panel = self._measures_panel(create=False)
         if panel is not None and panel.isVisible():
             panel.selecionar_id(getattr(ann, "db_id", None))
@@ -2418,25 +2426,59 @@ class ViewerTab(BarraMixin, MPRMixin, OdontoRegioesMixin, OdontoPlanejamentoMixi
         if self._dyn_saved is None:
             self._dyn_saved = (self._layout, [(v.series_uid, v.index) for v in self.viewports])
         self.dyn = DynamicSession(self, maps, params)
-        self.view_split.insertWidget(1, self.dyn.panel)
+        # 0.100.182: o painel da dinâmica recolhe para a borda da direita (como as séries no banco de dados)
+        from ipe.ui.painel_recolhivel import PainelRecolhivel
+        self._dyn_painel = PainelRecolhivel("Dinâmica", self.dyn.panel, "dir", self.settings,
+                                            "viewer.dinamica_recolhida")
+        self._dyn_painel.mudou.connect(self._dyn_painel_mudou)
+        self.view_split.insertWidget(1, self._dyn_painel)
         total = max(self.view_split.width(), 900)
         sizes = [int(total * 0.6), int(total * 0.4)] + ([int(total * 0.3)] if self.film_panel_visible() else [])
         self.dyn.start()
         self.view_split.setSizes(sizes)
+        if self._dyn_painel.recolhido:
+            self._dyn_painel_mudou(True)
         self._update_mpr_bar()
         QApplication.restoreOverrideCursor()
         self.status_message.emit("Dinâmica: clique com a ferramenta Intensidade (V) ou desenhe ROIs para ver as "
                                  "curvas; o painel troca o mapa do quadro ativo.")
         return True
 
+    def _dyn_painel_mudou(self, recolhido: bool) -> None:
+        """Recolheu ou abriu o painel da dinâmica: o espaço vai para os quadros, e volta ao abrir."""
+        painel = getattr(self, "_dyn_painel", None)
+        split = self.view_split
+        i = split.indexOf(painel) if painel is not None else -1
+        if i < 0:
+            return
+        tam = split.sizes()
+        from ipe.ui.painel_recolhivel import LARGURA_TIRA
+        if recolhido:
+            if tam[i] > 60:
+                self._dyn_largura = tam[i]
+            sobra = tam[i] - (LARGURA_TIRA + 4)
+            if sobra > 0:
+                tam[i] -= sobra
+                tam[0] += sobra
+        else:
+            alvo = max(340, getattr(self, "_dyn_largura", 0) or int(sum(tam) * 0.4))
+            tam[0] = max(200, tam[0] - (alvo - tam[i]))
+            tam[i] = alvo
+        split.setSizes(tam)
+
     def close_dynamic(self, restore: bool = True) -> None:
         dyn, self.dyn = self.dyn, None
         if dyn is None:
             return
-        dyn.panel.hide()
-        dyn.panel.setParent(None)
-        dyn.panel.deleteLater()
+        painel = getattr(self, "_dyn_painel", None)
+        self._dyn_painel = None
+        for w in (painel, dyn.panel):
+            if w is not None:
+                w.hide()
+                w.setParent(None)
+                w.deleteLater()
         for v in self.viewports:
+            v.filtro_overlays = None
             if v.dyn_key is not None:
                 v.dyn_key = None
                 v.ann_colors = {}

@@ -12104,5 +12104,9 @@
  "esquerda": "left",
  "Padrões:": "Patterns:",
  "Continuar editando": "Keep editing",
- "Esta segmentação ainda não foi guardada.\n\nGuardar como medida antes de fechar? Sem guardar, ela não fica acessível depois.": "This segmentation has not been saved yet.\n\nSave it as a measurement before closing? Unsaved, it cannot be accessed later."
+ "Esta segmentação ainda não foi guardada.\n\nGuardar como medida antes de fechar? Sem guardar, ela não fica acessível depois.": "This segmentation has not been saved yet.\n\nSave it as a measurement before closing? Unsaved, it cannot be accessed later.",
+ "Lesões segmentadas na curva e no mapa. Para escolher uma, use Selecionar medida e clique na lesão, em qualquer quadro.": "Segmented lesions on the curve and the map. To pick one, use Select measure and click the lesion, in any viewport.",
+ "Lesões:": "Lesions:",
+ "ROIs e pontos": "ROIs and points",
+ "Só a selecionada": "Selected only"
 }

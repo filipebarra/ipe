@@ -557,3 +557,72 @@ def test_fechar_sem_guardar_pergunta(lesao, monkeypatch):
     jan.close()
     assert not jan.isVisible() and jan.saved_ann is not None
     assert jan.saved_ann in vp.annotations
+
+
+# ------------------------------------- escolher a lesão e vê-la na dinâmica (0.100.182)
+def test_selecionar_medida_pega_a_lesao_clicando_nela(lesao):
+    """Pedido dele (10/12/2026): "quando clico em select measure, eu nao consigo selecionar a segmentacao"."""
+    app, w, tab, vp, jan = lesao
+    jan.save()
+    nz, ny, nx = tab.dyn.volumes_cad()[0].data.shape
+    ip = (float(nx // 2), float(ny // 2))
+    assert vp._segmentacao_em(ip) is jan.saved_ann
+    assert vp._segmentacao_em((0.5, 0.5)) is None, "fora da lesão não escolhe nada"
+
+
+def test_a_curva_mostra_as_lesoes_e_o_mapa_so_a_escolhida(lesao):
+    app, w, tab, vp, jan = lesao
+    jan.save()
+    s, painel = tab.dyn, tab.dyn.panel
+    s.refresh()
+    assert any(rot == jan.obj.label for rot, _v, _c in s._lesoes_na_curva()), "Todas: a lesão entra na curva"
+    rotulos = [painel.table.item(r, 1).text() for r in range(painel.table.rowCount())]
+    assert jan.obj.label in rotulos, "e na tabela do painel"
+    painel.c_lesoes.setCurrentIndex(painel.c_lesoes.findData("selecionada"))
+    assert not s._lesoes_na_curva(), "nenhuma escolhida: nenhuma lesão na curva"
+    from ipe.ui.viewer.overlay_draw import active_overlays
+    assert jan.obj not in active_overlays(vp), "o mapa mostra só a escolhida"
+    tab.medida_escolhida(vp, jan.saved_ann)
+    assert s.lesao_escolhida is jan.saved_ann
+    assert [rot for rot, _v, _c in s._lesoes_na_curva()] == [jan.obj.label]
+    assert jan.obj in active_overlays(vp)
+    painel.c_lesoes.setCurrentIndex(painel.c_lesoes.findData("nenhuma"))
+    assert jan.obj not in active_overlays(vp)
+    painel.c_rois.setChecked(False)
+    s.refresh()
+
+
+def test_a_curva_do_cursor_vale_em_qualquer_quadro(lesao):
+    """O ponto do paciente vira o mesmo pixel da dinâmica — o cursor fora dos quadros da dinâmica também tem curva."""
+    app, w, tab, vp, jan = lesao
+    mp = tab.dyn.maps
+    k = min(1, mp.n - 1)
+    vp.go_to(k) if hasattr(vp, "go_to") else None
+    p = vp.pixel_to_patient(10.0, 7.0)          # centro do pixel (10, 7)
+    kk, u, v = mp.ponto_na_grade(p)
+    assert (int(u), int(v)) == (10, 7) and kk == vp.index
+    assert mp.ponto_na_grade(np.asarray(p) + 1e4) is None
+
+
+def test_painel_da_dinamica_e_tira_recolhem_para_a_borda(lesao):
+    """Pedido dele (10/12/2026): esconder o quadro da dinâmica para a direita, como as séries no banco, e a tira."""
+    from ipe.ui.painel_recolhivel import LARGURA_TIRA, PainelRecolhivel
+    app, w, tab, vp, jan = lesao
+    p = tab._dyn_painel
+    assert isinstance(p, PainelRecolhivel) and p.conteudo is tab.dyn.panel
+    antes = tab.view_split.sizes()
+    p.recolher(True)
+    app.processEvents()
+    depois = tab.view_split.sizes()
+    i = tab.view_split.indexOf(p)
+    assert depois[i] <= LARGURA_TIRA + 4 and depois[0] > antes[0]
+    p.recolher(False)
+    app.processEvents()
+    assert tab.view_split.sizes()[i] >= 300
+    assert isinstance(tab.strip_col, PainelRecolhivel)
+    tab.strip_col.recolher(True)
+    assert not tab.strip.isVisibleTo(tab)
+    tab.strip_col.recolher(False)
+    assert tab.strip.isVisibleTo(tab)
+    tab.close_dynamic()
+    assert tab._dyn_painel is None
