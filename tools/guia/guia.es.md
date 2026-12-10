@@ -924,6 +924,43 @@ Botón **Difusión** en la barra, en **toda RM** (desde la 0.100.37; antes, solo
 
 **Verificado en el archivo** (16 series de cinco aparatos GE, b0 y b1000 o b750): en el cráneo el ADC de aquí es el del aparato (razón 1,0002, diferencia mediana 0). En la mama la diferencia es de ruido (mediana de 120 a 330 × 10⁻⁶ mm²/s): el aparato calcula la mama con medias y direcciones que no graba en la serie DWI, y el Pioneer pone a cero el 94 % de la imagen. Por eso la tabla muestra los dos.
 
+## Herramientas nuevas de la 0.100.183 (ideas de Inobitec)
+
+Botones en la barra que aparecen solo cuando el estudio lo pide (como los otros botones de aplicación; Configuración ▸ Botones extra en la barra lo cambia).
+
+### Grabar vídeo del cuadro
+Menú del desplazamiento ▸ **Grabar vídeo del cuadro…**: pasa los cortes de la serie, las fases (dinámica, 4D, multifase) o da **una vuelta en 3D**, y graba en **MP4** o en una carpeta de PNG. Elija cuadros por segundo, ida y vuelta, repetir y empezar en el corte actual. **Grabar el cuadro en vivo** graba mientras usted trabaja, hasta **Detener y guardar**. El vídeo sale como está en pantalla, con medidas y anotaciones; con **Ocultar** activado, sin los datos del paciente. En la fusión/3D: **Grabar vídeo del giro 3D (MP4)…**.
+
+### Unir series
+Botón **Unir** (RM/TC de columna y miembros, CR y DX). Marque las series de arriba hacia abajo:
+- las **estaciones** de RM o TC (columna total, cuerpo entero) se unen por la posición en el espacio, con el brillo igualado entre las partes;
+- las **radiografías** en partes (columna o miembro entero) se unen por la región en común, hallada sola; la tabla de uniones permite corregir fila y desplazamiento y **Rehacer**.
+El resultado se guarda como serie nueva (número 940).
+
+### Exportar e importar protocolos de visualización
+En Configuración ▸ Protocolos de visualización (y en el editor de la mamografía): **Exportar…** graba los protocolos elegidos en un archivo `.ipeprot.json`; **Importar…** trae los de otro equipo. Nada de lo que ya tiene se borra; con el mismo nombre entra como "(importado)", salvo que marque *Reemplazar*. Las ventanas de nombre conocido se emparejan por el nombre.
+
+### Perfusión cerebral
+Botón **Perfusión** (TC o RM DSC de cráneo). Elija la serie dinámica: Ipê encuentra la arteria (AIF) y la vena (VOF), muestra las curvas y calcula **CBF, CBV, MTT, Tmax y TTP** por deconvolución SVD en bloque circulante — adaptativa por vóxel (oSVD) de fábrica, o con umbral fijo. En la RM los valores son relativos. **Guardar los mapas como series y mostrarlos** graba cinco series (número 945) con colores. Es una herramienta de investigación: no aplica umbrales de penumbra/núcleo.
+
+### Quitar el hueso en la angio-TC
+En el 3D, menú de esculpir ▸ **Quitar el hueso (angio-TC)**: encuentra el hueso cortical, crece al trabecular y lo quita del volumen. Revise las arterias pegadas al hueso (vertebral, base del cráneo); **Volumen entero** lo deshace.
+
+### Anotar para entrenar IA
+Botón **Anotar p/ IA** (oculto de fábrica): un **árbol de clases** (grupos y clases, con color y etiqueta numérica). Con una clase activa, cada elipse, rectángulo o polígono nuevo recibe el nombre y el color de la clase; **Dar la clase a la ROI seleccionada** cambia las anteriores. El árbol y los contornos van y vuelven en JSON (`.ipeclasses.json`, `.ipeanotacoes.json`, anónimos de fábrica). **Exportar ▸ Para entrenar IA** usa las clases como etiquetas fijas.
+
+### Flujo por contraste de fase
+Botón **Flujo** (RM con serie de fase/VENC). Dibuje una ROI en el vaso, selecciónela y **Calcular**: curvas de velocidad y caudal en el ciclo, velocidad pico y media, volúmenes anterógrado, retrógrado y neto, **fracción regurgitante** y gasto cardíaco. El VENC viene de la cabecera (estándar, GE, Philips, Siemens). Una segunda ROI en tejido estático corrige el fondo. Avisa cuando la velocidad se acerca al VENC (aliasing).
+
+### ECG
+Los estudios de ECG en DICOM (Waveform) se abren en el cuadro dibujados en papel milimetrado: 12 derivaciones en 3×4 y la tira de ritmo. Botón **ECG**: velocidad (12,5/25/50 mm/s), ganancia (5/10/20 mm/mV), filtro y la frecuencia cardíaca por los picos R. Ipê no interpreta el ECG.
+
+### DTI y tractografía
+Botón **DTI** (RM con serie de tensor de difusión). **Calcular el tensor** lee b y las direcciones (estándar, Siemens, GE, Philips) y hace **FA, MD** y **FA color** (rojo = izquierda-derecha, verde = adelante-atrás, azul = arriba-abajo). **Tractografía**: semillas en la ROI seleccionada o en el cerebro entero, con FA mínimo, curva máxima y longitud mínima; los tractos aparecen en una vista 3D que gira con el ratón y, con **Tractos en los cuadros**, sobre las imágenes. **Guardar FA y FA color** graba las series (946); **Exportar .trk** genera el archivo de TrackVis.
+
+### Endoscopia virtual
+Marque con el **cursor 3D** (X) un punto dentro de la luz — colon, tráquea, seno paranasal o un vaso con contraste — y haga clic en **Endoscopia**. La cámara mira hacia el lado más libre. W/S o ↑/↓ avanzan, A/D o ←/→ giran, Q/E miran arriba y abajo, arrastrar gira, la rueda avanza; **Piloto** (espacio) sigue la luz solo y se mantiene en el centro. Los cuadros 2D siguen a la cámara. *Luz con* elige aire o contraste; el umbral y el campo de visión son ajustables. **Guardar imagen…** graba el PNG.
+
 ## Series dinámicas: juntar y separar
 
 Dos problemas opuestos, en el mismo lugar: Configuración ▸ Protocolos de estudio ▸ **Dinámicos**:

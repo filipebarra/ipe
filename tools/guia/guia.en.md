@@ -925,6 +925,43 @@ In **Automation ▸ Dynamic ready** you can have the program, as soon as a study
 
 **Checked on the archive** (16 series from five GE devices, b0 and b1000 or b750): in the skull the ADC from here is the device's (ratio 1.0002, median difference 0). In the breast the difference is noise (median of 120 to 330 × 10⁻⁶ mm²/s): the device calculates the breast with averages and directions that it does not record in the DWI series, and the Pioneer zeroes 94% of the image. That is why the table shows both.
 
+## New tools in 0.100.183 (ideas from Inobitec)
+
+Toolbar buttons that appear only when the study calls for them (like the other application buttons; Settings ▸ Extra toolbar buttons changes this).
+
+### Record video of the viewport
+Scroll menu ▸ **Record video of the viewport…**: steps through the slices, the phases (dynamic, 4D, multiphase) or does **one 3D turn**, and records an **MP4** or a folder of PNGs. Choose frames per second, back and forth, repeat and start at the current slice. **Record the viewport live** records while you work, until **Stop and save**. The video shows the viewport as on screen, with measurements and annotations; with **Hide** on, without patient data. In fusion/3D: **Record video of the 3D spin (MP4)…**.
+
+### Stitch series
+**Stitch** button (spine and limb MR/CT, CR and DX). Tick the series from top to bottom:
+- MR or CT **stations** (whole spine, whole body) are stitched by position in space, with brightness matched between parts;
+- **radiographs** in parts (whole spine or limb) are stitched by the overlapping region, found automatically; the junction table lets you correct row and shift and **Redo**.
+The result is saved as a new series (number 940).
+
+### Export and import hanging protocols
+In Settings ▸ Hanging protocols (and in the mammography editor): **Export…** writes the chosen protocols to an `.ipeprot.json` file; **Import…** brings in those from another computer. Nothing you have is deleted; a protocol with the same name comes in as "(imported)" unless you tick *Replace*. Window presets with known names are matched by name.
+
+### Brain perfusion
+**Perfusion** button (brain CT or DSC MR). Choose the dynamic series: Ipê finds the artery (AIF) and the vein (VOF), shows the curves and computes **CBF, CBV, MTT, Tmax and TTP** by block-circulant SVD deconvolution — adaptive per voxel (oSVD) by default, or with a fixed threshold. On MR the values are relative. **Save the maps as series and show them** writes five color series (number 945). It is a research tool: no penumbra/core thresholds are applied.
+
+### Remove bone in CT angiography
+In 3D, sculpt menu ▸ **Remove bone (CT angiography)**: finds cortical bone, grows into trabecular bone and removes it from the volume. Check arteries touching bone (vertebral, skull base); **Whole volume** undoes it.
+
+### Annotate to train AI
+**Annotate for AI** button (hidden by default): a **class tree** (groups and classes, with color and numeric label). With a class active, each new ellipse, rectangle or polygon gets the class name and color; **Give the class to the selected ROI** changes older ones. The tree and the contours go in and out as JSON (`.ipeclasses.json`, `.ipeanotacoes.json`, anonymous by default). **Export ▸ To train AI** uses the classes as fixed labels.
+
+### Phase-contrast flow
+**Flow** button (MR with a phase/VENC series). Draw an ROI on the vessel, select it and **Calculate**: velocity and flow-rate curves over the cycle, peak and mean velocity, forward, backward and net volumes, **regurgitant fraction** and cardiac output. VENC comes from the header (standard, GE, Philips, Siemens). A second ROI in static tissue corrects the background. It warns when velocity gets close to VENC (aliasing).
+
+### ECG
+DICOM ECG (Waveform) studies open in the viewport drawn on grid paper: 12 leads in 3×4 and the rhythm strip. **ECG** button: speed (12.5/25/50 mm/s), gain (5/10/20 mm/mV), filter and heart rate from the R peaks. Ipê does not interpret the ECG.
+
+### DTI and tractography
+**DTI** button (MR with a diffusion-tensor series). **Fit the tensor** reads b and the directions (standard, Siemens, GE, Philips) and makes **FA, MD** and **color FA** (red = left-right, green = front-back, blue = up-down). **Tractography**: seeds in the selected ROI or in the whole brain, with minimum FA, maximum turn and minimum length; the tracts appear in a 3D view that rotates with the mouse and, with **Tracts in the viewports**, over the images. **Save FA and color FA** writes the series (946); **Export .trk** creates the TrackVis file.
+
+### Virtual endoscopy
+Mark with the **3D cursor** (X) a point inside the lumen — colon, trachea, sinus or a contrast-filled vessel — and click **Endoscopy**. The camera looks toward the most open direction. W/S or ↑/↓ move, A/D or ←/→ turn, Q/E look up and down, dragging turns, the wheel moves; **Autopilot** (space) follows the lumen by itself and keeps to its center. The 2D viewports follow the camera. *Lumen with* picks air or contrast; the threshold and field of view can be adjusted. **Save image…** writes a PNG.
+
 ## Dynamic series: joining and splitting
 
 Two opposite problems, in the same place — Settings ▸ Study protocols ▸ **Dynamics**:

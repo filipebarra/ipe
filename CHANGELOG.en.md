@@ -3,6 +3,20 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.183 — Viewport video, series stitching, perfusion, flow, ECG, DTI with tractography, virtual endoscopy and annotation for AI
+- **Record video of the viewport** (scroll menu): slices, phases or one 3D turn, as MP4 or PNG, or live while you work. In fusion/3D, a video of the spin.
+- **Stitch series**: MR/CT stations (whole spine, whole body) by position in space, with brightness matched; radiographs in parts by the overlapping region, with editable junctions. Saved as a new series.
+- **Hanging protocols as files**: export and import (`.ipeprot.json`), mammography ones too, without deleting yours.
+- **Brain perfusion** (CT and DSC MR): automatic AIF and VOF, CBF, CBV, MTT, Tmax and TTP by SVD (oSVD by default), saved as color series.
+- **Remove bone** in CT angiography 3D.
+- **Annotate to train AI**: class tree with color and label; new ROIs get the class; tree and contours as JSON; the AI export uses the classes as labels.
+- **Phase-contrast flow**: velocity and flow rate over the cycle, volumes, regurgitant fraction and output in an ROI, with VENC from the header and background correction.
+- **DICOM ECG** opens in the viewport on grid paper (12 leads and rhythm); speed, gain, filter and heart rate.
+- **DTI**: FA, MD and color FA; tractography from an ROI or the whole brain, in 3D and over the images; saved series and TrackVis export (.trk).
+- **Virtual endoscopy**: camera inside the colon, the airways or a vessel, from the 3D cursor, with an autopilot that follows the lumen; the 2D viewports follow.
+- **Mammography**: a Settings checkbox for whether a series placed by hand brings the whole view. **Ipê Web**: a Central checkbox to allow "Keep me signed in".
+- Translations: nipple distance, dynamic panel, map and mammography labels and the ADC panel.
+
 ## 0.100.182 — Breast MRI: chosen lesion on the curve and the map, lesion window that stays, collapsible panels; mammography by view
 - **Lesion on the dynamic study**: the window stays on top of the study while you mark the nipple and only goes away when you close it; closed without saving, it asks (**Save as measurement**, **Discard**, **Keep editing**).
 - **Select measure** picks the segmented lesion by clicking inside it, on any slice and viewport, the map included. In the dynamic panel, **Lesions: All / Selected only / None** applies to the curve and the map; **ROIs and points** turns the ROI curves on and off; the **curve under the cursor** works in any viewport.

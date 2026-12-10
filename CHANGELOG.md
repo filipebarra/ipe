@@ -3,6 +3,20 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.183 — Vídeo do quadro, emenda de séries, perfusão, fluxo, ECG, DTI com tratografia, endoscopia virtual e anotação para IA
+- **Gravar vídeo do quadro** (menu da rolagem): cortes, fases ou uma volta no 3D, em MP4 ou PNG, ou ao vivo enquanto você mexe. Na fusão/3D, vídeo do giro.
+- **Emendar séries**: estações de RM/TC (coluna total, corpo inteiro) pela posição no espaço, com o brilho igualado; radiografias em partes pela região em comum, com as junções corrigíveis. Sai como série nova.
+- **Protocolos de exibição em arquivo**: exportar e importar (`.ipeprot.json`), também os da mamografia, sem apagar os seus.
+- **Perfusão de crânio** (TC e RM DSC): AIF e VOF automáticas, CBF, CBV, MTT, Tmax e TTP por SVD (oSVD de fábrica), salvos como séries coloridas.
+- **Tirar o osso** no 3D da angio-TC.
+- **Anotar para treinar IA**: árvore de classes com cor e rótulo; as ROIs novas recebem a classe; árvore e contornos em JSON; a exportação para IA usa as classes como rótulos.
+- **Fluxo por contraste de fase**: velocidade e vazão no ciclo, volumes, fração regurgitante e débito numa ROI, com o VENC do cabeçalho e correção de fundo.
+- **ECG em DICOM** abre no quadro em papel milimetrado (12 derivações e ritmo); velocidade, ganho, filtro e frequência cardíaca.
+- **DTI**: FA, MD e FA colorido; tratografia a partir de uma ROI ou do cérebro inteiro, em 3D e sobre as imagens; séries salvas e exportação TrackVis (.trk).
+- **Endoscopia virtual**: câmera dentro do cólon, das vias aéreas ou de um vaso, a partir do cursor 3D, com piloto automático que segue a luz; os quadros 2D acompanham.
+- **Mamografia**: caixa nas Configurações para a série posta à mão trazer (ou não) a incidência inteira. **Ipê Web**: caixa na Central para permitir "Manter conectado".
+- Traduções: distância ao mamilo, painel da dinâmica, rótulos do mapa e da mamografia e o painel do ADC.
+
 ## 0.100.182 — RM de mama: lesão escolhida na curva e no mapa, janela da lesão que não some, painéis recolhíveis; mamografia por incidência
 - **Lesão na dinâmica**: a janela fica por cima do exame ao marcar o mamilo e só sai quando você fecha; fechada sem guardar, pergunta (**Guardar como medida**, **Descartar**, **Continuar editando**).
 - **Selecionar medida** pega a lesão segmentada clicando dentro dela, em qualquer corte e quadro, o mapa inclusive. No painel da dinâmica, **Lesões: Todas / Só a selecionada / Nenhuma** vale para a curva e para o mapa; **ROIs e pontos** liga e desliga as curvas das ROIs; a **curva sob o cursor** vale em qualquer quadro.

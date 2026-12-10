@@ -3,6 +3,20 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.183 — Vídeo del cuadro, unión de series, perfusión, flujo, ECG, DTI con tractografía, endoscopia virtual y anotación para IA
+- **Grabar vídeo del cuadro** (menú del desplazamiento): cortes, fases o una vuelta en 3D, en MP4 o PNG, o en vivo mientras trabaja. En la fusión/3D, vídeo del giro.
+- **Unir series**: estaciones de RM/TC (columna total, cuerpo entero) por la posición en el espacio, con el brillo igualado; radiografías en partes por la región en común, con uniones corregibles. Sale como serie nueva.
+- **Protocolos de visualización en archivo**: exportar e importar (`.ipeprot.json`), también los de mamografía, sin borrar los suyos.
+- **Perfusión cerebral** (TC y RM DSC): AIF y VOF automáticas, CBF, CBV, MTT, Tmax y TTP por SVD (oSVD de fábrica), guardados como series en color.
+- **Quitar el hueso** en el 3D de la angio-TC.
+- **Anotar para entrenar IA**: árbol de clases con color y etiqueta; las ROIs nuevas reciben la clase; árbol y contornos en JSON; la exportación para IA usa las clases como etiquetas.
+- **Flujo por contraste de fase**: velocidad y caudal en el ciclo, volúmenes, fracción regurgitante y gasto en una ROI, con el VENC de la cabecera y corrección de fondo.
+- **ECG en DICOM** se abre en el cuadro en papel milimetrado (12 derivaciones y ritmo); velocidad, ganancia, filtro y frecuencia cardíaca.
+- **DTI**: FA, MD y FA color; tractografía desde una ROI o el cerebro entero, en 3D y sobre las imágenes; series guardadas y exportación TrackVis (.trk).
+- **Endoscopia virtual**: cámara dentro del colon, las vías aéreas o un vaso, desde el cursor 3D, con piloto automático que sigue la luz; los cuadros 2D la acompañan.
+- **Mamografía**: casilla en Configuración para que la serie puesta a mano traiga (o no) la proyección entera. **Ipê Web**: casilla en la Central para permitir "Mantener conectado".
+- Traducciones: distancia al pezón, panel de la dinámica, etiquetas del mapa y de la mamografía y el panel del ADC.
+
 ## 0.100.182 — RM de mama: lesión elegida en la curva y el mapa, ventana de la lesión que no desaparece, paneles plegables; mamografía por proyección
 - **Lesión en la dinámica**: la ventana queda encima del estudio al marcar el pezón y solo sale cuando usted la cierra; cerrada sin guardar, pregunta (**Guardar como medida**, **Descartar**, **Seguir editando**).
 - **Seleccionar medida** toma la lesión segmentada haciendo clic dentro de ella, en cualquier corte y cuadro, el mapa incluido. En el panel de la dinámica, **Lesiones: Todas / Solo la seleccionada / Ninguna** vale para la curva y el mapa; **ROIs y puntos** activa y desactiva las curvas de las ROIs; la **curva bajo el cursor** vale en cualquier cuadro.
