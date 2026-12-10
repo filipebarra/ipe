@@ -863,6 +863,10 @@ Ferramenta **Segmentar 3D**: clique na lesão e o programa cresce a região em t
 
 Na janela da lesão: **Guardar como medida**, **Guardar e ligar a uma lesão…** (acompanhamento), **Salvar como DICOM SEG**, **Superfície 3D (STL)…** e os dois botões a seguir.
 
+A janela da lesão fica **por cima do exame** enquanto você rola os cortes ou marca o mamilo, e só sai quando você a fecha. Fechada sem guardar, ela pergunta: **Guardar como medida**, **Descartar** ou **Continuar editando** (0.100.182).
+
+**Escolher a lesão (0.100.182)**: com **Selecionar medida**, clique dentro da lesão — em qualquer corte e em qualquer quadro, o mapa da dinâmica inclusive. No painel da dinâmica, **Lesões** escolhe o que a curva e o mapa mostram: **Todas**, **Só a selecionada** ou **Nenhuma**; a caixa **ROIs e pontos** liga e desliga as curvas das ROIs. A **curva sob o cursor** vale em qualquer quadro (reconstruções, outras sequências): o programa acha o mesmo ponto do paciente na dinâmica. O painel da dinâmica recolhe para a borda da direita, e a tira de miniaturas para a da esquerda (▸/◂ no título).
+
 ### Distância ao mamilo
 
 O botão **Distância ao mamilo** mede da **borda** e do **centro** da lesão até o mamilo. São dois jeitos de achar o mamilo:

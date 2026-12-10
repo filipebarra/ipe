@@ -3,6 +3,13 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.182 — Breast MRI: chosen lesion on the curve and the map, lesion window that stays, collapsible panels; mammography by view
+- **Lesion on the dynamic study**: the window stays on top of the study while you mark the nipple and only goes away when you close it; closed without saving, it asks (**Save as measurement**, **Discard**, **Keep editing**).
+- **Select measure** picks the segmented lesion by clicking inside it, on any slice and viewport, the map included. In the dynamic panel, **Lesions: All / Selected only / None** applies to the curve and the map; **ROIs and points** turns the ROI curves on and off; the **curve under the cursor** works in any viewport.
+- The **dynamic panel** and the **thumbnail strip** collapse to the edge, like the database panels.
+- **Fibroglandular**: texts translated, and the map appears at once, without reopening the study. Lesion parameters and results translated too.
+- **Mammography**: the series name in the viewport and in the series menu shows the view (R CC, L MLO…); a series placed by hand (dragged from the strip or clicked) brings the whole view on the mouse wheel — repeats, extra views, synthetic 2D and tomosynthesis — as in the display protocol.
+
 ## 0.100.181 — Signed Windows installer, lossless compression by default, Hide on every exam
 - **Signed Windows build**: the installer, the uninstaller and Ipe.exe carry an Authenticode signature from the **Open Source Developer Filipe Ramos Barra** certificate (Certum), with a timestamp. Windows shows the publisher instead of "unknown publisher".
 - **Automatic compression on by default**: studies are compressed losslessly (JPEG-LS, checked pixel by pixel) a few minutes after arrival. On first launch, a notice explains it and shows where to change or turn it off (Settings ▸ Database ▸ Archive compression), with a red **Got it, don't show again** button. The "AI not installed" notice got the same button.

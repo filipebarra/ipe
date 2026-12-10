@@ -3,6 +3,13 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.182 — RM de mama: lesión elegida en la curva y el mapa, ventana de la lesión que no desaparece, paneles plegables; mamografía por proyección
+- **Lesión en la dinámica**: la ventana queda encima del estudio al marcar el pezón y solo sale cuando usted la cierra; cerrada sin guardar, pregunta (**Guardar como medida**, **Descartar**, **Seguir editando**).
+- **Seleccionar medida** toma la lesión segmentada haciendo clic dentro de ella, en cualquier corte y cuadro, el mapa incluido. En el panel de la dinámica, **Lesiones: Todas / Solo la seleccionada / Ninguna** vale para la curva y el mapa; **ROIs y puntos** activa y desactiva las curvas de las ROIs; la **curva bajo el cursor** vale en cualquier cuadro.
+- El **panel de la dinámica** y la **tira de miniaturas** se recogen hacia el borde, como los paneles de la base de datos.
+- **Fibroglandular**: textos traducidos, y el mapa aparece en el acto, sin reabrir el estudio. Parámetros y resultados de la lesión también traducidos.
+- **Mamografía**: el nombre de la serie en el cuadro y en el menú de series muestra la proyección (CC D, MLO I…); la serie puesta a mano (arrastrada de la tira o con clic) trae la proyección entera en la rueda del ratón — repetidas, complementarias, sintética y tomo —, como en el protocolo de visualización.
+
 ## 0.100.181 — Instalador de Windows firmado, compresión sin pérdida de fábrica, Ocultar en todo estudio
 - **Windows firmado**: el instalador, el desinstalador e Ipe.exe llevan firma Authenticode del certificado **Open Source Developer Filipe Ramos Barra** (Certum), con sello de tiempo. Windows muestra el editor en lugar de "editor desconocido".
 - **Compresión automática activada de fábrica**: el estudio se comprime sin pérdida (JPEG-LS, verificado píxel a píxel) algunos minutos después de llegar. En la primera apertura, un aviso lo explica y muestra dónde cambiarla o desactivarla (Configuración ▸ Base de datos ▸ Compresión del archivo), con el botón rojo **Entendido, no mostrar más**. El aviso de IA no instaladas ganó el mismo botón.

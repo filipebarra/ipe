@@ -864,6 +864,10 @@ With the **Intensity** tool, click on a point, or draw an ROI (ellipse, rectangl
 
 In the lesion window: **Save as measurement**, **Save and link to a lesion…** (follow-up), **Save as DICOM SEG**, **3D surface (STL)…** and the two buttons that follow.
 
+The lesion window stays **on top of the study** while you scroll the slices or mark the nipple, and only goes away when you close it. Closed without saving, it asks: **Save as measurement**, **Discard** or **Keep editing** (0.100.182).
+
+**Choosing the lesion (0.100.182)**: with **Select measure**, click inside the lesion — on any slice and in any viewport, the dynamic map included. In the dynamic panel, **Lesions** chooses what the curve and the map show: **All**, **Selected only** or **None**; the **ROIs and points** box turns the ROI curves on and off. The **curve under the cursor** works in any viewport (reconstructions, other sequences): the program finds the same point of the patient in the dynamic series. The dynamic panel collapses to the right edge, and the thumbnail strip to the left edge (▸/◂ in the title).
+
 ### Distance to the nipple
 
 The **Distance to the nipple** button measures from the **edge** and from the **center** of the lesion to the nipple. There are two ways to find the nipple:

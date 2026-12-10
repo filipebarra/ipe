@@ -863,6 +863,10 @@ Herramienta **Segmentar 3D**: haga clic en la lesión y el programa hace crecer 
 
 En la ventana de la lesión: **Guardar como medición**, **Guardar y vincular a una lesión…** (seguimiento), **Guardar como DICOM SEG**, **Superficie 3D (STL)…** y los dos botones siguientes.
 
+La ventana de la lesión queda **encima del estudio** mientras usted recorre los cortes o marca el pezón, y solo sale cuando usted la cierra. Cerrada sin guardar, pregunta: **Guardar como medida**, **Descartar** o **Seguir editando** (0.100.182).
+
+**Elegir la lesión (0.100.182)**: con **Seleccionar medida**, haga clic dentro de la lesión — en cualquier corte y en cualquier cuadro, el mapa de la dinámica incluido. En el panel de la dinámica, **Lesiones** elige lo que muestran la curva y el mapa: **Todas**, **Solo la seleccionada** o **Ninguna**; la casilla **ROIs y puntos** activa y desactiva las curvas de las ROIs. La **curva bajo el cursor** vale en cualquier cuadro (reconstrucciones, otras secuencias): el programa encuentra el mismo punto del paciente en la dinámica. El panel de la dinámica se recoge hacia el borde derecho, y la tira de miniaturas hacia el izquierdo (▸/◂ en el título).
+
 ### Distancia al pezón
 
 El botón **Distancia al pezón** mide desde el **borde** y desde el **centro** de la lesión hasta el pezón. Hay dos maneras de encontrar el pezón:

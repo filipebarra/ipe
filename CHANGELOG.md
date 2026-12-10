@@ -3,6 +3,13 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.182 — RM de mama: lesão escolhida na curva e no mapa, janela da lesão que não some, painéis recolhíveis; mamografia por incidência
+- **Lesão na dinâmica**: a janela fica por cima do exame ao marcar o mamilo e só sai quando você fecha; fechada sem guardar, pergunta (**Guardar como medida**, **Descartar**, **Continuar editando**).
+- **Selecionar medida** pega a lesão segmentada clicando dentro dela, em qualquer corte e quadro, o mapa inclusive. No painel da dinâmica, **Lesões: Todas / Só a selecionada / Nenhuma** vale para a curva e para o mapa; **ROIs e pontos** liga e desliga as curvas das ROIs; a **curva sob o cursor** vale em qualquer quadro.
+- O **painel da dinâmica** e a **tira de miniaturas** recolhem para a borda, como os painéis do banco de dados.
+- **Fibroglandular**: textos traduzidos e o mapa aparece na hora, sem reabrir o exame. Parâmetros e resultados da lesão também traduzidos.
+- **Mamografia**: o nome da série no quadro e no menu de séries mostra a incidência (CC D, MLO E…); a série posta à mão (arrastada da tira ou clicada) traz a incidência inteira na roda do mouse — repetidas, complementares, sintética e tomo —, como no protocolo de exibição.
+
 ## 0.100.181 — Instalador do Windows assinado, compressão sem perda de fábrica, Ocultar em todo exame
 - **Windows assinado**: o instalador, o desinstalador e o Ipe.exe saem com assinatura Authenticode do certificado **Open Source Developer Filipe Ramos Barra** (Certum), com carimbo de tempo. O Windows mostra o editor em vez de "editor desconhecido".
 - **Compressão automática ligada de fábrica**: o exame é comprimido sem perda (JPEG-LS, conferido pixel a pixel) alguns minutos depois de chegar. Na primeira abertura, um aviso explica e mostra onde mudar ou desligar (Configurações ▸ Banco de dados ▸ Compressão do acervo), com o botão vermelho **Entendi, não mostrar mais**. O aviso das IAs não instaladas ganhou o mesmo botão.
