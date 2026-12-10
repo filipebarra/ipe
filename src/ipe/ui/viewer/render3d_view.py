@@ -267,6 +267,19 @@ class View3D:
         return ("Não achei a maca neste volume (só funciona em TC com o paciente deitado de costas). "
                 "Dá para apagá-la à mão com o laço da escultura.")
 
+    def remove_bone(self) -> str:
+        """0.100.183: tirar o osso da angio-TC (aproximado; a escultura conserta)."""
+        from PySide6.QtWidgets import QApplication
+        if self.tab is not None:
+            self.tab.status_message.emit("Tirando o osso…")
+            QApplication.processEvents()
+        n = self.r.remove_bone()
+        self.refresh(fast=False)
+        if n:
+            return (f"Osso removido: {n} voxels saíram. Confira as artérias encostadas no osso (vertebral, base "
+                    "do crânio); “Volume inteiro” desfaz.")
+        return "Não achei osso para tirar (só funciona em TC, em HU)."
+
     # ------------------------------------------------------------------ escultura
     def sculpt_from(self, pontos: list) -> str:
         if len(pontos) < 3:
@@ -710,6 +723,7 @@ class Render3DBar(QToolBar):
         m.addAction("Guardar só o que estiver dentro do laço", lambda: self._escultura(v, "keep"))
         m.addSeparator()
         m.addAction("Tirar a maca da TC", lambda: self.tab.status_message.emit(v.remove_table()))
+        m.addAction("Tirar o osso (angio-TC)", lambda: self.tab.status_message.emit(v.remove_bone()))
         m.addSeparator()
         m.addAction("Volume inteiro (desfaz tudo)", v.cut_reset)
         m.exec(self._onde(self.a_escultura))

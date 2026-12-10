@@ -339,6 +339,80 @@ class Renderer3D:
         self._boxes.clear()
         return antes_n - int(mask.sum())
 
+    # ---------------------------------------------------------------- remoção do osso (0.100.183)
+    def mascara_do_osso(self, cortical: float = 650.0, trabecular: float = 140.0, espessura_mm: float = 3.0,
+                        alcance_mm: float = 10.0, progresso=None) -> np.ndarray:
+        """Osso da angio-TC, sem scipy (ideia do Inobitec, "Remove Bone Tissue").
+
+        O contraste da artéria e o osso trabecular têm o mesmo HU; o que separa é a forma:
+        1. **cortical**: acima de `cortical` HU (a artéria contrastada raramente passa de 600);
+        2. só as partes **grossas** (> `espessura_mm` em algum ponto) — placa calcificada e borda da artéria são
+           finas e saem; o osso fica (reconstrução morfológica a partir da cortical erodida);
+        3. o **trabecular** ligado a esse osso (acima de `trabecular` HU, até `alcance_mm` da cortical) entra;
+        4. uma camada de 1 voxel em volta, para não sobrar a borda borrada do osso.
+        Aproximado: artéria colada ao osso (vertebral no forame, carótida na base do crânio) pode sair junto —
+        a escultura conserta."""
+        d = self.data
+        s = max(self.step, 1e-3)
+        alto = d > cortical
+
+        def erodir(m, n):
+            for _ in range(n):
+                e = m.copy()
+                e[1:] &= m[:-1]
+                e[:-1] &= m[1:]
+                e[:, 1:] &= m[:, :-1]
+                e[:, :-1] &= m[:, 1:]
+                e[:, :, 1:] &= m[:, :, :-1]
+                e[:, :, :-1] &= m[:, :, 1:]
+                m = e
+            return m
+
+        def dilatar(m, n, dentro=None):
+            for _ in range(n):
+                e = m.copy()
+                e[1:] |= m[:-1]
+                e[:-1] |= m[1:]
+                e[:, 1:] |= m[:, :-1]
+                e[:, :-1] |= m[:, 1:]
+                e[:, :, 1:] |= m[:, :, :-1]
+                e[:, :, :-1] |= m[:, :, 1:]
+                if dentro is not None:
+                    e &= dentro
+                if np.array_equal(e, m):
+                    break
+                m = e
+            return m
+
+        k = max(1, int(np.floor(espessura_mm / 2 / s)))
+        semente = erodir(alto, k)
+        if progresso is not None:
+            progresso(1, 4)
+        # reconstrução: as partes da cortical ligadas a uma semente grossa
+        osso = dilatar(semente, int(np.ceil(60 / s)), dentro=alto)
+        if progresso is not None:
+            progresso(2, 4)
+        perto = dilatar(osso, max(1, int(round(alcance_mm / s))))
+        osso = dilatar(osso, int(np.ceil(alcance_mm / s)) + 2, dentro=(d > trabecular) & perto)
+        if progresso is not None:
+            progresso(3, 4)
+        osso = dilatar(osso, 1)
+        return osso
+
+    def remove_bone(self, **kw) -> int:
+        """Tira o osso do volume (máscara de visíveis). Devolve quantos voxels saíram; 0 se não parece TC."""
+        if self.p[1] > -500:                      # não parece TC em HU
+            return 0
+        osso = self.mascara_do_osso(**kw)
+        if not osso.any():
+            return 0
+        mask = self._ensure_mask()
+        antes_n = int(mask.sum())
+        mask &= ~osso
+        self._rev += 1
+        self._boxes.clear()
+        return antes_n - int(mask.sum())
+
     # ---------------------------------------------------------------- caixa útil
     def _limits(self) -> tuple[int, int, int, int, int, int]:
         gz, gy, gx = self.shape
