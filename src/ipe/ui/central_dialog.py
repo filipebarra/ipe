@@ -78,6 +78,12 @@ class CentralDialog(QDialog):
         self.web_link.setWordWrap(True)
         self.web_link.setTextInteractionFlags(Qt.TextBrowserInteraction)
         fs.addRow(self.web_link)
+        # 0.100.183: a porta que faltava para a chave da 0.100.104
+        self.manter = QCheckBox("Ipê Web: permitir “Manter conectado” no login")
+        self.manter.setChecked(bool(settings.get("web.manter_conectado", True)))
+        self.manter.setToolTip("Desligado, quem entra no Ipê Web deste servidor precisa digitar a senha a cada "
+                               "vez que fecha o navegador.")
+        fs.addRow(self.manter)
         # 0.99.24: sem certificado o servidor fala HTTP, e a senha de cada login passa aberta na rede
         self.aviso_http = QLabel("<small><span style='color:#c03030'>Sem certificado o servidor usa HTTP: "
                                  "usuário e senha passam pela rede sem criptografia. Use só numa rede "
@@ -270,6 +276,7 @@ class CentralDialog(QDialog):
         s.set("central.ca_pem", self.ca_pem)
         s.set("central.cache_gb", self.cache.value())
         s.set("central.rede_htj2k", self.htj2k.isChecked())
+        s.set("web.manter_conectado", self.manter.isChecked())
         s.save()
         if (mode == "client") != (self._mode0 == "client"):
             QMessageBox.information(self, "Servidor central", "Feche e abra o programa de novo para "

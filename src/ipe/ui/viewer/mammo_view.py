@@ -612,6 +612,12 @@ class MgProtocolsEditor(QWidget):
             b.clicked.connect(fn)
             row2.addWidget(b)
         left.addLayout(row2)
+        # 0.100.183: série de mamografia posta à mão traz a incidência inteira, como no protocolo
+        self.c_incid = QCheckBox("Série posta à mão no quadro traz a incidência inteira (como no protocolo)")
+        self.c_incid.setChecked(bool(settings.get("viewer.mg_incidencia_inteira", True)))
+        self.c_incid.setToolTip("Arrastar uma série da tira ou clicar nela: as outras imagens da mesma mama e "
+                                "incidência (repetida, complementar, sintética, tomo) ficam na roda do mouse.")
+        left.addWidget(self.c_incid)
         # o implante na chegada (0.97) mudou para Preferências ▸ CAD/IA (0.99), com as outras opções dele
         lay.addLayout(left, 1)
 
@@ -1024,6 +1030,8 @@ class MgProtocolsEditor(QWidget):
         self._store_proto()
         self._store_step()
         self.settings.set("mg_protocols", self.protos)
+        if hasattr(self, "c_incid"):
+            self.settings.set("viewer.mg_incidencia_inteira", self.c_incid.isChecked())
 
 
 class MgProtocolsDialog(QDialog):
