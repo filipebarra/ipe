@@ -606,6 +606,12 @@ class MgProtocolsEditor(QWidget):
             b.clicked.connect(fn)
             row.addWidget(b)
         left.addLayout(row)
+        row2 = QHBoxLayout()                       # 0.100.183: levar protocolos para outro Ipê
+        for text, fn in (("Exportar…", self.exportar), ("Importar…", self.importar)):
+            b = QPushButton(text)
+            b.clicked.connect(fn)
+            row2.addWidget(b)
+        left.addLayout(row2)
         # o implante na chegada (0.97) mudou para Preferências ▸ CAD/IA (0.99), com as outras opções dele
         lay.addLayout(left, 1)
 
@@ -967,6 +973,51 @@ class MgProtocolsEditor(QWidget):
         if 0 <= i < len(s) and 0 <= j < len(s):
             s[i], s[j] = s[j], s[i]
             self._fill_steps(j)
+
+    # ------------------------------------------------------------------ arquivo (0.100.183)
+    def exportar(self) -> None:
+        import copy
+        from ipe.ui import protocolos_arquivo_ui as PU
+        from ipe.ui.viewer import hanging as H
+        self._store_proto()
+        self._store_step()
+        janela = self.window()
+        hp = getattr(janela, "hp_editor", None)
+        gen = hp.protocolos() if hp is not None else [H.convertido(dict(p)) for p in H.protocols(self.settings)]
+        PU.exportar(self, self.settings, gen, copy.deepcopy(self.protos))
+
+    def importar(self) -> None:
+        from ipe.ui import protocolos_arquivo_ui as PU
+        r = PU.ler_para_importar(self, self.settings)
+        if r is None:
+            return
+        gen, mg, subst = r
+        nomes = self.receber_importados(mg, subst)
+        nomes_g = PU.entregar(self, self.settings, "g", gen, subst)
+        partes = []
+        if nomes:
+            partes.append(f"{len(nomes)} de mamografia: " + ", ".join(nomes))
+        if nomes_g:
+            partes.append(f"{len(nomes_g)} protocolo(s) por etapas: " + ", ".join(nomes_g))
+        if partes:
+            QMessageBox.information(self, "Importar protocolos",
+                                    "Importados — " + "; ".join(partes) + ". Confirme com OK para guardar.")
+
+    def receber_importados(self, protos: list[dict], substituir: bool = False) -> list[str]:
+        from ipe.core import protocolos_arquivo as PA
+        if not protos:
+            return []
+        self._store_proto()
+        novos = []
+        for p in protos:
+            q = dict(p)
+            q["steps"] = M.passos_do_protocolo(q)
+            q.pop("telas", None)
+            q.pop("monitores", None)
+            novos.append(q)
+        self.protos, nomes = PA.juntar(self.protos, novos, substituir)
+        self._fill_protos(len(self.protos) - 1)
+        return nomes
 
     # ------------------------------------------------------------------ gravar
     def save(self) -> None:

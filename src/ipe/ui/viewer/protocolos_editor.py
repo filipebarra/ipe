@@ -10,7 +10,7 @@ import copy
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QAbstractItemView, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout,
+    QAbstractItemView, QMessageBox, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout,
     QGridLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QListWidget, QPushButton, QSpinBox, QSplitter,
     QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
@@ -64,7 +64,8 @@ class ProtocolosEditor(QWidget):
         for k, (texto, fn) in enumerate((("+ Novo", self.novo_protocolo), ("Duplicar", self.duplicar_protocolo),
                                          ("Remover", self.remover_protocolo), ("▲", lambda: self.mover_protocolo(-1)),
                                          ("▼", lambda: self.mover_protocolo(1)),
-                                         ("De fábrica", self.acrescentar_fabrica))):
+                                         ("De fábrica", self.acrescentar_fabrica),
+                                         ("Exportar…", self.exportar), ("Importar…", self.importar))):
             b = QPushButton(texto)
             b.clicked.connect(fn)
             if texto == "De fábrica":
@@ -409,6 +410,41 @@ class ProtocolosEditor(QWidget):
             if p["name"].lower() not in nomes:
                 self.protos.append(H.convertido(copy.deepcopy(p)))
         self._encher_protocolos()
+
+    # ------------------------------------------------------------ arquivo (0.100.183)
+    def exportar(self) -> None:
+        from ipe.imaging import mammo as M
+        from ipe.ui import protocolos_arquivo_ui as PU
+        janela = self.window()
+        mg_ed = getattr(janela, "mg_editor", None)
+        mg = copy.deepcopy(mg_ed.protos) if mg_ed is not None else M.mg_protocols(self.settings)
+        PU.exportar(self, self.settings, self.protocolos(), mg)
+
+    def importar(self) -> None:
+        from ipe.ui import protocolos_arquivo_ui as PU
+        r = PU.ler_para_importar(self, self.settings)
+        if r is None:
+            return
+        gen, mg, subst = r
+        nomes = self.receber_importados(gen, subst)
+        nomes_mg = PU.entregar(self, self.settings, "m", mg, subst)
+        partes = []
+        if nomes:
+            partes.append(f"{len(nomes)} protocolo(s) por etapas: " + ", ".join(nomes))
+        if nomes_mg:
+            partes.append(f"{len(nomes_mg)} de mamografia: " + ", ".join(nomes_mg))
+        if partes:
+            QMessageBox.information(self, "Importar protocolos",
+                                    "Importados — " + "; ".join(partes) + ". Confirme com OK para guardar.")
+
+    def receber_importados(self, protos: list[dict], substituir: bool = False) -> list[str]:
+        from ipe.core import protocolos_arquivo as PA
+        if not protos:
+            return []
+        self.protos, nomes = PA.juntar(self.protos, [H.convertido(dict(p)) for p in protos], substituir)
+        self._encher_protocolos()
+        self._selecionar(len(self.protos) - 1)
+        return nomes
 
     # ------------------------------------------------------------ etapas
     def _passos(self) -> list:
