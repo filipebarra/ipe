@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Começar — Ipê</title>
+<meta name="description" content="Estação de trabalho DICOM livre e de código aberto para Windows, macOS e Linux, com visualizador web, mama, PET/CT, segmentação por IA, laudos e pacotes de casos para ensino.">
+<meta property="og:title" content="Começar — Ipê">
+<meta property="og:description" content="Estação de trabalho DICOM livre e de código aberto para Windows, macOS e Linux, com visualizador web, mama, PET/CT, segmentação por IA, laudos e pacotes de casos para ensino.">
+<meta property="og:image" content="../assets/social.jpg">
+<meta name="theme-color" content="#11151a">
+<link rel="alternate" hreflang="en" href="../start.html"><link rel="alternate" hreflang="pt" href="../pt/start.html"><link rel="alternate" hreflang="es" href="../es/start.html">
+<link rel="icon" href="../assets/ipe-64.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lingua="pt">
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="largura topo-linha">
+    <a class="marca" href="../pt/index.html"><img src="../assets/ipe-64.png" alt="" width="32" height="32"><span>Ipê</span></a>
+    <nav class="nav" aria-label="O que você quer fazer?"><a href="../pt/tasks/index.html">O que você quer fazer?</a><a href="../pt/start.html" aria-current="page">Começar</a><a href="../pt/videos.html">Vídeos</a></nav>
+    <div class="linguas" aria-label="Language"><a href="../start.html" lang="en" hreflang="en">EN</a><a href="../pt/start.html" lang="pt" hreflang="pt" aria-current="true">PT</a><a href="../es/start.html" lang="es" hreflang="es">ES</a></div>
+    <a class="botao botao-pequeno" href="../pt/download.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg><span>Baixar</span></a>
+  </div>
+</header>
+<div class="sugestao" id="sugestao" hidden></div>
+<main id="conteudo">
+
+<section class="secao">
+  <div class="largura">
+    <h1>Começar</h1>
+    <p class="secao-lead">Instale, escolha como o Ipê será usado e traga seus exames.</p>
+    <p class="acoes"><a class="botao" href="../pt/download.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg><span>Baixar o Ipê</span></a></p>
+    <ul class="recursos sistemas"><li><h3>Windows</h3><p><code>Ipe-&lt;versão&gt;-windows-installer.exe</code>: instala no seu perfil, sem pedir administrador. A primeira tela pergunta o idioma.</p></li><li><h3>macOS</h3><p><code>.dmg</code> para chip Apple ou Intel, assinado e notarizado pela Apple. Experimental.</p></li><li><h3>Linux</h3><p><code>.deb</code> para Debian/Ubuntu (<code>sudo apt install ./Ipe-…deb</code>) ou o <code>.tar.gz</code> portátil para qualquer distribuição.</p></li></ul>
+  </div>
+</section>
+<section class="secao secao-alt">
+  <div class="largura duas duas-passos">
+    <div><h2>Passo a passo</h2><ol class="passos"><li>Na primeira vez, escolha: <b>um usuário</b>, <b>vários usuários neste computador</b> ou <b>servidor central</b>. Dá para mudar depois.</li><li>Traga exames: <b>Importar</b> (pasta, CD/DVD, ZIP — ou arraste para a janela) ou <b>PACS</b> para buscar e baixar.</li><li>Sem exames à mão? <b>Ajuda ▸ Gerar exames de teste</b> cria fantomas para testar tudo.</li><li>Atualizações: <b>Ajuda ▸ Procurar atualizações</b>, direto do GitHub ou pelo seu servidor.</li></ol><p class="nota">A parte de IA (segmentação de órgãos e outros modelos) é opcional e instalada à parte, de dentro do Ipê.</p></div>
+    <div class="extras"><figure class="clipe"><div class="tela"><video muted loop playsinline preload="none" poster="../media/clipes/pt/banco.jpg" data-src="../media/clipes/pt/banco.mp4" aria-label="O Banco de dados: busca por nome, ID, accession ou descrição; à direita, as séries do exame escolhido."></video><button class="clipe-botao" type="button" data-tocar="Tocar" data-pausar="Pausar" aria-label="Pausar"></button></div><figcaption>O Banco de dados: busca por nome, ID, accession ou descrição; à direita, as séries do exame escolhido.</figcaption></figure></div>
+  </div>
+</section>
+</main>
+<footer class="rodape">
+  <div class="largura">
+    <p class="aviso">Não destinado a uso diagnóstico. O Ipê é uma ferramenta de pesquisa e ensino, não um dispositivo médico registrado.</p>
+    <p class="rodape-links">
+      <a href="https://github.com/filipebarra/ipe">Código-fonte</a>
+      <a href="https://github.com/filipebarra/ipe/blob/main/CREDITOS.md">Créditos e licenças</a>
+      <a href="https://github.com/filipebarra/ipe/blob/main/CHANGELOG.md">Histórico de versões</a>
+      <a href="https://github.com/filipebarra/ipe/raw/main/docs/Ipe-guia-do-usuario.pdf">Guia do usuário (PDF)</a>
+    </p>
+    <p class="licenca">Código aberto · GPL-3.0-or-later · © Filipe Ramos Barra</p>
+  </div>
+</footer>
+<script>window.IPE_LINGUAS = {"en": {"url": "../start.html", "texto": "This page is also in English.", "ir": "Switch"},"pt": {"url": "../pt/start.html", "texto": "Esta página também está em português.", "ir": "Mudar"},"es": {"url": "../es/start.html", "texto": "Esta página también está en español.", "ir": "Cambiar"}};</script>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

@@ -12099,5 +12099,10 @@
  "Abrir as configurações": "Open the settings",
  "{} dias depois de chegar": "{} days after arrival",
  "alguns minutos depois de chegar": "a few minutes after arrival",
- "Os exames deste computador são comprimidos automaticamente, {}, em {}. É compressão sem perda: cada imagem é conferida pixel a pixel antes de trocar o arquivo, e o banco ocupa bem menos disco. Exames protegidos não são mexidos.\n\nPara mudar o formato, o prazo e as modalidades, ou para desligar: Configurações ▸ Banco de dados ▸ Compressão do acervo.": "Studies on this computer are compressed automatically, {}, in {}. It is lossless: every image is checked pixel by pixel before the file is replaced, and the database takes much less disk space. Protected studies are not touched.\n\nTo change the format, the delay and the modalities, or to turn it off: Settings ▸ Database ▸ Archive compression."
+ "Os exames deste computador são comprimidos automaticamente, {}, em {}. É compressão sem perda: cada imagem é conferida pixel a pixel antes de trocar o arquivo, e o banco ocupa bem menos disco. Exames protegidos não são mexidos.\n\nPara mudar o formato, o prazo e as modalidades, ou para desligar: Configurações ▸ Banco de dados ▸ Compressão do acervo.": "Studies on this computer are compressed automatically, {}, in {}. It is lossless: every image is checked pixel by pixel before the file is replaced, and the database takes much less disk space. Protected studies are not touched.\n\nTo change the format, the delay and the modalities, or to turn it off: Settings ▸ Database ▸ Archive compression.",
+ "direita": "right",
+ "esquerda": "left",
+ "Padrões:": "Patterns:",
+ "Continuar editando": "Keep editing",
+ "Esta segmentação ainda não foi guardada.\n\nGuardar como medida antes de fechar? Sem guardar, ela não fica acessível depois.": "This segmentation has not been saved yet.\n\nSave it as a measurement before closing? Unsaved, it cannot be accessed later."
 }

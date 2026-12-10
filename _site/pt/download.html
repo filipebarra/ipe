@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baixar o Ipê — Ipê</title>
+<meta name="description" content="Estação de trabalho DICOM livre e de código aberto para Windows, macOS e Linux, com visualizador web, mama, PET/CT, segmentação por IA, laudos e pacotes de casos para ensino.">
+<meta property="og:title" content="Baixar o Ipê — Ipê">
+<meta property="og:description" content="Estação de trabalho DICOM livre e de código aberto para Windows, macOS e Linux, com visualizador web, mama, PET/CT, segmentação por IA, laudos e pacotes de casos para ensino.">
+<meta property="og:image" content="../assets/social.jpg">
+<meta name="theme-color" content="#11151a">
+<link rel="alternate" hreflang="en" href="../download.html"><link rel="alternate" hreflang="pt" href="../pt/download.html"><link rel="alternate" hreflang="es" href="../es/download.html">
+<link rel="icon" href="../assets/ipe-64.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lingua="pt">
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="largura topo-linha">
+    <a class="marca" href="../pt/index.html"><img src="../assets/ipe-64.png" alt="" width="32" height="32"><span>Ipê</span></a>
+    <nav class="nav" aria-label="O que você quer fazer?"><a href="../pt/tasks/index.html">O que você quer fazer?</a><a href="../pt/start.html">Começar</a><a href="../pt/videos.html">Vídeos</a></nav>
+    <div class="linguas" aria-label="Language"><a href="../download.html" lang="en" hreflang="en">EN</a><a href="../pt/download.html" lang="pt" hreflang="pt" aria-current="true">PT</a><a href="../es/download.html" lang="es" hreflang="es">ES</a></div>
+    <a class="botao botao-pequeno" href="../pt/download.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg><span>Baixar</span></a>
+  </div>
+</header>
+<div class="sugestao" id="sugestao" hidden></div>
+<main id="conteudo">
+
+<section class="secao baixar">
+  <div class="largura">
+    <h1>Baixar o Ipê</h1>
+    <p class="secao-lead">Grátis. Escolha o seu sistema e clique no botão grande. Sem cadastro, sem conta. <span class="versao">Última versão: <b data-versao>0.100.179</b></span></p>
+    <div class="alerta" role="note">
+      <div class="alerta-icone"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16v.5"/></svg></div>
+      <div><h2>Leia antes, se usa Windows: ele vai mostrar um aviso de segurança</h2><p>No <b>macOS</b> o Ipê é assinado e notarizado pela Apple, e no <b>Linux</b> não há aviso: é só instalar. O instalador do <b>Windows</b> ainda não é assinado digitalmente (o certificado está a caminho), por isso o Windows e alguns navegadores vão dizer que o arquivo é "desconhecido" ou "não seguro". <b>Isso é esperado.</b> Você precisa liberar sozinho, uma vez; os passos estão abaixo. Cada versão também publica a lista das somas de verificação (SHA-256) <b>assinada</b>, e o próprio Ipê confere essa assinatura antes de instalar uma atualização.</p></div>
+    </div>
+    <div class="sos">
+<article class="so" id="windows" data-so="windows">
+  <span class="so-sugerido" hidden>Recomendado para o seu sistema</span>
+  <h2>Windows</h2>
+  <p class="so-req">Windows 10 ou 11, 64 bits</p>
+  <div class="so-botoes"><a class="botao-baixar principal" href="https://github.com/filipebarra/ipe/releases/download/v0.100.179/Ipe-0.100.179-windows-installer.exe" data-sufixo="windows-installer.exe"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg><span class="bb-texto"><strong>Instalador</strong><small>Recomendado. Instala só para você, sem pedir administrador.</small></span><span class="bb-tam" data-tam>184 MB</span></a><a class="botao-baixar" href="https://github.com/filipebarra/ipe/releases/download/v0.100.179/Ipe-0.100.179-windows-portable.zip" data-sufixo="windows-portable.zip"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg><span class="bb-texto"><strong>Portátil</strong><small>Sem instalar: extraia o ZIP e abra o Ipe.exe. Bom para pen drive.</small></span><span class="bb-tam" data-tam>244 MB</span></a></div>
+  <details class="so-passos" open><summary><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16v.5"/></svg>Como liberar</summary><ol><li>Abra o arquivo baixado. Uma janela azul diz <b>"O Windows protegeu o computador"</b>.</li><li>Clique em <b>Mais informações</b> (link pequeno no texto) e depois em <b>Executar assim mesmo</b>.</li><li>O Edge ou o Chrome podem dizer que o arquivo "não é baixado com frequência": escolha <b>Manter</b> (na lista de downloads, os três pontinhos ▸ Manter ▸ Manter mesmo assim).</li><li>ZIP portátil: botão direito no ZIP ▸ <b>Propriedades</b> ▸ marque <b>Desbloquear</b> ▸ OK, e só depois extraia.</li><li>Um antivírus também pode reclamar. Se ele bloquear o arquivo, crie uma exceção para ele.</li></ol></details>
+</article>
+<article class="so" id="macos" data-so="macos">
+  <span class="so-sugerido" hidden>Recomendado para o seu sistema</span>
+  <h2>macOS</h2>
+  <p class="so-req">macOS 12 ou mais novo</p>
+  <div class="so-botoes"><a class="botao-baixar principal" href="https://github.com/filipebarra/ipe/releases/download/v0.100.179/Ipe-0.100.179-macos-arm64.dmg" data-sufixo="macos-arm64.dmg"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg><span class="bb-texto"><strong>Apple Silicon (M1, M2, M3, M4…)</strong><small>Macs de 2020 em diante.</small></span><span class="bb-tam" data-tam>216 MB</span></a><a class="botao-baixar" href="https://github.com/filipebarra/ipe/releases/download/v0.100.179/Ipe-0.100.179-macos-x86_64.dmg" data-sufixo="macos-x86_64.dmg"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg><span class="bb-texto"><strong>Intel</strong><small>Macs mais antigos.</small></span><span class="bb-tam" data-tam>253 MB</span></a></div><p class="dica">Não sabe qual? Menu Apple ▸ <b>Sobre Este Mac</b>. "Chip: Apple M…" é Apple Silicon; "Processador: Intel…" é Intel.</p>
+  <details class="so-passos" open><summary><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16v.5"/></svg>Como liberar</summary><ol><li>Abra o <code>.dmg</code> e arraste o <b>Ipe</b> para a pasta <b>Aplicativos</b>.</li><li>Dê duplo clique no <b>Ipe</b> em Aplicativos. Na primeira vez, o macOS pergunta se quer abrir um app baixado da internet e mostra que a Apple o verificou: clique em <b>Abrir</b>.</li><li>Depois disso, abre normalmente. A versão para macOS ainda é experimental.</li></ol></details>
+</article>
+<article class="so" id="linux" data-so="linux">
+  <span class="so-sugerido" hidden>Recomendado para o seu sistema</span>
+  <h2>Linux</h2>
+  <p class="so-req">64 bits (x86_64)</p>
+  <div class="so-botoes"><a class="botao-baixar principal" href="https://github.com/filipebarra/ipe/releases/download/v0.100.179/Ipe-0.100.179-linux-amd64.deb" data-sufixo="linux-amd64.deb"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg><span class="bb-texto"><strong>Pacote .deb</strong><small>Debian, Ubuntu, Mint e parentes. Recomendado.</small></span><span class="bb-tam" data-tam>249 MB</span></a><a class="botao-baixar" href="https://github.com/filipebarra/ipe/releases/download/v0.100.179/Ipe-0.100.179-linux-portable.tar.gz" data-sufixo="linux-portable.tar.gz"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg><span class="bb-texto"><strong>Portátil</strong><small>Qualquer distribuição. Extraia e execute.</small></span><span class="bb-tam" data-tam>329 MB</span></a></div>
+  <details class="so-passos" open><summary><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16v.5"/></svg>Como liberar</summary><ol><li>O Linux não mostra aviso, mas o arquivo precisa ser aberto por um comando. Abra o <b>Terminal</b> na pasta onde salvou (normalmente Downloads).</li><li>.deb: <code>sudo apt install ./Ipe-*-linux-amd64.deb</code> (pede a sua senha). Depois abra o <b>Ipê</b> pelo menu de aplicativos, ou rode <code>ipe-viewer</code>.</li><li>Portátil: <code>tar xzf Ipe-*-linux-portable.tar.gz</code>, depois <code>cd Ipe &amp;&amp; ./install.sh</code> (instala para o seu usuário, sem administrador) — ou só execute <code>./Ipe/Ipe</code>.</li></ol></details>
+</article></div>
+    <p class="nota"><a href="https://github.com/filipebarra/ipe/releases/latest">Página de download no GitHub</a></p>
+  </div>
+</section>
+<section class="secao secao-alt">
+  <div class="largura duas">
+    <div><h2>Conferir o arquivo (opcional)</h2><p>Cada versão tem um arquivo <a href="https://github.com/filipebarra/ipe/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt</a>. Windows: <code>certutil -hashfile arquivo SHA256</code>. macOS/Linux: <code>sha256sum arquivo</code> (macOS: <code>shasum -a 256 arquivo</code>). O resultado deve ser igual à linha do seu arquivo. <br>Da versão 0.100.177 em diante, a lista também é <b>assinada</b>: no Linux/macOS, com <a href="../assets/ipe-releases.asc">a chave do Ipê</a> (impressão digital <code>F98B 4E86 92FD 4F57 DA15  3254 B05B C967 C214 D3B1</code>): <code>gpg --import ipe-releases.asc &amp;&amp; gpg --verify SHA256SUMS.txt.asc SHA256SUMS.txt</code>. O próprio Ipê confere essa assinatura antes de instalar uma atualização.</p></div>
+    <div><h2>Depois de instalar</h2><p>Próximo passo: escolher como o Ipê será usado e trazer seus exames.</p>
+      <p class="acoes"><a class="botao" href="../pt/start.html"><span>Começar</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></a></p></div>
+  </div>
+</section>
+</main>
+<footer class="rodape">
+  <div class="largura">
+    <p class="aviso">Não destinado a uso diagnóstico. O Ipê é uma ferramenta de pesquisa e ensino, não um dispositivo médico registrado.</p>
+    <p class="rodape-links">
+      <a href="https://github.com/filipebarra/ipe">Código-fonte</a>
+      <a href="https://github.com/filipebarra/ipe/blob/main/CREDITOS.md">Créditos e licenças</a>
+      <a href="https://github.com/filipebarra/ipe/blob/main/CHANGELOG.md">Histórico de versões</a>
+      <a href="https://github.com/filipebarra/ipe/raw/main/docs/Ipe-guia-do-usuario.pdf">Guia do usuário (PDF)</a>
+    </p>
+    <p class="licenca">Código aberto · GPL-3.0-or-later · © Filipe Ramos Barra</p>
+  </div>
+</footer>
+<script>window.IPE_LINGUAS = {"en": {"url": "../download.html", "texto": "This page is also in English.", "ir": "Switch"},"pt": {"url": "../pt/download.html", "texto": "Esta página também está em português.", "ir": "Mudar"},"es": {"url": "../es/download.html", "texto": "Esta página también está en español.", "ir": "Cambiar"}};</script>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

@@ -12093,5 +12093,10 @@
  "Abrir as configurações": "Abrir la configuración",
  "{} dias depois de chegar": "{} días después de llegar",
  "alguns minutos depois de chegar": "algunos minutos después de llegar",
- "Os exames deste computador são comprimidos automaticamente, {}, em {}. É compressão sem perda: cada imagem é conferida pixel a pixel antes de trocar o arquivo, e o banco ocupa bem menos disco. Exames protegidos não são mexidos.\n\nPara mudar o formato, o prazo e as modalidades, ou para desligar: Configurações ▸ Banco de dados ▸ Compressão do acervo.": "Los estudios de esta computadora se comprimen automáticamente, {}, en {}. Es compresión sin pérdida: cada imagen se verifica píxel a píxel antes de reemplazar el archivo, y la base ocupa mucho menos disco. Los estudios protegidos no se tocan.\n\nPara cambiar el formato, el plazo y las modalidades, o para desactivarla: Configuración ▸ Base de datos ▸ Compresión del archivo."
+ "Os exames deste computador são comprimidos automaticamente, {}, em {}. É compressão sem perda: cada imagem é conferida pixel a pixel antes de trocar o arquivo, e o banco ocupa bem menos disco. Exames protegidos não são mexidos.\n\nPara mudar o formato, o prazo e as modalidades, ou para desligar: Configurações ▸ Banco de dados ▸ Compressão do acervo.": "Los estudios de esta computadora se comprimen automáticamente, {}, en {}. Es compresión sin pérdida: cada imagen se verifica píxel a píxel antes de reemplazar el archivo, y la base ocupa mucho menos disco. Los estudios protegidos no se tocan.\n\nPara cambiar el formato, el plazo y las modalidades, o para desactivarla: Configuración ▸ Base de datos ▸ Compresión del archivo.",
+ "direita": "derecha",
+ "esquerda": "izquierda",
+ "Padrões:": "Patrones:",
+ "Continuar editando": "Seguir editando",
+ "Esta segmentação ainda não foi guardada.\n\nGuardar como medida antes de fechar? Sem guardar, ela não fica acessível depois.": "Esta segmentación aún no se ha guardado.\n\n¿Guardarla como medida antes de cerrar? Sin guardar, no quedará accesible después."
 }

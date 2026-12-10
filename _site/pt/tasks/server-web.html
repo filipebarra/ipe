@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servidor, PACS e Ipê Web — Ipê</title>
+<meta name="description" content="Um banco para a equipe toda e um visualizador no navegador, no computador ou no celular.">
+<meta property="og:title" content="Servidor, PACS e Ipê Web — Ipê">
+<meta property="og:description" content="Um banco para a equipe toda e um visualizador no navegador, no computador ou no celular.">
+<meta property="og:image" content="../../assets/social.jpg">
+<meta name="theme-color" content="#11151a">
+<link rel="alternate" hreflang="en" href="../../tasks/server-web.html"><link rel="alternate" hreflang="pt" href="../../pt/tasks/server-web.html"><link rel="alternate" hreflang="es" href="../../es/tasks/server-web.html">
+<link rel="icon" href="../../assets/ipe-64.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-lingua="pt">
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="largura topo-linha">
+    <a class="marca" href="../../pt/index.html"><img src="../../assets/ipe-64.png" alt="" width="32" height="32"><span>Ipê</span></a>
+    <nav class="nav" aria-label="O que você quer fazer?"><a href="../../pt/tasks/index.html">O que você quer fazer?</a><a href="../../pt/start.html">Começar</a><a href="../../pt/videos.html">Vídeos</a></nav>
+    <div class="linguas" aria-label="Language"><a href="../../tasks/server-web.html" lang="en" hreflang="en">EN</a><a href="../../pt/tasks/server-web.html" lang="pt" hreflang="pt" aria-current="true">PT</a><a href="../../es/tasks/server-web.html" lang="es" hreflang="es">ES</a></div>
+    <a class="botao botao-pequeno" href="../../pt/download.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg><span>Baixar</span></a>
+  </div>
+</header>
+<div class="sugestao" id="sugestao" hidden></div>
+<main id="conteudo">
+
+<section class="secao tarefa-topo">
+  <div class="largura">
+    <p class="migalha"><a href="../../pt/tasks/index.html">O que você quer fazer?</a></p>
+    <h1><span class="h1-icone"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"/></svg></span>Servidor, PACS e Ipê Web</h1>
+    <p class="lead">Um banco para a equipe toda e um visualizador no navegador, no computador ou no celular.</p>
+    <figure class="clipe clipe-grande"><div class="tela"><video muted loop playsinline preload="none" poster="../../media/clipes/pt/web.jpg" data-src="../../media/clipes/pt/web.mp4" aria-label="Gravado no Ipê com exames de exemplo anonimizados."></video><button class="clipe-botao" type="button" data-tocar="Tocar" data-pausar="Pausar" aria-label="Pausar"></button></div><figcaption>Gravado no Ipê com exames de exemplo anonimizados.</figcaption></figure>
+  </div>
+</section>
+<section class="secao">
+  <div class="largura duas duas-passos">
+    <div>
+      <h2>Passo a passo</h2>
+      <ol class="passos"><li>Rode o Ipê como servidor central numa máquina (Windows ou Linux; <code>ipe server</code> roda sem janela).</li><li>Em cada estação, aponte o Ipê para o servidor: mesmo banco, usuários e configurações para todos.</li><li>Em qualquer navegador, abra <code>https://&lt;servidor&gt;:8043/web</code> e entre com o usuário do Ipê — as medidas feitas lá aparecem no Ipê e vice-versa.</li><li>Cadastre o PACS e os equipamentos como nós DICOM (<b>PACS</b>): buscar, baixar e enviar.</li></ol>
+    </div>
+    <div class="extras"><figure class="clipe"><div class="tela"><video muted loop playsinline preload="none" poster="../../media/clipes/pt/web_celular.jpg" data-src="../../media/clipes/pt/web_celular.mp4" aria-label="O Ipê Web no celular."></video><button class="clipe-botao" type="button" data-tocar="Tocar" data-pausar="Pausar" aria-label="Pausar"></button></div><figcaption>O Ipê Web no celular.</figcaption></figure><figure class="clipe"><div class="tela"><video muted loop playsinline preload="none" poster="../../media/clipes/pt/aovivo.jpg" data-src="../../media/clipes/pt/aovivo.mp4" aria-label="Compartilhar ao vivo: botão direito ▸ Compartilhar ao vivo. Os convidados seguem a sua tela — corte, zoom, janela, laser e medidas —, cada um carregando as imagens do servidor (não é vídeo)."></video><button class="clipe-botao" type="button" data-tocar="Tocar" data-pausar="Pausar" aria-label="Pausar"></button></div><figcaption>Compartilhar ao vivo: botão direito ▸ Compartilhar ao vivo. Os convidados seguem a sua tela — corte, zoom, janela, laser e medidas —, cada um carregando as imagens do servidor (não é vídeo).</figcaption></figure></div>
+  </div>
+</section>
+<section class="secao secao-alt">
+  <div class="largura">
+    <h2>O que mais tem aqui</h2>
+    <ul class="recursos"><li><h3>Gestão DICOM</h3><p>Confere se os exames dos equipamentos chegaram ao PACS e envia o que faltou.</p><p class="onde"><span>Onde:</span> Gestão</p></li><li><h3>Usuários e permissões</h3><p>Perfis para médicos, técnicos e administradores; HTTPS com certificado próprio do Ipê.</p><p class="onde"><span>Onde:</span> Usuários</p></li><li><h3>Automação</h3><p>Roteamento, buscas agendadas, regras por modalidade e IA na chegada.</p><p class="onde"><span>Onde:</span> Configurações ▸ Rede</p></li><li><h3>Compartilhar ao vivo</h3><p>Convide colegas com login, ou um link de convidado só de ver (4 horas, cancelado quando você encerra); eles seguem você, andam sozinhos ou pedem a palavra. Tudo vai para o registro de acesso.</p><p class="onde"><span>Onde:</span> Ipê Web ▸ botão direito ▸ Compartilhar ao vivo</p></li><li><h3>Odontologia no navegador</h3><p>Arcada, panorâmica, cortes, canal e implantes no Ipê Web, calculados no servidor; o planejamento abre igual no Ipê de mesa.</p><p class="onde"><span>Onde:</span> Ipê Web ▸ botão direito ▸ Odontologia</p></li></ul>
+  </div>
+</section>
+
+<section class="secao"><div class="largura"><nav class="navega"><a href="../../pt/tasks/teaching.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg><span><small>Tarefa anterior</small>Ensinar com casos</span></a><a class="navega-todas" href="../../pt/tasks/index.html">Todas as tarefas</a><span></span></nav></div></section>
+
+</main>
+<footer class="rodape">
+  <div class="largura">
+    <p class="aviso">Não destinado a uso diagnóstico. O Ipê é uma ferramenta de pesquisa e ensino, não um dispositivo médico registrado.</p>
+    <p class="rodape-links">
+      <a href="https://github.com/filipebarra/ipe">Código-fonte</a>
+      <a href="https://github.com/filipebarra/ipe/blob/main/CREDITOS.md">Créditos e licenças</a>
+      <a href="https://github.com/filipebarra/ipe/blob/main/CHANGELOG.md">Histórico de versões</a>
+      <a href="https://github.com/filipebarra/ipe/raw/main/docs/Ipe-guia-do-usuario.pdf">Guia do usuário (PDF)</a>
+    </p>
+    <p class="licenca">Código aberto · GPL-3.0-or-later · © Filipe Ramos Barra</p>
+  </div>
+</footer>
+<script>window.IPE_LINGUAS = {"en": {"url": "../../tasks/server-web.html", "texto": "This page is also in English.", "ir": "Switch"},"pt": {"url": "../../pt/tasks/server-web.html", "texto": "Esta página também está em português.", "ir": "Mudar"},"es": {"url": "../../es/tasks/server-web.html", "texto": "Esta página también está en español.", "ir": "Cambiar"}};</script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

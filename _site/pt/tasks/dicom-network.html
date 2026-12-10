@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rede DICOM e gestão de exames — Ipê</title>
+<meta name="description" content="Confira se cada exame de cada modalidade chegou ao PACS, busque e baixe com C-GET, C-MOVE ou DICOMweb, passe-se por outro nó e mantenha o acervo comprimido.">
+<meta property="og:title" content="Rede DICOM e gestão de exames — Ipê">
+<meta property="og:description" content="Confira se cada exame de cada modalidade chegou ao PACS, busque e baixe com C-GET, C-MOVE ou DICOMweb, passe-se por outro nó e mantenha o acervo comprimido.">
+<meta property="og:image" content="../../assets/social.jpg">
+<meta name="theme-color" content="#11151a">
+<link rel="alternate" hreflang="en" href="../../tasks/dicom-network.html"><link rel="alternate" hreflang="pt" href="../../pt/tasks/dicom-network.html"><link rel="alternate" hreflang="es" href="../../es/tasks/dicom-network.html">
+<link rel="icon" href="../../assets/ipe-64.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-lingua="pt">
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="largura topo-linha">
+    <a class="marca" href="../../pt/index.html"><img src="../../assets/ipe-64.png" alt="" width="32" height="32"><span>Ipê</span></a>
+    <nav class="nav" aria-label="O que você quer fazer?"><a href="../../pt/tasks/index.html">O que você quer fazer?</a><a href="../../pt/start.html">Começar</a><a href="../../pt/videos.html">Vídeos</a></nav>
+    <div class="linguas" aria-label="Language"><a href="../../tasks/dicom-network.html" lang="en" hreflang="en">EN</a><a href="../../pt/tasks/dicom-network.html" lang="pt" hreflang="pt" aria-current="true">PT</a><a href="../../es/tasks/dicom-network.html" lang="es" hreflang="es">ES</a></div>
+    <a class="botao botao-pequeno" href="../../pt/download.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg><span>Baixar</span></a>
+  </div>
+</header>
+<div class="sugestao" id="sugestao" hidden></div>
+<main id="conteudo">
+
+<section class="secao tarefa-topo">
+  <div class="largura">
+    <p class="migalha"><a href="../../pt/tasks/index.html">O que você quer fazer?</a></p>
+    <h1><span class="h1-icone"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5M5 17v-5h14v5"/></svg></span>Rede DICOM e gestão de exames</h1>
+    <p class="lead">Confira se cada exame de cada modalidade chegou ao PACS, busque e baixe com C-GET, C-MOVE ou DICOMweb, passe-se por outro nó e mantenha o acervo comprimido.</p>
+    <figure class="clipe clipe-grande"><div class="tela"><video muted loop playsinline preload="none" poster="../../media/clipes/en/gestao.jpg" data-src="../../media/clipes/en/gestao.mp4" aria-label="Gravado no Ipê com exames de exemplo anonimizados."></video><button class="clipe-botao" type="button" data-tocar="Tocar" data-pausar="Pausar" aria-label="Pausar"></button></div><figcaption>Gravado no Ipê com exames de exemplo anonimizados.</figcaption></figure>
+  </div>
+</section>
+<section class="secao">
+  <div class="largura duas duas-passos">
+    <div>
+      <h2>Passo a passo</h2>
+      <ol class="passos"><li><b>Rede ▸ Gestão DICOM</b>: escolha as modalidades, o PACS e o período. O Ipê pergunta a cada modalidade o que foi feito e compara com o PACS, exame a exame e série a série.</li><li>Os exames que faltam ou estão incompletos ficam marcados; selecione e mande o que falta. A <b>Gestão automática</b> faz a mesma conferência com horário, tentando de novo se der erro.</li><li><b>Rede ▸ Consulta PACS</b> busca em qualquer nó por nome, ID, data e modalidade; abra o exame para ver as séries, baixe e abra, ou mande para outro nó.</li><li>Cada nó é baixado por C-GET, C-MOVE ou DICOMweb. Em <b>Como</b>, o Ipê usa outro AE title cadastrado — útil quando o PACS só responde a uma estação conhecida.</li></ol>
+    </div>
+    <div class="extras"><figure class="clipe"><div class="tela"><video muted loop playsinline preload="none" poster="../../media/clipes/en/pacs.jpg" data-src="../../media/clipes/en/pacs.mp4" aria-label="Buscar no PACS: resultados, as séries de um exame, baixar e abrir."></video><button class="clipe-botao" type="button" data-tocar="Tocar" data-pausar="Pausar" aria-label="Pausar"></button></div><figcaption>Buscar no PACS: resultados, as séries de um exame, baixar e abrir.</figcaption></figure></div>
+  </div>
+</section>
+<section class="secao secao-alt">
+  <div class="largura">
+    <h2>O que mais tem aqui</h2>
+    <ul class="recursos"><li><h3>Compressão sem perda</h3><p>O acervo guarda as imagens em JPEG-LS; o relatório do acervo mostra quanto se economiza e comprime sozinho os exames antigos. Os exames vão pela rede em HTJ2K, de 2 a 4 vezes menos dados, conferidos pixel a pixel.</p><p class="onde"><span>Onde:</span> Arquivo ▸ Relatório do acervo</p></li><li><h3>Qualquer destino</h3><p>Um nó que não aceita o formato comprimido recebe as imagens descomprimidas na hora.</p><p class="onde"><span>Onde:</span> Configurações ▸ Rede</p></li></ul>
+  </div>
+</section>
+<section class="secao secao-alt"><div class="largura"><h2>Tutoriais</h2><article class="tutorial"><div class="tela tela-video"><video controls preload="none" poster="../../media/tutoriais/v51-en.jpg"><source src="../../media/tutoriais/v51-en.mp4" type="video/mp4"></video></div><div class="tutorial-texto"><h3>Gestão DICOM: os exames das modalidades no PACS <span class="duracao">2:50</span> <span class="lingua-video">em inglês</span></h3><p>Este vídeo mostra a gestão DICOM do Ipê: ela pergunta a cada modalidade o que foi feito, confere se cada exame e cada série estão no PACS e manda o que falta, à mão ou com horário.</p><p class="mais"><a href="../../media/tutoriais/v51-en.mp4" download>Baixar o vídeo</a></p></div></article><article class="tutorial"><div class="tela tela-video"><video controls preload="none" poster="../../media/tutoriais/v52-en.jpg"><source src="../../media/tutoriais/v52-en.mp4" type="video/mp4"></video></div><div class="tutorial-texto"><h3>Buscar e baixar exames do PACS <span class="duracao">2:08</span> <span class="lingua-video">em inglês</span></h3><p>Este vídeo mostra como buscar no PACS ou em qualquer outro nó DICOM pelo Ipê, ver as séries de um exame, baixar e abrir, e mandar para outros nós.</p><p class="mais"><a href="../../media/tutoriais/v52-en.mp4" download>Baixar o vídeo</a></p></div></article><article class="tutorial"><div class="tela tela-video"><video controls preload="none" poster="../../media/tutoriais/v56-en.jpg"><source src="../../media/tutoriais/v56-en.mp4" type="video/mp4"></video></div><div class="tutorial-texto"><h3>Chamada externa: abrir exames pelo RIS, por link ou pela linha de comando <span class="duracao">4:02</span> <span class="lingua-video">em inglês</span></h3><p>Como um RIS, uma página web, um script ou a linha de comando abre o exame certo no Ipê: ipe-cli, a API HTTP local (também IHE Invoke Image Display), links ipe://, apelidos do OsiriX e link cifrado. Se o exame não está aqui, o Ipê busca num nó DICOM, baixa e abre.</p><p class="mais"><a href="../../media/tutoriais/v56-en.mp4" download>Baixar o vídeo</a></p></div></article></div></section>
+<section class="secao"><div class="largura"><nav class="navega"><a href="../../pt/tasks/pet-oncology.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg><span><small>Tarefa anterior</small>PET/CT e oncologia</span></a><a class="navega-todas" href="../../pt/tasks/index.html">Todas as tarefas</a><a class="navega-prox" href="../../pt/tasks/printing.html"><span><small>Próxima tarefa</small>Servidor de impressão DICOM</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></a></nav></div></section>
+
+</main>
+<footer class="rodape">
+  <div class="largura">
+    <p class="aviso">Não destinado a uso diagnóstico. O Ipê é uma ferramenta de pesquisa e ensino, não um dispositivo médico registrado.</p>
+    <p class="rodape-links">
+      <a href="https://github.com/filipebarra/ipe">Código-fonte</a>
+      <a href="https://github.com/filipebarra/ipe/blob/main/CREDITOS.md">Créditos e licenças</a>
+      <a href="https://github.com/filipebarra/ipe/blob/main/CHANGELOG.md">Histórico de versões</a>
+      <a href="https://github.com/filipebarra/ipe/raw/main/docs/Ipe-guia-do-usuario.pdf">Guia do usuário (PDF)</a>
+    </p>
+    <p class="licenca">Código aberto · GPL-3.0-or-later · © Filipe Ramos Barra</p>
+  </div>
+</footer>
+<script>window.IPE_LINGUAS = {"en": {"url": "../../tasks/dicom-network.html", "texto": "This page is also in English.", "ir": "Switch"},"pt": {"url": "../../pt/tasks/dicom-network.html", "texto": "Esta página também está em português.", "ir": "Mudar"},"es": {"url": "../../es/tasks/dicom-network.html", "texto": "Esta página también está en español.", "ir": "Cambiar"}};</script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

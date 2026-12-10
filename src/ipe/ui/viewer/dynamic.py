@@ -1113,12 +1113,13 @@ class DynamicSession:
         finally:
             dlg.close()
         self.ultimo_fgt = r
-        frases = F.frases(r)
-        tabela = "".join("<tr><td>" + nome + "</td><td><b>" + valor + "</b></td></tr>" for nome, valor in FE.linhas(r))
+        frases = [tr(f) for f in F.frases(r)]            # 0.100.182: na língua da tela
+        tabela = "".join("<tr><td>" + tr(nome) + "</td><td><b>" + tr(valor) + "</b></td></tr>"
+                         for nome, valor in FE.linhas(r))
         cx = QMessageBox(QMessageBox.NoIcon, "Fibroglandular e realce", "<table cellpadding=3>" + tabela + "</table>",
                          parent=tab)
-        avisos = "<br>".join(r.avisos)
-        cx.setInformativeText("<small>" + r.texto_metodo + "<br><br>"
+        avisos = "<br>".join(tr(a) for a in r.avisos)
+        cx.setInformativeText("<small>" + tr(r.texto_metodo) + "<br><br>"
                               + "<br>".join(frases) + ("<br><br>" + avisos if avisos else "") + "</small>")
         cx.setTextFormat(Qt.RichText)
         copiar = cx.addButton("Copiar frases", QMessageBox.ActionRole)
@@ -1143,7 +1144,9 @@ class DynamicSession:
                 return
             if hasattr(tab, "recarregar_series"):
                 tab.recarregar_series()
-            tab.status_message.emit(f"Máscara gravada: {FE.DESC_SEG} ({len(novas)} série).")
+            if hasattr(tab, "_reload_overlays"):       # 0.100.182: a máscara aparece na hora, sem reabrir o exame
+                tab._reload_overlays()
+            tab.status_message.emit(tr("Máscara gravada: {} ({} série).").format(FE.DESC_SEG, len(novas)))
 
     @staticmethod
     def resumo_do_salvamento(feitos: list[str], faltaram: list[str]) -> str:

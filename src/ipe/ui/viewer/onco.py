@@ -1037,12 +1037,17 @@ class SegmentDialog(QDialog):
         self.cad = cad
         self.medidas = None
         self.setWindowTitle("Lesão na dinâmica (CAD)" if cad else "Segmentação 3D")
+        # 0.100.182: janela de ferramenta — fica por cima do exame enquanto ele clica nas imagens (marcar o mamilo,
+        # rolar os cortes) e só sai quando ele fecha
+        self.setWindowFlag(Qt.Tool, True)
+        self._descartando = False
         self.tab, self.vp, self.vol, self.seed, self.uv, self.frame_key = tab, vp, vol, seed, click_uv, frame_key
         self.modality = (vp.modality or "").upper()
         self.suv = vp.suv_factor
         n = len([o for o in tab.overlay_objects if o.source == "Segmentação"])
         self.color = SEG_COLORS[n % len(SEG_COLORS)]
-        self.obj = O.OverlayObject(f"seg-{id(self)}", "Segmentação", f"Segmentação {n + 1}", self.color)
+        from ipe.core.i18n import tr
+        self.obj = O.OverlayObject(f"seg-{id(self)}", "Segmentação", tr("Segmentação {}").format(n + 1), self.color)
         tab.overlay_objects.append(self.obj)
         from ipe.imaging.segment import METHODS
         self.method = QComboBox()
@@ -1353,7 +1358,8 @@ class SegmentDialog(QDialog):
             return
         # Montado por concatenação: "<b>{}:</b> {}" seria um padrão genérico de tradução,
         # desses que sequestram qualquer outro texto de dois pedaços.
-        linhas = ["<b>" + rot + ":</b> " + val for rot, val in m.linhas()]
+        from ipe.core.i18n import tr                   # 0.100.182: os números na língua da tela
+        linhas = ["<b>" + tr(rot) + ":</b> " + tr(val) for rot, val in m.linhas()]
         if m.percentuais:
             lut = CM.lut("cinetico")
             cores = {CLASSES[c]: tuple(lut[int(255 * (c + 0.5) / 7)]) for c in range(1, 7)}
@@ -1361,12 +1367,12 @@ class SegmentDialog(QDialog):
             for nome, pct in m.percentuais.items():
                 r, g, b = cores.get(nome, (170, 170, 170))
                 cor = f"rgb({r},{g},{b})"
-                tabela.append("<span style='color:" + cor + "'>■</span> " + nome + f" {pct:.0f}%")
-            linhas.append("Padrões: " + " · ".join(tabela))
+                tabela.append("<span style='color:" + cor + "'>■</span> " + tr(nome) + f" {pct:.0f}%")
+            linhas.append(tr("Padrões:") + " " + " · ".join(tabela))
         if m.avisos:
-            linhas.append("<span style='color:#c80'>" + " ".join(m.avisos) + "</span>")
-        linhas.append(f"<span style='color:#888'>{self.res.voxels} voxels · realce mínimo "
-                      f"{self.res.lo:.0f}%</span>")
+            linhas.append("<span style='color:#c80'>" + " ".join(tr(a) for a in m.avisos) + "</span>")
+        linhas.append("<span style='color:#888'>" + tr("{} voxels · realce mínimo {}%").format(
+            self.res.voxels, f"{self.res.lo:.0f}") + "</span>")
         self.result.setText("<br>".join(linhas))
 
     # ------------------------------------------------------------------ distância ao mamilo
@@ -1436,6 +1442,12 @@ class SegmentDialog(QDialog):
         self.tab._mamilo_pendente = self
         self.tab.status_message.emit("Clique no mamilo, na imagem, com a ferramenta Segmentar.")
 
+    def _voltar_para_frente(self) -> None:
+        """0.100.182: a janela da lesão nunca some sozinha — depois de um clique na imagem, volta para a frente."""
+        if not self.isVisible():
+            self.show()
+        self.raise_()
+
     def mamilo_clicado(self, vp, u: float, v: float) -> None:
         """O médico apontou o mamilo: o ponto dele manda sobre o automático."""
         p = vp.pixel_to_patient(u - 0.5, v - 0.5)
@@ -1453,6 +1465,7 @@ class SegmentDialog(QDialog):
         else:
             refs.manual = p
         self.atualizar_distancias()
+        self._voltar_para_frente()
         self.tab.status_message.emit("Mamilo marcado: a distância sai deste ponto, e ele vale para "
                                      "as outras lesões desta mama no exame.")
 
@@ -1608,6 +1621,7 @@ class SegmentDialog(QDialog):
                                       f"ID {info['patient_id']}" if info.get("patient_id") else "",
                                       data, info.get("description", "")) if x)
         m = self.medidas
+        from ipe.core.i18n import tr
         linhas = list(m.linhas()) if m is not None else []
         linhas += MD.linhas_mamilo(self.dist or {})
         curva = maps.curva_da_lesao(self.res.mask, self.res.offset)
@@ -1623,12 +1637,13 @@ class SegmentDialog(QDialog):
         else:
             lim = f"realce mínimo {self.res.lo:.0f}%"
         linhas.append(("Limiar da segmentação", lim))
+        linhas = [(tr(a), tr(b)) for a, b in linhas]  # 0.100.182: a captura na língua da tela
         padroes = []
         if m is not None and m.percentuais:
             lut = CM.lut("cinetico")
             cores = {CLASSES[c]: tuple(int(x) for x in lut[int(255 * (c + 0.5) / 7)][:3])
                      for c in range(1, 7)}
-            padroes = [(nome, pct, cores.get(nome, (170, 170, 170)))
+            padroes = [(tr(nome), pct, cores.get(nome, (170, 170, 170)))
                        for nome, pct in m.percentuais.items() if pct > 0]
         nome_fase = maps.dset.labels[i_fase] if i_fase < len(maps.dset.labels) else ""
         rodape = ("Medida semiautomática (Ipê): crescimento de região sobre o realce a "
@@ -1718,9 +1733,35 @@ class SegmentDialog(QDialog):
         return uid
 
     def discard(self) -> None:
+        self._descartando = True
         self.close()
 
+    def perguntar_ao_fechar(self) -> str | None:
+        """0.100.182: fechar sem guardar perdia a segmentação. "guardar", "descartar" ou None (continuar aqui).
+        Separado para os testes."""
+        caixa = QMessageBox(self)
+        caixa.setWindowTitle(self.windowTitle())
+        caixa.setText("Esta segmentação ainda não foi guardada.\n\nGuardar como medida antes de fechar? Sem "
+                      "guardar, ela não fica acessível depois.")
+        b_g = caixa.addButton("Guardar como medida", QMessageBox.AcceptRole)
+        b_d = caixa.addButton("Descartar", QMessageBox.DestructiveRole)
+        caixa.addButton("Continuar editando", QMessageBox.RejectRole)
+        caixa.exec()
+        if caixa.clickedButton() is b_g:
+            return "guardar"
+        if caixa.clickedButton() is b_d:
+            return "descartar"
+        return None
+
     def closeEvent(self, e) -> None:  # noqa: N802
+        if (not self._descartando and self.saved_ann is None and self.res is not None
+                and getattr(self.res, "voxels", 0)):
+            escolha = self.perguntar_ao_fechar()
+            if escolha is None:
+                e.ignore()
+                return
+            if escolha == "guardar":
+                self.save()
         # O que não foi guardado sai da tela; numa edição desistida, volta a máscara do banco.
         if not self.obj.key.startswith("segann:") and self.obj in self.tab.overlay_objects:
             self.tab.overlay_objects.remove(self.obj)

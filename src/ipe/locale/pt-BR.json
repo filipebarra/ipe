@@ -8784,7 +8784,12 @@
   "Abrir as configurações",
   "{} dias depois de chegar",
   "alguns minutos depois de chegar",
-  "Os exames deste computador são comprimidos automaticamente, {}, em {}. É compressão sem perda: cada imagem é conferida pixel a pixel antes de trocar o arquivo, e o banco ocupa bem menos disco. Exames protegidos não são mexidos.\n\nPara mudar o formato, o prazo e as modalidades, ou para desligar: Configurações ▸ Banco de dados ▸ Compressão do acervo."
+  "Os exames deste computador são comprimidos automaticamente, {}, em {}. É compressão sem perda: cada imagem é conferida pixel a pixel antes de trocar o arquivo, e o banco ocupa bem menos disco. Exames protegidos não são mexidos.\n\nPara mudar o formato, o prazo e as modalidades, ou para desligar: Configurações ▸ Banco de dados ▸ Compressão do acervo.",
+  "direita",
+  "esquerda",
+  "Padrões:",
+  "Continuar editando",
+  "Esta segmentação ainda não foi guardada.\n\nGuardar como medida antes de fechar? Sem guardar, ela não fica acessível depois."
  ],
  "patterns": [
   "\n\nAs zonas vieram de um {} (série “{}”).",

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seus modelos de IA — Ipê</title>
+<meta name="description" content="Exporte os exames marcados para treinar IA (nnU-Net e COCO) e traga o modelo treinado para dentro do Ipê.">
+<meta property="og:title" content="Seus modelos de IA — Ipê">
+<meta property="og:description" content="Exporte os exames marcados para treinar IA (nnU-Net e COCO) e traga o modelo treinado para dentro do Ipê.">
+<meta property="og:image" content="../../assets/social.jpg">
+<meta name="theme-color" content="#11151a">
+<link rel="alternate" hreflang="en" href="../../tasks/ai-models.html"><link rel="alternate" hreflang="pt" href="../../pt/tasks/ai-models.html"><link rel="alternate" hreflang="es" href="../../es/tasks/ai-models.html">
+<link rel="icon" href="../../assets/ipe-64.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-lingua="pt">
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="largura topo-linha">
+    <a class="marca" href="../../pt/index.html"><img src="../../assets/ipe-64.png" alt="" width="32" height="32"><span>Ipê</span></a>
+    <nav class="nav" aria-label="O que você quer fazer?"><a href="../../pt/tasks/index.html">O que você quer fazer?</a><a href="../../pt/start.html">Começar</a><a href="../../pt/videos.html">Vídeos</a></nav>
+    <div class="linguas" aria-label="Language"><a href="../../tasks/ai-models.html" lang="en" hreflang="en">EN</a><a href="../../pt/tasks/ai-models.html" lang="pt" hreflang="pt" aria-current="true">PT</a><a href="../../es/tasks/ai-models.html" lang="es" hreflang="es">ES</a></div>
+    <a class="botao botao-pequeno" href="../../pt/download.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg><span>Baixar</span></a>
+  </div>
+</header>
+<div class="sugestao" id="sugestao" hidden></div>
+<main id="conteudo">
+
+<section class="secao tarefa-topo">
+  <div class="largura">
+    <p class="migalha"><a href="../../pt/tasks/index.html">O que você quer fazer?</a></p>
+    <h1><span class="h1-icone"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg></span>Seus modelos de IA</h1>
+    <p class="lead">Exporte os exames marcados para treinar IA (nnU-Net e COCO) e traga o modelo treinado para dentro do Ipê.</p>
+    <figure class="clipe clipe-grande"><div class="tela"><video muted loop playsinline preload="none" poster="../../media/clipes/pt/ia_modelos.jpg" data-src="../../media/clipes/pt/ia_modelos.mp4" aria-label="Gravado no Ipê com um exame de exemplo e um modelo de brinquedo feito para o vídeo."></video><button class="clipe-botao" type="button" data-tocar="Tocar" data-pausar="Pausar" aria-label="Pausar"></button></div><figcaption>Gravado no Ipê com um exame de exemplo e um modelo de brinquedo feito para o vídeo.</figcaption></figure>
+  </div>
+</section>
+<section class="secao">
+  <div class="largura duas duas-passos">
+    <div>
+      <h2>Passo a passo</h2>
+      <ol class="passos"><li>Marque os exames: segmente (Estruturas, lesões 3D) ou desenhe ROIs; réguas, ângulos e pontos também saem, como coordenadas.</li><li><b>Exportar ▸ Para treinar IA</b>: o Ipê grava <code>nnUNet_raw</code> (imagens e mapas de rótulos), <code>coco/annotations.json</code>, <code>medidas.json</code> e uma tabela de casos.</li><li>Traga o modelo de volta: uma pasta com <code>ipe-modelo.json</code> (um comando ou uma imagem Docker), ou um servidor HTTPS. O administrador liga e aceita em <b>Configurações ▸ CAD/IA ▸ Modelos externos</b>.</li><li>Rode pelo botão <b>IA</b> na série: máscaras e achados voltam como SEG e SR, no visualizador, no 3D e no Ipê Web.</li></ol>
+    </div>
+    <div class="extras"><figure class="clipe"><div class="tela"><video muted loop playsinline preload="none" poster="../../media/clipes/pt/ia_dataset.jpg" data-src="../../media/clipes/pt/ia_dataset.mp4" aria-label="Exportar ▸ Para treinar IA: volumes no formato do nnU-Net, imagens 2D em COCO, medidas em JSON — sem nome do paciente nos arquivos."></video><button class="clipe-botao" type="button" data-tocar="Tocar" data-pausar="Pausar" aria-label="Pausar"></button></div><figcaption>Exportar ▸ Para treinar IA: volumes no formato do nnU-Net, imagens 2D em COCO, medidas em JSON — sem nome do paciente nos arquivos.</figcaption></figure></div>
+  </div>
+</section>
+<section class="secao secao-alt">
+  <div class="largura">
+    <h2>O que mais tem aqui</h2>
+    <ul class="recursos"><li><h3>Resultado feito fora</h3><p>Abra uma máscara NIfTI/PNG e um JSON de achados de qualquer modelo sobre a série ativa.</p><p class="onde"><span>Onde:</span> IA ▸ Abrir resultado de modelo externo</p></li><li><h3>Seguro de fábrica</h3><p>Desligado até o administrador ligar; cada modelo é aceito depois de mostrar o comando ou o endereço; os remotos só recebem NIfTI/PNG sem identificação, por HTTPS, e cada envio fica registrado.</p><p class="onde"><span>Onde:</span> Configurações ▸ CAD/IA ▸ Modelos externos</p></li><li><h3>Modelo de exemplo</h3><p>O Ipê grava uma pasta com um manifesto e um modelo em Python que segue o contrato — o ponto de partida para quem desenvolve.</p><p class="onde"><span>Onde:</span> Modelos externos ▸ Criar o modelo de exemplo</p></li></ul>
+  </div>
+</section>
+
+<section class="secao"><div class="largura"><nav class="navega"><a href="../../pt/tasks/ai.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg><span><small>Tarefa anterior</small>IA e segmentação</span></a><a class="navega-todas" href="../../pt/tasks/index.html">Todas as tarefas</a><a class="navega-prox" href="../../pt/tasks/reports.html"><span><small>Próxima tarefa</small>Laudos e esquemas</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></a></nav></div></section>
+
+</main>
+<footer class="rodape">
+  <div class="largura">
+    <p class="aviso">Não destinado a uso diagnóstico. O Ipê é uma ferramenta de pesquisa e ensino, não um dispositivo médico registrado.</p>
+    <p class="rodape-links">
+      <a href="https://github.com/filipebarra/ipe">Código-fonte</a>
+      <a href="https://github.com/filipebarra/ipe/blob/main/CREDITOS.md">Créditos e licenças</a>
+      <a href="https://github.com/filipebarra/ipe/blob/main/CHANGELOG.md">Histórico de versões</a>
+      <a href="https://github.com/filipebarra/ipe/raw/main/docs/Ipe-guia-do-usuario.pdf">Guia do usuário (PDF)</a>
+    </p>
+    <p class="licenca">Código aberto · GPL-3.0-or-later · © Filipe Ramos Barra</p>
+  </div>
+</footer>
+<script>window.IPE_LINGUAS = {"en": {"url": "../../tasks/ai-models.html", "texto": "This page is also in English.", "ir": "Switch"},"pt": {"url": "../../pt/tasks/ai-models.html", "texto": "Esta página também está em português.", "ir": "Mudar"},"es": {"url": "../../es/tasks/ai-models.html", "texto": "Esta página también está en español.", "ir": "Cambiar"}};</script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

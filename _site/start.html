@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get started — Ipê</title>
+<meta name="description" content="Free and open-source DICOM workstation for Windows, macOS and Linux, with a web viewer, breast imaging, PET/CT, AI segmentation, reporting and teaching case packs.">
+<meta property="og:title" content="Get started — Ipê">
+<meta property="og:description" content="Free and open-source DICOM workstation for Windows, macOS and Linux, with a web viewer, breast imaging, PET/CT, AI segmentation, reporting and teaching case packs.">
+<meta property="og:image" content="assets/social.jpg">
+<meta name="theme-color" content="#11151a">
+<link rel="alternate" hreflang="en" href="start.html"><link rel="alternate" hreflang="pt" href="pt/start.html"><link rel="alternate" hreflang="es" href="es/start.html">
+<link rel="icon" href="assets/ipe-64.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-lingua="en">
+<a class="pular" href="#conteudo">Skip to content</a>
+<header class="topo">
+  <div class="largura topo-linha">
+    <a class="marca" href="index.html"><img src="assets/ipe-64.png" alt="" width="32" height="32"><span>Ipê</span></a>
+    <nav class="nav" aria-label="What do you want to do?"><a href="tasks/index.html">What do you want to do?</a><a href="start.html" aria-current="page">Get started</a><a href="videos.html">Videos</a></nav>
+    <div class="linguas" aria-label="Language"><a href="start.html" lang="en" hreflang="en" aria-current="true">EN</a><a href="pt/start.html" lang="pt" hreflang="pt">PT</a><a href="es/start.html" lang="es" hreflang="es">ES</a></div>
+    <a class="botao botao-pequeno" href="download.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg><span>Download</span></a>
+  </div>
+</header>
+<div class="sugestao" id="sugestao" hidden></div>
+<main id="conteudo">
+
+<section class="secao">
+  <div class="largura">
+    <h1>Get started</h1>
+    <p class="secao-lead">Install, choose how Ipê will be used and bring in your studies.</p>
+    <p class="acoes"><a class="botao" href="download.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg><span>Download Ipê</span></a></p>
+    <ul class="recursos sistemas"><li><h3>Windows</h3><p><code>Ipe-&lt;version&gt;-windows-installer.exe</code>: installs in your user profile, no administrator rights. The first screen asks for the language.</p></li><li><h3>macOS</h3><p><code>.dmg</code> for Apple silicon or Intel, signed and notarized by Apple. Experimental.</p></li><li><h3>Linux</h3><p><code>.deb</code> for Debian/Ubuntu (<code>sudo apt install ./Ipe-…deb</code>) or the portable <code>.tar.gz</code> for any distribution.</p></li></ul>
+  </div>
+</section>
+<section class="secao secao-alt">
+  <div class="largura duas duas-passos">
+    <div><h2>Step by step</h2><ol class="passos"><li>On the first run, choose: <b>one user</b>, <b>several users on this computer</b> or <b>central server</b>. You can change it later.</li><li>Bring studies in: <b>Import</b> (folder, CD/DVD, ZIP — or drag onto the window) or <b>PACS</b> to search and download.</li><li>No studies at hand? <b>Help ▸ Generate test studies</b> creates phantoms to try everything.</li><li>Updates: <b>Help ▸ Check for updates</b>, straight from GitHub or through your server.</li></ol><p class="nota">The AI part (organ segmentation and other models) is optional and installed separately, from inside Ipê.</p></div>
+    <div class="extras"><figure class="clipe"><div class="tela"><video muted loop playsinline preload="none" poster="media/clipes/en/banco.jpg" data-src="media/clipes/en/banco.mp4" aria-label="The Database: search by name, ID, accession or description; the series of the selected study on the right."></video><button class="clipe-botao" type="button" data-tocar="Play" data-pausar="Pause" aria-label="Pause"></button></div><figcaption>The Database: search by name, ID, accession or description; the series of the selected study on the right.</figcaption></figure></div>
+  </div>
+</section>
+</main>
+<footer class="rodape">
+  <div class="largura">
+    <p class="aviso">Not intended for diagnostic use. Ipê is a research and teaching tool, not a registered medical device.</p>
+    <p class="rodape-links">
+      <a href="https://github.com/filipebarra/ipe">Source code</a>
+      <a href="https://github.com/filipebarra/ipe/blob/main/CREDITOS.md">Credits and licenses</a>
+      <a href="https://github.com/filipebarra/ipe/blob/main/CHANGELOG.en.md">Release history</a>
+      <a href="https://github.com/filipebarra/ipe/raw/main/docs/Ipe-user-guide.pdf">User guide (PDF, Portuguese)</a>
+    </p>
+    <p class="licenca">Open source · GPL-3.0-or-later · © Filipe Ramos Barra</p>
+  </div>
+</footer>
+<script>window.IPE_LINGUAS = {"en": {"url": "start.html", "texto": "This page is also in English.", "ir": "Switch"},"pt": {"url": "pt/start.html", "texto": "Esta página também está em português.", "ir": "Mudar"},"es": {"url": "es/start.html", "texto": "Esta página también está en español.", "ir": "Cambiar"}};</script>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

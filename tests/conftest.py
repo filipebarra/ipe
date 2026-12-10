@@ -181,6 +181,14 @@ def _exportar_misturado_sem_perguntar(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _segmentacao_fecha_sem_perguntar(monkeypatch):
+    """0.100.182: fechar a janela da segmentação sem guardar pergunta (modal trava o teste). Nos testes antigos
+    fechar descarta, como antes; o teste da pergunta troca isto."""
+    from ipe.ui.viewer.onco import SegmentDialog
+    monkeypatch.setattr(SegmentDialog, "perguntar_ao_fechar", lambda self: "descartar")
+
+
+@pytest.fixture(autouse=True)
 def _link_sem_perguntar(monkeypatch):
     """O link ipe:// sem token pergunta antes de abrir (0.99.24) — pergunta modal trava o teste. Os
     testes de chamada por link aceitam; os de segurança trocam isto explicitamente."""

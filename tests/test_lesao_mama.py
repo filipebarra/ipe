@@ -532,3 +532,28 @@ def test_a_mensagem_de_progresso_nao_fala_de_peitoral():
     from ipe.ui.viewer.onco import OncoMixin
     fonte = inspect.getsource(OncoMixin.referencias_da_mama)
     assert "peitoral" not in fonte and "parede torácica…" not in fonte
+
+
+# ------------------------------------------------- a janela não some (0.100.182)
+def test_a_janela_da_lesao_fica_aberta_ao_marcar_o_mamilo(lesao):
+    """Pedido dele (10/12/2026): ao marcar o mamilo a janela da lesão sumia; ela só sai quando ele fecha."""
+    from PySide6.QtCore import Qt
+    app, w, tab, vp, jan = lesao
+    assert jan.windowFlags() & Qt.Tool, "janela de ferramenta: fica por cima do exame"
+    jan.b_mamilo.click()
+    tab.segment_at(vp, 2.0, 2.0)
+    app.processEvents()
+    assert jan.isVisible()
+
+
+def test_fechar_sem_guardar_pergunta(lesao, monkeypatch):
+    """Fechar sem guardar perdia a segmentação ("Segmentação 2" seguia, a 1 sumia): agora pergunta."""
+    from ipe.ui.viewer.onco import SegmentDialog
+    app, w, tab, vp, jan = lesao
+    monkeypatch.setattr(SegmentDialog, "perguntar_ao_fechar", lambda self: None)
+    jan.close()
+    assert jan.isVisible(), "Continuar editando mantém a janela"
+    monkeypatch.setattr(SegmentDialog, "perguntar_ao_fechar", lambda self: "guardar")
+    jan.close()
+    assert not jan.isVisible() and jan.saved_ann is not None
+    assert jan.saved_ann in vp.annotations

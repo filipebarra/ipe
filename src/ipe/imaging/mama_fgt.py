@@ -449,16 +449,18 @@ def frases(r: ResultadoFGT) -> list[str]:
     """As frases para o laudo (sugestão). Só os números: a categoria BI-RADS fica com o médico — a porcentagem em
     volume sai bem abaixo da impressão visual (num exame do acervo, 10% medidos para "esparsas" no laudo), e o realce
     medido voxel a voxel, sem registro, ainda não foi aferido contra os laudos."""
-    out = []
+    from ipe.core.i18n import tr                   # 0.100.182: o lado na língua da tela (a frase inteira é traduzida
+    out = []                                       # por quem mostra)
     t = r.total
     if t.mama_ml:
-        partes = "; ".join(f"{l.nome} {l.fgt_pct:.0f}% ({l.fgt_ml:.0f} de {l.mama_ml:.0f} mL)" for l in r.lados if l.mama_ml)
+        partes = "; ".join(tr("{} {}% ({} de {} mL)").format(tr(l.nome), f"{l.fgt_pct:.0f}", f"{l.fgt_ml:.0f}",
+                                                             f"{l.mama_ml:.0f}") for l in r.lados if l.mama_ml)
         out.append(f"Tecido fibroglandular estimado em {t.fgt_pct:.0f}% do volume mamário ({partes}) — medida "
                    "automática em volume; a categoria de quantidade fica a critério do médico.")
     if r.implante_ml:
         out.append(f"Implante identificado ({r.implante_ml:.0f} mL), fora da conta.")
     if t.bpe_pct is not None:
-        partes = "; ".join(f"{l.nome} {l.bpe_realce_mediana:.0f}%" for l in r.lados if l.bpe_realce_mediana is not None)
+        partes = "; ".join(f"{tr(l.nome)} {l.bpe_realce_mediana:.0f}%" for l in r.lados if l.bpe_realce_mediana is not None)
         out.append(f"Realce do tecido fibroglandular na primeira fase: mediana {t.bpe_realce_mediana:.0f}% ({partes}); "
                    f"{t.bpe_pct:.0f}% do tecido realça mais de {REALCE_LIMIAR:.0f}% — medida automática, para apoiar "
                    "a graduação do realce de fundo.")
