@@ -1426,15 +1426,17 @@ class SegmentDialog(QDialog):
         afim = MD.afim_do_objeto(self.vol)
         pontos = MD.superficie_da_lesao(self.res.mask, self.res.offset, afim)
         self.dist = MD.distancias(self.refs, pontos)
-        linhas = ["<b>" + rot + ":</b> " + val for rot, val in MD.linhas_mamilo(self.dist)]
+        from ipe.core.i18n import tr
+        # 0.100.183: texto montado aqui em rich text — a tradução automática do Qt não pega
+        linhas = ["<b>" + tr(rot) + ":</b> " + tr(val) for rot, val in MD.linhas_mamilo(self.dist)]
         if not linhas:
             self.distancias_label.setVisible(False)
             return
         avisos = [] if self.dist.get("mamilo_manual") else MD.avisos_do_mamilo(self.refs)
         if avisos:
-            linhas.append("<span style='color:#c80'>" + " ".join(avisos) + "</span>")
+            linhas.append("<span style='color:#c80'>" + " ".join(tr(a) for a in avisos) + "</span>")
         if not self.dist.get("mamilo_manual"):      # ponto do programa: dizer como corrigir
-            linhas.append("<span style='color:#888'>" + MD.TEXTO_MAMILO + "</span>")
+            linhas.append("<span style='color:#888'>" + tr(MD.TEXTO_MAMILO) + "</span>")
         self.distancias_label.setText("<br>".join(linhas))
         self.distancias_label.setVisible(True)
 

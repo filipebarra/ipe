@@ -626,3 +626,19 @@ def test_painel_da_dinamica_e_tira_recolhem_para_a_borda(lesao):
     assert tab.strip.isVisibleTo(tab)
     tab.close_dynamic()
     assert tab._dyn_painel is None
+
+
+def test_distancia_ao_mamilo_na_lingua_da_tela(lesao):
+    """Na tela em inglês a linha do mamilo saía em português (rich text montado na hora)."""
+    from ipe.core import i18n
+    app, w, tab, vp, jan = lesao
+    lingua = getattr(i18n, "_state", {}).get("lang") if hasattr(i18n, "_state") else None
+    i18n.load("en")
+    try:
+        jan.b_mamilo.click()
+        tab.segment_at(vp, 2.0, 2.0)
+        texto = jan.distancias_label.text()
+        assert "Distance to the nipple" in texto and "marked point" in texto
+        assert "Distância" not in texto and "ponto" not in texto
+    finally:
+        i18n.load(lingua or "pt-BR")

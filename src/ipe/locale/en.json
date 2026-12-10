@@ -12108,5 +12108,7 @@
  "Lesões segmentadas na curva e no mapa. Para escolher uma, use Selecionar medida e clique na lesão, em qualquer quadro.": "Segmented lesions on the curve and the map. To pick one, use Select measure and click the lesion, in any viewport.",
  "Lesões:": "Lesions:",
  "ROIs e pontos": "ROIs and points",
- "Só a selecionada": "Selected only"
+ "Só a selecionada": "Selected only",
+ "borda {} mm, centro {} mm (ponto automático)": "edge {} mm, center {} mm (automatic point)",
+ "borda {} mm, centro {} mm (ponto marcado)": "edge {} mm, center {} mm (marked point)"
 }

@@ -8796,6 +8796,8 @@
   "Só a selecionada"
  ],
  "patterns": [
+  "borda {} mm, centro {} mm (ponto marcado)",
+  "borda {} mm, centro {} mm (ponto automático)",
   "\n\nAs zonas vieram de um {} (série “{}”).",
   "\n\nMedidas: {}. As tabelas estão no exame (séries “{}” e “{}”).",
   "\n\nNão deu para gravar as tabelas: {}",
