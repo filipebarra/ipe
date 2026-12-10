@@ -1578,6 +1578,14 @@ class BarraMixin:
         ec.setIcon(icon("app_ecg"))
         ec.setIconText("ECG")
         self._button(tb, ec, None, app="ecg")
+        dt = self._act("dti.abrir", "DTI: FA, MD e tratografia…", self.abrir_dti)
+        dt.setIcon(icon("app_dti"))
+        dt.setIconText("DTI")
+        self._button(tb, dt, None, app="dti")
+        en = self._act("endoscopia.abrir", "Endoscopia virtual (a partir do cursor 3D)…", self.abrir_endoscopia)
+        en.setIcon(icon("app_endoscopia"))
+        en.setIconText("Endoscopia")
+        self._button(tb, en, None, app="endoscopia")
         # densidade mamária (0.100.43): medir nas imagens da tela e a fila de revisão
         # 0.100.44: botão próprio (fora da lista de IA): medir em segundo plano, medir e revisar, e o resto
         menu_den = self._menu()
@@ -1897,6 +1905,14 @@ class BarraMixin:
             info.setText(f"Letra das anotações: {round(escala * 100)}%")
         for v in self.viewports:
             v.update()
+
+    def abrir_dti(self) -> None:
+        from ipe.ui.viewer.dti_dialog import abrir_dti
+        abrir_dti(self)
+
+    def abrir_endoscopia(self) -> None:
+        from ipe.ui.viewer.endoscopia_dialog import abrir_endoscopia
+        abrir_endoscopia(self)
 
     def abrir_ecg(self) -> None:
         from ipe.ui.viewer.ecg_dialog import abrir_ecg

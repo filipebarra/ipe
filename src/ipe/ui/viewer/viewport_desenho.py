@@ -348,6 +348,11 @@ class VpDesenhoMixin:
             self._draw_overlay(p)
             if self.render3d is not None:
                 self.render3d.draw_extra(self, p)
+            for pintor in list(getattr(self, "pintores_extras", None) or ()):   # 0.100.183: tratos do DTI etc.
+                try:
+                    pintor(self, p)
+                except Exception:  # noqa: BLE001
+                    pass
             if self._mostra("barra_posicao") and not self._capturando:
                 self._draw_posbar(p)
             if not self._capturando:
