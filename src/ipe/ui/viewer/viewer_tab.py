@@ -1325,6 +1325,10 @@ class ViewerTab(BarraMixin, MPRMixin, OdontoRegioesMixin, OdontoPlanejamentoMixi
         s = self._series_row(series_uid)
         if s is None:
             return
+        if not como_serie and start_index is None and (s.modality or "").upper() == "MG" \
+                and self.mg_carregar_incidencia(vp, series_uid):
+            self.update_reference_lines()
+            return
         frames = build_frames(self.repo.instances_for_series(series_uid), series_uid)
         if not frames:
             return
@@ -1338,7 +1342,12 @@ class ViewerTab(BarraMixin, MPRMixin, OdontoRegioesMixin, OdontoPlanejamentoMixi
         vp.study_uid = s.study_uid
         vp.modality = s.modality
         vp.key_frames = self.key_set
-        vp.set_series(series_uid, frames, self._series_label(series_uid),
+        rotulo = self._series_label(series_uid)
+        if (s.modality or "").upper() == "MG":
+            inc = self.mg_incidencias_da_serie(s)          # 0.100.182: o quadro diz a incidência, não só a série
+            if inc:
+                rotulo = f"{inc} · {rotulo}" if rotulo else inc
+        vp.set_series(series_uid, frames, rotulo,
                       self.study_infos.get(s.study_uid, self.study_info), start_index)
         vp.left_tool = self.left_tool
         vp.pacientes_do_layout = self.pacientes_no_layout
@@ -1710,6 +1719,10 @@ class ViewerTab(BarraMixin, MPRMixin, OdontoRegioesMixin, OdontoPlanejamentoMixi
                 if s.study_uid != st_uid:
                     continue
                 text = f"{s.series_number:>3}  {s.modality}  {s.description}  ({s.num_images} im)"
+                if (s.modality or "").upper() == "MG":
+                    inc = self.mg_incidencias_da_serie(s)      # 0.100.182: a incidência junto do nome
+                    if inc:
+                        text = text + "  — " + inc
                 grupo = self.grupo_dinamico_de(s.series_uid)
                 if grupo is not None:
                     g = self.groups[grupo[0]]

@@ -24,6 +24,77 @@ log = logging.getLogger("ipe.ui.viewer.viewer_tab")      # o mesmo registro de a
 class MamografiaMixin:
     """MamografiaMixin: métodos do ViewerTab separados (mesmos nomes)."""
 
+    # ================================================================ incidências (0.100.182)
+    def mg_imagens_do_exame(self, study_uid: str) -> list:
+        """As imagens de mamografia do exame com lado e incidência (lidas uma vez por exame)."""
+        cache = self.__dict__.setdefault("_mg_imagens", {})
+        if study_uid not in cache:
+            s = getattr(self, "mg_session", None)
+            if s is not None and study_uid == self.study_uid:
+                cache[study_uid] = s.images(0)
+            else:
+                from ipe.imaging import mammo as M
+                try:
+                    cache[study_uid] = M.read_images(self.repo, study_uid)
+                except Exception:  # noqa: BLE001
+                    log.exception("incidências da mamografia")
+                    cache[study_uid] = []
+        return cache[study_uid]
+
+    def mg_incidencias_da_serie(self, s) -> str:
+        """"MLO D, CC D": as incidências de uma série de mamografia, para o menu de séries do quadro.
+
+        Pedido dele (10/12/2026): clicar no nome da série no quadro e ver também a incidência, não só o nome."""
+        if (s.modality or "").upper() != "MG":
+            return ""
+        from ipe.imaging import mammo as M
+        rot = []
+        for im in self.mg_imagens_do_exame(s.study_uid):
+            if im.series_uid != s.series_uid or not im.side:
+                continue
+            c = M.Cell(im.view or "ANY", im.side, 0, im.tomo, im.energy == "rec").label
+            if getattr(im, "rotulo", "") and not getattr(im, "exata", True):
+                c += f" ({im.rotulo})"
+            if c not in rot:
+                rot.append(c)
+        return ", ".join(rot)
+
+    def mg_carregar_incidencia(self, vp, series_uid: str) -> bool:
+        """Série de mamografia posta à mão no quadro (arrastada da tira, clicada, escolhida no menu): o quadro
+        recebe a incidência inteira, como no protocolo de exibição — as outras imagens da mesma mama e incidência
+        (repetida, complementar, sem implante, sintética, tomo) ficam na roda do mouse.
+
+        Pedido dele (10/12/2026): "quando arrasto manualmente uma serie da miniaturas para o viewer, as outras
+        series daquela incidencia nao ficam acessiveis, como ficam durante o protocolo de exibicao. quero isso
+        como padrao". Preferência viewer.mg_incidencia_inteira (padrão ligada). Devolve False quando não se aplica
+        (série com mais de uma incidência, sem lado, ou só uma imagem na incidência)."""
+        if not bool(self.settings.get("viewer.mg_incidencia_inteira", True)):
+            return False
+        s = self._series_row(series_uid)
+        if s is None or (s.modality or "").upper() != "MG":
+            return False
+        from ipe.imaging import mammo as M
+        from ipe.ui.viewer.mammo_view import MgSession
+        imgs = self.mg_imagens_do_exame(s.study_uid)
+        da_serie = [im for im in imgs if im.series_uid == series_uid]
+        if not da_serie or not da_serie[0].side:
+            return False
+        if len({(im.side, im.view, im.energy == "rec") for im in da_serie}) > 1:
+            return False                 # a série já tem várias incidências: a roda passa por elas
+        im = da_serie[0]
+        cell = M.Cell(im.view or "ANY", im.side, 0, im.tomo, im.energy == "rec")
+        if len(M.same_view(imgs, cell.with_tomo(False)) + M.same_view(imgs, cell.with_tomo(True))) <= len(da_serie):
+            return False                 # nada além desta série nesta incidência
+        sess = MgSession(self, {})
+        sess._images[0] = imgs
+        sess._studies[0] = s.study_uid
+        try:
+            sess._load(vp, im, cell)
+        except Exception:  # noqa: BLE001
+            log.exception("incidência da mamografia no quadro")
+            return False
+        return vp.series_uid.startswith("mg:")
+
     # ================================================================ mamografia
     def _apply_protocolo_etapas(self, mods: set) -> bool:
         """Protocolo de exibição com etapas (0.88): abre na etapa 1 — nesta tela, ou no pedaço dela
