@@ -249,6 +249,8 @@ APLICACOES: dict[str, Aplicacao] = {a.id: a for a in (
     Aplicacao("emenda", "Emendar", frozenset({"CR", "DX", "MR", "CT"}),
               ((frozenset({"coluna", "membros"}), frozenset()),),
               descricao="Emenda de estações (RM/TC de coluna ou corpo inteiro) ou de radiografias em partes"),
+    Aplicacao("perfusao", "Perfusão", frozenset({"CT", "MR"}), ((frozenset({"cranio"}), frozenset()),),
+              descricao="Perfusão de crânio (TC ou RM DSC): CBF, CBV, MTT, Tmax e TTP"),
     Aplicacao("cefalometria", "Cefalometria", frozenset({"CT"}),
               ((frozenset({"face", "pescoco"}), frozenset()),),
               descricao="Cefalometria do cavum: via aérea, palato mole, língua e hioide (automática ou à mão)"),

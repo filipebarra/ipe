@@ -1562,6 +1562,10 @@ class BarraMixin:
         em.setIcon(icon("app_emenda"))
         em.setIconText("Emendar")
         self._button(tb, em, None, app="emenda")
+        pf = self._act("perfusao.abrir", "Perfusão de crânio (CBF, CBV, MTT, Tmax)…", self.abrir_perfusao)
+        pf.setIcon(icon("app_perfusao"))
+        pf.setIconText("Perfusão")
+        self._button(tb, pf, None, app="perfusao")
         # densidade mamária (0.100.43): medir nas imagens da tela e a fila de revisão
         # 0.100.44: botão próprio (fora da lista de IA): medir em segundo plano, medir e revisar, e o resto
         menu_den = self._menu()
@@ -1881,6 +1885,10 @@ class BarraMixin:
             info.setText(f"Letra das anotações: {round(escala * 100)}%")
         for v in self.viewports:
             v.update()
+
+    def abrir_perfusao(self) -> None:
+        from ipe.ui.viewer.perfusao_dialog import abrir_perfusao
+        abrir_perfusao(self)
 
     def abrir_emenda(self) -> None:
         from ipe.ui.viewer.emenda_dialog import abrir_emenda
