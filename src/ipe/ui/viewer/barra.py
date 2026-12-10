@@ -1057,6 +1057,10 @@ class BarraMixin:
         wl_menu.addAction(self._act("view.histogram", "Histograma da imagem (ou da ROI)…",
                                     lambda: self._on_active(self.show_histogram)))
         scroll_menu.addAction(cine)
+        # 0.100.183: o quadro em vídeo (rolagem, fases, giro 3D ou ao vivo) — ideia do Inobitec
+        video = self._act("view.video", "Gravar vídeo do quadro…", self.gravar_video)
+        video.setIcon(icon("cine"))
+        scroll_menu.addAction(video)
         goto = QAction("Ir para a imagem…", self)
         goto.triggered.connect(lambda: self._on_active(self._ask_image))
         scroll_menu.addAction(goto)
@@ -1872,6 +1876,10 @@ class BarraMixin:
             info.setText(f"Letra das anotações: {round(escala * 100)}%")
         for v in self.viewports:
             v.update()
+
+    def gravar_video(self) -> None:
+        from ipe.ui.viewer.gravar_video import gravar_video_do_quadro
+        gravar_video_do_quadro(self, self.active)
 
     def copiar_quadro(self) -> bool:
         """Ctrl+C: o quadro ativo vai para a área de transferência como está na tela."""

@@ -137,6 +137,7 @@ CATALOGO: list[tuple[str, str, str]] = [
     ("view.orient_reset", "Voltar à orientação original", "Imagem"),
     ("view.reset", "Restaurar visualização", "Imagem"),
     ("view.cine", "Cine liga/desliga", "Imagem"),
+    ("view.video", "Gravar vídeo do quadro…", "Imagem"),
     ("series.prev", "Série anterior no quadro", "Séries"),
     ("series.next", "Próxima série no quadro", "Séries"),
     ("key.toggle", "Marcar/desmarcar imagem-chave", "Imagens-chave"),

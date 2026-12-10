@@ -62,6 +62,8 @@ class FusaoMixin:
                               vp is not None and vp.fusion is not None),
                              ("Salvar o giro 3D do quadro ativo como série (para os casos)…", self.salvar_giro_serie,
                               vp is not None and getattr(vp, "render3d", None) is not None),
+                             ("Gravar vídeo do giro 3D (MP4)…", self.gravar_video,
+                              vp is not None and getattr(vp, "render3d", None) is not None),
                              ("Aplicar a fusão do quadro ativo a todos os quadros", self.fusion_to_all,
                               vp is not None and vp.fusion is not None),
                              ("Remover a fusão do quadro ativo", lambda: self.remove_fusion(self.active),
