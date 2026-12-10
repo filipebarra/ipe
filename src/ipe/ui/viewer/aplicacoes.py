@@ -67,6 +67,10 @@ TIPOS: dict[str, tuple[str, str]] = {
                  "DYN|DYNAMIC|DINAM|DINAMICO|DINAMICA|DCE|VIBRANT|THRIVE|DISCO|PERFUS|PERFUSION"),
     "difusao": ("Difusão (DWI, ADC)", "DWI|DIFUS|DIFUSAO|DIFFUSION|DIFF|TRACE|TRACEW|ADC|EADC|DTI|EPI DIFF|"
                                       "RESOLVE|ZOOMIT|IVIM|SSEPI|EP2D|EPI2D"),
+    # 0.100.183: contraste de fase (fluxo), DTI e ECG — ideias do Inobitec
+    "fluxo": ("Contraste de fase (fluxo)", "PC|FLOW|FLUXO|VENC|QFLOW|Q FLOW|PHASE CONTRAST|CONTRASTE DE FASE|"
+                                           "VELOCITY|PCMRA|PC MRA|FLOW QUANT|CINE PC"),
+    "dti": ("Tensor de difusão (DTI)", "DTI|TENSOR|DIFFUSION TENSOR|TRACTO|TRACT|FIBER|FIBRAS|HARDI|DSI"),
     "volume": ("Volume (TC/RM/PET com muitos cortes)", ""),
 }
 
@@ -256,6 +260,8 @@ APLICACOES: dict[str, Aplicacao] = {a.id: a for a in (
     Aplicacao("anotacao", "Anotar p/ IA", frozenset(),
               descricao="Anotação para treinar IA: árvore de classes, ROIs com classe e resultados em JSON",
               padrao="nunca"),
+    Aplicacao("fluxo", "Fluxo", frozenset({"MR"}), ((frozenset(), frozenset({"fluxo"})),),
+              descricao="Fluxo por contraste de fase: velocidade, vazão, volumes e fração regurgitante numa ROI"),
     Aplicacao("cefalometria", "Cefalometria", frozenset({"CT"}),
               ((frozenset({"face", "pescoco"}), frozenset()),),
               descricao="Cefalometria do cavum: via aérea, palato mole, língua e hioide (automática ou à mão)"),

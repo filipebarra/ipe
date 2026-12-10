@@ -1570,6 +1570,10 @@ class BarraMixin:
         an.setIcon(icon("app_anotacao"))
         an.setIconText("Anotar")
         self._button(tb, an, None, app="anotacao")
+        fx = self._act("fluxo.abrir", "Fluxo por contraste de fase (ROI no vaso)…", self.abrir_fluxo)
+        fx.setIcon(icon("app_fluxo"))
+        fx.setIconText("Fluxo")
+        self._button(tb, fx, None, app="fluxo")
         # densidade mamária (0.100.43): medir nas imagens da tela e a fila de revisão
         # 0.100.44: botão próprio (fora da lista de IA): medir em segundo plano, medir e revisar, e o resto
         menu_den = self._menu()
@@ -1889,6 +1893,10 @@ class BarraMixin:
             info.setText(f"Letra das anotações: {round(escala * 100)}%")
         for v in self.viewports:
             v.update()
+
+    def abrir_fluxo(self) -> None:
+        from ipe.ui.viewer.fluxo_dialog import abrir_fluxo
+        abrir_fluxo(self)
 
     def abrir_anotacao(self) -> None:
         from ipe.ui.viewer.anotacao_painel import abrir_anotacao
