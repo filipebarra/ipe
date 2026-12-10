@@ -262,6 +262,8 @@ APLICACOES: dict[str, Aplicacao] = {a.id: a for a in (
               padrao="nunca"),
     Aplicacao("fluxo", "Fluxo", frozenset({"MR"}), ((frozenset(), frozenset({"fluxo"})),),
               descricao="Fluxo por contraste de fase: velocidade, vazão, volumes e fração regurgitante numa ROI"),
+    Aplicacao("ecg", "ECG", frozenset({"ECG", "HD"}),
+              descricao="ECG em DICOM (Waveform): papel milimetrado, velocidade, ganho e frequência cardíaca"),
     Aplicacao("cefalometria", "Cefalometria", frozenset({"CT"}),
               ((frozenset({"face", "pescoco"}), frozenset()),),
               descricao="Cefalometria do cavum: via aérea, palato mole, língua e hioide (automática ou à mão)"),

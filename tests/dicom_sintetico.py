@@ -69,3 +69,58 @@ def gravar_serie(pasta: Path, fatias: list[np.ndarray], *, study: str, modality:
 
 def ler(p) -> pydicom.Dataset:
     return pydicom.dcmread(str(p), force=True)
+
+
+def gravar_ecg(pasta: Path, *, study: str, fs: float = 500.0, segundos: float = 10.0, fc: float = 72.0,
+               accession: str = "ECG001") -> str:
+    """ECG de 12 derivações sintético (QRS gaussiano + onda T), em µV, como o 12-Lead ECG Waveform Storage."""
+    from pydicom.sequence import Sequence
+    pasta = Path(pasta)
+    pasta.mkdir(parents=True, exist_ok=True)
+    n = int(fs * segundos)
+    t = np.arange(n) / fs
+    rr = 60.0 / fc
+    base = np.zeros(n)
+    for b in np.arange(0.3, segundos, rr):
+        base += 1.0 * np.exp(-((t - b) / 0.012) ** 2) + 0.25 * np.exp(-((t - b - 0.28) / 0.05) ** 2) \
+            - 0.12 * np.exp(-((t - b + 0.02) / 0.008) ** 2)
+    nomes = ("I", "II", "III", "aVR", "aVL", "aVF", "V1", "V2", "V3", "V4", "V5", "V6")
+    ganhos = (0.6, 1.0, 0.4, -0.8, 0.3, 0.7, -0.5, 0.2, 0.6, 1.2, 1.0, 0.8)
+    dados = np.stack([np.round(g * base * 1000 + 15 * np.sin(2 * np.pi * 0.3 * t)) for g in ganhos], 1)
+    ds = Dataset()
+    meta = FileMetaDataset()
+    meta.MediaStorageSOPClassUID = "1.2.840.10008.5.1.4.1.1.9.1.1"
+    meta.MediaStorageSOPInstanceUID = generate_uid()
+    meta.TransferSyntaxUID = ExplicitVRLittleEndian
+    ds.file_meta = meta
+    ds.SOPClassUID, ds.SOPInstanceUID = meta.MediaStorageSOPClassUID, meta.MediaStorageSOPInstanceUID
+    ds.PatientName, ds.PatientID, ds.PatientBirthDate, ds.PatientSex = "ECG^TESTE", "ECG01", "19700101", "M"
+    ds.StudyInstanceUID, ds.SeriesInstanceUID = study, generate_uid()
+    ds.StudyDate, ds.StudyTime, ds.Modality = "20261210", "100000", "ECG"
+    ds.AccessionNumber, ds.StudyDescription, ds.SeriesDescription = accession, "ECG REPOUSO", "ECG 12 derivações"
+    ds.SeriesNumber, ds.InstanceNumber = 1, 1
+    grp = Dataset()
+    grp.MultiplexGroupTimeOffset = 0.0
+    grp.WaveformOriginality = "ORIGINAL"
+    grp.NumberOfWaveformChannels, grp.NumberOfWaveformSamples = 12, n
+    grp.SamplingFrequency = fs
+    grp.WaveformBitsAllocated, grp.WaveformSampleInterpretation = 16, "SS"
+    defs = []
+    for nome in nomes:
+        cd = Dataset()
+        src = Dataset()
+        src.CodeValue, src.CodingSchemeDesignator, src.CodeMeaning = "x", "MDC", f"Lead {nome}"
+        cd.ChannelSourceSequence = Sequence([src])
+        cd.ChannelSensitivity = 1.0
+        un = Dataset()
+        un.CodeValue, un.CodingSchemeDesignator, un.CodeMeaning = "uV", "UCUM", "microvolt"
+        cd.ChannelSensitivityUnitsSequence = Sequence([un])
+        cd.ChannelSensitivityCorrectionFactor = 1.0
+        cd.ChannelBaseline = 0.0
+        cd.WaveformBitsStored = 16
+        defs.append(cd)
+    grp.ChannelDefinitionSequence = Sequence(defs)
+    grp.WaveformData = dados.astype("<i2").tobytes()
+    ds.WaveformSequence = Sequence([grp])
+    ds.save_as(pasta / "ecg.dcm", enforce_file_format=True)
+    return ds.SeriesInstanceUID

@@ -165,6 +165,16 @@ def _cinza_do_rgb(arr: np.ndarray) -> np.ndarray | None:
     return arr.mean(axis=-1, dtype=np.float32).round()
 
 
+def _ecg_como_imagem(ds) -> FrameImage:
+    """O ECG (Waveform) desenhado no papel: imagem RGB com pixel em mm — a régua mede em mm."""
+    from ipe.imaging import ecg as E
+    img = E.renderizar(E.ler(ds))
+    mm = 1.0 / E.PX_POR_MM
+    header = {k: str(ds.get(k, "")) for k in ("Modality", "SeriesDescription", "InstanceNumber")}
+    header["ImageType"] = "ECG"
+    return FrameImage(np.ascontiguousarray(img), True, None, (mm, mm), "ECG", "RGB", header, ())
+
+
 def read_frame(frame: Frame, paralelo: bool = False) -> FrameImage:
     """`paralelo=True`: quem chama vai decodificar vários cortes ao mesmo tempo em threads (montar volume)."""
     arr = None
@@ -182,6 +192,8 @@ def read_frame(frame: Frame, paralelo: bool = False) -> FrameImage:
             arr = None
     if arr is None:
         ds = pydicom.dcmread(frame.path, force=True)
+        if "WaveformSequence" in ds and "PixelData" not in ds:
+            return _ecg_como_imagem(ds)              # 0.100.183: ECG em papel milimetrado
         _ensure_transfer_syntax(ds)
         arr = _htj2k_rapido(ds)
         if arr is None:
@@ -659,6 +671,13 @@ class FrameCache:
             while self._bytes > self.max_bytes and len(self._data) > 1:
                 _, old = self._data.popitem(last=False)
                 self._bytes -= old.pixels.nbytes
+
+    def discard(self, frame: Frame) -> None:
+        """0.100.183: tira um quadro do cache (o ECG redesenhado com outra velocidade/ganho)."""
+        with self._lock:
+            img = self._data.pop((frame.path, frame.frame_index), None)
+            if img is not None:
+                self._bytes -= img.pixels.nbytes
 
     def clear(self) -> None:
         """Esvazia o cache (usado ao trocar de local)."""

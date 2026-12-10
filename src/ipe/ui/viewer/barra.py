@@ -1574,6 +1574,10 @@ class BarraMixin:
         fx.setIcon(icon("app_fluxo"))
         fx.setIconText("Fluxo")
         self._button(tb, fx, None, app="fluxo")
+        ec = self._act("ecg.abrir", "ECG: velocidade, ganho e frequência…", self.abrir_ecg)
+        ec.setIcon(icon("app_ecg"))
+        ec.setIconText("ECG")
+        self._button(tb, ec, None, app="ecg")
         # densidade mamária (0.100.43): medir nas imagens da tela e a fila de revisão
         # 0.100.44: botão próprio (fora da lista de IA): medir em segundo plano, medir e revisar, e o resto
         menu_den = self._menu()
@@ -1893,6 +1897,10 @@ class BarraMixin:
             info.setText(f"Letra das anotações: {round(escala * 100)}%")
         for v in self.viewports:
             v.update()
+
+    def abrir_ecg(self) -> None:
+        from ipe.ui.viewer.ecg_dialog import abrir_ecg
+        abrir_ecg(self)
 
     def abrir_fluxo(self) -> None:
         from ipe.ui.viewer.fluxo_dialog import abrir_fluxo
