@@ -1566,6 +1566,10 @@ class BarraMixin:
         pf.setIcon(icon("app_perfusao"))
         pf.setIconText("Perfusão")
         self._button(tb, pf, None, app="perfusao")
+        an = self._act("anotacao.abrir", "Anotar para IA (classes)…", self.abrir_anotacao)
+        an.setIcon(icon("app_anotacao"))
+        an.setIconText("Anotar")
+        self._button(tb, an, None, app="anotacao")
         # densidade mamária (0.100.43): medir nas imagens da tela e a fila de revisão
         # 0.100.44: botão próprio (fora da lista de IA): medir em segundo plano, medir e revisar, e o resto
         menu_den = self._menu()
@@ -1885,6 +1889,10 @@ class BarraMixin:
             info.setText(f"Letra das anotações: {round(escala * 100)}%")
         for v in self.viewports:
             v.update()
+
+    def abrir_anotacao(self) -> None:
+        from ipe.ui.viewer.anotacao_painel import abrir_anotacao
+        abrir_anotacao(self)
 
     def abrir_perfusao(self) -> None:
         from ipe.ui.viewer.perfusao_dialog import abrir_perfusao

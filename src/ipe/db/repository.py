@@ -473,6 +473,16 @@ class Repository:
             return s.scalar(select(Study.study_uid).join(Series, Series.study_fk == Study.id)
                             .join(Instance, Instance.series_fk == Series.id).where(Instance.sop_uid == sop_uid)) or ""
 
+    def instance_by_sop(self, sop_uid: str) -> dict | None:
+        """0.100.183: exame e série de uma imagem pelo SOPInstanceUID (importar anotações)."""
+        with self.db.session() as s:
+            r = s.execute(select(Study.study_uid, Series.series_uid, Instance.instance_number)
+                          .join(Series, Series.study_fk == Study.id).join(Instance, Instance.series_fk == Series.id)
+                          .where(Instance.sop_uid == sop_uid)).first()
+        if r is None:
+            return None
+        return {"study_uid": r[0], "series_uid": r[1], "instance_number": r[2], "sop_uid": sop_uid}
+
     def historico_do_exame(self, study_uid: str, limit: int = 500) -> list[dict]:
         """0.99.31 (onda A6): o que aconteceu com o exame — o registro de acesso dele e os laudos
         (criado, assinado), do mais recente para o mais antigo."""

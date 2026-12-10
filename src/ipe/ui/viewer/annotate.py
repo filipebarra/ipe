@@ -209,6 +209,12 @@ class AnnotationMixin:
             return []
 
     def _store(self, op: str, ann: Annotation) -> None:
+        # 0.100.183: anotação para IA — a ROI nova recebe a classe ativa do painel de anotação
+        cls = getattr(self, "classe_anotacao", None)
+        if (cls and op == "save" and ann.db_id is None and ann.done and ann.kind in ("ellipse", "rect", "polygon")
+                and not (ann.meta or {}).get("classe")):
+            from ipe.core import anotacao_ia as AI
+            AI.aplicar(ann, cls)
         if self.annotation_store is not None and ann.frame_key[0]:
             try:
                 getattr(self.annotation_store, op)(ann)
@@ -981,7 +987,10 @@ class AnnotationMixin:
             espessura = None            # reconstrução: o aviso que vale é o do pixel na direção
         ref_media = self.media_de_referencia()
         for a in anns:
-            base = getattr(self, "ann_colors", {}).get(id(a)) or ANNOT_COLORS.get(a.kind, MEASURE_COLOR)
+            base = getattr(self, "ann_colors", {}).get(id(a))
+            if base is None and (a.meta or {}).get("cor"):
+                base = QColor(str(a.meta["cor"]))          # 0.100.183: a cor da classe de anotação
+            base = base or ANNOT_COLORS.get(a.kind, MEASURE_COLOR)
             color = SELECTED_COLOR if a is self.selected else base
             pen = QPen(color)
             pen.setWidth(2)

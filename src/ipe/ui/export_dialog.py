@@ -481,7 +481,16 @@ class ExportDialog(QDialog):
                       identificar=self.ia_identificar.isChecked() and self.ia_identificar.isEnabled(),
                       mascaras_ia=self.ia_mascaras_ia.isChecked(), nome=self.ia_nome.text().strip() or "Ipe",
                       numero=self.ia_num.value(), ia_sugeridas=self.ia_sugeridas.isChecked(),
-                      negativos=self.ia_negativos.isChecked())
+                      negativos=self.ia_negativos.isChecked(), classes=self._classes_de_anotacao())
+
+    def _classes_de_anotacao(self) -> dict:
+        """0.100.183: as classes do painel "Anotar para IA" com o número fixo de cada uma."""
+        try:
+            from ipe.core import anotacao_ia as AI
+            st = getattr(self, "settings", None)
+            return {c["nome"]: c["rotulo"] for c in AI.classes(AI.carregar(st))} if st is not None else {}
+        except Exception:  # noqa: BLE001
+            return {}
 
     def pode_banco(self) -> bool:
         """Só com banco local (o cliente da central não grava arquivos aqui)."""

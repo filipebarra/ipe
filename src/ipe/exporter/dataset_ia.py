@@ -81,6 +81,8 @@ class Opcoes:
     negativos: bool = True            # as descartadas vão para negativos/ e annotations_descartadas.json
     nome: str = "Ipe"                 # DatasetNNN_<nome>
     numero: int = 1
+    #: 0.100.183: rótulos fixos das classes de anotação (nome -> número), para o mesmo número em todo dataset
+    classes: dict = field(default_factory=dict)
 
 
 @dataclass
@@ -105,16 +107,18 @@ class Resultado:
 class Rotulos:
     """Nome -> número, o mesmo número para o mesmo nome em todo o dataset (sem diferença de maiúsculas)."""
 
-    def __init__(self):
+    def __init__(self, fixos: dict | None = None):
         self.ids: dict[str, int] = {}
         self.nomes: dict[int, str] = {}
         self.origem: dict[int, set] = {}
+        self.fixos = {" ".join(str(k).split()).casefold(): int(v) for k, v in (fixos or {}).items()}
 
     def id(self, nome: str, origem: str = "manual") -> int:
         nome = " ".join(str(nome or "").split()) or "estrutura"
         chave = nome.casefold()
         if chave not in self.ids:
-            n = len(self.ids) + 1
+            usados = set(self.ids.values()) | set(self.fixos.values())
+            n = self.fixos.get(chave) or next(k for k in range(1, len(usados) + 2) if k not in usados)
             self.ids[chave] = n
             self.nomes[n] = nome
         n = self.ids[chave]
@@ -738,7 +742,7 @@ def exportar(repo, items: list[ExportItem], dest, opcoes: Opcoes | None = None, 
     res = Resultado(raiz)
     nome_ds = f"Dataset{max(1, min(999, int(opcoes.numero))):03d}_" + (
         "".join(ch for ch in (opcoes.nome or "Ipe") if ch.isalnum()) or "Ipe")
-    rot3d, rot2d = Rotulos(), Rotulos()
+    rot3d, rot2d = Rotulos(opcoes.classes), Rotulos(opcoes.classes)
     coco = {"info": {"description": "Ipê", "version": "1.0", "year": datetime.now().year, "contributor": "Ipê",
                      "date_created": datetime.now().isoformat(timespec="seconds")},
             "licenses": [], "images": [], "annotations": [], "categories": []}

@@ -167,6 +167,8 @@ class Aplicacao:
     quando: tuple = ()
     modulo: str = ""
     descricao: str = ""
+    #: 0.100.183: o modo quando ele não escolheu nenhum ("nunca" = só em "Todas as aplicações")
+    padrao: str = "auto"
 
 
 APLICACOES: dict[str, Aplicacao] = {a.id: a for a in (
@@ -251,6 +253,9 @@ APLICACOES: dict[str, Aplicacao] = {a.id: a for a in (
               descricao="Emenda de estações (RM/TC de coluna ou corpo inteiro) ou de radiografias em partes"),
     Aplicacao("perfusao", "Perfusão", frozenset({"CT", "MR"}), ((frozenset({"cranio"}), frozenset()),),
               descricao="Perfusão de crânio (TC ou RM DSC): CBF, CBV, MTT, Tmax e TTP"),
+    Aplicacao("anotacao", "Anotar p/ IA", frozenset(),
+              descricao="Anotação para treinar IA: árvore de classes, ROIs com classe e resultados em JSON",
+              padrao="nunca"),
     Aplicacao("cefalometria", "Cefalometria", frozenset({"CT"}),
               ((frozenset({"face", "pescoco"}), frozenset()),),
               descricao="Cefalometria do cavum: via aérea, palato mole, língua e hioide (automática ou à mão)"),
@@ -305,7 +310,10 @@ def modo(settings, app_id: str, regs: set | None = None) -> tuple[str, str]:
         if m in MODOS:
             return m, r
     m = modos.get("*")
-    return (m, "*") if m in MODOS else ("auto", "")
+    if m in MODOS:
+        return m, "*"
+    app = APLICACOES.get(app_id)
+    return (app.padrao if app is not None and app.padrao in MODOS else "auto"), ""
 
 
 def definir_modo(settings, app_id: str, novo: str, regiao: str = "*") -> None:
