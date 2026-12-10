@@ -202,7 +202,8 @@ class Cancelado(Exception):
 
 
 def save_plane_series(plane: MPRPlane, db, storage_root: Path, indices: list[int] | None = None,
-                      description: str | None = None, progresso=None) -> tuple[str, list[str]]:
+                      description: str | None = None, progresso=None,
+                      series_number: int = 900) -> tuple[str, list[str]]:
     """Grava e importa a série. Devolve (SeriesInstanceUID, SOPInstanceUIDs na ordem).
 
     `progresso(feitos, total, etapa)` é chamado a cada corte e devolve False para parar. Cada
@@ -215,7 +216,7 @@ def save_plane_series(plane: MPRPlane, db, storage_root: Path, indices: list[int
     tmp = Path(tempfile.mkdtemp(prefix="dv_mpr_"))
     sops, series_uid = [], ""
     try:
-        for n, ds in enumerate(plane_datasets(plane, indices, description), 1):
+        for n, ds in enumerate(plane_datasets(plane, indices, description, series_number), 1):
             ds.save_as(tmp / f"{n:05d}.dcm", enforce_file_format=True)
             sops.append(ds.SOPInstanceUID)
             series_uid = ds.SeriesInstanceUID

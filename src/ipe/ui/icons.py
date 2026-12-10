@@ -775,6 +775,62 @@ def _draw_app(name: str, p: QPainter) -> None:  # noqa: C901 - um caso por aplic
         p.setPen(Qt.NoPen)
         p.setBrush(FG)
         p.drawEllipse(QRectF(cx - 5, cy - 5, 10, 10))
+    elif name == "app_emenda":          # 0.100.183: três partes empilhadas, com a costura destacada
+        p.setPen(_pen(FG, 3))
+        for y in (6, 24, 42):
+            p.drawRect(QRectF(16, y, 32, 18))
+        p.setPen(_pen(ACCENT, 4))
+        for y in (24, 42):
+            p.drawLine(P(10, y), P(54, y))
+    elif name == "app_perfusao":        # encéfalo com mapa em cores (quente/frio)
+        p.setPen(_pen(FG, 3.5))
+        p.drawEllipse(QRectF(6, 8, 52, 46))
+        p.setPen(Qt.NoPen)
+        for (x, y, c) in ((14, 18, QColor(220, 60, 60)), (34, 18, QColor(240, 200, 60)),
+                          (14, 34, QColor(60, 160, 240)), (34, 34, QColor(80, 200, 120))):
+            p.setBrush(c)
+            p.drawEllipse(QRectF(x, y, 16, 14))
+    elif name == "app_osso":            # vaso inteiro e uma vértebra riscada
+        p.setPen(_pen(ACCENT, 5))
+        p.drawLine(P(20, 6), P(20, 58))
+        p.setPen(_pen(FG, 3))
+        p.drawRect(QRectF(32, 20, 22, 24))
+        p.setPen(_pen(QColor(230, 80, 80), 3.5))
+        p.drawLine(P(28, 16), P(58, 48))
+    elif name == "app_anotacao":        # contorno com etiqueta de classe
+        p.setPen(_pen(ACCENT, 3.5))
+        p.drawEllipse(QRectF(8, 14, 34, 30))
+        p.setPen(_pen(FG, 3))
+        p.drawRect(QRectF(36, 40, 22, 14))
+        p.drawLine(P(36, 40), P(30, 36))
+    elif name == "app_fluxo":           # curva de velocidade num ciclo
+        p.setPen(_pen(FG, 2.5))
+        p.drawLine(P(6, 50), P(58, 50))
+        p.setPen(_pen(ACCENT, 4))
+        path = QPainterPath(P(6, 48))
+        path.cubicTo(P(14, 48), P(16, 10), P(24, 12))
+        path.cubicTo(P(32, 14), P(32, 50), P(40, 46))
+        path.cubicTo(P(46, 44), P(50, 40), P(58, 46))
+        p.drawPath(path)
+    elif name == "app_ecg":             # traçado de ECG
+        p.setPen(_pen(ACCENT, 4))
+        pts = [P(4, 36), P(18, 36), P(22, 30), P(26, 36), P(30, 36), P(34, 8), P(38, 54), P(42, 36), P(48, 36),
+               P(52, 28), P(56, 36), P(60, 36)]
+        for a_, b_ in zip(pts, pts[1:]):
+            p.drawLine(a_, b_)
+    elif name == "app_dti":             # feixes curvos coloridos
+        for k, c in enumerate((QColor(220, 60, 60), QColor(80, 200, 120), QColor(60, 140, 240))):
+            p.setPen(_pen(c, 3.5))
+            path = QPainterPath(P(8, 50 - 8 * k))
+            path.cubicTo(P(20, 10 + 6 * k), P(44, 10 + 6 * k), P(56, 50 - 8 * k))
+            p.drawPath(path)
+    elif name == "app_endoscopia":      # túnel em perspectiva
+        p.setPen(_pen(FG, 3))
+        for r in (26, 17, 9):
+            p.drawEllipse(QRectF(32 - r, 32 - r, 2 * r, 2 * r))
+        p.setPen(_pen(ACCENT, 3))
+        p.drawLine(P(6, 6), P(23, 23))
+        p.drawLine(P(58, 6), P(41, 23))
     if _APPS_IA.get(name):
         _brilho(p)
 

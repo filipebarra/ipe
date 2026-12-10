@@ -1557,6 +1557,11 @@ class BarraMixin:
         dwi.setIcon(icon("app_difusao"))
         dwi.setIconText("Difusão")
         self._button(tb, dwi, None, app="difusao")
+        # 0.100.183: emendar séries (estações de RM/TC, radiografias em partes) — ideia do Inobitec
+        em = self._act("emenda.abrir", "Emendar séries (estações ou radiografias em partes)…", self.abrir_emenda)
+        em.setIcon(icon("app_emenda"))
+        em.setIconText("Emendar")
+        self._button(tb, em, None, app="emenda")
         # densidade mamária (0.100.43): medir nas imagens da tela e a fila de revisão
         # 0.100.44: botão próprio (fora da lista de IA): medir em segundo plano, medir e revisar, e o resto
         menu_den = self._menu()
@@ -1876,6 +1881,10 @@ class BarraMixin:
             info.setText(f"Letra das anotações: {round(escala * 100)}%")
         for v in self.viewports:
             v.update()
+
+    def abrir_emenda(self) -> None:
+        from ipe.ui.viewer.emenda_dialog import abrir_emenda
+        abrir_emenda(self)
 
     def gravar_video(self) -> None:
         from ipe.ui.viewer.gravar_video import gravar_video_do_quadro

@@ -245,6 +245,10 @@ APLICACOES: dict[str, Aplicacao] = {a.id: a for a in (
     Aplicacao("calc_vascular", "Calcificações vasculares", frozenset({"MG"}),
               descricao="Calcificações vasculares da mama (rede SCU-Net): marca nas quatro incidências, sugere o grau "
                         "e o médico confirma; guarda e manda ao laudo"),
+    # 0.100.183: ideias do Inobitec
+    Aplicacao("emenda", "Emendar", frozenset({"CR", "DX", "MR", "CT"}),
+              ((frozenset({"coluna", "membros"}), frozenset()),),
+              descricao="Emenda de estações (RM/TC de coluna ou corpo inteiro) ou de radiografias em partes"),
     Aplicacao("cefalometria", "Cefalometria", frozenset({"CT"}),
               ((frozenset({"face", "pescoco"}), frozenset()),),
               descricao="Cefalometria do cavum: via aérea, palato mole, língua e hioide (automática ou à mão)"),
