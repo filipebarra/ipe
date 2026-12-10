@@ -33,6 +33,18 @@ _CODE = re.compile(r"^\s*(CC|MLO|ML|LM|XCCL|XCCM|AT|FB|SIO|SPOT|MAG|ANY)?\s*([DE
                    re.I)
 
 
+def incidencia_tela(view: str, side: str) -> str:
+    """Incidência e lado na língua da tela: "MLO D" (pt), "R MLO" (en), "MLO I" (es)."""
+    from ipe.core import i18n
+    lang = i18n.current()
+    view = view or ""
+    if lang.startswith("en"):
+        s = {"R": "R", "L": "L"}.get(side, "")
+        return f"{s} {view}".strip()
+    s = {"R": "D", "L": "I" if lang.startswith("es") else "E"}.get(side, "")
+    return f"{view} {s}".strip()
+
+
 @dataclass(frozen=True)
 class Cell:
     view: str          # CC, MLO… (ANY = qualquer incidência)
@@ -53,6 +65,15 @@ class Cell:
         v = "" if self.view == "ANY" else f"{self.view} "
         return (f"{v}{side}" + (" tomo" if self.tomo else "") + (" recombinada" if self.rec else "")
                 + ("" if not self.prior else " (anterior)" if self.prior == 1 else f" (anterior {self.prior})"))
+
+    @property
+    def label_tela(self) -> str:
+        """0.100.183: o rótulo na língua da tela — em inglês "R MLO", em espanhol "MLO I", em português "MLO D"."""
+        from ipe.core.i18n import tr
+        base = incidencia_tela("" if self.view == "ANY" else self.view, self.side)
+        return (base + (" tomo" if self.tomo else "") + (" " + tr("recombinada") if self.rec else "")
+                + ("" if not self.prior else " " + tr("(anterior)") if self.prior == 1
+                   else " " + tr("(anterior {})").format(self.prior)))
 
     def with_tomo(self, on: bool) -> "Cell":
         return Cell(self.view, self.side, self.prior, on, self.rec)

@@ -1446,9 +1446,12 @@ class SegmentDialog(QDialog):
 
     def _voltar_para_frente(self) -> None:
         """0.100.182: a janela da lesão nunca some sozinha — depois de um clique na imagem, volta para a frente."""
-        if not self.isVisible():
-            self.show()
-        self.raise_()
+        try:
+            if not self.isVisible():
+                self.show()
+            self.raise_()
+        except RuntimeError:        # objeto de teste sem a janela Qt montada
+            pass
 
     def mamilo_clicado(self, vp, u: float, v: float) -> None:
         """O médico apontou o mamilo: o ponto dele manda sobre o automático."""

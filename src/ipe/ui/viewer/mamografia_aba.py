@@ -52,7 +52,7 @@ class MamografiaMixin:
         for im in self.mg_imagens_do_exame(s.study_uid):
             if im.series_uid != s.series_uid or not im.side:
                 continue
-            c = M.Cell(im.view or "ANY", im.side, 0, im.tomo, im.energy == "rec").label
+            c = M.Cell(im.view or "ANY", im.side, 0, im.tomo, im.energy == "rec").label_tela
             if getattr(im, "rotulo", "") and not getattr(im, "exata", True):
                 c += f" ({im.rotulo})"
             if c not in rot:

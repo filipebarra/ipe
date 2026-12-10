@@ -265,7 +265,9 @@ class MgSession:
         frames, start, rng = self.cell_frames(im, cell)
         if not frames:
             return
-        cell_name = f"{im.view or '?'} {'D' if im.side == 'R' else 'E' if im.side == 'L' else ''}".strip()
+        from ipe.core.i18n import tr
+        # 0.100.183: na língua da tela ("R MLO (3 images + tomo 20 slices)" em inglês)
+        cell_name = M.incidencia_tela(im.view or "?", im.side or "")
         # Variante da incidência (mesmo ViewPosition, outro nome — a complementar do serviço):
         # o quadro diz de que série veio, senão "MLO D" estaria mentindo sobre o que está na tela.
         if cell.view != "ANY" and not getattr(im, "exata", True):
@@ -273,23 +275,24 @@ class MgSession:
             if qual:
                 cell_name += f" · {qual}"
         if getattr(im, "sintetica", False):
-            cell_name += " · 2D sintética"     # é a incidência, mas não é a imagem adquirida
+            cell_name += " · " + tr("2D sintética")     # é a incidência, mas não é a imagem adquirida
         if im.energy == "rec":
-            cell_name += " recombinada"
+            cell_name += " " + tr("recombinada")
         elif im.energy == "low":
-            cell_name += " baixa energia"
+            cell_name += " " + tr("baixa energia")
         n2d = rng[0] if rng else len(frames)
         parts = []
         if n2d:
-            parts.append(f"{n2d} imagem" if n2d == 1 else f"{n2d} imagens")
+            parts.append(tr("{} imagem").format(n2d) if n2d == 1 else tr("{} imagens").format(n2d))
         if rng:
-            parts.append(f"tomo {rng[1] - rng[0]} cortes")
+            parts.append(tr("tomo {} cortes").format(rng[1] - rng[0]))
         if len(parts) > 1 or rng or n2d > 1:
             cell_name += f" ({' + '.join(parts)})"
         if im.study_uid != t.study_uid:
             info = t.study_infos.get(im.study_uid, {})
             d = info.get("study_date", "")
-            cell_name += f" — anterior {d[6:8]}/{d[4:6]}/{d[:4]}" if len(d) == 8 else " — anterior"
+            cell_name += (" — " + tr("anterior {}").format(f"{d[6:8]}/{d[4:6]}/{d[:4]}") if len(d) == 8
+                          else " — " + tr("anterior"))
         uid = f"mg:{im.study_uid}:{cell.side}{cell.view}{'R' if im.energy == 'rec' else ''}"
         implant = bool(getattr(vp, "implant_mask", False))
         t.load_frames_into(vp, uid, frames, cell_name, im.study_uid, im.series_uid, start)

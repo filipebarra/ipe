@@ -373,7 +373,8 @@ class TicChart(QWidget):
         p.setPen(QPen(axis))
         p.drawRect(m)
         p.drawText(QRectF(m.left(), m.bottom() + 17, m.width(), 14), Qt.AlignCenter,
-                   "tempo (min:s) · " + ("realce relativo ao pré-contraste (%)" if self.relative else "sinal"))
+                   tr("tempo (min:s) · realce relativo ao pré-contraste (%)") if self.relative
+                   else tr("tempo (min:s) · sinal"))
         for (color, label, _v, dashed), y in zip(self.curves, ys):
             pts = [pt(t, yy) for t, yy in zip(self.times, y)]
             pen = QPen(color, 2.2)
@@ -673,7 +674,7 @@ class DynamicSession:
             vp.modality = f"MAP {key}"          # não sincroniza janela/cor com os outros mapas
             name, desc, u_rel, u_abs, cmap = MAPS[key]
             unit = u_rel if mp.relative else u_abs
-            vp.set_series(f"dyn:{id(mp)}:{key}", pl.frames(), f"{name} ({unit})" if unit else name,
+            vp.set_series(f"dyn:{id(mp)}:{key}", pl.frames(), f"{tr(name)} ({tr(unit)})" if unit else tr(name),
                           info, start_index=idx)
             w, l = mp.window(key)
             vp.set_window(w, l, emit=False)
@@ -789,10 +790,13 @@ class DynamicSession:
         mp = self.maps
         d = mp.dset
         self.panel.title.setText(
-            f"<b>Avaliação dinâmica</b> — {len(d.phases)} fases, {d.n_slices} cortes<br>"
-            f"<small>pré: fase {mp.pre + 1} · inicial: fase {mp.early + 1} ({fmt_time(d.times[mp.early])}) · "
-            f"tardia: fase {mp.late + 1} ({fmt_time(d.times[mp.late])}) · limiar {mp.threshold_pct:.0f}%"
-            + ("" if d.timed else " · <span style='color:#fc6'>sem horários (1 min/fase)</span>")
+            # 0.100.183: rich text montado aqui — traduzido peça a peça (a tradução automática não pega)
+            "<b>" + tr("Avaliação dinâmica") + "</b> — " + tr("{} fases, {} cortes").format(len(d.phases), d.n_slices)
+            + "<br><small>"
+            + tr("pré: fase {} · inicial: fase {} ({}) · tardia: fase {} ({}) · limiar {}%").format(
+                mp.pre + 1, mp.early + 1, fmt_time(d.times[mp.early]), mp.late + 1, fmt_time(d.times[mp.late]),
+                f"{mp.threshold_pct:.0f}")
+            + ("" if d.timed else " · <span style='color:#fc6'>" + tr("sem horários (1 min/fase)") + "</span>")
             + (self._motion_text() if mp.motion_corrected else "")
             + "".join(f"<br><span style='color:#fc6'>{tr(a)}</span>" for a in mp.avisos_das_fases())
             + (f"<br>{mp.legenda_cinetica()}" if self._mostra_cinetica() else "")
@@ -874,8 +878,8 @@ class DynamicSession:
         worst = max(np.linalg.norm([dz * pl.step_mm, dy * rs, dx * cs]) for dz, dy, dx in mp.shifts)
         rot = mp.rotacao_maxima
         if rot:
-            return f"<br>movimento corrigido (máx. {worst:.1f} mm e {rot:.1f}°)"
-        return f"<br>movimento corrigido (máx. {worst:.1f} mm)"
+            return "<br>" + tr("movimento corrigido (máx. {} mm e {}°)").format(f"{worst:.1f}", f"{rot:.1f}")
+        return "<br>" + tr("movimento corrigido (máx. {} mm)").format(f"{worst:.1f}")
 
     def is_dyn(self, vp) -> bool:
         return vp in self.vps and getattr(vp, "dyn_key", None) is not None and \
@@ -921,7 +925,7 @@ class DynamicSession:
             return
         i = int(vp.phase)
         vp.dyn_key = f"ph:{i}"
-        vp.series_label = f"Fase {i + 1} — {self.maps.dset.labels[i]}"
+        vp.series_label = tr("Fase {} — {}").format(i + 1, self.maps.dset.labels[i])
         if self.tab.active is vp:
             self.activated(vp)
         vp.update()
@@ -1078,8 +1082,8 @@ class DynamicSession:
             vals = mp.curve(k, point=(u, v), radius=0)
             if vals is not None:
                 curves.append((QColor(200, 200, 200), f"cursor ({int(u)}, {int(v)})", vals, True))
-        marks = [(mp.dset.times[mp.early], "inicial"), (mp.dset.times[mp.late], "tardia")]
-        marks += [(mp.dset.times[i], "fora") for i in sorted(getattr(mp, "excluidas", ()))]
+        marks = [(mp.dset.times[mp.early], tr("inicial")), (mp.dset.times[mp.late], tr("tardia"))]
+        marks += [(mp.dset.times[i], tr("fora")) for i in sorted(getattr(mp, "excluidas", ()))]
         self.panel.chart.set_data(mp.dset.times, curves, self.panel.c_rel.isChecked(), marks)
         self.panel.set_rows(rows)
 
