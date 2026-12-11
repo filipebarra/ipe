@@ -186,6 +186,21 @@ class Pagina:
 def novidade(p: "Pagina") -> str:
     """Bloco "Novo" da página inicial. Fica vazio enquanto C.NOVIDADE for None; com "odonto", volta o destaque da
     avaliação odontológica (os textos continuam em conteudo.py)."""
+    if getattr(C, "NOVIDADE", None) == "n183":       # 0.100.183: as dez ferramentas avançadas e o vídeo delas
+        return f"""<section class="secao destaque-odonto">
+  <div class="largura duas">
+    <div>
+      <p class="selo">{e(p.t(G['novo']))}</p>
+      <h2><span class="h1-icone">{ic('faisca')}</span>{e(p.t(G['n183_titulo']))}</h2>
+      <p class="secao-lead">{e(p.t(G['n183_texto']))}</p>
+      <ul class="pontos">{''.join(f'<li>{e(p.t(x))}</li>' for x in G['n183_pontos'])}</ul>
+      <p class="acoes"><a class="botao" href="{e(p.link('tasks/advanced-tools.html'))}"><span>{e(p.t(G['ver_tarefa']))}</span>{ic('seta')}</a>
+        <a class="botao botao-secundario" href="{e(p.link('videos.html'))}">{ic('tocar')}<span>{e(p.t(G['ver_video_novidades']))}</span></a></p>
+    </div>
+    <div>{p.clipe('n183_endoscopia', e(p.t(G['clipe_legenda_n183'])))}</div>
+  </div>
+</section>
+"""
     if getattr(C, "NOVIDADE", None) != "odonto":
         return ""
     return f"""<section class="secao destaque-odonto">

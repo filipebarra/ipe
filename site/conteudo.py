@@ -79,6 +79,34 @@ GERAL = {
                                "Gravado no Ipê com uma CBCT sintética (um fantoma desenhado, não um paciente).",
                                "Grabado en Ipê con una CBCT sintética (un fantoma dibujado, no un paciente)."),
     "novo": T("New", "Novo", "Nuevo"),
+    "clipe_legenda_n183": T("Recorded in Ipê with synthetic studies (drawn phantoms, not patients) and example studies.",
+                            "Gravado no Ipê com exames sintéticos (fantomas desenhados, não pacientes) e exames de exemplo.",
+                            "Grabado en Ipê con estudios sintéticos (fantomas dibujados, no pacientes) y estudios de ejemplo."),
+    "n183_titulo": T("New in 0.100.183: ten advanced tools", "Novo na 0.100.183: dez ferramentas avançadas",
+                     "Nuevo en la 0.100.183: diez herramientas avanzadas"),
+    "n183_texto": T(
+        "Brain perfusion, DTI with tractography, phase-contrast flow, virtual endoscopy, bone removal in CT "
+        "angiography, series stitching, ECG, annotation to train AI, hanging protocols as files and video of the "
+        "viewport — in the same free viewer.",
+        "Perfusão de crânio, DTI com tratografia, fluxo por contraste de fase, endoscopia virtual, tirar o osso na "
+        "angio-TC, emenda de séries, ECG, anotação para treinar IA, protocolos de exibição em arquivo e vídeo do "
+        "quadro — no mesmo visualizador gratuito.",
+        "Perfusión cerebral, DTI con tractografía, flujo por contraste de fase, endoscopia virtual, quitar el hueso "
+        "en la angio-TC, unión de series, ECG, anotación para entrenar IA, protocolos de visualización en archivo y "
+        "vídeo del cuadro — en el mismo visor gratuito."),
+    "n183_pontos": [
+        T("CBF, CBV, MTT, Tmax and TTP maps from CT or DSC MR", "Mapas de CBF, CBV, MTT, Tmax e TTP da TC ou RM DSC",
+          "Mapas de CBF, CBV, MTT, Tmax y TTP de la TC o RM DSC"),
+        T("FA, color FA and tracts in 3D and over the images", "FA, FA colorido e tratos em 3D e sobre as imagens",
+          "FA, FA color y tractos en 3D y sobre las imágenes"),
+        T("Camera inside the colon, airways or a vessel, with autopilot",
+          "Câmera dentro do cólon, das vias aéreas ou de um vaso, com piloto",
+          "Cámara dentro del colon, las vías aéreas o un vaso, con piloto"),
+        T("A video that explains each one, in English, Portuguese and Spanish",
+          "Um vídeo que explica cada uma, em português, inglês e espanhol",
+          "Un vídeo que explica cada una, en español, portugués e inglés"),
+    ],
+    "ver_video_novidades": T("Watch the video", "Ver o vídeo", "Ver el vídeo"),
     "odonto_titulo": T("Dental CBCT assessment", "Avaliação odontológica na CBCT", "Evaluación odontológica en CBCT"),
     "odonto_texto": T(
         "From the arch to the implant plan, in the same viewer you use for everything else: panoramic and "
@@ -165,7 +193,7 @@ DESTAQUES = [
 # Cada tarefa: slug, ícone (nome em ICONES do gerador), título, frase, clipe principal, clipes extras, passos
 # (lista de T), recursos [(nome, texto, onde)], vídeos (ids de TUTORIAIS).
 # Bloco "Novo" da página inicial: None = sem bloco; "odonto" = destaque da avaliação odontológica.
-NOVIDADE = None
+NOVIDADE = "n183"
 
 TAREFAS = [
     {
@@ -1092,11 +1120,143 @@ TAREFAS = [
         ],
         "videos": [],
     },
+    {
+        "slug": "advanced-tools",
+        "icone": "faisca",
+        "titulo": T("Advanced tools (0.100.183)", "Ferramentas avançadas (0.100.183)",
+                    "Herramientas avanzadas (0.100.183)"),
+        "frase": T("Perfusion, DTI and tractography, flow, virtual endoscopy, bone removal, stitching, ECG, "
+                   "annotation for AI, protocols as files and video of the viewport.",
+                   "Perfusão, DTI e tratografia, fluxo, endoscopia virtual, tirar o osso, emenda, ECG, anotação para "
+                   "IA, protocolos em arquivo e vídeo do quadro.",
+                   "Perfusión, DTI y tractografía, flujo, endoscopia virtual, quitar el hueso, unión, ECG, anotación "
+                   "para IA, protocolos en archivo y vídeo del cuadro."),
+        "clipe": "n183_dti",
+        "legenda": "clipe_legenda_n183",
+        "extras": [
+            ("n183_perfusao", T('Brain perfusion: Ipê finds the artery and the vein and makes CBF, CBV, MTT, Tmax and TTP maps.',
+                'Perfusão de crânio: o Ipê acha a artéria e a veia e faz os mapas de CBF, CBV, MTT, Tmax e TTP.',
+                'Perfusión cerebral: Ipê encuentra la arteria y la vena y hace los mapas de CBF, CBV, MTT, Tmax y TTP.')),
+            ("n183_endoscopia", T('Virtual endoscopy from the 3D cursor, with an autopilot that follows the lumen.',
+                'Endoscopia virtual a partir do cursor 3D, com piloto que segue a luz.',
+                'Endoscopia virtual desde el cursor 3D, con piloto que sigue la luz.')),
+            ("n183_fluxo", T('Phase-contrast flow: velocity, flow rate, volumes and regurgitant fraction in an ROI.',
+                'Fluxo por contraste de fase: velocidade, vazão, volumes e fração regurgitante numa ROI.',
+                'Flujo por contraste de fase: velocidad, caudal, volúmenes y fracción regurgitante en una ROI.')),
+            ("n183_osso", T('Remove bone in CT angiography 3D: the vessels stay.',
+                'Tirar o osso no 3D da angio-TC: ficam os vasos.',
+                'Quitar el hueso en el 3D de la angio-TC: quedan los vasos.')),
+            ("n183_emenda", T('Stitch whole-spine stations or radiographs in parts into one series.',
+                'Emendar as estações da coluna total, ou radiografias em partes, numa série só.',
+                'Unir las estaciones de la columna total, o radiografías en partes, en una sola serie.')),
+            ("n183_ecg", T('DICOM ECG on grid paper, with speed, gain, filter and heart rate.',
+                'ECG em DICOM no papel milimetrado, com velocidade, ganho, filtro e frequência.',
+                'ECG en DICOM en papel milimetrado, con velocidad, ganancia, filtro y frecuencia.')),
+            ("n183_anotacao", T('Annotate to train AI: a class tree, ROIs that get the class, JSON in and out.',
+                'Anotar para treinar IA: árvore de classes, ROIs que recebem a classe, JSON de ida e volta.',
+                'Anotar para entrenar IA: árbol de clases, ROIs que reciben la clase, JSON de ida y vuelta.')),
+            ("n183_protocolos", T('Hanging protocols exported to a file and imported on another computer.',
+                'Protocolos de exibição exportados num arquivo e importados em outro computador.',
+                'Protocolos de visualización exportados en un archivo e importados en otro equipo.')),
+            ("n183_video", T('Record the viewport as MP4: slices, phases, a 3D turn or live.',
+                'Gravar o quadro em MP4: cortes, fases, uma volta no 3D ou ao vivo.',
+                'Grabar el cuadro en MP4: cortes, fases, una vuelta en 3D o en vivo.')),
+        ],
+        "passos": [
+            T("Open the study. The button for each tool appears on the toolbar when the study calls for it (Settings ▸ "
+              "Extra toolbar buttons shows or hides them).",
+              "Abra o exame. O botão de cada ferramenta aparece na barra quando o exame pede (Configurações ▸ Botões "
+              "extras na barra mostra ou esconde).",
+              "Abra el estudio. El botón de cada herramienta aparece en la barra cuando el estudio lo pide "
+              "(Configuración ▸ Botones extra en la barra los muestra u oculta)."),
+            T("<b>Perfusion</b>, <b>DTI</b>, <b>Flow</b>, <b>ECG</b> and <b>Stitch</b> open a window that finds the "
+              "series by itself; click <b>Calculate</b>.",
+              "<b>Perfusão</b>, <b>DTI</b>, <b>Fluxo</b>, <b>ECG</b> e <b>Emendar</b> abrem uma janela que acha a "
+              "série sozinha; clique em <b>Calcular</b>.",
+              "<b>Perfusión</b>, <b>DTI</b>, <b>Flujo</b>, <b>ECG</b> y <b>Unir</b> abren una ventana que encuentra "
+              "la serie sola; haga clic en <b>Calcular</b>."),
+            T("For <b>virtual endoscopy</b>, first mark a point inside the lumen with the 3D cursor (X key).",
+              "Na <b>endoscopia virtual</b>, marque antes um ponto dentro da luz com o cursor 3D (tecla X).",
+              "En la <b>endoscopia virtual</b>, marque antes un punto dentro de la luz con el cursor 3D (tecla X)."),
+            T("Maps and stitched images are saved as new series of the study: they measure, print and go to PACS.",
+              "Mapas e imagens emendadas são salvos como séries novas do exame: medem, imprimem e vão para o PACS.",
+              "Mapas e imágenes unidas se guardan como series nuevas del estudio: se miden, imprimen y van al PACS."),
+        ],
+        "recursos": [
+            (T("Brain perfusion", "Perfusão de crânio", "Perfusión cerebral"),
+             T("CT or DSC MR; SVD deconvolution (oSVD by default); research tool, no core/penumbra thresholds.",
+               "TC ou RM DSC; deconvolução SVD (oSVD de fábrica); ferramenta de pesquisa, sem limiares de núcleo/penumbra.",
+               "TC o RM DSC; deconvolución SVD (oSVD de fábrica); herramienta de investigación, sin umbrales de núcleo/penumbra."),
+             T("Perfusion button", "Botão Perfusão", "Botón Perfusión")),
+            (T("DTI and tractography", "DTI e tratografia", "DTI y tractografía"),
+             T("FA, MD, color FA; tracts from an ROI or the whole brain; TrackVis .trk export.",
+               "FA, MD, FA colorido; tratos de uma ROI ou do cérebro inteiro; exporta .trk do TrackVis.",
+               "FA, MD, FA color; tractos desde una ROI o el cerebro entero; exporta .trk de TrackVis."),
+             T("DTI button", "Botão DTI", "Botón DTI")),
+            (T("Phase-contrast flow", "Fluxo por contraste de fase", "Flujo por contraste de fase"),
+             T("VENC from the header (standard, GE, Philips, Siemens); background correction; aliasing warning.",
+               "VENC do cabeçalho (padrão, GE, Philips, Siemens); correção de fundo; aviso de aliasing.",
+               "VENC de la cabecera (estándar, GE, Philips, Siemens); corrección de fondo; aviso de aliasing."),
+             T("Flow button", "Botão Fluxo", "Botón Flujo")),
+            (T("Virtual endoscopy", "Endoscopia virtual", "Endoscopia virtual"),
+             T("Air or contrast lumen, adjustable threshold and field of view, autopilot, 2D viewports in sync.",
+               "Luz com ar ou contraste, limiar e campo de visão ajustáveis, piloto, quadros 2D sincronizados.",
+               "Luz con aire o contraste, umbral y campo de visión ajustables, piloto, cuadros 2D sincronizados."),
+             T("Endoscopy button", "Botão Endoscopia", "Botón Endoscopia")),
+            (T("Bone removal", "Tirar o osso", "Quitar el hueso"),
+             T("Cortical bone found, grown into trabecular bone and removed; “Whole volume” undoes it.",
+               "Osso cortical achado, crescido para o trabecular e tirado; “Volume inteiro” desfaz.",
+               "Hueso cortical encontrado, crecido al trabecular y quitado; “Volumen entero” lo deshace."),
+             T("3D ▸ Sculpt", "3D ▸ Esculpir", "3D ▸ Esculpir")),
+            (T("Stitching", "Emenda", "Unión"),
+             T("MR/CT stations by position with brightness matching; radiographs by the overlapping region.",
+               "Estações de RM/TC pela posição, com o brilho igualado; radiografias pela região em comum.",
+               "Estaciones de RM/TC por la posición, con el brillo igualado; radiografías por la región en común."),
+             T("Stitch button", "Botão Emendar", "Botón Unir")),
+            (T("ECG", "ECG", "ECG"),
+             T("12 leads and rhythm strip on grid paper; 12.5/25/50 mm/s; 5/10/20 mm/mV; heart rate.",
+               "12 derivações e ritmo no papel milimetrado; 12,5/25/50 mm/s; 5/10/20 mm/mV; frequência.",
+               "12 derivaciones y ritmo en papel milimetrado; 12,5/25/50 mm/s; 5/10/20 mm/mV; frecuencia."),
+             T("ECG button", "Botão ECG", "Botón ECG")),
+            (T("Annotation for AI", "Anotação para IA", "Anotación para IA"),
+             T("Class tree with color and label; contours as anonymous JSON; the AI export uses the classes.",
+               "Árvore de classes com cor e rótulo; contornos em JSON anônimo; a exportação para IA usa as classes.",
+               "Árbol de clases con color y etiqueta; contornos en JSON anónimo; la exportación para IA usa las clases."),
+             T("Annotate for AI button", "Botão Anotar p/ IA", "Botón Anotar p/ IA")),
+            (T("Protocols as files", "Protocolos em arquivo", "Protocolos en archivo"),
+             T("Export and import .ipeprot.json, mammography included; nothing you have is deleted.",
+               "Exportar e importar .ipeprot.json, mamografia inclusive; nada do que você tem é apagado.",
+               "Exportar e importar .ipeprot.json, mamografía incluida; nada de lo que tiene se borra."),
+             T("Settings ▸ Hanging protocols", "Configurações ▸ Protocolos de exibição",
+               "Configuración ▸ Protocolos de visualización")),
+            (T("Video of the viewport", "Vídeo do quadro", "Vídeo del cuadro"),
+             T("Slices, phases, a 3D turn or live; MP4 or PNG; with Hide on, no patient data.",
+               "Cortes, fases, uma volta no 3D ou ao vivo; MP4 ou PNG; com Ocultar, sem os dados do paciente.",
+               "Cortes, fases, una vuelta en 3D o en vivo; MP4 o PNG; con Ocultar, sin los datos del paciente."),
+             T("Scroll menu", "Menu da rolagem", "Menú del desplazamiento")),
+        ],
+        "videos": ["n183"],
+    },
 ]
 
 # ------------------------------------------------------------------------------------------------- tutoriais
 # arquivo: site/media/tutoriais/<id>-<lingua>.mp4 (e o pôster .jpg); youtube: {lingua: código} quando publicado
 TUTORIAIS = {
+    "n183": {
+        "titulo": T("What's new in 0.100.183: ten advanced tools", "Novidades da 0.100.183: dez ferramentas avançadas",
+                    "Novedades de la 0.100.183: diez herramientas avanzadas"),
+        "texto": T("Each tool explained on screen: video of the viewport, stitching, protocols as files, brain "
+                   "perfusion, bone removal, annotation for AI, phase-contrast flow, ECG, DTI and virtual endoscopy. "
+                   "Recorded with synthetic studies.",
+                   "Cada ferramenta explicada na tela: vídeo do quadro, emenda, protocolos em arquivo, perfusão de "
+                   "crânio, tirar o osso, anotação para IA, fluxo por contraste de fase, ECG, DTI e endoscopia "
+                   "virtual. Gravado com exames sintéticos.",
+                   "Cada herramienta explicada en pantalla: vídeo del cuadro, unión, protocolos en archivo, perfusión "
+                   "cerebral, quitar el hueso, anotación para IA, flujo por contraste de fase, ECG, DTI y endoscopia "
+                   "virtual. Grabado con estudios sintéticos."),
+        "duracao": "2:52",
+        "youtube": {},
+    },
     "curso": {
         "titulo": T("How to build a course with cases", "Como montar um curso com casos",
                     "Cómo armar un curso con casos"),
