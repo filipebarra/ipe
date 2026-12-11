@@ -65,6 +65,25 @@ class AnotacaoPainel(QDialog):
         self.info.setWordWrap(True)
         lay.addWidget(self.info)
         self._encher()
+        # a coluna "No exame" acompanha as ROIs desenhadas com o painel aberto
+        self._vps_ligados = []
+        for vp in getattr(tab, "viewports", []) or []:
+            try:
+                vp.sig.annotations_changed.connect(self._atualizar_contagem)
+                self._vps_ligados.append(vp)
+            except Exception:  # noqa: BLE001
+                pass
+
+    def _atualizar_contagem(self, *_a) -> None:
+        cont = self._contagem()
+        raiz = self.arvore.invisibleRootItem()
+        for i in range(raiz.childCount()):
+            gi = raiz.child(i)
+            for j in range(gi.childCount()):
+                ci = gi.child(j)
+                d = ci.data(0, Qt.UserRole)
+                if d and d[0] == "c":
+                    ci.setText(2, str(cont.get(d[1], 0)))
 
     # ------------------------------------------------------------------ árvore
     def _contagem(self) -> dict[str, int]:
@@ -286,6 +305,12 @@ class AnotacaoPainel(QDialog):
     def closeEvent(self, e) -> None:  # noqa: N802
         for vp in getattr(self.tab, "viewports", []):
             vp.classe_anotacao = None
+        for vp in getattr(self, "_vps_ligados", []):
+            try:
+                vp.sig.annotations_changed.disconnect(self._atualizar_contagem)
+            except (RuntimeError, TypeError):
+                pass
+        self._vps_ligados = []
         super().closeEvent(e)
 
 

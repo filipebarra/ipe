@@ -44,6 +44,9 @@ def test_painel_anota_exporta_e_importa(janela, tmp_path, monkeypatch):  # noqa:
     vp.annotations.append(ann)
     vp._store("save", ann)
     assert ann.text == "lesão hipercaptante" and ann.meta["classe"] == c["id"] and ann.db_id
+    vp.sig.annotations_changed.emit(vp)
+    item = pn.arvore.topLevelItem(0).child(0)
+    assert item.text(2) == "1", "a coluna No exame acompanha a ROI desenhada"
     # uma régua não recebe
     reg = Annotation("line", vp.frame_key(), [(1.0, 1.0), (5.0, 5.0)], study_uid=vp.study_uid,
                      series_uid=vp.series_uid)

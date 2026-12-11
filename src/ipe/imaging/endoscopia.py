@@ -112,6 +112,7 @@ class Quadro:
     rgb: np.ndarray                       # (h, w, 3) uint8
     profundidade: np.ndarray              # (h, w) mm (inf = não bateu)
     raios: np.ndarray = field(repr=False, default=None)
+    saida: np.ndarray = field(repr=False, default=None)   # (h, w) mm em que o raio saiu do volume (inf = não saiu)
 
 
 def raios(cam: Camera, w: int, h: int) -> np.ndarray:
@@ -131,6 +132,7 @@ def renderizar(g: Grade, cam: Camera, w: int = 256, h: int = 256, limiar: float 
     prof = np.full(n, np.inf)
     vivo = np.ones(n, bool)
     t = passo
+    saida = np.full(n, np.inf)
     v_ant = np.full(n, np.nan, np.float32)
     while t < dist_max and vivo.any():
         idx = np.nonzero(vivo)[0]
@@ -145,6 +147,7 @@ def renderizar(g: Grade, cam: Camera, w: int = 256, h: int = 256, limiar: float 
         frac = np.where(np.isfinite(va) & (vb != va), (limiar - va) / (vb - va + 1e-9), 1.0)
         prof[idx[bateu]] = t - passo * (1 - np.clip(frac, 0, 1))
         v_ant[idx] = v
+        saida[idx[fora]] = t
         vivo[idx[bateu | fora]] = False
         t += passo
     hit = np.isfinite(prof)
@@ -159,7 +162,7 @@ def renderizar(g: Grade, cam: Camera, w: int = 256, h: int = 256, limiar: float 
         i = (0.25 + 0.75 * np.sqrt(lamb)) * (0.15 + 0.85 * atn)
         rgb[hit] = base[None] * i[:, None] + 45 * lamb[:, None] ** 30 * atn[:, None]
     img = np.clip(rgb, 0, 255).astype(np.uint8).reshape(h, w, 3)
-    return Quadro(img, prof.reshape(h, w), d)
+    return Quadro(img, prof.reshape(h, w), d, saida.reshape(h, w))
 
 
 def distancias(g: Grade, pos: np.ndarray, dirs: np.ndarray, limiar: float, modo: str = "ar",
@@ -198,7 +201,11 @@ def piloto(cam: Camera, q: Quadro, g: Grade | None = None, limiar: float = -500.
     """Vira para o lado mais fundo da luz, anda e (com a grade) volta para o meio. False se não há para onde ir."""
     p = np.where(np.isfinite(q.profundidade), q.profundidade, 0)
     h, w = p.shape
-    p = np.where(np.isfinite(q.profundidade), q.profundidade, p.max() * 1.5 + 1)   # o "buraco" escuro é o mais fundo
+    # o "buraco" escuro (a luz que segue além do alcance) é o mais fundo; o raio que saiu pela borda do volume
+    # não é caminho: vale a distância até a borda
+    longe = p.max() * 1.5 + 1
+    sai = q.saida if q.saida is not None else np.full_like(p, np.inf)
+    p = np.where(np.isfinite(q.profundidade), q.profundidade, np.where(np.isfinite(sai), sai, longe))
     if p.max() < anda_mm * 2:
         return False
     m = np.zeros_like(p, bool)

@@ -154,3 +154,16 @@ def test_janela_endoscopia(env, tmp_path):
     assert p and (tmp_path / "e.png").stat().st_size > 500
     dlg.close()
     w.close()
+
+
+def test_piloto_nao_sai_pela_borda_do_volume():
+    """O raio que sai pela borda do volume não é luz livre: o piloto para dentro do exame."""
+    z, y, x = np.mgrid[0:60, 0:40, 0:40].astype(np.float32)
+    d = np.where((x - 20) ** 2 + (y - 20) ** 2 < 8 ** 2, -1000, 40).astype(np.float32)
+    g = EN.Grade(d, np.zeros(3), 1.0)
+    cam = EN.Camera([20.0, 20, 40], [0, 0, 1.0], [0, -1.0, 0])
+    for _ in range(60):
+        if not EN.piloto(cam, EN.renderizar(g, cam, 48, 48), g):
+            break
+    assert cam.pos[2] < 59, "não atravessa a borda"
+    assert not np.isnan(g.valor(cam.pos[None])[0])
