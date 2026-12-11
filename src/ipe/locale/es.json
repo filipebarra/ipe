@@ -12409,5 +12409,8 @@
  "à frente: {} mm": "adelante: {} mm",
  "ΔR2* (1/s)": "ΔR2* (1/s)",
  "● Gravando 0:00": "● Grabando 0:00",
- "● Gravando {}:{}": "● Grabando {}:{}"
+ "● Gravando {}:{}": "● Grabando {}:{}",
+ "Medianas no encéfalo": "Medianas en el encéfalo",
+ "Chegada do contraste na fase {}; linha de base nas fases {}–{}.": "Llegada del contraste en la fase {}; línea de base en las fases {}–{}.",
+ "Ferramenta de pesquisa: os limiares de penumbra não são aplicados.": "Herramienta de investigación: no se aplican los umbrales de penumbra."
 }

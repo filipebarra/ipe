@@ -72,9 +72,11 @@ class EcgDialog(QDialog):
         fc, rr = E.frequencia(e)
         canais = ", ".join(c.nome for c in e.canais)
         dur = max((len(c.mv) / c.fs for c in e.canais), default=0)
-        txt = f"{len(e.canais)} canais ({canais}) · {dur:.1f} s · {e.canais[0].fs:g} Hz" if e.canais else "Sem canais"
+        from ipe.core.i18n import tr
+        txt = tr(f"{len(e.canais)} canais ({canais}) · {dur:.1f} s · {e.canais[0].fs:g} Hz") if e.canais \
+            else tr("Sem canais")
         if fc:
-            txt += f"<br><b>FC {fc:.0f} bpm</b> · RR {rr:.0f} ms (picos R em DII, para conferência)"
+            txt += tr(f"<br><b>FC {fc:.0f} bpm</b> · RR {rr:.0f} ms (picos R em DII, para conferência)")
         self.info.setText(txt)
 
     def aplicar(self) -> None:

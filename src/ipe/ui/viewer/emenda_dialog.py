@@ -174,7 +174,9 @@ class EmendaDialog(QDialog):
         # prévia: o corte do meio, e um corte no plano perpendicular se a emenda for ao longo dele
         nz, ny, nx = vol.shape
         self._mostrar(vol.data[nz // 2])
-        self.info.setText(f"{len(vols)} estações → volume de {nz} cortes de {ny} × {nx} px. Ganhos: "
+        from ipe.core.i18n import tr
+        # o texto montado na hora casa com o padrão traduzido só sem os números do fim (0.100.183)
+        self.info.setText(tr(f"{len(vols)} estações → volume de {nz} cortes de {ny} × {nx} px. Ganhos: ")
                           + ", ".join(f"{g:.2f}" for g in info["ganhos"]))
 
     def _calcular_imagens(self, uids, frames) -> None:

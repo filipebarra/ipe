@@ -200,11 +200,15 @@ class PerfusaoDialog(QDialog):
         img = desenhar(curvas, 360, 220, "tempo (s)", "ΔHU" if r.tipo == "CT" else "ΔR2* (1/s)")
         self.curva.setPixmap(QPixmap.fromImage(img))
         med = PF.resumo(r)
-        rel = " (relativos: RM)" if r.relativo else ""
-        self.info.setText(f"Medianas no encéfalo{rel}: CBF {med['cbf']:.1f} · CBV {med['cbv']:.2f} · MTT "
-                          f"{med['mtt']:.1f} s · Tmax {med['tmax']:.1f} s · TTP {med['ttp']:.1f} s. Chegada do "
-                          f"contraste na fase {r.chegada + 1}; linha de base nas fases {r.base[0] + 1}–{r.base[1]}. "
-                          "Ferramenta de pesquisa: os limiares de penumbra não são aplicados.")
+        from ipe.core.i18n import tr
+        # cada frase traduzida por si (0.100.183: o texto inteiro, montado na hora, saía em português)
+        rel = tr(" (relativos: RM)") if r.relativo else ""
+        self.info.setText(
+            tr("Medianas no encéfalo") + rel
+            + f": CBF {med['cbf']:.1f} · CBV {med['cbv']:.2f} · MTT {med['mtt']:.1f} s · Tmax {med['tmax']:.1f} s · "
+              f"TTP {med['ttp']:.1f} s. "
+            + tr(f"Chegada do contraste na fase {r.chegada + 1}; linha de base nas fases {r.base[0] + 1}–{r.base[1]}.")
+            + " " + tr("Ferramenta de pesquisa: os limiares de penumbra não são aplicados."))
 
     def salvar_e_mostrar(self) -> list[str]:
         from ipe.imaging import derived as D

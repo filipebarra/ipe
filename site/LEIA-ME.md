@@ -15,6 +15,11 @@ Publicado pelo GitHub Pages em <https://filipebarra.github.io/ipe/> (inglês), `
   `python tools/videos/gravar_novidades.py en|pt|es [clipe…]` — exames de exemplo do Ipê (nome EXEMPLO^…), uma
   panorâmica sintética (`tools/videos/fantoma_membro.py`) e, no ao vivo, dois navegadores sem tela lado a lado
   (Playwright). As figuras do guia saem de `tools/guia/capturas_novidades.py`.
+- **Vídeos das novidades da 0.100.183** (perfusão, DTI, fluxo, endoscopia, osso, emenda, ECG, anotação para IA,
+  protocolos em arquivo, vídeo do quadro), com legenda na tela que explica cada passo:
+  `python tools/videos/gravar_novidades_183.py en|pt|es [clipe…]` → `media/clipes/<língua>/n183_<clipe>.mp4`;
+  depois `python tools/videos/gravar_novidades_183.py tutorial en|pt|es` junta os dez num tutorial
+  (`media/tutoriais/n183-<língua>.mp4`). Os exames são fantomas desenhados (`tools/videos/fantomas_183.py`).
 - **Tutoriais** (longos, com legenda): `media/tutoriais/<id>-<lingua>.mp4` e `.jpg`, listados em `TUTORIAIS`.
   Publicou no YouTube? Ponha o código do vídeo em `"youtube": {"pt": "…", "en": "…"}` e o site passa a mostrar o
   YouTube (sem cookies, `youtube-nocookie.com`), com o link "Ver no YouTube".

@@ -12415,5 +12415,8 @@
  "à frente: {} mm": "ahead: {} mm",
  "ΔR2* (1/s)": "ΔR2* (1/s)",
  "● Gravando 0:00": "● Recording 0:00",
- "● Gravando {}:{}": "● Recording {}:{}"
+ "● Gravando {}:{}": "● Recording {}:{}",
+ "Medianas no encéfalo": "Brain medians",
+ "Chegada do contraste na fase {}; linha de base nas fases {}–{}.": "Contrast arrival at phase {}; baseline in phases {}–{}.",
+ "Ferramenta de pesquisa: os limiares de penumbra não são aplicados.": "Research tool: penumbra thresholds are not applied."
 }

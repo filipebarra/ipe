@@ -298,8 +298,9 @@ class AnotacaoPainel(QDialog):
                 vp.annotations = vp._load_annotations()
             vp.update()
         self._encher()
-        self.info.setText(f"{criados} contorno(s) importado(s)" + (f"; {faltou} sem a imagem neste banco." if faltou
-                                                                     else "."))
+        from ipe.core.i18n import tr
+        self.info.setText(tr(f"{criados} contorno(s) importado(s)")
+                          + (tr(f"; {faltou} sem a imagem neste banco.") if faltou else "."))
         return criados, faltou
 
     def closeEvent(self, e) -> None:  # noqa: N802

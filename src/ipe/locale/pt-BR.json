@@ -9099,7 +9099,10 @@
   "à frente: {} mm",
   "ΔR2* (1/s)",
   "● Gravando 0:00",
-  "● Gravando {}:{}"
+  "● Gravando {}:{}",
+  "Medianas no encéfalo",
+  "Chegada do contraste na fase {}; linha de base nas fases {}–{}.",
+  "Ferramenta de pesquisa: os limiares de penumbra não são aplicados."
  ],
  "patterns": [
   "borda {} mm, centro {} mm (ponto marcado)",

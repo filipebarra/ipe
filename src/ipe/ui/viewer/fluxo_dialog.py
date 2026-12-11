@@ -186,8 +186,9 @@ class FluxoDialog(QDialog):
             linhas.append(f"Débito: {r.debito_l_min:.2f} L/min")
         if r.fundo_cm_s:
             linhas.append(f"Fundo subtraído: {r.fundo_cm_s:.2f} cm/s")
-        linhas += [f"Atenção: {a}." for a in r.avisos]
-        return "\n".join(linhas)
+        from ipe.core.i18n import tr
+        linhas += [tr("Atenção: {}.").replace("{}", tr(a)) for a in r.avisos]
+        return "\n".join(tr(x) for x in linhas)              # uma linha por vez: o texto inteiro não casa
 
     def copiar(self) -> None:
         r = self.res
