@@ -238,6 +238,8 @@ def imagem_de_conferencia(rigidez_pa: np.ndarray, valido: np.ndarray, figado: np
         txt += "   " + tr("média {} kPa · mediana {} · {} cortes · {} cm²").format(
             f"{resultado['kpa_media']:.2f}".replace(".", ","), f"{resultado['kpa_mediana']:.2f}".replace(".", ","),
             resultado["cortes"], f"{resultado['area_cm2']:.0f}")
+    from ipe.ai.texto_tabela import numeros
+    txt = numeros(txt)
     d.text((8, 5), txt, fill=(255, 255, 255), font=f_tit)
     d.text((8, 26), tr("ROI: contorno branco · fígado: amarelo · cinza = fora da confiança · cor 0–8 kPa"),
            fill=(190, 190, 190), font=f_txt)
@@ -261,6 +263,8 @@ def imagem_de_conferencia(rigidez_pa: np.ndarray, valido: np.ndarray, figado: np
         if c:
             rot = tr("corte {}: {} kPa ({} cm²)").format(k + 1, f"{c['kpa_media']:.2f}".replace(".", ","),
                                                          f"{c['area_mm2'] / 100:.1f}".replace(".", ","))
+            from ipe.ai.texto_tabela import numeros
+            rot = numeros(rot)
             larg = int(d.textlength(rot, font=f_txt)) if hasattr(d, "textlength") else 7 * len(rot)
             d.rectangle((x0 + 4, y0 + 4, x0 + 10 + larg, y0 + 21), fill=(0, 0, 0))
             d.text((x0 + 7, y0 + 6), rot, fill=(255, 255, 255), font=f_txt)

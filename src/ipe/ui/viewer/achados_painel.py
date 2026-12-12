@@ -228,7 +228,8 @@ class AchadosPainel(QDialog):
                     classe = fn(a) or ""
                 except Exception:  # noqa: BLE001
                     log.debug("classificação do achado", exc_info=True)
-            cels = [f"{a['rotulo']} {tr(a['tipo'])}".strip(), tr(a.get("local", "")), medidas, tr(classe),
+            from ipe.ai.texto_tabela import numeros            # 0.100.185: decimal do idioma ("10.4 %" em inglês)
+            cels = [f"{a['rotulo']} {tr(a['tipo'])}".strip(), tr(a.get("local", "")), numeros(medidas), tr(classe),
                     tr(AC.ESTADOS.get(a["estado"], a["estado"])), tr(AC.quem_e_quando(a))]
             for c, txt in enumerate(cels):
                 it = QTableWidgetItem(txt)

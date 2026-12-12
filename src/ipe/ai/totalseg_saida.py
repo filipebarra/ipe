@@ -20,6 +20,8 @@ import numpy as np
 
 from ipe.ai import totalseg as TS
 
+from ipe.ai.texto_tabela import T  # noqa: E402  (0.100.185: tabela no idioma do programa)
+
 log = logging.getLogger(__name__)
 
 LARGURA = 1600
@@ -64,17 +66,17 @@ def desenhar_tabela(res: "TS.Resultado", cab: dict) -> np.ndarray:
         f.setBold(negrito)
         p.setFont(f)
 
-    def texto(x, y, w, h, s, cor=(30, 30, 30), alin=Qt.AlignLeft | Qt.AlignVCenter):
+    def texto(x, y, w, h, s, cor=(30, 30, 30), alin=Qt.AlignLeft | Qt.AlignVCenter, traduzir=True):
         p.setPen(QColor(*cor))
-        p.drawText(QRectF(x, y, w, h), int(alin), s)
+        p.drawText(QRectF(x, y, w, h), int(alin), T(s) if traduzir else s)
 
     m = 30
     fonte(40, True)
     texto(m, 18, LARGURA, 56, f"Volumetria de órgãos abdominais — {'TC' if ct else 'RM'}")
     fonte(21)
-    sub = "  |  ".join(x for x in (f"Paciente {cab.get('id', '')}".strip(), cab.get("paciente", ""),
-                                   cab.get("aparelho", ""), f"Estudo {cab.get('data', '')}".strip()) if x.strip())
-    texto(m, 76, LARGURA - 2 * m, 30, sub, (70, 70, 70))
+    sub = "  |  ".join(x for x in (f"{T('Paciente')} {cab.get('id', '')}".strip(), cab.get("paciente", ""),
+                                   cab.get("aparelho", ""), f"{T('Estudo')} {cab.get('data', '')}".strip()) if x.strip())
+    texto(m, 76, LARGURA - 2 * m, 30, sub, (70, 70, 70), traduzir=False)
     modo = "rápido (3 mm)" if any(t.get("fast") for t in cab.get("tarefas", [])) else "completo"
     texto(m, 106, LARGURA - 2 * m, 30,
           f"Série: {cab.get('serie', '')}  ·  {cab.get('cortes', '')} cortes  ·  TotalSegmentator "

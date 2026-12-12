@@ -17,6 +17,8 @@ import numpy as np
 
 from ipe.ai import cefalometria as CF
 
+from ipe.ai.texto_tabela import T  # noqa: E402  (0.100.185: tabela no idioma do programa)
+
 log = logging.getLogger(__name__)
 
 PASSO = 0.5                  # mm por pixel do sagital
@@ -94,7 +96,7 @@ def desenhar(vol, res: CF.Cefalometria, cab: dict, settings=None) -> np.ndarray:
     p.setPen(QColor(235, 235, 235))
     p.setFont(fonte(16, True))
     p.drawText(QRectF(20, 8, W - 40, 26), Qt.AlignLeft | Qt.AlignVCenter,
-               f"Cefalometria (automática — conferir) · {cab.get('paciente', '')} · {cab.get('data', '')}")
+               f"{T('Cefalometria (automática — conferir)')} · {cab.get('paciente', '')} · {cab.get('data', '')}")
     x0 = 40 + w_s * escala
     y = 48
     refs = CF.referencias(settings)
@@ -105,7 +107,7 @@ def desenhar(vol, res: CF.Cefalometria, cab: dict, settings=None) -> np.ndarray:
         p.setFont(fonte(15, True))
         p.drawText(QRectF(x0, y, 30, 22), Qt.AlignLeft | Qt.AlignVCenter, CF.NUMERO[k] or "A")
         p.setPen(QColor(230, 230, 230))
-        p.drawText(QRectF(x0 + 28, y, LARG_TXT - 40, 22), Qt.AlignLeft | Qt.AlignVCenter, m.nome)
+        p.drawText(QRectF(x0 + 28, y, LARG_TXT - 40, 22), Qt.AlignLeft | Qt.AlignVCenter, T(m.nome))
         y += 22
         if m.valor is not None or (m.texto and not m.motivo):
             v = m.texto_valor() + (f" — {m.texto}" if m.valor is not None and m.texto else "")
@@ -114,12 +116,12 @@ def desenhar(vol, res: CF.Cefalometria, cab: dict, settings=None) -> np.ndarray:
             ref = refs.get(k, "")
             p.setFont(fonte(14))
             p.drawText(QRectF(x0 + 28, y, LARG_TXT - 40, 20), Qt.AlignLeft | Qt.AlignVCenter,
-                       v + (f"   ({ref})" if ref and k != "area" else ""))
+                       T(v) + (f"   ({T(ref)})" if ref and k != "area" else ""))
         else:
             p.setPen(QColor(240, 170, 90))
             p.setFont(fonte(14))
             p.drawText(QRectF(x0 + 28, y, LARG_TXT - 40, 20), Qt.AlignLeft | Qt.AlignVCenter,
-                       f"não medido: {m.motivo or 'sem dados'}")
+                       T(f"não medido: {m.motivo or 'sem dados'}"))
         y += 28
     # perfil da área ao longo do eixo
     if res.perfil:
@@ -144,12 +146,12 @@ def desenhar(vol, res: CF.Cefalometria, cab: dict, settings=None) -> np.ndarray:
         p.setPen(QColor(200, 200, 200))
         p.setFont(fonte(13))
         p.drawText(QRectF(caixa.left(), caixa.top() - 18, caixa.width(), 16), Qt.AlignLeft,
-                   "Área perpendicular ao eixo (mm²), de cima para baixo · tracejado: 50 e 100 mm²")
+                   T("Área perpendicular ao eixo (mm²), de cima para baixo · tracejado: 50 e 100 mm²"))
     p.setPen(QColor(150, 150, 150))
     p.setFont(fonte(12))
     p.drawText(QRectF(20, H - 24, W - 40, 20), Qt.AlignLeft | Qt.AlignVCenter,
-               f"Série: {cab.get('serie', '')} · TotalSegmentator (tarefas abertas) · Ipê — não destinado a uso "
-               "diagnóstico")
+               f"{T('Série')}: {cab.get('serie', '')} · "
+               + T("TotalSegmentator (tarefas abertas) · Ipê — não destinado a uso diagnóstico"))
     p.end()
     buf = qi.constBits()
     arr = np.frombuffer(buf, np.uint8, count=qi.sizeInBytes()).reshape(H, qi.bytesPerLine())

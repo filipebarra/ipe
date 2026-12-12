@@ -13,6 +13,8 @@ from pathlib import Path
 
 import numpy as np
 
+from ipe.ai.texto_tabela import T  # noqa: E402  (0.100.185: tabela no idioma do programa)
+
 log = logging.getLogger(__name__)
 
 SERIE_TABELA = 987
@@ -43,7 +45,7 @@ def linhas(achados: list[dict]) -> list[tuple[str, str, str]]:
                 continue
             out.append(("num", d.get("n") or k, _valor(d)))
         if a.get("elegibilidade"):
-            out.append(("nota", str(a["elegibilidade"])[:150], ""))
+            out.append(("nota", T(str(a["elegibilidade"]))[:150], ""))
     return out
 
 
@@ -66,25 +68,25 @@ def desenhar(titulo: str, achados: list[dict], cab: dict) -> np.ndarray:
     im = Image.new("RGB", (larg, alt), (255, 255, 255))
     g = ImageDraw.Draw(im)
     g.rectangle([0, 0, larg, 120], fill=(38, 54, 89))
-    g.text((40, 22), (titulo or "IA")[:70], font=_fonte(34), fill=(255, 255, 255))
+    g.text((40, 22), T((titulo or "IA")[:70]), font=_fonte(34), fill=(255, 255, 255))
     g.text((40, 78), f"{cab.get('paciente', '')}  ·  {cab.get('id', '')}  ·  {cab.get('data', '')}",
            font=_fonte(22), fill=(219, 225, 242))
-    g.text((40, 140), f"Ipê · {situacao(achados)} · {datetime.now().strftime('%d/%m/%Y %H:%M')}",
+    g.text((40, 140), f"Ipê · {T(situacao(achados))} · {datetime.now().strftime('%d/%m/%Y %H:%M')}",
            font=_fonte(20), fill=(90, 90, 90))
     y = topo
     for tipo, a, b in lin:
         if tipo == "faixa":
             g.rectangle([30, y + 4, larg - 30, y + alt_l - 2], fill=(219, 225, 242))
-            g.text((44, y + 10), a[:80], font=_fonte(22), fill=(38, 54, 89))
-            g.text((larg - 44, y + 10), b, font=_fonte(20), fill=(38, 54, 89), anchor="ra")
+            g.text((44, y + 10), T(a)[:80], font=_fonte(22), fill=(38, 54, 89))
+            g.text((larg - 44, y + 10), T(b), font=_fonte(20), fill=(38, 54, 89), anchor="ra")
         elif tipo == "nota":
-            g.text((60, y + 11), a, font=_fonte(18), fill=(110, 110, 110))
+            g.text((60, y + 11), T(a), font=_fonte(18), fill=(110, 110, 110))
         else:
-            g.text((60, y + 9), a[:70], font=_fonte(22), fill=(30, 30, 30))
-            g.text((larg - 60, y + 9), b, font=_fonte(22), fill=(30, 30, 30), anchor="ra")
+            g.text((60, y + 9), T(a)[:70], font=_fonte(22), fill=(30, 30, 30))
+            g.text((larg - 60, y + 9), T(b), font=_fonte(22), fill=(30, 30, 30), anchor="ra")
             g.line([60, y + alt_l - 1, larg - 60, y + alt_l - 1], fill=(230, 230, 230))
         y += alt_l
-    g.text((40, alt - 70), "Apoio à leitura — a decisão é do médico.", font=_fonte(18), fill=(110, 110, 110))
+    g.text((40, alt - 70), T("Apoio à leitura — a decisão é do médico."), font=_fonte(18), fill=(110, 110, 110))
     return np.asarray(im)
 
 

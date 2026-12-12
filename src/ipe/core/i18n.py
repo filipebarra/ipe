@@ -268,6 +268,22 @@ def _tr_idioma(text):
         t = _state["strings"].get(base)
         if t is not None:
             out = t + "…"
+    if out is None and "\n" not in text and text.startswith("- "):
+        # 0.100.185: item de lista do laudo ("- Foco captante …"): a frase sem o "- " primeiro; antes um padrão
+        # genérico pegava a linha inteira e deixava meia frase em português
+        m = _NUMERADO.match(text)
+        if m:
+            t2 = _tr_idioma(m.group(2))
+            if t2 != m.group(2):
+                out = m.group(1) + t2
+    if out is None and "; " in text and "\n" not in text:
+        # 0.100.185: "Confira: a; b; c." com algum item que tem "·" (o {} dos padrões não atravessa o "·")
+        m = _ROTULO.match(text)
+        if m and m.group(1) in _ROTULOS:
+            resto, fim = (m.group(2)[:-1], ".") if m.group(2).endswith(".") else (m.group(2), "")
+            t2 = _match_lista(resto)
+            if t2 is not None and not any(_ficou_em_portugues(x) for x in _SPLIT_PV.split(t2)[::2]):
+                out = f"{_tr_idioma(m.group(1))}: {t2}{fim}"
     if out is None and ("\n" in text or "<br" in text):
         # 0.100.118: o padrão de várias linhas que casa com o texto inteiro ("Não foi possível salvar:\n{}") vale
         # mais que traduzir linha a linha — a 1ª linha sozinha caía num padrão genérico ("Não {}") e saía "No foi
@@ -277,6 +293,12 @@ def _tr_idioma(text):
         out = _match_paragrafos(text)
     if out is None and ("\n" in text or "<br" in text):
         out = _match_lines(text)
+    if out is None and "; " in text:
+        # 0.100.185: lista de avisos/medidas ("a; b; c"): item a item, quando todos os itens têm tradução — antes um
+        # padrão do 1º item engolia a lista e o resto saía em português
+        cand = _match_lista(text)
+        if cand is not None and not any(_ficou_em_portugues(x) for x in _SPLIT_PV.split(cand)[::2]):
+            out = cand
     if out is None and _generico(text):
         out = _match_juntos(text)               # "nenhum {}" pegaria só o começo de "nenhum candidato… (mais 1…)"
     if out is None:
@@ -296,18 +318,19 @@ def _tr_idioma(text):
             if t != m.group(2):
                 out = m.group(1) + t
     if out is None:
-        out = _match_tag(text) or _match_parts(text)
+        out = _match_tag(text) or _match_parts(text) or _match_lista(text)
     if out is None:
         _state["missing"].add(text)
         out = text
     if len(cache) > 20000:
         cache.clear()
-    cache[text] = out
+    if not _state.get("prof", 0):               # 0.100.185: um pedaço traduzido lá no fundo (com menos recursos) não vale
+        cache[text] = out                       # para o mesmo texto pedido inteiro
     return out
 
 
 _PALAVRA = re.compile(r"[A-Za-zÀ-ÿ]{3,}")
-_NUMERADO = re.compile(r"^(\d{1,3}\. )(\S.*)$", re.S)
+_NUMERADO = re.compile(r"^(\d{1,3}\. |- )(\S.*)$", re.S)   # 0.100.185: e o "- " das listas do laudo
 
 
 def _so_do_original() -> set:
@@ -323,6 +346,12 @@ def _so_do_original() -> set:
                 dest.update(_PALAVRA.findall(d.lower()))
         v = _state["so_original"] = orig - dest
     return v
+
+
+def _palavras_do_original(g: str) -> int:
+    """Quantas palavras do trecho só existem no português (0.100.185)."""
+    so = _so_do_original()
+    return sum(1 for w in _PALAVRA.findall(g.lower()) if w in so)
 
 
 def _ficou_em_portugues(g: str) -> bool:
@@ -353,6 +382,11 @@ def _match_pattern(text: str, so_multilinha: bool = False) -> str | None:
             # vale — saía "No foi possível…", "A regra é of fulano". Melhor a frase inteira no original (e na lista
             # do que falta traduzir) do que metade em cada língua.
             if fixo < 10 and t == g and _ficou_em_portugues(g):
+                meio = True
+                break
+            # 0.100.185: um padrão curto que engole o resto da frase ("Redução de altura … de {} de {}" pegando
+            # "30%, do tipo cunha — fratura…") deixava meia frase em português; outro padrão (ou a lista) faz melhor
+            if t == g and len(g.strip()) > 15 and _palavras_do_original(g) >= 3:
                 meio = True
                 break
             out = out.replace("{}", t, 1)
@@ -428,6 +462,19 @@ def _um(text: str, padrao: bool = True) -> str | None:
     return None if t is None else text.replace(nu, t)
 
 
+def _inteiro_fundo(trecho: str) -> str | None:
+    """0.100.185: um parágrafo que só se traduz por inteiro com todos os recursos (lista "Confira: a; b; c")."""
+    prof = _state.get("prof", 0)
+    if prof >= 6 or "\n" in trecho:
+        return None
+    _state["prof"] = prof + 1
+    try:
+        t = _tr_idioma(trecho)
+    finally:
+        _state["prof"] = prof
+    return None if t == trecho else t
+
+
 def _match_paragrafos(text: str) -> str | None:
     """0.100.13: mensagem montada com pedaços que se traduzem sozinhos, separados por linha em branco
     (`texto + "\n\nAbrir o instalador agora?"`): junta os parágrafos no maior trecho que tenha tradução. Antes,
@@ -438,7 +485,8 @@ def _match_paragrafos(text: str) -> str | None:
         for j in range(len(par), i, -1):
             trecho = "\n\n".join(par[i:j])
             # vários parágrafos juntos: só frase inteira (um padrão genérico "{}\n\n{}" engoliria tudo)
-            t = _um(trecho, padrao=False) if j > i + 1 else (_um(trecho) or (_match_lines(trecho) if "\n" in trecho else None))
+            t = _um(trecho, padrao=False) if j > i + 1 else (_um(trecho) or (_match_lines(trecho) if "\n" in trecho else None)
+                                                             or _inteiro_fundo(trecho))
             if t is not None:
                 out.append(t)
                 algum = algum or t != trecho
@@ -467,14 +515,25 @@ def _match_lines(text: str) -> str | None:
         t = _state["strings"].get(nu)
         if t is None:
             t = _match_tag(nu) or _match_pattern(nu)
+            if t == nu and _ficou_em_portugues(nu):     # 0.100.185: padrão que devolveu a linha igual
+                t = None
         if t is None:
             if nu in _valores():               # já está no idioma (pedaço traduzido antes)
                 t = nu
             elif not any(c.isalpha() for c in nu) or not any(c.islower() for c in nu):
                 t = nu                         # números, siglas, nomes de série em maiúsculas
             else:
-                _state.setdefault("missing_atoms", set()).add(nu)
-                return None
+                prof = _state.get("prof", 0)          # 0.100.185: a linha pode ser frase montada ("- Foco … SUVmáx 3")
+                if prof < 6:
+                    _state["prof"] = prof + 1
+                    try:
+                        t = _tr_idioma(nu)
+                    finally:
+                        _state["prof"] = prof
+                if t is None or t == nu:
+                    _state.setdefault("missing_atoms", set()).add(nu)
+                    return None
+                algum = True
         else:
             algum = True
         out.append(linha.replace(nu, t))
@@ -502,10 +561,15 @@ def _parte(g: str) -> str:
         if t is not None:
             return g.replace(nu, t)
     prof = _state.get("prof", 0)
-    if prof >= 3 or len(g) < 3:
+    if prof >= 6 or len(g) < 3:
         return g
     if g in _valores():
         return g
+    if ", " in g:                               # 0.100.185: "parótida esquerda, rim esquerdo, bexiga" — nomes conhecidos
+        itens = g.split(", ")
+        trad = [_state["strings"].get(x) for x in itens]
+        if all(trad) and len(itens) > 1:
+            return ", ".join(trad)
     _state["prof"] = prof + 1
     try:
         t = tr(g)                               # o pedaço também pode ser uma frase montada
@@ -536,6 +600,37 @@ def _match_parts(text: str) -> str | None:
         t = _state["strings"].get(piece) or _match_pattern(piece)
         hit = hit or t is not None
         out.append(t if t is not None else piece)
+    return "".join(out) if hit else None
+
+
+_SPLIT_PV = re.compile(r"(;\s+)")
+_ROTULO = re.compile(r"^([^:;·]{2,20}): (.+)$", re.S)
+_ROTULOS = {"Confira", "Atenção", "Referência", "Observação"}
+
+
+def _match_lista(text: str) -> str | None:
+    """0.100.185: lista de avisos ou medidas separada por "; " ("Confira: a; b; c"), de qualquer tamanho: traduz
+    cada item (o `_match_juntos` só junta dois pedaços)."""
+    if "; " not in text or len(text) > 4000:
+        return None
+    prof = _state.get("prof", 0)
+    if prof >= 6:
+        return None
+    pieces = _SPLIT_PV.split(text)
+    if len(pieces) < 3:
+        return None
+    _state["prof"] = prof + 1
+    try:
+        out, hit = [], False
+        for i, piece in enumerate(pieces):
+            if i % 2 or not piece.strip():
+                out.append(piece)
+                continue
+            t = _tr_idioma(piece)
+            hit = hit or t != piece
+            out.append(t)
+    finally:
+        _state["prof"] = prof
     return "".join(out) if hit else None
 
 

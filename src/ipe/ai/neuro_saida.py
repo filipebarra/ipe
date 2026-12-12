@@ -15,6 +15,8 @@ import numpy as np
 
 from ipe.ai import neuro as N
 
+from ipe.ai.texto_tabela import T  # noqa: E402  (0.100.185: tabela no idioma do programa)
+
 log = logging.getLogger(__name__)
 
 PASSO = 0.5
@@ -101,13 +103,13 @@ def desenhar(vol, res, cab: dict, settings=None) -> np.ndarray:
                 p.drawLine(tela(a), tela(b))
         p.setPen(QColor(220, 220, 220))
         p.setFont(fonte(13, True))
-        p.drawText(QRectF(x0, 40 + lado + 4, lado, 18), Qt.AlignLeft, titulo)
+        p.drawText(QRectF(x0, 40 + lado + 4, lado, 18), Qt.AlignLeft, T(titulo))
         p.setFont(fonte(12))
         p.drawText(QRectF(x0, 40 + lado + 4, lado, 18), Qt.AlignRight, "D ←  → E")
     p.setPen(QColor(235, 235, 235))
     p.setFont(fonte(16, True))
     p.drawText(QRectF(20, 8, W - 40, 26), Qt.AlignLeft | Qt.AlignVCenter,
-               f"Índices do crânio (automático — conferir) · {cab.get('paciente', '')} · {cab.get('data', '')}")
+               f"{T('Índices do crânio (automático — conferir)')} · {cab.get('paciente', '')} · {cab.get('data', '')}")
     x0 = 20 + 2 * (lado + 20)
     y = 44
     refs = N.referencias(settings)
@@ -122,13 +124,13 @@ def desenhar(vol, res, cab: dict, settings=None) -> np.ndarray:
             val = med.texto_valor() + (f"   ({refs[k]})" if refs.get(k) else "")
         else:
             val = f"não medido: {med.motivo or 'sem dados'}"
-        p.drawText(QRectF(x0 + 22, y, LARG_TXT - 30, 20), Qt.AlignLeft | Qt.AlignVCenter, f"{med.nome}: {val}")
+        p.drawText(QRectF(x0 + 22, y, LARG_TXT - 30, 20), Qt.AlignLeft | Qt.AlignVCenter, f"{T(med.nome)}: {T(val)}")
         y += 22
     p.setPen(QColor(150, 150, 150))
     p.setFont(fonte(12))
     p.drawText(QRectF(20, H - 24, W - 40, 20), Qt.AlignLeft | Qt.AlignVCenter,
-               f"Série: {cab.get('serie', '')} · SynthSeg (Billot et al.) pela DIPY · planos da aquisição · Ipê — não "
-               "destinado a uso diagnóstico")
+               f"{T('Série')}: {cab.get('serie', '')} · "
+               + T("SynthSeg (Billot et al.) pela DIPY · planos da aquisição · Ipê — não destinado a uso diagnóstico"))
     p.end()
     buf = qi.constBits()
     arr = np.frombuffer(buf, np.uint8, count=qi.sizeInBytes()).reshape(H, qi.bytesPerLine())

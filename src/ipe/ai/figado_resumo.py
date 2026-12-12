@@ -23,6 +23,8 @@ import numpy as np
 from ipe.ai import achados as AC
 from ipe.ai import figado_rm as F
 
+from ipe.ai.texto_tabela import T  # noqa: E402  (0.100.185: tabela no idioma do programa)
+
 log = logging.getLogger(__name__)
 
 DESC_RESUMO = "Fígado na RM: resumo (Ipê)"
@@ -122,30 +124,30 @@ def tabela(achados: dict[str, dict], cab: dict) -> np.ndarray:
     im = Image.new("RGB", (larg, alt), (255, 255, 255))
     g = ImageDraw.Draw(im)
     g.rectangle([0, 0, larg, 120], fill=(38, 54, 89))
-    g.text((40, 26), "RM do fígado — gordura, ferro e rigidez", font=_fonte(36), fill=(255, 255, 255))
+    g.text((40, 26), T("RM do fígado — gordura, ferro e rigidez"), font=_fonte(36), fill=(255, 255, 255))
     g.text((40, 78), f"{cab.get('paciente', '')}  ·  {cab.get('id', '')}  ·  {cab.get('data', '')}",
            font=_fonte(22), fill=(219, 225, 242))
-    g.text((40, 140), f"Ipê · {situacao(achados)} · {datetime.now().strftime('%d/%m/%Y %H:%M')}",
+    g.text((40, 140), f"Ipê · {T(situacao(achados))} · {datetime.now().strftime('%d/%m/%Y %H:%M')}",
            font=_fonte(20), fill=(90, 90, 90))
     y = topo
     for tipo, a, b in lin:
         if tipo == "faixa":
             g.rectangle([30, y + 4, larg - 30, y + alt_l - 2], fill=(219, 225, 242))
-            g.text((44, y + 10), a, font=_fonte(22), fill=(38, 54, 89))
+            g.text((44, y + 10), T(a), font=_fonte(22), fill=(38, 54, 89))
             y += alt_l
         elif tipo == "longa":
-            g.text((60, y + 9), a, font=_fonte(22), fill=(30, 30, 30))
-            g.text((90, y + alt_l + 7), b, font=_fonte(20), fill=(30, 30, 30))
+            g.text((60, y + 9), T(a), font=_fonte(22), fill=(30, 30, 30))
+            g.text((90, y + alt_l + 7), T(b), font=_fonte(20), fill=(30, 30, 30))
             g.line([60, y + 2 * alt_l - 1, larg - 60, y + 2 * alt_l - 1], fill=(230, 230, 230))
             y += 2 * alt_l
         else:
-            g.text((60, y + 9), a, font=_fonte(22), fill=(30, 30, 30))
-            g.text((larg - 60, y + 9), b, font=_fonte(22), fill=(30, 30, 30), anchor="ra")
+            g.text((60, y + 9), T(a), font=_fonte(22), fill=(30, 30, 30))
+            g.text((larg - 60, y + 9), T(b), font=_fonte(22), fill=(30, 30, 30), anchor="ra")
             g.line([60, y + alt_l - 1, larg - 60, y + alt_l - 1], fill=(230, 230, 230))
             y += alt_l
-    g.text((40, alt - 98), REFERENCIAS[0], font=_fonte(18), fill=(110, 110, 110))
-    g.text((40, alt - 70), REFERENCIAS[1], font=_fonte(18), fill=(110, 110, 110))
-    g.text((40, alt - 42), "Apoio à leitura — a decisão é do médico.", font=_fonte(18), fill=(110, 110, 110))
+    g.text((40, alt - 98), T(REFERENCIAS[0]), font=_fonte(18), fill=(110, 110, 110))
+    g.text((40, alt - 70), T(REFERENCIAS[1]), font=_fonte(18), fill=(110, 110, 110))
+    g.text((40, alt - 42), T("Apoio à leitura — a decisão é do médico."), font=_fonte(18), fill=(110, 110, 110))
     return np.asarray(im)
 
 

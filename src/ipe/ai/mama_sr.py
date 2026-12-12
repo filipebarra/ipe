@@ -26,6 +26,8 @@ from pydicom.dataset import Dataset, FileMetaDataset
 from pydicom.sequence import Sequence
 from pydicom.uid import ExplicitVRLittleEndian, generate_uid
 
+from ipe.ai.texto_tabela import T  # noqa: E402  (0.100.185: tabela no idioma do programa)
+
 log = logging.getLogger(__name__)
 
 COMPREHENSIVE_SR = "1.2.840.10008.5.1.4.1.1.88.33"
@@ -260,7 +262,7 @@ def imagem_marcada(ds, img: dict, paciente: str) -> np.ndarray:
     d = ImageDraw.Draw(out)
     lado, inc = (img.get("chave") or "?-?").split("-", 1)
     extra = " · fora da conta (compressão/ampliação)" if img.get("extra") else ""
-    d.text((12, 8), f"{LADOS.get(lado, lado)} {inc} · {_fmt(img.get('area_mm2'))} mm²{extra}",
+    d.text((12, 8), T(f"{LADOS.get(lado, lado)} {inc} · {_fmt(img.get('area_mm2'))} mm²{extra}"),
            font=_fonte(22), fill=(255, 210, 120))
     d.text((12, 42), paciente, font=_fonte(18), fill=(220, 220, 220))
     return np.asarray(out)
@@ -304,26 +306,26 @@ def tabela(d: dict | None, c: dict | None, cab: dict) -> np.ndarray:
     im = Image.new("RGB", (larg, alt), (255, 255, 255))
     g = ImageDraw.Draw(im)
     g.rectangle([0, 0, larg, 120], fill=(38, 54, 89))
-    g.text((40, 26), "Mamografia — densidade e calcificações vasculares", font=_fonte(36), fill=(255, 255, 255))
+    g.text((40, 26), T("Mamografia — densidade e calcificações vasculares"), font=_fonte(36), fill=(255, 255, 255))
     g.text((40, 78), f"{cab.get('paciente', '')}  ·  {cab.get('id', '')}  ·  {cab.get('data', '')}",
            font=_fonte(22), fill=(219, 225, 242))
     sem = (d is not None and _auto(d)) or (c is not None and _auto(c))
-    g.text((40, 140), f"Ipê · {'medida automática, sem conferência do médico' if sem else 'confirmado pelo médico'}"
+    g.text((40, 140), f"Ipê · {T('medida automática, sem conferência do médico' if sem else 'confirmado pelo médico')}"
                       f" · {datetime.now().strftime('%d/%m/%Y %H:%M')}",
            font=_fonte(20), fill=(90, 90, 90))
     y = topo
     for tipo, a, b in linhas:
         if tipo == "faixa":
             g.rectangle([30, y + 4, larg - 30, y + alt_l - 2], fill=(219, 225, 242))
-            g.text((44, y + 10), a, font=_fonte(22), fill=(38, 54, 89))
+            g.text((44, y + 10), T(a), font=_fonte(22), fill=(38, 54, 89))
         else:
-            g.text((60, y + 9), a, font=_fonte(22), fill=(30, 30, 30))
-            g.text((larg - 60, y + 9), b, font=_fonte(22), fill=(30, 30, 30), anchor="ra")
+            g.text((60, y + 9), T(a), font=_fonte(22), fill=(30, 30, 30))
+            g.text((larg - 60, y + 9), T(b), font=_fonte(22), fill=(30, 30, 30), anchor="ra")
             g.line([60, y + alt_l - 1, larg - 60, y + alt_l - 1], fill=(230, 230, 230))
         y += alt_l
-    g.text((40, alt - 70), "Densidade: rede da NYU (Wu et al.). Calcificações: SCU-Net (Emory). As escalas são "
-                           "estimadas pelo que a rede marcou.", font=_fonte(18), fill=(110, 110, 110))
-    g.text((40, alt - 42), "Apoio à leitura — a decisão é do médico.", font=_fonte(18), fill=(110, 110, 110))
+    g.text((40, alt - 70), T("Densidade: rede da NYU (Wu et al.). Calcificações: SCU-Net (Emory). As escalas são "
+                             "estimadas pelo que a rede marcou."), font=_fonte(18), fill=(110, 110, 110))
+    g.text((40, alt - 42), T("Apoio à leitura — a decisão é do médico."), font=_fonte(18), fill=(110, 110, 110))
     return np.asarray(im)
 
 

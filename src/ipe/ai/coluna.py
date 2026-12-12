@@ -30,6 +30,8 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from ipe.ai.texto_tabela import T  # noqa: E402  (0.100.185: tabela no idioma do programa)
+
 log = logging.getLogger(__name__)
 
 MARCA = "Níveis da coluna · TotalSegmentator"
@@ -1872,17 +1874,17 @@ def _desenhar(titulo: str, cols: list, linhas: list, vermelhas: set, cab: dict, 
         f.setBold(neg)
         p.setFont(f)
 
-    def texto(x, y, w, h, s_, cor=(30, 30, 30), al=Qt.AlignLeft | Qt.AlignVCenter):
+    def texto(x, y, w, h, s_, cor=(30, 30, 30), al=Qt.AlignLeft | Qt.AlignVCenter, traduzir=True):
         p.setPen(QColor(*cor))
-        p.drawText(QRectF(x, y, w, h), int(al), s_)
+        p.drawText(QRectF(x, y, w, h), int(al), T(s_) if traduzir else s_)
 
     fonte(40, True)
     mod = "TC" if cab.get("modalidade") == "CT" else "RM" if cab.get("modalidade") == "MR" else ""
     texto(m, 18, largura, 56, f"{titulo}{(' — ' + mod) if mod else ''}")
     fonte(21)
-    sub = "  |  ".join(x for x in (f"Paciente {cab.get('id', '')}".strip(), cab.get("paciente", ""),
-                                   f"Estudo {cab.get('data', '')}".strip()) if x.strip())
-    texto(m, 76, largura - 2 * m, 30, sub, (70, 70, 70))
+    sub = "  |  ".join(x for x in (f"{T('Paciente')} {cab.get('id', '')}".strip(), cab.get("paciente", ""),
+                                   f"{T('Estudo')} {cab.get('data', '')}".strip()) if x.strip())
+    texto(m, 76, largura - 2 * m, 30, sub, (70, 70, 70), traduzir=False)
     texto(m, 106, largura - 2 * m, 30, f"Série: {cab.get('serie', '')}  ·  {cab.get('versao', '')}", (70, 70, 70))
     util = largura - 2 * m
     xs, x = [], m
@@ -1913,7 +1915,7 @@ def _desenhar(titulo: str, cols: list, linhas: list, vermelhas: set, cab: dict, 
     p.setPen(QColor(90, 90, 90))
     yy = y + 24
     for n, h in zip(notas, alturas_notas):
-        p.drawText(QRectF(m, yy, util, h), int(Qt.AlignLeft | Qt.AlignTop | Qt.TextWordWrap), n)
+        p.drawText(QRectF(m, yy, util, h), int(Qt.AlignLeft | Qt.AlignTop | Qt.TextWordWrap), T(n))
         yy += h
     p.end()
     buf = img.constBits()

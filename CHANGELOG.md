@@ -3,6 +3,11 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.185 (em preparo) — Resultados das IAs no idioma do programa
+- As mensagens de "pronto", os avisos ("Confira: …"), as frases para o laudo e as tabelas OT de todas as IAs saem no idioma do programa (antes saíam em português mesmo com o Ipê em inglês ou espanhol). Em inglês, o decimal vira ponto (10.4 %), também na coluna de medidas dos Achados de IA.
+- Tabelas OT: o "s⁻¹" que a fonte não desenhava (aparecia um quadradinho) sai como "s-1".
+- Tabelas feitas no servidor central seguem o idioma do servidor.
+
 ## 0.100.184 — Angio por vaso e aviso nas ferramentas não validadas
 - **Angio por vaso** (botão **Vasos**, angio-TC): lista de vasos e, para o escolhido, **axial** com os nomes dos vasos, **cortes transversais** perpendiculares à linha central e **MPR curvo** esticado, ligados entre si. A IA (TotalSegmentator, tarefa aberta) traça aorta, tronco braquiocefálico, carótidas comuns, subclávias, ilíacas e veias grandes e deixa o maior diâmetro em Achados de IA; as **coronárias** e qualquer vaso entram por **caminho marcado à mão**.
 - Em cada corte transversal: luz contrastada medida (diâmetros máximo, mínimo e pela área, área, HU) com o contorno desenhado; **estenose** pelo diâmetro e pela área contra um trecho de referência; **ir ao mais estreito**. Sem FFR e sem composição de placa.

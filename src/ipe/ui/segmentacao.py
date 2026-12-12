@@ -469,6 +469,8 @@ class Segmentacao(QObject):
             self._fim_servidor(True, self._msg_servidor)
 
     def _fim_servidor(self, ok: bool, msg: str) -> None:
+        from ipe.ai.texto_tabela import M                       # 0.100.185: no idioma do programa
+        msg = M(msg)
         from ipe.ai import tarefas as TA
         self._timer_servidor.stop()
         if self in _rodando_servidor:
@@ -901,6 +903,8 @@ class Segmentacao(QObject):
         if self in _rodando:
             _rodando.remove(self)
             TS.EM_CURSO.discard(self.trabalho.study_uid)
+        from ipe.ai.texto_tabela import M                       # 0.100.185: no idioma do programa
+        msg = M(msg)
         if saida is not None:                                   # 0.100.184: aviso pequeno nas não validadas
             from ipe.ai import validacao as VAL
             msg += VAL.nota(saida.get("ferramenta") or getattr(self, "tipo", ""))
