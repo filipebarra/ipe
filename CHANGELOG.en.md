@@ -3,7 +3,7 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
-## 0.100.185 (in preparation) — AI results in the program language
+## 0.100.185 — AI results in the program language
 - The "ready" messages, the warnings ("Check: …"), the report sentences and the OT tables of every AI now come out in the program language (they were in Portuguese even with Ipê in English or Spanish). In English, decimals use a point (10.4 %), also in the measurements column of AI findings.
 - OT tables: the "s⁻¹" the font could not draw (a small box appeared) now shows as "s-1".
 - Tables made on the central server follow the server language.
