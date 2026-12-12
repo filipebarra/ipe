@@ -9489,7 +9489,16 @@
   "FERRO HEPÁTICO (R2*)",
   "GORDURA HEPÁTICA (PDFF)",
   "GORDURA PELA DUPLA ECO (EM FASE / FORA DE FASE)",
-  "RIGIDEZ HEPÁTICA (ELASTOGRAFIA POR RM)"
+  "RIGIDEZ HEPÁTICA (ELASTOGRAFIA POR RM)",
+  "discos",
+  "máximo",
+  "nódulo",
+  "vasos",
+  "Conferindo na segunda sagital",
+  "Contando a partir de C2 na outra série",
+  "Segmentando",
+  "em CPU leva alguns minutos; dá para continuar trabalhando.",
+  "No servidor central: {}"
  ],
  "patterns": [
   "borda {} mm, centro {} mm (ponto marcado)",

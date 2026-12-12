@@ -3,6 +3,10 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.186 (en preparación)
+- La ventana de progreso de las IA (p. ej., "Contando desde C2 en la otra serie — vértebras…", "en CPU tarda unos minutos") sale en el idioma del programa.
+- Un texto que ya está en el idioma del programa no se traduce de nuevo (en inglés, "a few minutes" se convertía en "to few minutes").
+
 ## 0.100.185 — Resultados de las IA en el idioma del programa
 - Los mensajes de "listo", los avisos ("Revise: …"), las frases para el informe y las tablas OT de todas las IA salen en el idioma del programa (antes salían en portugués aunque Ipê estuviera en inglés o español). En inglés, el decimal usa punto (10.4 %), también en la columna de medidas de los Hallazgos de IA.
 - Tablas OT: el "s⁻¹" que la fuente no dibujaba (aparecía un cuadradito) sale como "s-1".

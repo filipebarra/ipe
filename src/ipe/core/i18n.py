@@ -268,6 +268,10 @@ def _tr_idioma(text):
         t = _state["strings"].get(base)
         if t is not None:
             out = t + "…"
+    if out is None and len(text) > 20 and _state.get("lang") != BASE_LANG and _ja_no_idioma(text):
+        # 0.100.186: texto que já está no idioma (nenhuma palavra só do português): traduzir de novo estragava
+        # ("a few minutes" virava "to few minutes" pelo padrão "{} a {}")
+        out = text
     if out is None and "\n" not in text and text.startswith("- "):
         # 0.100.185: item de lista do laudo ("- Foco captante …"): a frase sem o "- " primeiro; antes um padrão
         # genérico pegava a linha inteira e deixava meia frase em português
@@ -345,7 +349,21 @@ def _so_do_original() -> set:
             if d != k:                                   # entrada ainda sem tradução não conta como "do idioma"
                 dest.update(_PALAVRA.findall(d.lower()))
         v = _state["so_original"] = orig - dest
+        _state["do_destino"] = dest
+        _state["do_original"] = orig
     return v
+
+
+def _ja_no_idioma(text: str) -> bool:
+    """0.100.186: todas as palavras do texto aparecem nas traduções deste idioma e nenhuma é só do português."""
+    so = _so_do_original()
+    dest = _state.get("do_destino") or set()
+    orig = _state.get("do_original") or set()
+    ws = [w for w in _PALAVRA.findall(text.lower()) if len(w) >= 3]
+    if len(ws) < 4 or any(w in so for w in ws):
+        return False
+    so_destino = sum(1 for w in ws if w in dest and w not in orig)     # palavras que o português nunca usa
+    return so_destino >= max(2, len(ws) // 2)
 
 
 def _palavras_do_original(g: str) -> int:

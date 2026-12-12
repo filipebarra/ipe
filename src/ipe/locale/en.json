@@ -12794,5 +12794,14 @@
  "FERRO HEPÁTICO (R2*)": "LIVER IRON (R2*)",
  "GORDURA HEPÁTICA (PDFF)": "LIVER FAT (PDFF)",
  "GORDURA PELA DUPLA ECO (EM FASE / FORA DE FASE)": "FAT BY DUAL ECHO (IN PHASE / OUT OF PHASE)",
- "RIGIDEZ HEPÁTICA (ELASTOGRAFIA POR RM)": "LIVER STIFFNESS (MR ELASTOGRAPHY)"
+ "RIGIDEZ HEPÁTICA (ELASTOGRAFIA POR RM)": "LIVER STIFFNESS (MR ELASTOGRAPHY)",
+ "discos": "discs",
+ "máximo": "maximum",
+ "nódulo": "nodule",
+ "vasos": "vessels",
+ "Conferindo na segunda sagital": "Checking on the second sagittal",
+ "Contando a partir de C2 na outra série": "Counting from C2 on the other series",
+ "Segmentando": "Segmenting",
+ "em CPU leva alguns minutos; dá para continuar trabalhando.": "on CPU it takes a few minutes; you can keep working.",
+ "No servidor central: {}": "On the central server: {}"
 }

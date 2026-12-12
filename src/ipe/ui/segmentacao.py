@@ -444,7 +444,7 @@ class Segmentacao(QObject):
             lista = self.repo.client.rpc("ia_tarefas", {"study": uid}).get("tarefas") or []
         except Exception as e:  # noqa: BLE001
             if self.dlg is not None:
-                self.dlg.setLabelText(f"Sem resposta do servidor: {e}")
+                self._rotulo_dlg(f"Sem resposta do servidor: {e}")
             return
         t = next((x for x in lista if int(x.get("id") or 0) == self._tid_servidor), None)
         if t is None:
@@ -452,7 +452,7 @@ class Segmentacao(QObject):
         if t.get("ativa"):
             TA.REGISTRO.mudar(self.tarefa, TA.RODANDO, etapa=t.get("etapa") or t.get("rotulo") or "")
             if self.dlg is not None:
-                self.dlg.setLabelText("No servidor central: " + (t.get("etapa") or t.get("rotulo") or "") +
+                self._rotulo_dlg("No servidor central: " + (t.get("etapa") or t.get("rotulo") or "") +
                                       (f"\n({self._aviso_servidor})" if self._aviso_servidor else ""))
             return
         if t.get("estado") != TA.PRONTO:
@@ -461,7 +461,7 @@ class Segmentacao(QObject):
         self._msg_servidor = t.get("mensagem") or "Pronto."
         TA.REGISTRO.mudar(self.tarefa, TA.GRAVANDO, etapa="trazendo o resultado do servidor")
         if self.dlg is not None:
-            self.dlg.setLabelText("Pronto no servidor: trazendo o resultado…")
+            self._rotulo_dlg("Pronto no servidor: trazendo o resultado…")
         try:
             self._baixando = self.repo.baixar_em_segundo_plano(uid)
         except Exception:  # noqa: BLE001
@@ -538,7 +538,7 @@ class Segmentacao(QObject):
 
     def _progresso_volume(self, feitos: int, total: int) -> bool:
         if self.dlg is not None:
-            self.dlg.setLabelText(f"Montando o volume da série… {feitos}/{total}")
+            self._rotulo_dlg(f"Montando o volume da série… {feitos}/{total}")
             QApplication.processEvents()
         return not self.cancelado
 
@@ -555,14 +555,21 @@ class Segmentacao(QObject):
                 log.debug("TotalSegmentator: %s", linha)
         self._atualizar()
 
+    def _rotulo_dlg(self, texto: str) -> None:
+        """0.100.186: o texto do andamento no idioma do programa (as etapas nascem em português)."""
+        from ipe.ai.texto_tabela import M
+        if self.dlg is not None:
+            self.dlg.setLabelText("\n".join(M(x) for x in str(texto).split("\n")))
+
     def _atualizar(self) -> None:
         if self.dlg is None:
             return
         s = int(time.monotonic() - self.inicio) if self.inicio else 0
         fase = {"conferencia": "Conferindo na segunda sagital — ",
                 "ancora": "Contando a partir de C2 na outra série — "}.get(self.fase, "Segmentando: ")
-        self.dlg.setLabelText(f"{fase}{self.etapa}\n{s // 60}:{s % 60:02d} — em CPU leva alguns minutos; "
-                              "dá para continuar trabalhando.")
+        from ipe.core.i18n import tr
+        self._rotulo_dlg(f"{tr(fase.strip(' —:'))}{fase[len(fase.rstrip(' —:')):]}{tr(self.etapa)}\n"
+                         f"{s // 60}:{s % 60:02d} — " + tr("em CPU leva alguns minutos; dá para continuar trabalhando."))
 
     def cancelar(self) -> None:
         self.cancelado = True
@@ -625,7 +632,7 @@ class Segmentacao(QObject):
             self._fim(None, "Segmentação cancelada.")
             return
         if self.dlg is not None:
-            self.dlg.setLabelText("Gravando as máscaras e a tabela no exame…")
+            self._rotulo_dlg("Gravando as máscaras e a tabela no exame…")
             QApplication.processEvents()
         try:
             if self.tipo == "coluna":
@@ -745,7 +752,7 @@ class Segmentacao(QObject):
                 self.trabalho.min_cortes = COL.MIN_CORTES
                 self.fase, self.etapa = "ancora", "montando o volume"
                 if self.dlg is not None:
-                    self.dlg.setLabelText("Contando a partir de C2 na outra série: montando o volume…")
+                    self._rotulo_dlg("Contando a partir de C2 na outra série: montando o volume…")
                     QApplication.processEvents()
                 if self._lancar():
                     return
@@ -825,7 +832,7 @@ class Segmentacao(QObject):
                     setattr(self.trabalho, k, getattr(anterior, k))
                 self.fase, self.etapa = "conferencia", "montando o volume"
                 if self.dlg is not None:
-                    self.dlg.setLabelText("Conferindo na segunda sagital: montando o volume…")
+                    self._rotulo_dlg("Conferindo na segunda sagital: montando o volume…")
                     QApplication.processEvents()
                 if self._lancar():
                     return

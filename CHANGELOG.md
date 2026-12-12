@@ -3,6 +3,10 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.186 (em preparo)
+- A janela de andamento das IAs (ex.: "Contando a partir de C2 na outra série — vértebras…", "em CPU leva alguns minutos") sai no idioma do programa.
+- Um texto que já está no idioma do programa não é traduzido de novo (em inglês, "a few minutes" virava "to few minutes").
+
 ## 0.100.185 — Resultados das IAs no idioma do programa
 - As mensagens de "pronto", os avisos ("Confira: …"), as frases para o laudo e as tabelas OT de todas as IAs saem no idioma do programa (antes saíam em português mesmo com o Ipê em inglês ou espanhol). Em inglês, o decimal vira ponto (10.4 %), também na coluna de medidas dos Achados de IA.
 - Tabelas OT: o "s⁻¹" que a fonte não desenhava (aparecia um quadradinho) sai como "s-1".

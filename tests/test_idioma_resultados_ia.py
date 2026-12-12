@@ -54,3 +54,13 @@ def test_portugues_nao_muda():
         assert M(MSG_FIGADO) == MSG_FIGADO and T("10,4 %") == "10,4 %"
     finally:
         I.load(antes)
+
+
+def test_andamento_e_texto_ja_traduzido(ingles):
+    from ipe.ai.texto_tabela import M
+    from ipe.core.i18n import tr
+    assert tr("Contando a partir de C2 na outra série") == "Counting from C2 on the other series"
+    assert tr("vértebras (contagem a partir de C2)") == "vertebrae (count from C2)"
+    ja = "5:38 — on CPU it takes a few minutes; you can keep working."
+    assert M(ja) == ja                                  # traduzir de novo não estraga ("a few" ≠ "{} a {}")
+    assert M("No servidor central: vasos") == "On the central server: vessels"

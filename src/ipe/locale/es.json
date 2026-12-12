@@ -12788,5 +12788,14 @@
  "FERRO HEPÁTICO (R2*)": "HIERRO HEPÁTICO (R2*)",
  "GORDURA HEPÁTICA (PDFF)": "GRASA HEPÁTICA (PDFF)",
  "GORDURA PELA DUPLA ECO (EM FASE / FORA DE FASE)": "GRASA POR DOBLE ECO (EN FASE / FUERA DE FASE)",
- "RIGIDEZ HEPÁTICA (ELASTOGRAFIA POR RM)": "RIGIDEZ HEPÁTICA (ELASTOGRAFÍA POR RM)"
+ "RIGIDEZ HEPÁTICA (ELASTOGRAFIA POR RM)": "RIGIDEZ HEPÁTICA (ELASTOGRAFÍA POR RM)",
+ "discos": "discos",
+ "máximo": "máximo",
+ "nódulo": "nódulo",
+ "vasos": "vasos",
+ "Conferindo na segunda sagital": "Comprobando en la segunda sagital",
+ "Contando a partir de C2 na outra série": "Contando a partir de C2 en la otra serie",
+ "Segmentando": "Segmentando",
+ "em CPU leva alguns minutos; dá para continuar trabalhando.": "en CPU tarda unos minutos; puede seguir trabajando.",
+ "No servidor central: {}": "En el servidor central: {}"
 }
