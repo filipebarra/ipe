@@ -3,6 +3,11 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.184 (en preparación) — Angio por vaso
+- **Angio por vaso** (botón **Vasos**, angio-TC): lista de vasos y, para el elegido, **axial** con los nombres de los vasos, **cortes transversales** perpendiculares a la línea central y **MPR curvo** enderezado, enlazados entre sí. La IA (TotalSegmentator, tarea abierta) traza aorta, tronco braquiocefálico, carótidas comunes, subclavias, ilíacas y venas grandes y deja el diámetro mayor en Hallazgos de IA; las **coronarias** y cualquier vaso entran como **trayecto marcado a mano**.
+- En cada corte transversal: luz contrastada medida (diámetros máximo, mínimo y por área, área, HU) con el contorno dibujado; **estenosis** por diámetro y por área frente a un tramo de referencia; **ir al más estrecho**. Sin FFR ni composición de placa.
+- Correcciones de la 0.100.183: el piloto de la endoscopia ya no sale por el borde del volumen; el conteo por clase del panel de anotación se actualiza al instante; textos armados en el momento (perfusión, flujo, ECG, empalme, importación de anotaciones) traducidos.
+
 ## 0.100.183 — Vídeo del cuadro, unión de series, perfusión, flujo, ECG, DTI con tractografía, endoscopia virtual y anotación para IA
 - **Grabar vídeo del cuadro** (menú del desplazamiento): cortes, fases o una vuelta en 3D, en MP4 o PNG, o en vivo mientras trabaja. En la fusión/3D, vídeo del giro.
 - **Unir series**: estaciones de RM/TC (columna total, cuerpo entero) por la posición en el espacio, con el brillo igualado; radiografías en partes por la región en común, con uniones corregibles. Sale como serie nueva.

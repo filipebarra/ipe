@@ -213,6 +213,9 @@ APLICACOES: dict[str, Aplicacao] = {a.id: a for a in (
                (frozenset({"coracao"}), frozenset()), (frozenset(), frozenset({"angio"}))),
               descricao="Aorta (IA): linha central e diâmetro máximo perpendicular ao eixo em cada segmento, da raiz "
                         "à bifurcação"),
+    Aplicacao("vasos", "Angio por vaso", frozenset({"CT"}), ((frozenset(), frozenset({"angio"})),),
+              descricao="Angio por vaso: lista de vasos (IA ou caminho à mão, como as coronárias), axial rotulado, "
+                        "cortes transversais com a luz medida e MPR curvo"),
     Aplicacao("calcio", "Cálcio coronariano", frozenset({"CT"}),
               ((frozenset({"coracao"}), frozenset()), (frozenset({"torax"}), frozenset())),
               descricao="Escore de cálcio coronariano (IA): Agatston e volume por vaso, CAC-DRS e a categoria "

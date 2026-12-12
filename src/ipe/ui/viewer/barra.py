@@ -1552,6 +1552,24 @@ class BarraMixin:
         abd.setIcon(icon("app_orgaos"))
         abd.setIconText("Órgãos")
         self._button(tb, abd, menu_abd, app="abdome")
+        # 0.100.184: angio-TC por vaso — o painel (lista, axial rotulado, cortes transversais, MPR curvo) e a IA dos vasos
+        menu_vs = self._menu()
+        a_vs = QAction("Abrir o painel Angio por vaso…", self)
+        a_vs.triggered.connect(self.abrir_vasos)
+        menu_vs.addAction(a_vs)
+        a_vs_ia = QAction("Traçar os vasos desta série (IA, TotalSegmentator)…", self)
+        a_vs_ia.triggered.connect(lambda: self.ferramenta_ia("vasos", self.active, na_serie_do_quadro=True))
+        menu_vs.addAction(a_vs_ia)
+        a_vs_ref = QAction("Refazer no exame (série preferida das Configurações)…", self)
+        a_vs_ref.triggered.connect(lambda: self.refazer_ia("vasos"))
+        menu_vs.addAction(a_vs_ref)
+        a_vs_ach = QAction("Achados de IA (revisar, confirmar, descartar)…", self)
+        a_vs_ach.triggered.connect(self.abrir_achados)
+        menu_vs.addAction(a_vs_ach)
+        vs = self._act("vasos.auto", "Angio por vaso: axial, corte transversal e MPR curvo", self.abrir_vasos)
+        vs.setIcon(icon("app_vasos"))
+        vs.setIconText("Vasos")
+        self._button(tb, vs, menu_vs, app="vasos")
         # difusão (0.99.37, pedido dele: em todas as RM, não só na mama)
         dwi = self._act("difusao.abrir", "Difusão: ADC, DWI sintética e ADC na ROI", self.abrir_difusao)
         dwi.setIcon(icon("app_difusao"))
@@ -1905,6 +1923,10 @@ class BarraMixin:
             info.setText(f"Letra das anotações: {round(escala * 100)}%")
         for v in self.viewports:
             v.update()
+
+    def abrir_vasos(self) -> None:
+        from ipe.ui.viewer.vasos_painel import abrir_vasos
+        abrir_vasos(self)
 
     def abrir_dti(self) -> None:
         from ipe.ui.viewer.dti_dialog import abrir_dti

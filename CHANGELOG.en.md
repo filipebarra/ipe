@@ -3,6 +3,11 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.184 (in preparation) — Angio by vessel
+- **Angio by vessel** (**Vessels** button, CT angiography): a vessel list and, for the chosen one, the **axial** with the vessel names, **cross-sections** perpendicular to the centerline and the straightened **curved MPR**, all linked. The AI (TotalSegmentator, open task) traces the aorta, brachiocephalic trunk, common carotids, subclavians, iliacs and large veins and puts the largest diameter in AI findings; the **coronaries** and any vessel are added as a **manually drawn path**.
+- On each cross-section: measured contrast-filled lumen (maximum, minimum and area-derived diameters, area, HU) with the outline drawn; **stenosis** by diameter and by area against a reference segment; **go to the narrowest**. No FFR and no plaque composition.
+- Fixes to 0.100.183: the endoscopy autopilot no longer leaves through the volume border; the per-class count of the annotation panel updates immediately; runtime-built texts (perfusion, flow, ECG, stitching, annotation import) are translated.
+
 ## 0.100.183 — Viewport video, series stitching, perfusion, flow, ECG, DTI with tractography, virtual endoscopy and annotation for AI
 - **Record video of the viewport** (scroll menu): slices, phases or one 3D turn, as MP4 or PNG, or live while you work. In fusion/3D, a video of the spin.
 - **Stitch series**: MR/CT stations (whole spine, whole body) by position in space, with brightness matched; radiographs in parts by the overlapping region, with editable junctions. Saved as a new series.

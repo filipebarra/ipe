@@ -658,6 +658,9 @@ class MPRMixin:
 
     def create_curved(self, src: Viewport, pts) -> bool:
         """MPR curvo pelo caminho marcado em `src` (pontos 3D); gira com a rolagem."""
+        painel = getattr(self, "_vasos_painel", None)          # 0.100.184: caminho à mão do Angio por vaso
+        if painel is not None and getattr(painel, "capturando", False):
+            return painel.caminho_marcado(src, pts)
         uid = self._source_series(src)
         pl = src.plane()
         if uid is None or pl is None:

@@ -195,6 +195,7 @@ class Viewport(VpDesenhoMixin, VpEventosMixin, VpMenusMixin, VpMamaMixin, Annota
         self._curve_pts: list = []             # pontos do MPR curvo sendo marcados (mm)
         self._curve_modo = "curve"             # "curve" (MPR curvo) | "arcada" (panorâmica + cortes transversais)
         self.curve_paths: list = []            # caminhos já usados, para mostrar
+        self.pintores_extras: list = []        # 0.100.183: quem desenha por cima (tratos do DTI, vasos…)
         self.marcas_img: list = []             # 0.100.165: marcas em pixels da imagem ({"tipo": "linha"|"circulo", ...})
         self.canal_vivo: list = []             # pontos (u, v) do canal sendo marcado na panorâmica
         self.alcas_arcada = None               # (N,3) mm: pontos da arcada que se arrastam no axial (0.100.168)

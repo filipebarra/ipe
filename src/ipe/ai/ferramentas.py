@@ -26,6 +26,7 @@ GENERICAS = {
     "autopet": "ipe.ai.autopet",                # 0.99.83 (modelo extra)
     "brats": "ipe.ai.brats",                    # 0.99.83 (modelo extra)
     "aorta": "ipe.ai.aorta",                    # 0.99.90: linha central + planos perpendiculares
+    "vasos": "ipe.ai.vasos",                    # 0.100.184: vasos da angio-TC (painel Angio por vaso)
     "calcio": "ipe.ai.calcio",                  # 0.99.89: Agatston + órgãos do TotalSegmentator
     "medula": "ipe.ai.medula",                  # 0.100.26: medula e canal por nível (TotalSpineSeg, modelo extra)
     "flames": "ipe.ai.flames",                  # 0.100.25: lesões de substância branca no FLAIR (modelo extra)

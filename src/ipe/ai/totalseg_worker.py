@@ -306,6 +306,12 @@ def _sim_synthsr(vol_kji, afim) -> tuple:
     return np.round(novo * ESCALA_SYNTHSR).astype(np.int16), afim2
 
 
+#: 0.100.184: fantoma dos vasos — {id: (código do HU, classe)}; HU = 3000 + código (parede) ou 3500 + código (luz)
+VASOS_SIM = {1: (1, "aorta"), 2: (2, "brachiocephalic_trunk"), 3: (3, "common_carotid_artery_right"),
+             4: (4, "common_carotid_artery_left"), 5: (5, "subclavian_artery_right"), 6: (6, "subclavian_artery_left"),
+             7: (7, "iliac_artery_right"), 8: (8, "iliac_artery_left"), 9: (9, "superior_vena_cava"),
+             10: (10, "inferior_vena_cava")}
+
 #: 0.99.88: fantoma da carga tumoral no PET — {tarefa: {id: (código do HU, classe)}}
 CARGA_SIM = {
     "total": {1: (1, "liver"), 2: (2, "spleen"), 3: (3, "kidney_left"), 4: (4, "kidney_right"),
@@ -334,6 +340,12 @@ def _simular(vol, tarefas: list, afim=None) -> dict:
             for cid, (cod, _n) in codigos.items():
                 lab[vol == 2000 + cod] = cid
             saida[nome] = (lab, {cid: n for cid, (_c, n) in codigos.items()})
+            continue
+        if t.get("vasos"):                   # 0.100.184: vasos da angio-TC — HU = 3000 + código (VASOS_SIM)
+            for cid, (cod, _n) in VASOS_SIM.items():
+                lab[vol == 3000 + cod] = cid
+                lab[vol == 3500 + cod] = cid         # a mesma classe, "contrastada" (luz) no fantoma
+            saida[nome] = (lab, {cid: n for cid, (_c, n) in VASOS_SIM.items()})
             continue
         if t.get("aorta"):                   # 0.99.90: aorta = 45 (e 145, com contraste), ramos e marcos por código
             classes = {1: "aorta", 2: "brachiocephalic_trunk", 3: "subclavian_artery_left",

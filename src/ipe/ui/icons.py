@@ -824,6 +824,13 @@ def _draw_app(name: str, p: QPainter) -> None:  # noqa: C901 - um caso por aplic
             path = QPainterPath(P(8, 50 - 8 * k))
             path.cubicTo(P(20, 10 + 6 * k), P(44, 10 + 6 * k), P(56, 50 - 8 * k))
             p.drawPath(path)
+    elif name == "app_vasos":           # vaso curvo com o corte transversal
+        p.setPen(_pen(QColor(220, 60, 60), 6))
+        path = QPainterPath(P(8, 56))
+        path.cubicTo(P(14, 20), P(46, 44), P(54, 8))
+        p.drawPath(path)
+        p.setPen(_pen(ACCENT, 3))
+        p.drawEllipse(QRectF(22, 22, 20, 20))
     elif name == "app_endoscopia":      # túnel em perspectiva
         p.setPen(_pen(FG, 3))
         for r in (26, 17, 9):
