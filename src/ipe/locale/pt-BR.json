@@ -9172,7 +9172,9 @@
   "Vasos: {}.",
   "Vasos prontos em {} min — {}. Abra Aplicações ▸ Angio por vaso para ver cada um (axial, cortes transversais e MPR curvo); os maiores diâmetros estão em Achados de IA.",
   "{} vasos traçados: {}",
-  "Confira: {}."
+  "Confira: {}.",
+  "Ainda não validada.",
+  "Rigidez (elastografia): ainda não validada."
  ],
  "patterns": [
   "borda {} mm, centro {} mm (ponto marcado)",

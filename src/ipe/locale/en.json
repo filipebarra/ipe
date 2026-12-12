@@ -12488,5 +12488,7 @@
  "Vasos: {}.": "Vessels: {}.",
  "Vasos prontos em {} min — {}. Abra Aplicações ▸ Angio por vaso para ver cada um (axial, cortes transversais e MPR curvo); os maiores diâmetros estão em Achados de IA.": "Vessels ready in {} min — {}. Open Applications ▸ Angio by vessel to view each one (axial, cross-sections and curved MPR); the largest diameters are in AI findings.",
  "{} vasos traçados: {}": "{} vessels traced: {}",
- "Confira: {}.": "Check: {}."
+ "Confira: {}.": "Check: {}.",
+ "Ainda não validada.": "Not yet validated.",
+ "Rigidez (elastografia): ainda não validada.": "Stiffness (elastography): not yet validated."
 }

@@ -12482,5 +12482,7 @@
  "Vasos: {}.": "Vasos: {}.",
  "Vasos prontos em {} min — {}. Abra Aplicações ▸ Angio por vaso para ver cada um (axial, cortes transversais e MPR curvo); os maiores diâmetros estão em Achados de IA.": "Vasos listos en {} min — {}. Abra Aplicaciones ▸ Angio por vaso para ver cada uno (axial, cortes transversales y MPR curvo); los diámetros mayores están en Hallazgos de IA.",
  "{} vasos traçados: {}": "{} vasos trazados: {}",
- "Confira: {}.": "Revise: {}."
+ "Confira: {}.": "Revise: {}.",
+ "Ainda não validada.": "Aún no validada.",
+ "Rigidez (elastografia): ainda não validada.": "Rigidez (elastografía): aún no validada."
 }

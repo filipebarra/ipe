@@ -3,9 +3,10 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
-## 0.100.184 (in preparation) — Angio by vessel
+## 0.100.184 — Angio by vessel and a note on tools not yet validated
 - **Angio by vessel** (**Vessels** button, CT angiography): a vessel list and, for the chosen one, the **axial** with the vessel names, **cross-sections** perpendicular to the centerline and the straightened **curved MPR**, all linked. The AI (TotalSegmentator, open task) traces the aorta, brachiocephalic trunk, common carotids, subclavians, iliacs and large veins and puts the largest diameter in AI findings; the **coronaries** and any vessel are added as a **manually drawn path**.
 - On each cross-section: measured contrast-filled lumen (maximum, minimum and area-derived diameters, area, HU) with the outline drawn; **stenosis** by diameter and by area against a reference segment; **go to the narrowest**. No FFR and no plaque composition.
+- A small **"Not yet validated"** note (in the button tooltip, the ready message and the window) on the AIs and tools not yet validated by the author: vascular calcifications, body composition and bone density, nodules, Genant, liver lesions, aorta, vessels, coronary calcium, tumor burden, autoPET, BraTS, FLAMeS, spinal cord, SynthSR, prostate, PI-CAI, skull indices, box segmentation (MedSAM2), cephalometry and elastography stiffness.
 - Fixes to 0.100.183: the endoscopy autopilot no longer leaves through the volume border; the per-class count of the annotation panel updates immediately; runtime-built texts (perfusion, flow, ECG, stitching, annotation import) are translated.
 
 ## 0.100.183 — Viewport video, series stitching, perfusion, flow, ECG, DTI with tractography, virtual endoscopy and annotation for AI

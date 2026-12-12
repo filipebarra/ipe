@@ -180,6 +180,9 @@ class CalcVascularJanela(QDialog):
 
         lay = QVBoxLayout(self)
         self.lb_estado = QLabel("")
+        from ipe.ai import validacao as VAL                 # 0.100.184: aviso pequeno, sem destaque
+        if VAL.nao_validada("calc_vascular"):
+            lay.addWidget(VAL.rotulo("calc_vascular", self))
         self.lb_estado.setWordWrap(True)
         lay.addWidget(self.lb_estado)
         self.barra = QProgressBar()

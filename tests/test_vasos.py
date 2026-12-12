@@ -201,6 +201,7 @@ def test_painel_angio_por_vaso(env, tmp_path, monkeypatch):
         tab = w.tabs.currentWidget()
         app.processEvents()
         assert tab.app_na_barra("vasos") and "vasos.auto" in tab.actions_by_id
+        assert "não validada" in tab.actions_by_id["vasos.auto"].toolTip()             # aviso pequeno (0.100.184)
         vp = next(v for v in tab.viewports if v.frames)
         p = abrir_vasos(tab)
         assert isinstance(p, VasosPainel) and p.lista.count() == 0

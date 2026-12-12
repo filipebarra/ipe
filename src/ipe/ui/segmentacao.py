@@ -901,6 +901,9 @@ class Segmentacao(QObject):
         if self in _rodando:
             _rodando.remove(self)
             TS.EM_CURSO.discard(self.trabalho.study_uid)
+        if saida is not None:                                   # 0.100.184: aviso pequeno nas não validadas
+            from ipe.ai import validacao as VAL
+            msg += VAL.nota(saida.get("ferramenta") or getattr(self, "tipo", ""))
         if saida is None and not self.cancelado and getattr(self, "recomendada", ""):
             msg = f"{msg}\n\nA série recomendada para esta IA é “{self.recomendada}”."   # 0.100.85
         from ipe.ai import tarefas as TA

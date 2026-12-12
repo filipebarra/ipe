@@ -78,7 +78,8 @@ class BarraMixin:
             if aid.startswith("tool.") or aid == "film.add":
                 from ipe.core.i18n import tr as _tr
                 tip += "\n" + _tr("Clique direito / do meio no ícone: usar no botão direito / do meio do mouse")
-            a.setToolTip(tip)
+            from ipe.ai import validacao as VAL             # 0.100.184: aviso pequeno nas não validadas
+            a.setToolTip(VAL.dica(tip, a.property("ipe_app") or ""))
 
     TOOLBAR_STYLE = (
         "QToolBar{background:#26272b;border:none;spacing:1px;padding:2px}"
@@ -257,6 +258,10 @@ class BarraMixin:
             menu.installEventFilter(self)
         btn.installEventFilter(self)
         if app:
+            from ipe.ai import validacao as VAL                 # 0.100.184: aviso pequeno nas não validadas
+            action.setProperty("ipe_app", app)               # a dica é refeita com os atalhos (_aplicar_atalhos)
+            if VAL.nao_validada(app):
+                action.setToolTip(VAL.dica(action.toolTip() or action.text(), app))
             btn.setContextMenuPolicy(Qt.CustomContextMenu)
             btn.customContextMenuRequested.connect(lambda pos, a=app, b=btn: self._menu_da_aplicacao(a, b, pos))
             self.__dict__.setdefault("_apps_pendentes", []).append((app, btn))
@@ -643,6 +648,7 @@ class BarraMixin:
     def _item_ia(self, menu: QMenu, aid: str, motivo: str) -> None:
         """Uma IA na lista: o nome e, ao passar, o que ela faz nesta série (as opções do botão dela); os achados
         ficam uma vez só, no fim da lista."""
+        from ipe.ai import validacao as VAL
         from ipe.ui.viewer import aplicacoes as AP
         btn, _acao = self._apps[aid]
         acao = btn.defaultAction()
@@ -652,7 +658,7 @@ class BarraMixin:
                   if not x.isSeparator() and not x.text().startswith("Achados de IA")]
         if not opcoes:
             a = QAction(acao.icon(), texto, menu)
-            a.setToolTip(AP.APLICACOES[aid].descricao)
+            a.setToolTip(VAL.dica(AP.APLICACOES[aid].descricao, aid))
             a.triggered.connect(acao.trigger)
             menu.addAction(a)
             return
@@ -662,7 +668,7 @@ class BarraMixin:
         sub.setToolTipsVisible(True)
         for x in opcoes:
             sub.addAction(x)
-        sub.menuAction().setToolTip(AP.APLICACOES[aid].descricao)
+        sub.menuAction().setToolTip(VAL.dica(AP.APLICACOES[aid].descricao, aid))
         menu.addMenu(sub)
         self.__dict__.setdefault("_submenus_de_todas", []).append(sub)
 

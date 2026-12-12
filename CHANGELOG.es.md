@@ -3,9 +3,10 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
-## 0.100.184 (en preparación) — Angio por vaso
+## 0.100.184 — Angio por vaso y aviso en las herramientas no validadas
 - **Angio por vaso** (botón **Vasos**, angio-TC): lista de vasos y, para el elegido, **axial** con los nombres de los vasos, **cortes transversales** perpendiculares a la línea central y **MPR curvo** enderezado, enlazados entre sí. La IA (TotalSegmentator, tarea abierta) traza aorta, tronco braquiocefálico, carótidas comunes, subclavias, ilíacas y venas grandes y deja el diámetro mayor en Hallazgos de IA; las **coronarias** y cualquier vaso entran como **trayecto marcado a mano**.
 - En cada corte transversal: luz contrastada medida (diámetros máximo, mínimo y por área, área, HU) con el contorno dibujado; **estenosis** por diámetro y por área frente a un tramo de referencia; **ir al más estrecho**. Sin FFR ni composición de placa.
+- Aviso pequeño **"Aún no validada"** (en la ayuda del botón, el mensaje de listo y la ventana) en las IA y herramientas aún no validadas por el autor: calcificaciones vasculares, composición corporal y densidad ósea, nódulos, Genant, lesiones hepáticas, aorta, vasos, calcio coronario, carga tumoral, autoPET, BraTS, FLAMeS, médula, SynthSR, próstata, PI-CAI, índices del cráneo, segmentación por caja (MedSAM2), cefalometría y rigidez en la elastografía.
 - Correcciones de la 0.100.183: el piloto de la endoscopia ya no sale por el borde del volumen; el conteo por clase del panel de anotación se actualiza al instante; textos armados en el momento (perfusión, flujo, ECG, empalme, importación de anotaciones) traducidos.
 
 ## 0.100.183 — Vídeo del cuadro, unión de series, perfusión, flujo, ECG, DTI con tractografía, endoscopia virtual y anotación para IA

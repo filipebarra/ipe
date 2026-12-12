@@ -992,6 +992,10 @@ def mensagem(res: Resultado, minutos: float) -> str:
     avisos = res.avisos_gordura + res.avisos_ferro + res.avisos_dixon + res.avisos_rigidez
     if avisos:
         msg += "\n\nConfira: " + "; ".join(avisos) + "."
+    if res.rigidez:                                          # 0.100.184: a rigidez ainda não foi validada
+        from ipe.ai import validacao as VAL
+        from ipe.core.i18n import tr
+        msg += "\n\n" + tr("Rigidez (elastografia): ainda não validada.")
     return msg
 
 

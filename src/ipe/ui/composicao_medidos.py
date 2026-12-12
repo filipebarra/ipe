@@ -56,6 +56,9 @@ class ComposicaoMedidosJanela(QDialog):
 
         lay = QVBoxLayout(self)
         topo = QHBoxLayout()
+        from ipe.ai import validacao as VAL                 # 0.100.184: aviso pequeno, sem destaque
+        if VAL.nao_validada("composicao"):
+            lay.addWidget(VAL.rotulo("composicao", self))
         topo.addWidget(QLabel(tr("Exames de")))
         self.de = QDateEdit(QDate.currentDate().addMonths(-3))
         self.de.setCalendarPopup(True)

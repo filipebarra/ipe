@@ -176,6 +176,9 @@ class CefalometriaPainel(QDialog):
         lay.addWidget(self.titulo)
         lay.addWidget(self.tabela, 1)
         lay.addWidget(self.instrucao)
+        from ipe.ai import validacao as VAL                 # 0.100.184: aviso pequeno, sem destaque
+        if VAL.nao_validada("cefalometria"):
+            lay.addWidget(VAL.rotulo("cefalometria", self))
         lay.addLayout(linha)
         lay.addLayout(linha_estado)
         lay.addWidget(QLabel("<b>Texto para o laudo</b>"))

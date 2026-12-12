@@ -99,6 +99,9 @@ class VasosPainel(QDialog):
                             "150 HU (ou da metade do HU do centro). Não é laudo.")
         self.aviso.setWordWrap(True)
         self.aviso.setStyleSheet("color: gray")
+        from ipe.ai import validacao as VAL                 # 0.100.184
+        if VAL.nao_validada("vasos"):
+            self.aviso.setText(self.aviso.text() + " " + VAL.aviso())
         lay.addWidget(self.aviso)
         self.carregar()
 
