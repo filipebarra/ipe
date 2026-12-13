@@ -4,6 +4,7 @@
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
 ## 0.100.187 (in preparation)
+- Toolbar: when the icons do not fit on screen (common on the Mac), the "»" button at the end of the bar, which opens the remaining ones, is now visible (it was invisible in the dark theme).
 - macOS: the red "Report" button now shows at the right of the status bar (the system menu bar does not show the window corner, so the button was missing). Help ▸ Report a problem is still in the menu.
 
 ## 0.100.186 — AI progress in the program language and spinal cord on Windows

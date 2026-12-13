@@ -4,6 +4,7 @@
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
 ## 0.100.187 (em preparo)
+- Barra de ferramentas: quando os ícones não cabem na tela (comum no Mac), o botão "»" no fim da barra, que abre os que sobraram, agora aparece (era invisível no tema escuro).
 - macOS: o botão vermelho "Relatar" aparece no canto direito da barra de status (a barra de menu do sistema não mostra o canto da janela, e o botão sumia). Ajuda ▸ Relatar um problema continua no menu.
 
 ## 0.100.186 — Andamento das IAs no idioma do programa e medula no Windows

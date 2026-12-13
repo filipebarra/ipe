@@ -9498,7 +9498,8 @@
   "Contando a partir de C2 na outra série",
   "Segmentando",
   "em CPU leva alguns minutos; dá para continuar trabalhando.",
-  "No servidor central: {}"
+  "No servidor central: {}",
+  "Mais ferramentas (as que não cabem na barra)"
  ],
  "patterns": [
   "borda {} mm, centro {} mm (ponto marcado)",

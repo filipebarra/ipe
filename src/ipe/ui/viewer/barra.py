@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import logging
 
-from PySide6.QtCore import QEvent, QSize, Qt
+from PySide6.QtCore import QEvent, QPointF, QSize, Qt
 from PySide6.QtGui import QAction, QActionGroup, QCursor, QIcon, QKeySequence
 from PySide6.QtWidgets import (
     QComboBox, QLabel, QMenu, QMessageBox, QTabWidget, QToolBar, QToolButton, QWidget,
@@ -47,6 +47,37 @@ TOOL_SHORT = {"film": "Filme", "wl": "Janela", "zoom": "Zoom", "pan": "Pan", "sc
               "grow": "Segmentar", "suvesfera": "Esfera SUV", "caixa_ia": "Caixa IA", "pick": "Selecionar", "pincel": "Pincel",
               "laser": "Laser", "traco": "Traço", "seta_temp": "Seta (some)", "tarja": "Tarja",
               "tttg": "TT-TG", "membro": "Membro inf.", "hto": "HTO", "arco_pe": "Arco do pé", "balanco": "Eq. sagital"}
+
+
+def _icone_sobra(lado: int = 26):
+    """"»" claro: o desenho do próprio Qt para o botão de sobra é escuro e some na barra escura."""
+    from PySide6.QtGui import QColor, QIcon, QPainter, QPen, QPixmap
+    pm = QPixmap(lado // 2, lado)
+    pm.fill(Qt.transparent)
+    p = QPainter(pm)
+    p.setRenderHint(QPainter.Antialiasing)
+    p.setPen(QPen(QColor(235, 235, 235), max(2, lado // 10), Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+    w = lado / 2
+    for dx in (0.10, 0.50):
+        x0, x1 = w * dx, w * (dx + 0.38)
+        p.drawPolyline([QPointF(x0, lado * 0.32), QPointF(x1, lado * 0.5), QPointF(x0, lado * 0.68)])
+    p.end()
+    return QIcon(pm)
+
+
+def _mostrar_botao_de_sobra(tb) -> None:
+    """0.100.187: quando os ícones não cabem (no Mac, com a tela menor, ficava a maioria), o Qt põe um botão no fim da
+    barra que abre os que sobraram — mas ele era invisível no tema escuro. Ganha um "»" claro e uma dica."""
+    from PySide6.QtWidgets import QToolButton
+    ext = tb.findChild(QToolButton, "qt_toolbar_ext_button")
+    if ext is None:
+        return
+    ext.setIcon(_icone_sobra())
+    ext.setIconSize(QSize(12, 22))
+    from ipe.core.i18n import tr
+    ext.setToolTip(tr("Mais ferramentas (as que não cabem na barra)"))
+    ext.setStyleSheet("QToolButton{min-width:0px;padding:0px;margin:0px;background:#33363c;border-radius:3px}"
+                      "QToolButton:hover{background:#4a4e57}")
 
 
 class BarraMixin:
@@ -1745,6 +1776,7 @@ class BarraMixin:
         self.etapas_bar = EtapasBar(self)
         tb.setContextMenuPolicy(Qt.CustomContextMenu)          # 0.100.178: configurar a barra
         tb.customContextMenuRequested.connect(self._menu_da_barra)
+        _mostrar_botao_de_sobra(tb)
         self.toolbar = tb
         self._aplicar_barra_do_usuario()
         return tb
