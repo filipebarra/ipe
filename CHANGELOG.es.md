@@ -3,7 +3,7 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
-## 0.100.186 (en preparación)
+## 0.100.186 — Progreso de las IA en el idioma del programa y médula en Windows
 - Médula y canal (TotalSpineSeg) en Windows: ya no falla con "cannot find context for 'forkserver'".
 - La ventana de progreso de las IA (p. ej., "Contando desde C2 en la otra serie — vértebras…", "en CPU tarda unos minutos") sale en el idioma del programa.
 - Un texto que ya está en el idioma del programa no se traduce de nuevo (en inglés, "a few minutes" se convertía en "to few minutes").
