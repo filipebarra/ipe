@@ -4,6 +4,7 @@
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
 ## 0.100.186 (em preparo)
+- Medula e canal (TotalSpineSeg) no Windows: não falha mais com "cannot find context for 'forkserver'".
 - A janela de andamento das IAs (ex.: "Contando a partir de C2 na outra série — vértebras…", "em CPU leva alguns minutos") sai no idioma do programa.
 - Um texto que já está no idioma do programa não é traduzido de novo (em inglês, "a few minutes" virava "to few minutes").
 

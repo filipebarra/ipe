@@ -4,6 +4,7 @@
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
 ## 0.100.186 (in preparation)
+- Spinal cord and canal (TotalSpineSeg) on Windows: no longer fails with "cannot find context for 'forkserver'".
 - The AI progress window (e.g., "Counting from C2 on the other series — vertebrae…", "on CPU it takes a few minutes") now follows the program language.
 - Text already in the program language is not translated again (in English, "a few minutes" became "to few minutes").
 

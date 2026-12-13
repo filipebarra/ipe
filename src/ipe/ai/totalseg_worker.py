@@ -787,6 +787,12 @@ def _python_da_medula() -> Path:
     raise RuntimeError(f"falta o ambiente do TotalSpineSeg em {base}: rode o instalar_modelos_extras (medula)")
 
 
+def _sem_forkserver() -> bool:
+    """O sistema não tem o "forkserver" do multiprocessing (Windows)."""
+    import multiprocessing as mp
+    return "forkserver" not in mp.get_all_start_methods()
+
+
 def _totalspineseg(vol, job: dict, d: Path):
     """Série → rótulos do TotalSpineSeg (medula 1, canal 2, vértebras 11–50, discos 63–100), na grade da série."""
     import subprocess
@@ -801,11 +807,15 @@ def _totalspineseg(vol, job: dict, d: Path):
              str(ent / "serie.nii.gz"))
     dados = _pesos() / "totalspineseg"
     dados.mkdir(parents=True, exist_ok=True)
-    # --no-stalling: sem ele, no Linux, o segundo passo travou para sempre no teste (processo-filho parado, 0% de CPU)
+    # --no-stalling: sem ele, no Linux, o segundo passo travou para sempre no teste (processo-filho parado, 0% de CPU).
+    # Ele liga o "forkserver", que não existe no Windows ("cannot find context for 'forkserver'", 0.100.186); lá os
+    # processos já nascem por "spawn", que não tem esse travamento.
     etapa("TotalSpineSeg: medula, canal, discos e vértebras (na primeira vez baixa o modelo, 2 GB)")
     cmd = [str(py), "-c", "from totalspineseg.inference import main; main()", str(ent), str(sai),
-           "--data-dir", str(dados), "--device", "cpu", "--quiet", "--no-stalling", "--keep-only", "step2_output",
+           "--data-dir", str(dados), "--device", "cpu", "--quiet", "--keep-only", "step2_output",
            "--max-workers", "2", "--max-workers-nnunet", "1"]
+    if _sem_forkserver() is False:
+        cmd.insert(cmd.index("--quiet") + 1, "--no-stalling")
     env = dict(os.environ)
     for k in ("PYTHONPATH", "PYTHONHOME", "nnUNet_raw", "nnUNet_preprocessed", "nnUNet_results"):
         env.pop(k, None)
