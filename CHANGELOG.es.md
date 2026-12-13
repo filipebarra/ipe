@@ -3,6 +3,9 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.187 (en preparación)
+- macOS: el botón rojo "Informar" aparece a la derecha de la barra de estado (la barra de menú del sistema no muestra la esquina de la ventana y el botón desaparecía). Ayuda ▸ Informar un problema sigue en el menú.
+
 ## 0.100.186 — Progreso de las IA en el idioma del programa y médula en Windows
 - Médula y canal (TotalSpineSeg) en Windows: ya no falla con "cannot find context for 'forkserver'".
 - La ventana de progreso de las IA (p. ej., "Contando desde C2 en la otra serie — vértebras…", "en CPU tarda unos minutos") sale en el idioma del programa.

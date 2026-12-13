@@ -3,6 +3,9 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.187 (em preparo)
+- macOS: o botão vermelho "Relatar" aparece no canto direito da barra de status (a barra de menu do sistema não mostra o canto da janela, e o botão sumia). Ajuda ▸ Relatar um problema continua no menu.
+
 ## 0.100.186 — Andamento das IAs no idioma do programa e medula no Windows
 - Medula e canal (TotalSpineSeg) no Windows: não falha mais com "cannot find context for 'forkserver'".
 - A janela de andamento das IAs (ex.: "Contando a partir de C2 na outra série — vértebras…", "em CPU leva alguns minutos") sai no idioma do programa.

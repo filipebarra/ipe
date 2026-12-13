@@ -184,5 +184,11 @@ def botao_vermelho(janela, abrir) -> QToolButton:
     b.clicked.connect(abrir)
     b.setObjectName("botao_relatar")
     b.setFocusPolicy(Qt.NoFocus)                 # não rouba o teclado do exame (as setas das etapas)
-    janela.menuBar().setCornerWidget(b, Qt.TopRightCorner)
+    mb = janela.menuBar()
+    if mb.isNativeMenuBar():
+        # 0.100.187: no macOS a barra de menu é a do sistema, no alto da tela, e ela não mostra o canto da janela —
+        # o botão sumia. Lá ele fica no canto direito da barra de status da janela.
+        janela.statusBar().addPermanentWidget(b)
+    else:
+        mb.setCornerWidget(b, Qt.TopRightCorner)
     return b

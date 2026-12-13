@@ -3,6 +3,9 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.187 (in preparation)
+- macOS: the red "Report" button now shows at the right of the status bar (the system menu bar does not show the window corner, so the button was missing). Help ▸ Report a problem is still in the menu.
+
 ## 0.100.186 — AI progress in the program language and spinal cord on Windows
 - Spinal cord and canal (TotalSpineSeg) on Windows: no longer fails with "cannot find context for 'forkserver'".
 - The AI progress window (e.g., "Counting from C2 on the other series — vertebrae…", "on CPU it takes a few minutes") now follows the program language.
