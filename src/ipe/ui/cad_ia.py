@@ -458,6 +458,10 @@ class CadIaTab(QWidget):
         lf.addWidget(QLabel("cortes"))
         lf.addStretch(1)
         f.addRow("Filtros da série:", lf)
+        self.c_col_estacoes = QCheckBox("Emendar as estações (cervical, torácica e lombar em sagitais separadas) e contar "
+                                        "numa série só")
+        self.c_col_estacoes.setChecked(bool(cfg(COL.CHAVE_ESTACOES)))
+        f.addRow("", self.c_col_estacoes)
         self.c_col_medir = QCheckBox("Medir os discos (altura e volume) e os corpos vertebrais (altura e perda de altura) — tabelas no exame")
         self.c_col_medir.setToolTip("Na RM usa o modelo de discos de 1,5 mm (mais lento; o de 3 mm é grosso demais "
                                     "para uma altura de ~10 mm). A tabela é refeita quando você renumera.")
@@ -798,6 +802,7 @@ class CadIaTab(QWidget):
         s.set(COL.CHAVE_PRIOR_MR, self.e_col_mr.text().strip())
         s.set(COL.CHAVE_ESPESSURA, round(self.s_col_esp.value(), 2))
         s.set(COL.CHAVE_MIN_CORTES, self.s_col_min.value())
+        s.set(COL.CHAVE_ESTACOES, self.c_col_estacoes.isChecked())
         s.set(COL.CHAVE_DESTINOS, _marcados(self.l_col_dest))
         if COL.MEDIR_DISPONIVEL:
             s.set(COL.CHAVE_MEDIR, self.c_col_medir.isChecked())

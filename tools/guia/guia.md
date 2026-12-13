@@ -2446,7 +2446,7 @@ Todas as janelas de configuração **diminuem e maximizam** (botões de maximiza
 
 ## Níveis da coluna e vértebra de transição
 
-**Identificar vértebras e discos desta série** (na seta do botão **Genant** da barra — ou do botão **Aplicações** —, ou no botão direito da série no banco, numa TC ou RM da coluna) dá nome a cada vértebra e disco. Os nomes aparecem em qualquer série e plano do exame.
+**Identificar vértebras e discos desta série** (na seta do botão **Genant** da barra — ou do botão **Aplicações** —, ou no botão direito da série no banco, numa TC ou RM da coluna) dá nome a cada vértebra e disco. Os nomes aparecem em qualquer série e plano do exame. Coluna em estações (cervical, torácica e lombar em sagitais separadas, da mesma sequência): o Ipê emenda as estações numa série só ("Coluna emendada", série 940) e conta da C2 ao sacro de uma vez; dá para desligar nas configurações da IA da coluna ("Emendar as estações").
 
 ![RM lombar com os níveis da coluna marcados pela segmentação, incluindo a vértebra de transição (S1 lombarizada).](rm_coluna_niveis.png)
 

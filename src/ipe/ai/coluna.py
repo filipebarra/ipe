@@ -820,6 +820,130 @@ def _serie_ancora(repo, study_uid: str, primeira: str, settings=None) -> str | N
     return min(cands)[1] if cands else None
 
 
+# ------------------------------------------------------------------ estações (0.100.187)
+# Pedido dele (13/12/2026): *"quando tenho um exame de 3 colunas (cervical, torácica e lombar) rodei a IA de spine
+# labeling mas não pegou todas as vértebras"*. A IA rodava numa sagital só. Agora, quando o exame tem a mesma
+# sagital em estações que se encostam (mesma sequência, mesmo Frame of Reference, planos paralelos), elas são
+# emendadas numa série só ("Coluna emendada · Ipê", pelo `imaging/emenda`) e a IA roda nela: a contagem sai da C2
+# até o sacro de uma vez, e os nomes aparecem em qualquer série do exame, como antes.
+CHAVE_ESTACOES = "coluna.emendar_estacoes"
+PADROES[CHAVE_ESTACOES] = True
+DESC_EMENDA = "Coluna emendada · Ipê"
+VAO_ESTACOES_MM = 30.0          # estações separadas por mais que isso não se emendam (a cadeia quebraria)
+GANHO_MIN_MM = 60.0             # a emenda tem de cobrir pelo menos isso a mais que a série escolhida
+
+
+def _cabecalho(repo, series_uid: str):
+    inst = repo.instances_for_series(series_uid)
+    if not inst:
+        return None, None
+    it = inst[len(inst) // 2]
+    try:
+        import pydicom
+        return pydicom.dcmread(it["path"], stop_before_pixels=True), inst
+    except Exception:  # noqa: BLE001
+        return None, inst
+
+
+def _normal(ds) -> np.ndarray | None:
+    try:
+        o = [float(v) for v in ds.ImageOrientationPatient]
+        n = np.cross(o[:3], o[3:])
+        return n / (np.linalg.norm(n) or 1.0)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _mesma_sequencia(a, b) -> bool:
+    """Mesma ponderação: TE e TR parecidos e, se uma tem inversão (STIR), a outra também."""
+    def num(ds, k):
+        try:
+            v = ds.get(k)
+            return float(v) if v not in (None, "") else None
+        except Exception:  # noqa: BLE001
+            return None
+    for k, tol in (("EchoTime", 0.35), ("RepetitionTime", 0.5)):
+        x, y = num(a, k), num(b, k)
+        if x is not None and y is not None and abs(x - y) > tol * max(x, y, 1e-6):
+            return False
+    ia, ib = (num(a, "InversionTime") or 0) > 0, (num(b, "InversionTime") or 0) > 0
+    return ia == ib
+
+
+def estacoes(repo, study_uid: str, series_uid: str, settings=None) -> list[str]:
+    """As séries do exame que, com a escolhida, formam a coluna em estações (de cima para baixo). Lista com
+    uma série só quando não há o que emendar."""
+    if not config(settings, CHAVE_ESTACOES):
+        return [series_uid]
+    from ipe.ai import totalseg as TS
+    meta = repo.series_meta(series_uid) or {}
+    ds0, _i = _cabecalho(repo, series_uid)
+    n0 = _normal(ds0) if ds0 is not None else None
+    f0 = _faixa_z(repo, series_uid)
+    if ds0 is None or n0 is None or f0 is None:
+        return [series_uid]
+    cands = {series_uid: f0}
+    for s in repo.series_for_study(study_uid):
+        if s.series_uid == series_uid or (s.modality or "").upper() != (meta.get("modality") or "").upper():
+            continue
+        desc = TS._sem_acento(s.description or "")
+        if "TOTALSEGMENTATOR" in desc or "IPE" in desc or "EMENDA" in desc or any(x in desc for x in TS._NUNCA):
+            continue
+        if (meta.get("frame_of_reference") or "") and \
+                ((repo.series_meta(s.series_uid) or {}).get("frame_of_reference") or "") != meta["frame_of_reference"]:
+            continue
+        ds, inst = _cabecalho(repo, s.series_uid)
+        n = _normal(ds) if ds is not None else None
+        if n is None or abs(float(np.dot(n, n0))) < 0.97 or len(inst or []) < max(5, MIN_CORTES // 2):
+            continue
+        if not _mesma_sequencia(ds0, ds):
+            continue
+        f = _faixa_z(repo, s.series_uid)
+        if f is not None:
+            cands[s.series_uid] = f
+    # cresce a partir da escolhida: entra a que encosta (vão ≤ 30 mm) e acrescenta cobertura
+    lo, hi = f0
+    escolhidas = [series_uid]
+    mudou = True
+    while mudou:
+        mudou = False
+        for uid, (a, b) in sorted(cands.items(), key=lambda x: x[1][0]):
+            if uid in escolhidas:
+                continue
+            if a <= hi + VAO_ESTACOES_MM and b >= lo - VAO_ESTACOES_MM and (b > hi + 40 or a < lo - 40):
+                escolhidas.append(uid)
+                lo, hi = min(lo, a), max(hi, b)
+                mudou = True
+    if len(escolhidas) < 2 or (hi - lo) < (f0[1] - f0[0]) + GANHO_MIN_MM:
+        return [series_uid]
+    return sorted(escolhidas, key=lambda u: -cands[u][1])          # de cima (z maior) para baixo
+
+
+def emendar_estacoes(repo, storage_root, study_uid: str, uids: list[str], cache=None) -> str:
+    """Emenda as estações numa série nova (a anterior com o mesmo nome sai) e devolve o SeriesInstanceUID."""
+    from pathlib import Path as _P
+
+    from ipe.imaging import derived as D
+    from ipe.imaging import emenda as E
+    from ipe.imaging.series import FrameCache, build_frames
+    from ipe.imaging.volume import MPRPlane, build_volume
+    cache = cache or FrameCache(256)
+    vols = [build_volume(build_frames(repo.instances_for_series(u), u), cache) for u in uids]
+    vol, _info = E.emendar_volumes(vols)
+    for se in repo.series_for_study(study_uid):
+        if (se.description or "") == DESC_EMENDA:
+            try:
+                repo.delete_series(se.series_uid, _P(storage_root))
+            except Exception:  # noqa: BLE001
+                log.exception("trocar a coluna emendada")
+    pl = MPRPlane(vol, 0)
+    pl.image_type = ["DERIVED", "SECONDARY", "STITCHED"]
+    pl.parametros = lambda: f"emenda de {len(uids)} estações da coluna, pela posição no espaço"
+    uid, _sops = D.save_plane_series(pl, repo.db, _P(storage_root), description=DESC_EMENDA,
+                                     series_number=E.SERIE_EMENDA)
+    return uid
+
+
 def _faixa_z(repo, series_uid: str) -> tuple[float, float] | None:
     """(z mínimo, z máximo) em mm que a série cobre, pela posição e pela orientação das imagens."""
     inst = repo.instances_for_series(series_uid)

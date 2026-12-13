@@ -394,7 +394,8 @@ def _match_pattern(text: str, so_multilinha: bool = False) -> str | None:
             continue
         out, groups = dst, list(m.groups())
         meio = False
-        for g in groups:
+        fim_aberto = src.rstrip(" .").endswith("{}")
+        for gi, g in enumerate(groups):
             t = _parte(g)
             # 0.100.118: padrão genérico ("Não {}", "{} de {}", "IA {}") que deixa português dentro da frase não
             # vale — saía "No foi possível…", "A regra é of fulano". Melhor a frase inteira no original (e na lista
@@ -404,7 +405,9 @@ def _match_pattern(text: str, so_multilinha: bool = False) -> str | None:
                 break
             # 0.100.185: um padrão curto que engole o resto da frase ("Redução de altura … de {} de {}" pegando
             # "30%, do tipo cunha — fratura…") deixava meia frase em português; outro padrão (ou a lista) faz melhor
-            if t == g and len(g.strip()) > 15 and _palavras_do_original(g) >= 3:
+            # (só o último {} de um padrão que termina nele: um {} do meio é dado, como o nome de uma série)
+            if fim_aberto and gi == len(groups) - 1 and t == g and len(g.strip()) > 15 \
+                    and _palavras_do_original(g) >= 3:
                 meio = True
                 break
             out = out.replace("{}", t, 1)

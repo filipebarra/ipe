@@ -2446,7 +2446,7 @@ Todas las ventanas de configuración **se reducen y se maximizan** (botones de m
 
 ## Niveles de la columna y vértebra de transición
 
-**Identificar vértebras y discos de esta serie** (en la flecha del botón **Genant** de la barra, o del botón **Aplicaciones**, o en el clic derecho de la serie en la base de datos, en una TC o RM de columna) da nombre a cada vértebra y disco. Los nombres aparecen en cualquier serie y plano del estudio.
+**Identificar vértebras y discos de esta serie** (en la flecha del botón **Genant** de la barra, o del botón **Aplicaciones**, o en el clic derecho de la serie en la base de datos, en una TC o RM de columna) da nombre a cada vértebra y disco. Los nombres aparecen en cualquier serie y plano del estudio. Columna en estaciones (cervical, torácica y lumbar en sagitales separadas, de la misma secuencia): Ipê empalma las estaciones en una sola serie ("Coluna emendada", serie 940) y cuenta de C2 al sacro de una vez; se puede desactivar en la configuración de la IA de columna ("Empalmar las estaciones").
 
 ![RM lumbar con los niveles de la columna marcados por la segmentación, incluida la vértebra de transición (S1 lumbarizada).](rm_coluna_niveis.png)
 

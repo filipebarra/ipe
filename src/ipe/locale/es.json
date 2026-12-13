@@ -12798,5 +12798,8 @@
  "Segmentando": "Segmentando",
  "em CPU leva alguns minutos; dá para continuar trabalhando.": "en CPU tarda unos minutos; puede seguir trabajando.",
  "No servidor central: {}": "En el servidor central: {}",
- "Mais ferramentas (as que não cabem na barra)": "Más herramientas (las que no caben en la barra)"
+ "Mais ferramentas (as que não cabem na barra)": "Más herramientas (las que no caben en la barra)",
+ "Não deu para emendar as estações da coluna ({}): contei só na série escolhida.": "No fue posible empalmar las estaciones de la columna ({}): conté solo en la serie elegida.",
+ "A coluna estava em {} estações ({}): emendei numa série só (série 940, “Coluna emendada”) e contei nela.": "La columna estaba en {} estaciones ({}): las empalmé en una sola serie (serie 940, “Coluna emendada”) y conté en ella.",
+ "Emendar as estações (cervical, torácica e lombar em sagitais separadas) e contar numa série só": "Empalmar las estaciones (cervical, torácica y lumbar en sagitales separadas) y contar en una sola serie"
 }

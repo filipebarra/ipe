@@ -206,6 +206,9 @@ class Segmentacao(QObject):
             cache = FrameCache(256)
         self._janela, self.repo, self.storage = janela, repo, storage_root
         self._study_uid = study_uid
+        self.nota_estacoes = ""
+        if tipo == "coluna":
+            series_uid = self._emendar_estacoes(repo, settings, storage_root, study_uid, series_uid, cache)
         self.trabalho = TS.Trabalho(repo, cache, settings, study_uid, series_uid, simular=simular)
         self.tipo = tipo                         # "abdome" (órgãos) | "coluna" (níveis, 0.99.2)
         if tipo == "coluna":
@@ -731,6 +734,23 @@ class Segmentacao(QObject):
             msg += "\n\nConfira: " + "; ".join(m.avisos) + "."
         self._fim(saida, msg)
 
+    def _emendar_estacoes(self, repo, settings, storage_root, study_uid, series_uid, cache) -> str:
+        """0.100.187: coluna em estações (cervical, torácica, lombar) → uma série emendada, e a IA roda nela."""
+        from ipe.ai import coluna as COL
+        try:
+            uids = COL.estacoes(repo, study_uid, series_uid, settings)
+            if len(uids) < 2:
+                return series_uid
+            descs = [(repo.series_meta(u) or {}).get("description", "") or "?" for u in uids]
+            novo = COL.emendar_estacoes(repo, storage_root, study_uid, uids, cache)
+            self.nota_estacoes = (f"A coluna estava em {len(uids)} estações ({', '.join(descs)}): emendei numa série "
+                                  f"só (série 940, “Coluna emendada”) e contei nela.")
+            return novo
+        except Exception as e:  # noqa: BLE001
+            log.exception("emendar as estações da coluna")
+            self.nota_estacoes = f"Não deu para emendar as estações da coluna ({e}): contei só na série escolhida."
+            return series_uid
+
     def _fim_coluna(self) -> None:
         from ipe.ai import coluna as COL
         rotulos, versao, _s = self.trabalho.ler_rotulos()
@@ -815,7 +835,7 @@ class Segmentacao(QObject):
         frase = COL.frase_do_laudo(niveis.numeracao)
         if niveis.numeracao.tipo_lombossacral or niveis.numeracao.toracolombar:
             msg += f"\n\n{frase}"
-        self._primeira = {"saida": saida, "msg": msg, "notas": [],
+        self._primeira = {"saida": saida, "msg": msg, "notas": [getattr(self, "nota_estacoes", "")],
                           "avisos": ("Confira: " + "; ".join(niveis.avisos) + ".") if niveis.avisos else ""}
         medir = COL.config(self.trabalho.settings, COL.CHAVE_MEDIR) and saida.get("seg_path")
         modalidade = getattr(self.trabalho, "modalidade", "") or self._modalidade()

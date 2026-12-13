@@ -4,6 +4,7 @@
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
 ## 0.100.187 (em preparo)
+- Coluna em estações: quando o exame tem a mesma sagital em estações que se encostam (cervical, torácica, lombar), a IA "Identificar vértebras e discos" emenda as estações numa série só ("Coluna emendada", série 940) e conta da C2 ao sacro de uma vez.
 - Barra de ferramentas: quando os ícones não cabem na tela (comum no Mac), o botão "»" no fim da barra, que abre os que sobraram, agora aparece (era invisível no tema escuro).
 - macOS: o botão vermelho "Relatar" aparece no canto direito da barra de status (a barra de menu do sistema não mostra o canto da janela, e o botão sumia). Ajuda ▸ Relatar um problema continua no menu.
 

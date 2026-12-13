@@ -12804,5 +12804,8 @@
  "Segmentando": "Segmenting",
  "em CPU leva alguns minutos; dá para continuar trabalhando.": "on CPU it takes a few minutes; you can keep working.",
  "No servidor central: {}": "On the central server: {}",
- "Mais ferramentas (as que não cabem na barra)": "More tools (the ones that do not fit in the bar)"
+ "Mais ferramentas (as que não cabem na barra)": "More tools (the ones that do not fit in the bar)",
+ "Não deu para emendar as estações da coluna ({}): contei só na série escolhida.": "Could not stitch the spine stations ({}): I counted only on the chosen series.",
+ "A coluna estava em {} estações ({}): emendei numa série só (série 940, “Coluna emendada”) e contei nela.": "The spine was in {} stations ({}): I stitched them into a single series (series 940, “Coluna emendada”) and counted on it.",
+ "Emendar as estações (cervical, torácica e lombar em sagitais separadas) e contar numa série só": "Stitch the stations (cervical, thoracic and lumbar in separate sagittals) and count on a single series"
 }

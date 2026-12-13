@@ -2447,7 +2447,7 @@ All the settings windows **shrink and maximize** (maximize and minimize buttons 
 
 ## Spine levels and transitional vertebra
 
-**Identify vertebrae and discs of this series** (in the arrow of the **Genant** button on the bar — or the **Applications** button —, or in the right-click of the series in the database, on a spine CT or MRI) names each vertebra and disc. The names appear in any series and plane of the study.
+**Identify vertebrae and discs of this series** (in the arrow of the **Genant** button on the bar — or the **Applications** button —, or in the right-click of the series in the database, on a spine CT or MRI) names each vertebra and disc. The names appear in any series and plane of the study. Spine in stations (cervical, thoracic and lumbar in separate sagittals of the same sequence): Ipê stitches the stations into one series ("Coluna emendada", series 940) and counts from C2 to the sacrum at once; it can be turned off in the spine AI settings ("Stitch the stations").
 
 ![Lumbar MRI with the spine levels marked by the segmentation, including the transitional vertebra (lumbarized S1).](rm_coluna_niveis.png)
 

@@ -4,6 +4,7 @@
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
 ## 0.100.187 (en preparación)
+- Columna en estaciones: cuando el estudio tiene la misma sagital en estaciones contiguas (cervical, torácica, lumbar), la IA "Identificar vértebras y discos" las empalma en una sola serie ("Coluna emendada", serie 940) y cuenta de C2 al sacro de una vez.
 - Barra de herramientas: cuando los iconos no caben en la pantalla (común en Mac), el botón "»" al final de la barra, que abre los que sobran, ahora se ve (era invisible en el tema oscuro).
 - macOS: el botón rojo "Informar" aparece a la derecha de la barra de estado (la barra de menú del sistema no muestra la esquina de la ventana y el botón desaparecía). Ayuda ▸ Informar un problema sigue en el menú.
 
