@@ -644,6 +644,8 @@ Este capítulo reúne lo que el programa hace de específico para la mama: la pa
 
 El botón **Densidad** de la barra, en un estudio de mamografía (véase abajo), o **Densidad…** en la barra del protocolo de mamografía. La medición es del estudio entero, por la **red de la NYU** (una red neuronal en ONNX que da la categoría A–D a partir de las cuatro proyecciones). Desde la 0.100.46 la densidad salió del menú Archivo.
 
+**Tomosíntesis (0.100.187).** Cuando una proyección solo existe como **2D sintética** (la V-Preview de GE, la C-View de Hologic), la densidad usa la sintética, y la ventana avisa *Usé la 2D sintética de la tomosíntesis en: R-CC, L-CC*. Si existe la imagen adquirida, vale la adquirida. La red se entrenó con imágenes adquiridas: en esos estudios, revise la categoría con más atención. Las calcificaciones vasculares siguen la misma regla.
+
 Hasta la 0.100.47 aparecían también el % de área por el umbral de Otsu y por la agrupación fuzzy. En las verificaciones, quedaron muy lejos de las categorías confirmadas, y desde la 0.100.48 solo se mide y se muestra la red (lo que ya se había guardado con ellos queda en la base de datos, fuera de las pantallas).
 
 > **Lo que falta para que el número entre en el informe:** la lectura ciega: comparar la medición del programa con su categoría, sin que usted vea el número antes. Mientras eso no se haga, trate el valor como orientación, no como informe.
@@ -2158,6 +2160,14 @@ Las IA de Ipê (órganos abdominales, niveles de la columna, cefalometría, índ
 - **En la base de datos**, el estudio que tiene resultado de IA gana **✦** junto al nombre (la pista dice cuáles: "IA: órganos abdominales, columna"), y el que tiene IA en la cola o ejecutando, **⚙**. La columna **IA** (Columnas ▾) muestra las dos cosas por escrito.
 - **Órganos abdominales** en el visor: botón **Órganos** (TC/RM de abdomen o pelvis; en los otros estudios, por el botón **Aplicaciones**) ▸ *Segmentar órganos abdominales de esta serie (IA)*. Graba las máscaras y la tabla de volúmenes en el estudio.
 
+### Límite de CPU y de memoria (0.100.187)
+
+En **Configuración ▸ Sistema ▸ Rendimiento** hay dos controles, **Uso máximo de CPU** y **Uso máximo de memoria**, ambos en **80%** de fábrica (de 10% a 100%).
+
+- **CPU**: las IA y el procesamiento pesado (montar volúmenes, densidad, calcificaciones, dictado) usan como máximo esa parte de los núcleos — con 80% en una computadora de 10 núcleos, 8. La ventana muestra la cuenta ("usan hasta 8 de 10 núcleos"). En Windows y Linux el proceso de la IA queda fijado a esos núcleos y corre con prioridad por debajo de lo normal, así la computadora sigue respondiendo mientras trabaja. En Mac vale el número de núcleos, sin tope rígido.
+- **Memoria**: si todo Ipê (la ventana + la IA) supera esa parte de la RAM, la IA se detiene con el mensaje *Detuve la IA: Ipê superó el límite de memoria…*, en lugar de bloquear la computadora. No se graba nada en el estudio; cierre estudios abiertos o aumente el límite y pídala de nuevo. La caché de imágenes y el tope del volumen del MPR, en la misma página, siguen valiendo como antes.
+- Menos CPU hace las IA más lentas. El cambio vale desde la próxima IA, sin reiniciar el programa.
+
 ### Instalar la segmentación (TotalSegmentator)
 
 Las IA de órganos, columna, cabeza y cuello, nódulos y cráneo se ejecutan en un entorno Python aparte, instalado una vez por **Configuración ▸ CAD/IA ▸ Instalar la segmentación de órganos (TotalSegmentator)…**. También se puede ejecutar el instalador fuera de Ipê: el archivo `instalar_segmentacao.bat` queda en la carpeta del programa, dentro de `_internal\ipe` (en la versión del código fuente, en la carpeta del proyecto). Necesita internet y unos 5 GB.
@@ -2494,7 +2504,7 @@ La ventana completa, con todas las pestañas, sigue en **Configuración ▸ Toda
 | Atajos de teclado | las más de 80 acciones, con búsqueda y un encabezado que ordena por grupo, por acción o por tecla; de fábrica, las acciones más usadas (lista en el apéndice). Y qué teclas (Shift / Ctrl / Alt) prestan el botón izquierdo |
 | Presets de ventana | ventanas con nombre por modalidad |
 | Monitores | función, orden, identificación y la tira de series |
-| Rendimiento | caché de imágenes, tope del volumen del MPR, detalle del 3D y tamaño de la lupa |
+| Rendimiento | caché de imágenes, tope del volumen del MPR, detalle del 3D, tamaño de la lupa y el uso máximo de CPU y de memoria (80% por defecto) |
 | Protocolos de visualización | los protocolos con etapas de los estudios que no son mamografía (diseño, series, planos, MIP, ventana, color) |
 | Dinámicos | las reglas de juntar y separar series |
 | Mamografía | los protocolos con etapas (capítulo 5) |

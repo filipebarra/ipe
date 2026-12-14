@@ -3,7 +3,8 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
-## 0.100.187 (em preparo)
+## 0.100.187 — Densidade na tomossíntese, limite de CPU e memória e coluna em estações
+- Limite de CPU e de memória: em Configurações ▸ Sistema ▸ Desempenho, **Uso máximo de CPU** e **Uso máximo de memória**, 80% por padrão. As IAs e o processamento pesado usam no máximo essa parte dos núcleos (no Windows e no Linux, presos a eles e com prioridade abaixo do normal); se o Ipê passar do limite de memória, a IA é parada com um aviso em vez de travar o computador.
 - Densidade mamária (rede da NYU) em exame de tomossíntese: quando a incidência só existe como 2D sintética (V-Preview da GE, C-View), a densidade agora a usa, com um aviso; antes ela era descartada como corte de tomo e a rede dizia "Faltam incidências: R-CC, L-CC". As medidas automáticas em que a rede não rodou são refeitas sozinhas. A calcificação vascular também passa a usar a 2D sintética onde não há a adquirida, nas medidas novas. Os avisos da janela de densidade saem no idioma do programa.
 - Coluna em estações: quando o exame tem a mesma sagital em estações que se encostam (cervical, torácica, lombar), a IA "Identificar vértebras e discos" emenda as estações numa série só ("Coluna emendada", série 940) e conta da C2 ao sacro de uma vez.
 - Barra de ferramentas: quando os ícones não cabem na tela (comum no Mac), o botão "»" no fim da barra, que abre os que sobraram, agora aparece (era invisível no tema escuro).

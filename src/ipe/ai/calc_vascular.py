@@ -86,7 +86,8 @@ def sessao(dados: Path | None = None):
     if _sessao is None or _de_onde != str(f):
         import onnxruntime as ort
         op = ort.SessionOptions()
-        op.intra_op_num_threads = 2
+        from ipe.core import recursos as RC
+        op.intra_op_num_threads = min(2, RC.threads_onnx())
         _sessao = ort.InferenceSession(str(f), op, providers=["CPUExecutionProvider"])
         _de_onde = str(f)
     return _sessao

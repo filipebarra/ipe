@@ -834,6 +834,21 @@ class PreferencesDialog(QDialog):
             lay.addWidget(note)
         return w
 
+    def _mostrar_nucleos(self, *_a) -> None:
+        from ipe.core import recursos as RC
+        from ipe.core.i18n import tr
+        n, total = RC.nucleos(self.s_cpu.value()), RC.nucleos_do_computador()
+        self.lb_cpu.setText("   " + tr("As IAs e o processamento usam até {} de {} núcleos. Menos = mais lento, e o "
+                                       "computador responde melhor enquanto a IA roda.").format(n, total))
+        self.lb_cpu.setWordWrap(True)
+
+    def _mostrar_ram(self, *_a) -> None:
+        from ipe.core import recursos as RC
+        from ipe.core.i18n import tr
+        self.lb_ram.setText("   " + tr("Até {:.1f} GB. Se o Ipê (a janela + a IA) passar disso, a IA é parada com um "
+                                       "aviso, em vez de travar o computador.").format(
+                                           RC.limite_ram_mb(self.s_ram.value()) / 1024))
+
     def _performance_tab(self) -> QWidget:
         w = QWidget()
         f = QFormLayout(w)
@@ -850,6 +865,23 @@ class PreferencesDialog(QDialog):
                         "as menos usadas saem primeiro."))
         f.addRow("Volume de MPR (máximo sem aviso):", self.s_vol)
         f.addRow(QLabel("   Acima disso o programa pergunta antes de montar o volume."))
+        # 0.100.187: limite de CPU e de memória das IAs e do processamento pesado
+        from ipe.core import recursos as RC
+        self.s_cpu = QSpinBox(minimum=RC.MINIMO, maximum=100, singleStep=5, suffix=" %")
+        self.s_cpu.setValue(RC._pct(self.settings.get(RC.CHAVE_CPU, RC.PADRAO)))
+        self.lb_cpu = QLabel()
+        self.s_cpu.valueChanged.connect(self._mostrar_nucleos)
+        f.addRow("Uso máximo de CPU:", self.s_cpu)
+        f.addRow(self.lb_cpu)
+        self.s_ram = QSpinBox(minimum=RC.MINIMO, maximum=100, singleStep=5, suffix=" %")
+        self.s_ram.setValue(RC._pct(self.settings.get(RC.CHAVE_RAM, RC.PADRAO)))
+        self.lb_ram = QLabel()
+        self.lb_ram.setWordWrap(True)
+        self.s_ram.valueChanged.connect(self._mostrar_ram)
+        f.addRow("Uso máximo de memória:", self.s_ram)
+        f.addRow(self.lb_ram)
+        self._mostrar_nucleos()
+        self._mostrar_ram()
         # Existiam no settings.json e em lugar nenhum da tela: quem não edita JSON nunca soube
         # que dava para mexer. Opção sem porta visível é opção que não existe.
         self.s_3d = QSpinBox(minimum=96, maximum=768, singleStep=32, suffix=" voxels")
@@ -929,6 +961,8 @@ class PreferencesDialog(QDialog):
         s.set("viewer.sync_auto_mod", auto_mod)
         s.set("performance.cache_mb", self.s_cache.value())
         s.set("performance.max_volume_mb", self.s_vol.value())
+        s.set("performance.cpu_pct", self.s_cpu.value())
+        s.set("performance.ram_pct", self.s_ram.value())
         s.set("viewer.render3d_size", self.s_3d.value())
         s.set("viewer.loupe_size", self.s_lupa.value())
         s.set("viewer.click_max_ms", self.s_click_ms.value())
@@ -967,6 +1001,8 @@ class PreferencesDialog(QDialog):
                 s.set("viewer.autostart", self.cb_auto.isChecked())
             except Exception as e:  # noqa: BLE001
                 QMessageBox.warning(self, "Iniciar com o sistema", f"Não foi possível configurar: {e}")
+        from ipe.core import recursos as RC
+        RC.configurar(s)                   # 0.100.187: vale já para a próxima IA
         s.save()
         self.accept()
 

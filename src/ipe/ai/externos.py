@@ -969,6 +969,8 @@ def rodar_local(m: Manifesto, pasta: Path, progresso=None, cancelar=None) -> str
                 "IPE_CONTRATO": str(CONTRATO), "PYTHONIOENCODING": "utf-8"})
     for k in ("PYTHONPATH", "PYTHONHOME"):
         env.pop(k, None)
+    from ipe.core import recursos as RC
+    RC.ambiente(env)                          # 0.100.187: limite de núcleos (Configurações ▸ Desempenho)
     kw = {}
     if os.name == "nt":
         kw["creationflags"] = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) | getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -977,6 +979,8 @@ def rodar_local(m: Manifesto, pasta: Path, progresso=None, cancelar=None) -> str
                              env=env, text=True, encoding="utf-8", errors="replace", **kw)
     except OSError as e:
         raise Erro(f"não consegui iniciar o modelo ({cmd[0]}): {e}") from e
+    RC.limitar_processo(p.pid)
+    vigia = RC.Vigia(p.pid).comecar()
     linhas: list[str] = []
     filhos: set[int] = set()
     fim = time.monotonic() + m.tempo_max_min * 60
@@ -1007,7 +1011,10 @@ def rodar_local(m: Manifesto, pasta: Path, progresso=None, cancelar=None) -> str
         p.wait()
     finally:
         parar.set()
+        vigia.parar()
         encerrar_processos(filhos)
+    if vigia.estourou:
+        raise Erro(RC.mensagem_estouro())
     registro = "\n".join(linhas)
     (pasta / "registro.txt").write_text(registro, encoding="utf-8")
     if cancelar is not None and cancelar():

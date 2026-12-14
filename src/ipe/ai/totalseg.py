@@ -384,6 +384,8 @@ class Trabalho:
         env["PYTHONIOENCODING"] = "utf-8"
         for k in ("PYTHONPATH", "PYTHONHOME"):        # o ambiente da segmentação é outro Python
             env.pop(k, None)
+        from ipe.core import recursos as RC
+        RC.ambiente(env)                              # 0.100.187: limite de núcleos (Configurações ▸ Desempenho)
         return str(py), [str(caminho_do_trabalhador()), str(self.pasta)], env
 
     def rodar_aqui(self, ao_ler_linha=None) -> None:
@@ -394,6 +396,9 @@ class Trabalho:
         p = subprocess.Popen([prog, *args], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                              env=env, text=True, encoding="utf-8", errors="replace")
         self._proc = p
+        from ipe.core import recursos as RC
+        RC.limitar_processo(p.pid)
+        vigia = RC.Vigia(p.pid).comecar()
         filhos: set[int] = set()
         try:
             for linha in p.stdout:
@@ -402,8 +407,11 @@ class Trabalho:
                     ao_ler_linha(linha.rstrip())
             p.wait()
         finally:
+            vigia.parar()
             self._proc = None
             encerrar_processos(filhos)          # 0.100.85: o gerenciador do multiprocessing não fica órfão
+        if vigia.estourou:
+            raise Falhou(RC.mensagem_estouro())
         if self.cancelado:
             raise Falhou("Cancelada.")
 

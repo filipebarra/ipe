@@ -101,7 +101,11 @@ class Ditado(QObject):
             if k not in ("PYTHONPATH", "PYTHONHOME"):
                 env.insert(k, v)
         env.insert("PYTHONIOENCODING", "utf-8")
+        from ipe.core import recursos as RC
+        for k, v in RC.ambiente({}).items():          # 0.100.187: limite de núcleos
+            env.insert(k, v)
         self.proc = QProcess(self)
+        self.proc.started.connect(lambda: RC.limitar_processo(int(self.proc.processId() or 0)))
         self.proc.setProcessEnvironment(env)
         self.proc.setProcessChannelMode(QProcess.MergedChannels)
         self.proc.readyReadStandardOutput.connect(self._leu)

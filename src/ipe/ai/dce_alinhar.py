@@ -257,10 +257,14 @@ def _chamar_trabalhador(pasta: Path, progresso=None, cancelar: threading.Event |
     for k in ("PYTHONPATH", "PYTHONHOME"):
         env.pop(k, None)
     env["PYTHONIOENCODING"] = "utf-8"
+    from ipe.core import recursos as RC
+    RC.ambiente(env)                          # 0.100.187: limite de núcleos (Configurações ▸ Desempenho)
     cmd = [str(py), "-I", str(caminho_do_trabalhador()), str(pasta)]
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
                             errors="replace", env=env, creationflags=flags)
+    RC.limitar_processo(proc.pid)
+    vigia = RC.Vigia(proc.pid).comecar()
     ultimas: list[str] = []
 
     def ler():
@@ -274,16 +278,21 @@ def _chamar_trabalhador(pasta: Path, progresso=None, cancelar: threading.Event |
                 progresso(linha[6:])
     t = threading.Thread(target=ler, daemon=True)
     t.start()
-    while proc.poll() is None:
-        if cancelar is not None and cancelar.is_set():
-            proc.kill()
-            proc.wait()
-            raise Cancelado()
-        try:
-            proc.wait(timeout=0.5)
-        except subprocess.TimeoutExpired:
-            pass
+    try:
+        while proc.poll() is None:
+            if cancelar is not None and cancelar.is_set():
+                proc.kill()
+                proc.wait()
+                raise Cancelado()
+            try:
+                proc.wait(timeout=0.5)
+            except subprocess.TimeoutExpired:
+                pass
+    finally:
+        vigia.parar()
     t.join(timeout=5)
+    if vigia.estourou:
+        raise RuntimeError(RC.mensagem_estouro())
     arq = pasta / "saida.json"
     saida = json.loads(arq.read_text("utf-8")) if arq.is_file() else {}
     if proc.returncode != 0 or saida.get("erro"):

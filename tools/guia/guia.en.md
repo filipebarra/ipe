@@ -645,6 +645,8 @@ This chapter gathers what the program does specifically for the breast — the m
 
 The **Density** button on the bar, in a mammography study (see below), or **Density…** on the mammography protocol bar. The measurement covers the whole study, through the **NYU network** (a neural network in ONNX that gives the A–D category from the four views). Since 0.100.46 density has been removed from the File menu.
 
+**Tomosynthesis (0.100.187).** When a view exists only as **synthetic 2D** (GE V-Preview, Hologic C-View), density uses the synthetic image, and the window warns *Used the synthetic 2D from tomosynthesis for: R-CC, L-CC*. When the acquired image exists, the acquired one is used. The network was trained on acquired images: check the category more carefully in these studies. Vascular calcifications follow the same rule.
+
 Until 0.100.47 the area % by the Otsu threshold and by fuzzy clustering also appeared. In the checks, they ended up very far from the confirmed categories, and since 0.100.48 only the network is measured and shown (what had already been saved with them stays in the database, off the screens).
 
 > **What is missing for the number to enter the report:** blind reading — comparing the program's measurement with your category, without seeing the number beforehand. Until that is done, treat the value as guidance, not as a report.
@@ -2159,6 +2161,14 @@ Ipê's AIs (abdominal organs, spine levels, cephalometry, skull indices, lymph n
 - **In the database**, a study that has an AI result gains **✦** beside the name (the hint says which: "AI: abdominal organs, spine"), and one with an AI queued or running, **⚙**. The **AI** column (Columns ▾) shows both in writing.
 - **Abdominal organs** in the viewer: **Organs** button (abdomen or pelvis CT/MRI; in other studies, through the **Applications** button) ▸ *Segment abdominal organs of this series (AI)*. It saves the masks and the volume table in the study.
 
+### CPU and memory limit (0.100.187)
+
+**Settings ▸ System ▸ Performance** has two controls, **Maximum CPU use** and **Maximum memory use**, both at **80%** by default (10% to 100%).
+
+- **CPU**: AI and heavy processing (building volumes, density, calcifications, dictation) use at most that share of the cores — at 80% on a 10-core computer, 8. The window shows the count ("use up to 8 of 10 cores"). On Windows and Linux the AI process is pinned to those cores and runs below normal priority, so the computer stays responsive while it works. On the Mac the number of cores applies, with no hard ceiling.
+- **Memory**: if all of Ipê (the window + the AI) goes over that share of RAM, the AI is stopped with the message *Stopped the AI: Ipê went over the memory limit…*, instead of freezing the computer. Nothing is saved to the study; close open studies or raise the limit and run it again. The image cache and the MPR volume ceiling, on the same page, work as before.
+- Less CPU makes the AI slower. The change applies from the next AI run, without restarting the program.
+
 ### Installing the segmentation (TotalSegmentator)
 
 The AIs for organs, spine, head and neck, nodules and skull run in a separate Python environment, installed once through **Settings ▸ CAD/AI ▸ Install organ segmentation (TotalSegmentator)…**. You can also run the installer outside Ipê: the `instalar_segmentacao.bat` file is in the program folder, inside `_internal\ipe` (in the source-code version, in the project folder). It needs internet and about 5 GB.
@@ -2495,7 +2505,7 @@ The complete window, with all the tabs, remains at **Settings ▸ All preference
 | Keyboard shortcuts | the more than 80 actions, with search and a header that sorts by group, action or key; by default, the most used actions (list in the appendix). And which keys (Shift / Ctrl / Alt) borrow the left button |
 | Window presets | named windows by modality |
 | Monitors | role, order, identification and the series strip |
-| Performance | image cache, MPR volume ceiling, 3D detail and magnifier size |
+| Performance | image cache, MPR volume ceiling, 3D detail, magnifier size and maximum CPU and memory use (80% by default) |
 | Display protocols | the protocols with steps for non-mammography studies (layout, series, planes, MIP, window, color) |
 | Dynamics | the rules for joining and splitting series |
 | Mammography | the protocols with steps (chapter 5) |

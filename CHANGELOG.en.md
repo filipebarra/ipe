@@ -3,7 +3,8 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
-## 0.100.187 (in preparation)
+## 0.100.187 — Density on tomosynthesis, CPU and memory limit and spine in stations
+- CPU and memory limit: in Settings ▸ System ▸ Performance, **Maximum CPU use** and **Maximum memory use**, 80% by default. AI and heavy processing use at most that share of the cores (on Windows and Linux, pinned to them and below normal priority); if Ipê goes over the memory limit, the AI is stopped with a warning instead of freezing the computer.
 - Breast density (NYU network) on tomosynthesis studies: when a view exists only as synthetic 2D (GE V-Preview, C-View), density now uses it, with a warning; before, it was discarded as a tomo slice and the network said "Missing views: R-CC, L-CC". Automatic measurements where the network did not run are redone on their own. Vascular calcification also uses the synthetic 2D where there is no acquired image, in new measurements. The density window warnings follow the program language.
 - Spine in stations: when the study has the same sagittal in adjoining stations (cervical, thoracic, lumbar), the "Identify vertebrae and discs" AI stitches them into one series ("Coluna emendada", series 940) and counts from C2 to the sacrum at once.
 - Toolbar: when the icons do not fit on screen (common on the Mac), the "»" button at the end of the bar, which opens the remaining ones, is now visible (it was invisible in the dark theme).

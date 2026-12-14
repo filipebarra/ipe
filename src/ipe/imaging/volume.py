@@ -142,7 +142,7 @@ def build_volume(frames: list[Frame], cache: FrameCache,
 
     import os
     from concurrent.futures import ThreadPoolExecutor
-    n_thr = max(1, min(4, (os.cpu_count() or 2)))
+    n_thr = max(1, min(4, __import__('ipe.core.recursos', fromlist=['nucleos']).nucleos()))   # 0.100.187: o limite de CPU
     janela = n_thr * 3
 
     def _um(k: int):

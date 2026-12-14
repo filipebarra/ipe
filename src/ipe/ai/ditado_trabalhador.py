@@ -30,7 +30,7 @@ def responder(d: dict) -> None:
 def carregar(pasta: str):
     from faster_whisper import WhisperModel
     import os
-    threads = max(1, (os.cpu_count() or 4))
+    threads = max(1, int(os.environ.get("IPE_NUCLEOS") or 0) or (os.cpu_count() or 4))   # 0.100.187: o limite do Ipê
     return WhisperModel(pasta, device="cpu", compute_type="int8", cpu_threads=threads)
 
 

@@ -434,6 +434,8 @@ def run_gui(external: dict | None = None, minimized: bool = False) -> int:
             (QMessageBox.information if ok else QMessageBox.warning)(None, "Pasta do banco", msg)
             paths = get_paths()
             settings = Settings(paths.settings_file)
+    from ipe.core import recursos as RC
+    RC.configurar(settings)                  # 0.100.187: limite de CPU e de memória (antes de abrir torch/onnx)
     from ipe.core.config import publicar_pasta_do_banco
     publicar_pasta_do_banco(paths)           # 0.99.67: o instalador mostra esta pasta numa atualização
     _dark_palette(app)

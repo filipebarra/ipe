@@ -534,10 +534,30 @@ class Segmentacao(QObject):
         self.etapa = "iniciando o TotalSegmentator"
         self._timer.start()
         self._atualizar()
+        self._vigia = None
+        self.proc.started.connect(self._limitar)           # 0.100.187: CPU e memória (Configurações ▸ Desempenho)
         self.proc.start(prog, args)
         from ipe.ai import tarefas as TA
         TA.REGISTRO.mudar(getattr(self, "tarefa", None), TA.RODANDO, etapa=self.etapa)
         return True
+
+    def _limitar(self) -> None:
+        from ipe.core import recursos as RC
+        proc = self.proc if _valido(self.proc) else None
+        if proc is None:
+            return
+        pid = int(proc.processId() or 0)
+        RC.limitar_processo(pid)
+        self._vigia = RC.Vigia(pid).comecar()
+
+    def _parar_vigia(self) -> bool:
+        """Para a vigia; True se ela parou a IA por memória."""
+        v = getattr(self, "_vigia", None)
+        self._vigia = None
+        if v is None:
+            return False
+        v.parar()
+        return v.estourou
 
     def _progresso_volume(self, feitos: int, total: int) -> bool:
         if self.dlg is not None:
@@ -625,6 +645,11 @@ class Segmentacao(QObject):
 
     def _processo_terminou(self, *_a) -> None:
         self._encerrar_filhos()
+        if self._parar_vigia():
+            from ipe.core import recursos as RC
+            self.fase = "principal"
+            self._fim(None, RC.mensagem_estouro())
+            return
         if self.fase == "ancora":
             self._fim_ancora()
             return

@@ -93,6 +93,8 @@ def sessao(dados: Path | None = None):
     import onnxruntime as ort
     opcoes = ort.SessionOptions()
     opcoes.log_severity_level = 3
+    from ipe.core import recursos as RC
+    opcoes.intra_op_num_threads = RC.threads_onnx()       # 0.100.187: o limite de CPU do Ipê
     _sessao = ort.InferenceSession(str(alvo), opcoes, providers=["CPUExecutionProvider"])
     _de_onde = str(alvo)
     return _sessao

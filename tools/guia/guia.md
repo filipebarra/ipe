@@ -644,6 +644,8 @@ Este capítulo reúne o que o programa faz de específico para mama — a parte 
 
 O botão **Densidade** da barra, num exame de mamografia (a seguir), ou **Densidade…** na barra do protocolo de mamografia. A medida é do exame inteiro, pela **rede da NYU** (uma rede neural em ONNX que dá a categoria A–D a partir das quatro incidências). Desde a 0.100.46 a densidade saiu do menu Arquivo.
 
+**Tomossíntese (0.100.187).** Quando uma incidência só existe como **2D sintética** (a V-Preview da GE, a C-View da Hologic), a densidade usa a sintética, e a janela avisa *Usei a 2D sintética da tomossíntese em: R-CC, L-CC*. Havendo a imagem adquirida, vale a adquirida. A rede foi treinada com imagens adquiridas: nesses exames, confira a categoria com mais atenção. As calcificações vasculares seguem a mesma regra.
+
 Até a 0.100.47 apareciam também o % de área pelo limiar de Otsu e pelo agrupamento fuzzy. Nas conferências, eles ficaram muito longe das categorias confirmadas, e desde a 0.100.48 só a rede é medida e mostrada (o que já tinha sido guardado com eles fica no banco, fora das telas).
 
 > **O que falta para o número entrar no laudo:** a leitura cega — comparar a medida do programa com a sua categoria, sem você ver o número antes. Enquanto isso não for feito, trate o valor como orientação, não como laudo.
@@ -2158,6 +2160,14 @@ As IAs do Ipê (órgãos abdominais, níveis da coluna, cefalometria, índices d
 - **No banco de dados**, o exame que tem resultado de IA ganha **✦** ao lado do nome (a dica diz quais: "IA: órgãos abdominais, coluna"), e o que tem IA na fila ou rodando, **⚙**. A coluna **IA** (Colunas ▾) mostra as duas coisas por escrito.
 - **Órgãos abdominais** no visualizador: botão **Órgãos** (TC/RM de abdome ou pelve; nos outros exames, pelo botão **Aplicações**) ▸ *Segmentar órgãos abdominais desta série (IA)*. Grava as máscaras e a tabela de volumes no exame.
 
+### Limite de CPU e de memória (0.100.187)
+
+Em **Configurações ▸ Sistema ▸ Desempenho** há dois controles, **Uso máximo de CPU** e **Uso máximo de memória**, ambos em **80%** de fábrica (de 10% a 100%).
+
+- **CPU**: as IAs e o processamento pesado (montar volumes, densidade, calcificações, ditado) usam no máximo essa parte dos núcleos — com 80% num computador de 10 núcleos, 8. A janela mostra a conta ("usam até 8 de 10 núcleos"). No Windows e no Linux o processo da IA fica preso a esses núcleos e roda com prioridade abaixo do normal, então o computador continua respondendo enquanto ela trabalha. No Mac vale o número de núcleos, sem teto rígido.
+- **Memória**: se o Ipê inteiro (a janela + a IA) passar dessa parte da RAM, a IA é parada com a mensagem *Parei a IA: o Ipê passou do limite de memória…*, em vez de travar o computador. Nada é gravado no exame; feche exames abertos ou aumente o limite e peça de novo. O cache de imagens e o teto do volume de MPR, na mesma página, continuam valendo como antes.
+- Menos CPU deixa as IAs mais lentas. A mudança vale a partir da próxima IA, sem reiniciar o programa.
+
 ### Instalar a segmentação (TotalSegmentator)
 
 As IAs de órgãos, coluna, cabeça e pescoço, nódulos e crânio rodam num ambiente Python à parte, instalado uma vez por **Configurações ▸ CAD/IA ▸ Instalar a segmentação de órgãos (TotalSegmentator)…**. Dá também para rodar o instalador fora do Ipê: o arquivo `instalar_segmentacao.bat` fica na pasta do programa, dentro de `_internal\ipe` (na versão do código-fonte, na pasta do projeto). Precisa de internet e de uns 5 GB.
@@ -2494,7 +2504,7 @@ A janela completa, com todas as abas, continua em **Configurações ▸ Todas as
 | Atalhos de teclado | as mais de 80 ações, com busca e cabeçalho que ordena por grupo, por ação ou por tecla; de fábrica, as ações mais usadas (lista no apêndice). E quais teclas (Shift / Ctrl / Alt) emprestam o botão esquerdo |
 | Presets de janela | janelas nomeadas por modalidade |
 | Monitores | papel, ordem, identificação e a tira de séries |
-| Desempenho | cache de imagens, teto do volume de MPR, detalhe do 3D e tamanho da lupa |
+| Desempenho | cache de imagens, teto do volume de MPR, detalhe do 3D, tamanho da lupa e o uso máximo de CPU e de memória (80% por padrão) |
 | Protocolos de exibição | os protocolos com etapas dos exames que não são mamografia (layout, séries, planos, MIP, janela, cor) |
 | Dinâmicos | as regras de juntar e separar séries |
 | Mamografia | os protocolos com etapas (capítulo 5) |

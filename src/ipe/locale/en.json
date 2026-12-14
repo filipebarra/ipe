@@ -12809,5 +12809,10 @@
  "A coluna estava em {} estações ({}): emendei numa série só (série 940, “Coluna emendada”) e contei nela.": "The spine was in {} stations ({}): I stitched them into a single series (series 940, “Coluna emendada”) and counted on it.",
  "Emendar as estações (cervical, torácica e lombar em sagitais separadas) e contar numa série só": "Stitch the stations (cervical, thoracic and lumbar in separate sagittals) and count on a single series",
  "Usei a 2D sintética da tomossíntese em: {} (não havia a imagem adquirida; a rede foi treinada com a adquirida).": "Used the synthetic 2D from tomosynthesis for: {} (there was no acquired image; the network was trained on acquired images).",
- "Faltam incidências: {} (a rede pede as quatro).": "Missing views: {} (the network needs all four)."
+ "Faltam incidências: {} (a rede pede as quatro).": "Missing views: {} (the network needs all four).",
+ "Parei a IA: o Ipê passou do limite de memória ({} GB, {}% da RAM). Feche exames abertos ou aumente o limite em Configurações ▸ Desempenho.": "Stopped the AI: Ipê went over the memory limit ({} GB, {}% of RAM). Close open studies or raise the limit in Settings ▸ Performance.",
+ "Uso máximo de CPU:": "Maximum CPU use:",
+ "Uso máximo de memória:": "Maximum memory use:",
+ "As IAs e o processamento usam até {} de {} núcleos. Menos = mais lento, e o computador responde melhor enquanto a IA roda.": "AI and processing use up to {} of {} cores. Fewer = slower, and the computer stays more responsive while the AI runs.",
+ "Até {} GB. Se o Ipê (a janela + a IA) passar disso, a IA é parada com um aviso, em vez de travar o computador.": "Up to {} GB. If Ipê (the window + the AI) goes over this, the AI is stopped with a warning instead of freezing the computer."
 }

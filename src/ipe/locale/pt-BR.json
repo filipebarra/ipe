@@ -9504,7 +9504,12 @@
   "Não deu para emendar as estações da coluna ({}): contei só na série escolhida.",
   "Emendar as estações (cervical, torácica e lombar em sagitais separadas) e contar numa série só",
   "Usei a 2D sintética da tomossíntese em: {} (não havia a imagem adquirida; a rede foi treinada com a adquirida).",
-  "Faltam incidências: {} (a rede pede as quatro)."
+  "Faltam incidências: {} (a rede pede as quatro).",
+  "Parei a IA: o Ipê passou do limite de memória ({} GB, {}% da RAM). Feche exames abertos ou aumente o limite em Configurações ▸ Desempenho.",
+  "Uso máximo de CPU:",
+  "Uso máximo de memória:",
+  "As IAs e o processamento usam até {} de {} núcleos. Menos = mais lento, e o computador responde melhor enquanto a IA roda.",
+  "Até {} GB. Se o Ipê (a janela + a IA) passar disso, a IA é parada com um aviso, em vez de travar o computador."
  ],
  "patterns": [
   "borda {} mm, centro {} mm (ponto marcado)",

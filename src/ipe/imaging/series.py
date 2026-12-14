@@ -646,7 +646,7 @@ class FrameCache:
             return
         import os
         from concurrent.futures import ThreadPoolExecutor
-        n = linhas or min(len(faltam), max(2, (os.cpu_count() or 2)))
+        n = linhas or min(len(faltam), max(2, __import__('ipe.core.recursos', fromlist=['nucleos']).nucleos()))
 
         def um(f: Frame) -> None:
             try:
