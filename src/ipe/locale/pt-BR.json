@@ -9502,7 +9502,9 @@
   "Mais ferramentas (as que não cabem na barra)",
   "A coluna estava em {} estações ({}): emendei numa série só (série 940, “Coluna emendada”) e contei nela.",
   "Não deu para emendar as estações da coluna ({}): contei só na série escolhida.",
-  "Emendar as estações (cervical, torácica e lombar em sagitais separadas) e contar numa série só"
+  "Emendar as estações (cervical, torácica e lombar em sagitais separadas) e contar numa série só",
+  "Usei a 2D sintética da tomossíntese em: {} (não havia a imagem adquirida; a rede foi treinada com a adquirida).",
+  "Faltam incidências: {} (a rede pede as quatro)."
  ],
  "patterns": [
   "borda {} mm, centro {} mm (ponto marcado)",

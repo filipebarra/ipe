@@ -87,7 +87,9 @@ def falta(repo, study_uid: str) -> list[str]:
         if g is None:
             out.append(nome)
         elif (g.get("estado") or "auto") == "auto" and int(g.get("versao") or 0) < mod.VERSAO:
-            out.append(nome)
+            refazer = getattr(mod, "refazer", None)
+            if refazer is None or refazer(g):
+                out.append(nome)
     return out
 
 

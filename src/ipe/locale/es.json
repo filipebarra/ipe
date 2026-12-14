@@ -12801,5 +12801,7 @@
  "Mais ferramentas (as que não cabem na barra)": "Más herramientas (las que no caben en la barra)",
  "Não deu para emendar as estações da coluna ({}): contei só na série escolhida.": "No fue posible empalmar las estaciones de la columna ({}): conté solo en la serie elegida.",
  "A coluna estava em {} estações ({}): emendei numa série só (série 940, “Coluna emendada”) e contei nela.": "La columna estaba en {} estaciones ({}): las empalmé en una sola serie (serie 940, “Coluna emendada”) y conté en ella.",
- "Emendar as estações (cervical, torácica e lombar em sagitais separadas) e contar numa série só": "Empalmar las estaciones (cervical, torácica y lumbar en sagitales separadas) y contar en una sola serie"
+ "Emendar as estações (cervical, torácica e lombar em sagitais separadas) e contar numa série só": "Empalmar las estaciones (cervical, torácica y lumbar en sagitales separadas) y contar en una sola serie",
+ "Usei a 2D sintética da tomossíntese em: {} (não havia a imagem adquirida; a rede foi treinada com a adquirida).": "Usé la 2D sintética de la tomosíntesis en: {} (no había la imagen adquirida; la red se entrenó con la adquirida).",
+ "Faltam incidências: {} (a rede pede as quatro).": "Faltan incidencias: {} (la red necesita las cuatro)."
 }

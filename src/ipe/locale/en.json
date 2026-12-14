@@ -12807,5 +12807,7 @@
  "Mais ferramentas (as que não cabem na barra)": "More tools (the ones that do not fit in the bar)",
  "Não deu para emendar as estações da coluna ({}): contei só na série escolhida.": "Could not stitch the spine stations ({}): I counted only on the chosen series.",
  "A coluna estava em {} estações ({}): emendei numa série só (série 940, “Coluna emendada”) e contei nela.": "The spine was in {} stations ({}): I stitched them into a single series (series 940, “Coluna emendada”) and counted on it.",
- "Emendar as estações (cervical, torácica e lombar em sagitais separadas) e contar numa série só": "Stitch the stations (cervical, thoracic and lumbar in separate sagittals) and count on a single series"
+ "Emendar as estações (cervical, torácica e lombar em sagitais separadas) e contar numa série só": "Stitch the stations (cervical, thoracic and lumbar in separate sagittals) and count on a single series",
+ "Usei a 2D sintética da tomossíntese em: {} (não havia a imagem adquirida; a rede foi treinada com a adquirida).": "Used the synthetic 2D from tomosynthesis for: {} (there was no acquired image; the network was trained on acquired images).",
+ "Faltam incidências: {} (a rede pede as quatro).": "Missing views: {} (the network needs all four)."
 }

@@ -35,15 +35,53 @@ METODOS = {"nyu": "Rede (NYU)"}
 METODOS_ANTIGOS = {"area": "% de área (Otsu)", "fcm": "% de área (fuzzy)"}
 #: onde a medida do exame fica guardada (tabela revisao_ia, um registro por exame)
 MODULO = "densidade"
-VERSAO = 2
+VERSAO = 3                 # 0.100.187: a 2D sintética da tomo (V-Preview, C-View) vale quando não há a adquirida
 #: fração dos exames com a sugestão escondida até a resposta (o controle do viés de ancoragem)
 CONTROLE_PADRAO = 0.10
 
 
 # ------------------------------------------------------------------ quais imagens
+def _textos(ds) -> list[str]:
+    """Os mesmos textos que o visualizador lê para dizer lado e incidência (ViewPosition, códigos, rótulo, nomes)."""
+    from ipe.imaging import mammo as MM
+    codes = []
+    try:
+        codes = [str(it.get("CodeMeaning", "")) for it in (ds.get("ViewCodeSequence") or [])]
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        rot = MM.rotulo_da_incidencia(ds)
+    except Exception:  # noqa: BLE001
+        rot = ""
+    return [str(ds.get("ViewPosition", "") or ""), *codes, rot, str(ds.get("SeriesDescription", "") or ""),
+            str(ds.get("ImageComments", "") or ""), str(ds.get("AcquisitionDeviceProcessingDescription", "") or "")]
+
+
 def _lado(ds) -> str:
     v = str(getattr(ds, "ImageLaterality", "") or getattr(ds, "Laterality", "") or "").upper()[:1]
+    if v in ("L", "R"):
+        return v
+    # 0.100.187: a 2D sintética às vezes só diz o lado no grupo funcional ou no rótulo, como o visualizador lê
+    try:
+        from ipe.imaging import mammo as MM
+        v = str(MM._side_of(str(MM._frame_laterality(ds) or ""), _textos(ds)) or "").upper()[:1]
+    except Exception:  # noqa: BLE001
+        v = ""
     return v if v in ("L", "R") else ""
+
+
+def sintetica(ds, quadros: int) -> bool:
+    from ipe.imaging import mammo as MM
+    return MM.dois_d_sintetica(ds, quadros)
+
+
+def eh_tomo(ds, quadros: int) -> bool:
+    """Cortes da tomossíntese. A 2D sintética (uma imagem, `GENERATED_2D`) **não** é: o ImageType dela também diz
+    TOMOSYNTHESIS, e por isso a densidade a descartava (0.100.187)."""
+    if sintetica(ds, quadros):
+        return False
+    tipo = [str(x).upper() for x in (getattr(ds, "ImageType", None) or [])]
+    return quadros > 1 or any(t in ("TOMO", "TOMOSYNTHESIS", "VOLUME") for t in tipo)
 
 
 def _incidencia(ds) -> str:
@@ -57,7 +95,24 @@ def _incidencia(ds) -> str:
         return "MLO"
     if v.startswith("CC") or "CRANIO-CAUDAL" in v or "CRANIOCAUDAL" in v:
         return "CC"
+    if not v:
+        try:
+            from ipe.imaging import mammo as MM
+            w = MM._view_of(_textos(ds))
+        except Exception:  # noqa: BLE001
+            w = ""
+        if w in ("CC", "MLO"):
+            return w
     return ""
+
+
+def refazer(g: dict) -> bool:
+    """Medida automática de versão antiga: refaz. Da versão 2 para a 3 só as que a rede não rodou (a 2D sintética
+    passou a valer; as que já tinham as quatro adquiridas dão o mesmo resultado)."""
+    v = int(g.get("versao") or 0)
+    if v < 2:
+        return True
+    return not g.get("nyu")
 
 
 def cabecalho(caminho: str) -> dict | None:
@@ -74,13 +129,13 @@ def cabecalho(caminho: str) -> dict | None:
         quadros = int(getattr(ds, "NumberOfFrames", 1) or 1)
     except (TypeError, ValueError):
         quadros = 1
-    tipo = [str(x).upper() for x in (getattr(ds, "ImageType", None) or [])]
     return {
         "caminho": str(caminho), "lado": _lado(ds), "incidencia": _incidencia(ds),
         "fabricante": str(getattr(ds, "Manufacturer", "") or "").strip(),
         "modelo": str(getattr(ds, "ManufacturerModelName", "") or "").strip(),
         "processamento": str(getattr(ds, "PresentationIntentType", "") or "").upper() == "FOR PROCESSING",
-        "tomo": quadros > 1 or any(t in ("TOMO", "TOMOSYNTHESIS", "VOLUME") for t in tipo),
+        "tomo": eh_tomo(ds, quadros),
+        "sintetica": sintetica(ds, quadros),
         "implante": str(getattr(ds, "BreastImplantPresent", "") or "").upper() == "YES",
     }
 
@@ -89,17 +144,26 @@ def escolher_vistas(cabecalhos: list[dict]) -> tuple[dict, str, list[str]]:
     """As quatro incidências do exame ({"R-CC": caminho, ...}), o aparelho e os avisos.
 
     Ficam de fora a tomossíntese (cortes), as imagens "para processamento" (brutas) e as sem lado ou incidência.
-    Quando há mais de uma da mesma incidência (repetição), vale a última do exame."""
+    Quando há mais de uma da mesma incidência (repetição), vale a última do exame. A 2D sintética da tomossíntese
+    só entra na incidência que não tem a imagem adquirida (0.100.187: o exame só com tomo ficava sem as CC)."""
     avisos: list[str] = []
     vistas: dict[str, str] = {}
+    sinteticas: dict[str, str] = {}
     aparelhos: Counter = Counter()
     implante = False
     for c in cabecalhos:
         if not c or c["tomo"] or c["processamento"] or not c["lado"] or not c["incidencia"]:
             continue
-        vistas[f"{c['lado']}-{c['incidencia']}"] = c["caminho"]
+        k = f"{c['lado']}-{c['incidencia']}"
+        (sinteticas if c.get("sintetica") else vistas)[k] = c["caminho"]
         aparelhos[" ".join(x for x in (c["fabricante"], c["modelo"]) if x) or "?"] += 1
         implante = implante or c["implante"]
+    usadas = [k for k in ("R-CC", "L-CC", "R-MLO", "L-MLO") if k in sinteticas and k not in vistas]
+    for k in usadas:
+        vistas[k] = sinteticas[k]
+    if usadas:
+        avisos.append("Usei a 2D sintética da tomossíntese em: " + ", ".join(usadas)
+                      + " (não havia a imagem adquirida; a rede foi treinada com a adquirida).")
     faltam = [k for k in ("R-CC", "L-CC", "R-MLO", "L-MLO") if k not in vistas]
     if faltam:
         avisos.append("Faltam incidências: " + ", ".join(faltam) + " (a rede pede as quatro).")

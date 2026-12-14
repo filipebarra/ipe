@@ -184,9 +184,9 @@ class DensidadeExameJanela(QDialog):
                 f"{c.upper()} <b>{100 * p:.0f}%</b>" if c == m["nyu"] else f"{c.upper()} {100 * p:.0f}%"
                 for c, p in zip(R.CATEGORIAS, probs)))
         else:
-            self.lb_rede.setText(f"<b>{tr('Rede (NYU)')}:</b> — {m.get('nyu_aviso') or ''}")
+            self.lb_rede.setText(f"<b>{tr('Rede (NYU)')}:</b> — {tr(m.get('nyu_aviso') or '') if m.get('nyu_aviso') else ''}")
             self.lb_probs.setText("")
-        self.lb_avisos.setText("\n".join(m.get("avisos") or []))
+        self.lb_avisos.setText("\n".join(tr(a) for a in (m.get("avisos") or [])))   # 0.100.187: na língua da tela
         marcada = m.get("categoria") or m.get("nyu") or ""
         for c, rb in self.radios.items():
             rb.setChecked(c == marcada)

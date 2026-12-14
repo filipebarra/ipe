@@ -274,3 +274,43 @@ def test_medida_aparece_mesmo_sem_guardar(env, tmp_path, monkeypatch):
     t.run()
     assert saiu["e"] == "" and saiu["m"]["nyu_aviso"] == "sem o modelo"
     assert any("atualize o servidor" in a for a in saiu["m"]["avisos"])
+
+
+def _sintetica(caminho, sem_lado=False):
+    """0.100.187: a V-Preview da GE — uma imagem, ImageType com TOMOSYNTHESIS e GENERATED_2D."""
+    import pydicom
+    ds = pydicom.dcmread(str(caminho))
+    ds.ImageType = ["DERIVED", "PRIMARY", "TOMOSYNTHESIS", "GENERATED_2D"]
+    if sem_lado:
+        lado = ds.ImageLaterality
+        del ds.ImageLaterality
+        ds.SeriesDescription = f"{'R' if lado == 'R' else 'L'}CC V-Preview"
+    ds.save_as(str(caminho))
+    return caminho
+
+
+def test_cc_so_na_2d_sintetica_entra(tmp_path):
+    """Exame com as MLO adquiridas e as CC só como 2D sintética da tomo: a rede tinha só duas incidências."""
+    ps = _exame(tmp_path)
+    for p in ps:
+        if "CC" in Path(p).name:
+            _sintetica(p, sem_lado=Path(p).name.startswith("L"))
+    cabs = [R.cabecalho(p) for p in ps]
+    assert all(not c["tomo"] for c in cabs)
+    vistas, _a, avisos = R.escolher_vistas(cabs)
+    assert set(vistas) == {"R-CC", "L-CC", "R-MLO", "L-MLO"}
+    assert any("sintética" in a and "R-CC" in a and "L-CC" in a for a in avisos)
+    assert not any("Faltam" in a for a in avisos)
+
+
+def test_adquirida_vale_mais_que_a_sintetica(tmp_path):
+    ps = _exame(tmp_path)
+    extra = _sintetica(_grava(tmp_path, "RCC_vp.dcm", vista="CC", lado="R", fracao=0.3).path)
+    vistas, _a, avisos = R.escolher_vistas([R.cabecalho(p) for p in ps + [extra]])
+    assert vistas["R-CC"] == str(ps[0]) and avisos == []
+
+
+def test_so_refaz_a_automatica_em_que_a_rede_nao_rodou():
+    assert R.refazer({"versao": 2, "nyu": None})
+    assert not R.refazer({"versao": 2, "nyu": "b"})
+    assert R.refazer({"versao": 1, "nyu": "b"})

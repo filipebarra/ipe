@@ -4,6 +4,7 @@
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
 ## 0.100.187 (in preparation)
+- Breast density (NYU network) on tomosynthesis studies: when a view exists only as synthetic 2D (GE V-Preview, C-View), density now uses it, with a warning; before, it was discarded as a tomo slice and the network said "Missing views: R-CC, L-CC". Automatic measurements where the network did not run are redone on their own. Vascular calcification also uses the synthetic 2D where there is no acquired image, in new measurements. The density window warnings follow the program language.
 - Spine in stations: when the study has the same sagittal in adjoining stations (cervical, thoracic, lumbar), the "Identify vertebrae and discs" AI stitches them into one series ("Coluna emendada", series 940) and counts from C2 to the sacrum at once.
 - Toolbar: when the icons do not fit on screen (common on the Mac), the "»" button at the end of the bar, which opens the remaining ones, is now visible (it was invisible in the dark theme).
 - macOS: the red "Report" button now shows at the right of the status bar (the system menu bar does not show the window corner, so the button was missing). Help ▸ Report a problem is still in the menu.

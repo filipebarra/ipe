@@ -381,9 +381,9 @@ def imagens_do_exame(repo, study_uid: str) -> list[dict]:
             quadros = int(getattr(ds, "NumberOfFrames", 1) or 1)
         except (TypeError, ValueError):
             quadros = 1
-        tipo = [str(x).upper() for x in (getattr(ds, "ImageType", None) or [])]
-        if quadros > 1 or any(t in ("TOMO", "TOMOSYNTHESIS", "VOLUME") for t in tipo):
+        if R.eh_tomo(ds, quadros):          # 0.100.187: a 2D sintética não é corte de tomo
             continue
+        sint = R.sintetica(ds, quadros)
         if str(getattr(ds, "PresentationIntentType", "") or "").upper() == "FOR PROCESSING":
             continue
         from ipe.imaging import mammo as MM
@@ -397,13 +397,16 @@ def imagens_do_exame(repo, study_uid: str) -> list[dict]:
         desc = str(getattr(ds, "SeriesDescription", "") or "").strip()
         lista.append({
             "caminho": str(f), "sop": str(getattr(ds, "SOPInstanceUID", "") or ""), "chave": f"{lado}-{inc}",
-            "lado": lado, "incidencia": inc, "extra": bool(mods), "modificadores": mods, "serie": desc,
+            "lado": lado, "incidencia": inc, "extra": bool(mods), "sintetica": sint, "modificadores": mods, "serie": desc,
             "aparelho": " ".join(x for x in (str(getattr(ds, "Manufacturer", "") or "").strip(),
                                              str(getattr(ds, "ManufacturerModelName", "") or "").strip()) if x),
             "_ordem": (ORDEM.index(f"{lado}-{inc}") if f"{lado}-{inc}" in ORDEM else 9, inc, lado,
                        int(getattr(ds, "SeriesNumber", 0) or 0), int(getattr(ds, "InstanceNumber", 0) or 0),
                        str(getattr(ds, "AcquisitionTime", "") or "")),
         })
+    # A 2D sintética só fica onde a incidência não tem a imagem adquirida (senão a mesma mama contaria duas vezes)
+    adquiridas = {x["chave"] for x in lista if not x["sintetica"]}
+    lista = [x for x in lista if not x["sintetica"] or x["chave"] not in adquiridas]
     lista.sort(key=lambda x: x["_ordem"])
     for x in lista:
         x.pop("_ordem")

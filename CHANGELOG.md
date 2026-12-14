@@ -4,6 +4,7 @@
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
 ## 0.100.187 (em preparo)
+- Densidade mamária (rede da NYU) em exame de tomossíntese: quando a incidência só existe como 2D sintética (V-Preview da GE, C-View), a densidade agora a usa, com um aviso; antes ela era descartada como corte de tomo e a rede dizia "Faltam incidências: R-CC, L-CC". As medidas automáticas em que a rede não rodou são refeitas sozinhas. A calcificação vascular também passa a usar a 2D sintética onde não há a adquirida, nas medidas novas. Os avisos da janela de densidade saem no idioma do programa.
 - Coluna em estações: quando o exame tem a mesma sagital em estações que se encostam (cervical, torácica, lombar), a IA "Identificar vértebras e discos" emenda as estações numa série só ("Coluna emendada", série 940) e conta da C2 ao sacro de uma vez.
 - Barra de ferramentas: quando os ícones não cabem na tela (comum no Mac), o botão "»" no fim da barra, que abre os que sobraram, agora aparece (era invisível no tema escuro).
 - macOS: o botão vermelho "Relatar" aparece no canto direito da barra de status (a barra de menu do sistema não mostra o canto da janela, e o botão sumia). Ajuda ▸ Relatar um problema continua no menu.
