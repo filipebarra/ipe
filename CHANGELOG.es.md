@@ -3,9 +3,9 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
-## 0.100.188 — Segmentación: PyTorch incompleto se repara solo
+## 0.100.188 — La segmentación vuelve a funcionar con el PyTorch nuevo
 
-- Segmentación (TotalSegmentator) con red inestable: el instalador reintenta cada descarga, verifica PyTorch de verdad (no solo que abra) y, si quedó a medias — error "module 'torch.jit' has no attribute 'interface'", visto en un Mac M4 —, borra lo que quedó, limpia la caché de pip y descarga de nuevo. Cuando esto aparece al segmentar, el mensaje dice qué hacer en lugar del error crudo. Los estudios, la base de datos y la configuración no se tocan.
+- Segmentación (TotalSegmentator) rota en instalaciones nuevas: PyTorch 2.15/2.16, recién publicado, quitó TorchScript de `torch.jit`, y el timm/nnU-Net que usa TotalSegmentator todavía depende de él — error "module 'torch.jit' has no attribute 'interface'" (reportado en un Mac M4, pero afecta a todos los sistemas). Los instaladores ahora se quedan en PyTorch 2.14 con torchvision 0.29, verifican PyTorch de verdad (no solo que abra) y, si el de la computadora no sirve, cambian solo ese: borran lo que quedó, limpian la caché de pip e instalan el par correcto. También reintentan cada descarga. Al segmentar, si aparece el problema, el mensaje dice qué hacer en lugar del error crudo. Los estudios, la base de datos y la configuración no se tocan.
 
 ## 0.100.187 — Densidad en tomosíntesis, límite de CPU y memoria y columna en estaciones
 - Límite de CPU y de memoria: en Configuración ▸ Sistema ▸ Rendimiento, **Uso máximo de CPU** y **Uso máximo de memoria**, 80% por defecto. Las IA y el procesamiento pesado usan como máximo esa parte de los núcleos (en Windows y Linux, fijados a ellos y con prioridad por debajo de lo normal); si Ipê supera el límite de memoria, la IA se detiene con un aviso en lugar de bloquear la computadora.

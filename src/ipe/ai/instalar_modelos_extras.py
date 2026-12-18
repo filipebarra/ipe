@@ -81,6 +81,12 @@ def pasta_pesos() -> Path:
     return Path(sys.executable).resolve().parents[2] / "pesos"
 
 
+#: 0.100.188: o PyTorch 2.15+ tirou do torch.jit o script/trace/interface (fim do TorchScript), e o timm/nnU-Net
+#: que o TotalSegmentator puxa ainda usa — "module 'torch.jit' has no attribute 'interface'" (Mac M4, 17/12/2026).
+#: O torchvision 0.29 é o do PyTorch 2.14. Fica aqui até o TotalSegmentator rodar no PyTorch novo.
+TORCH = ("torch>=2.4,<2.15", "torchvision<0.30")
+
+
 def indice_torch() -> list[str]:
     return [] if sys.platform == "darwin" else ["--index-url", INDICE_CPU]
 
@@ -111,15 +117,15 @@ def par_torch(py: str | Path, env: dict | None = None) -> None:
     if subprocess.run([str(py), "-c", TESTE_TORCH], env=env, capture_output=True).returncode == 0:
         subprocess.run([str(py), "-c", TESTE_TORCH], env=env)
         return
-    print("  o PyTorch deste ambiente não abre direito (incompleto, ou o torchvision não combina): "
-          "apagando e reinstalando os dois juntos…", flush=True)
+    print("  o PyTorch deste ambiente não serve (versão nova demais, incompleto, ou o torchvision não combina): "
+          "apagando e instalando o par certo…", flush=True)
     base = [str(py), "-m", "pip", "install"]
     apagar_torch(py, env)          # 0.100.188: download cortado deixava o torch pela metade (torch.jit sem interface)
-    if subprocess.run([*base, "--no-cache-dir", "--force-reinstall", "--no-deps", "torch", "torchvision",
+    if subprocess.run([*base, "--no-cache-dir", "--force-reinstall", "--no-deps", *TORCH,
                        *indice_torch()], env=env).returncode != 0:
         raise RuntimeError("o pip falhou ao reinstalar o PyTorch (veja as mensagens acima)")
     extra = [] if sys.platform == "darwin" else ["--extra-index-url", "https://pypi.org/simple"]
-    subprocess.run([*base, "torch", "torchvision", *indice_torch(), *extra], env=env)   # só o que faltar
+    subprocess.run([*base, *TORCH, *indice_torch(), *extra], env=env)   # só o que faltar
     if subprocess.run([str(py), "-c", TESTE_TORCH], env=env).returncode != 0:
         raise RuntimeError("o PyTorch e o torchvision continuam sem combinar (veja as mensagens acima)")
 
@@ -284,7 +290,7 @@ def medula() -> None:
         if subprocess.run([str(py), "-m", "pip", "install", *args]).returncode != 0:
             raise RuntimeError("o pip falhou (veja as mensagens acima)")
     pip_m("--upgrade", "pip")
-    pip_m("torch", "torchvision", *indice_torch())         # 0.100.82: os dois juntos, do mesmo índice
+    pip_m(*TORCH, *indice_torch())         # 0.100.82: os dois juntos, do mesmo índice
     par_torch(py)
     pip_m("totalspineseg[nnunetv2]", "kornia==0.8.1", *travar_torch(py))
     subprocess.run([str(py), "-c", "import totalspineseg, nnunetv2; from auglab.transforms.gpu.transforms import "
@@ -355,7 +361,7 @@ def picai() -> None:
         if subprocess.run([str(py), "-m", "pip", "install", *args], env=env).returncode != 0:
             raise RuntimeError("o pip falhou (veja as mensagens acima)")
     pip_p("--upgrade", "pip")
-    pip_p("torch", "torchvision", *indice_torch())         # 0.100.82: os dois juntos, do mesmo índice
+    pip_p(*TORCH, *indice_torch())         # 0.100.82: os dois juntos, do mesmo índice
     par_torch(py, env)
     # numpy < 2 onde há roda pronta (até o Python 3.12); no 3.13 só existe o numpy 2
     pip_p('numpy<2; python_version < "3.13"', "nnunet==1.7.0", "SimpleITK>=2.1.1.2", "picai_prep>=2.0.0", "picai_baseline>=0.5.2",

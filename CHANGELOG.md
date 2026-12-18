@@ -3,9 +3,9 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
-## 0.100.188 — Segmentação: PyTorch incompleto se conserta sozinho
+## 0.100.188 — Segmentação volta a funcionar com o PyTorch novo
 
-- Segmentação (TotalSegmentator) com rede instável: o instalador tenta mais vezes cada download, confere o PyTorch de verdade (não só se abre) e, se ele ficou pela metade — erro "module 'torch.jit' has no attribute 'interface'", visto num Mac M4 —, apaga o que sobrou, limpa o cache do pip e baixa de novo. Quando isso acontece na hora de segmentar, a mensagem diz o que fazer em vez do erro cru. Exames, banco e configurações não são tocados.
+- Segmentação (TotalSegmentator) quebrada em instalações novas: o PyTorch 2.15/2.16, que saiu agora, tirou o TorchScript do `torch.jit`, e o timm/nnU-Net que o TotalSegmentator usa ainda depende dele — erro "module 'torch.jit' has no attribute 'interface'" (relatado num Mac M4, mas vale para todos os sistemas). Os instaladores agora ficam no PyTorch 2.14 com o torchvision 0.29, conferem o PyTorch de verdade (não só se abre) e, se o do computador não serve, trocam só ele: apagam o que sobrou, limpam o cache do pip e instalam o par certo. Também tentam mais vezes cada download. Ao segmentar, se o problema aparecer, a mensagem diz o que fazer em vez do erro cru. Exames, banco e configurações não são tocados.
 
 ## 0.100.187 — Densidade na tomossíntese, limite de CPU e memória e coluna em estações
 - Limite de CPU e de memória: em Configurações ▸ Sistema ▸ Desempenho, **Uso máximo de CPU** e **Uso máximo de memória**, 80% por padrão. As IAs e o processamento pesado usam no máximo essa parte dos núcleos (no Windows e no Linux, presos a eles e com prioridade abaixo do normal); se o Ipê passar do limite de memória, a IA é parada com um aviso em vez de travar o computador.

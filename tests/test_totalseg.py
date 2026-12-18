@@ -293,7 +293,7 @@ def test_instalador_vem_junto_e_e_oferecido_quando_falta(env, tmp_path, monkeypa
     QApplication.instance() or QApplication([])
     arq = SEG.instalador()
     assert arq is not None and arq.name.startswith("instalar_segmentacao")
-    assert ("pip install torch" in arq.read_text(encoding="utf-8")) and ("TotalSegmentator" in arq.read_text(encoding="utf-8"))
+    assert ("pip install \"torch>=" in arq.read_text(encoding="utf-8")) and ("TotalSegmentator" in arq.read_text(encoding="utf-8"))
     monkeypatch.setattr(TS, "pasta_base", lambda: tmp_path / "nada")              # não instalado
     perguntas, abertos = [], []
     monkeypatch.setattr(QMessageBox, "question", lambda _p, _t, msg, *a, **k: (perguntas.append(msg), QMessageBox.Yes)[1])

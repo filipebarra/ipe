@@ -35,11 +35,11 @@ log = logging.getLogger(__name__)
 #: o que marca as séries desta função: ficam só neste computador (o envio ao PACS as pula)
 MARCA = "· TotalSegmentator"
 
-#: 0.100.188 (relato de um Mac M4): download cortado deixa o PyTorch pela metade e o erro sai cru
-MSG_TORCH_QUEBRADO = ("O PyTorch deste computador ficou incompleto (um download foi interrompido ou chegou "
-                      "corrompido). Para consertar: Configurações ▸ CAD/IA ▸ Instalar a segmentação de órgãos "
-                      "(TotalSegmentator)… de novo. Ele apaga e baixa só o PyTorch; exames, banco e configurações "
-                      "não são tocados.")
+#: 0.100.188 (relato de um Mac M4): o PyTorch 2.15+ sem o TorchScript (ou pela metade) e o erro saía cru
+MSG_TORCH_QUEBRADO = ("O PyTorch deste computador não serve para a segmentação (versão nova demais, sem o "
+                      "TorchScript, ou instalação incompleta). Para consertar: Configurações ▸ CAD/IA ▸ Instalar a "
+                      "segmentação de órgãos (TotalSegmentator)… de novo. Ele troca só o PyTorch; exames, banco e "
+                      "configurações não são tocados.")
 
 
 def torch_quebrado(texto: str) -> bool:

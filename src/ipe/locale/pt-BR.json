@@ -9510,7 +9510,8 @@
   "Uso máximo de memória:",
   "As IAs e o processamento usam até {} de {} núcleos. Menos = mais lento, e o computador responde melhor enquanto a IA roda.",
   "Até {} GB. Se o Ipê (a janela + a IA) passar disso, a IA é parada com um aviso, em vez de travar o computador.",
-  "O PyTorch deste computador ficou incompleto (um download foi interrompido ou chegou corrompido). Para consertar: Configurações ▸ CAD/IA ▸ Instalar a segmentação de órgãos (TotalSegmentator)… de novo. Ele apaga e baixa só o PyTorch; exames, banco e configurações não são tocados."
+  "O PyTorch deste computador ficou incompleto (um download foi interrompido ou chegou corrompido). Para consertar: Configurações ▸ CAD/IA ▸ Instalar a segmentação de órgãos (TotalSegmentator)… de novo. Ele apaga e baixa só o PyTorch; exames, banco e configurações não são tocados.",
+  "O PyTorch deste computador não serve para a segmentação (versão nova demais, sem o TorchScript, ou instalação incompleta). Para consertar: Configurações ▸ CAD/IA ▸ Instalar a segmentação de órgãos (TotalSegmentator)… de novo. Ele troca só o PyTorch; exames, banco e configurações não são tocados."
  ],
  "patterns": [
   "borda {} mm, centro {} mm (ponto marcado)",

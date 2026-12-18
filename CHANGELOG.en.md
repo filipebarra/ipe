@@ -3,9 +3,9 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
-## 0.100.188 — Segmentation: incomplete PyTorch fixes itself
+## 0.100.188 — Segmentation works again with the new PyTorch
 
-- Segmentation (TotalSegmentator) on unstable networks: the installer retries each download, checks PyTorch properly (not just that it imports) and, if it was left half-installed — error "module 'torch.jit' has no attribute 'interface'", seen on an M4 Mac — deletes the leftovers, clears the pip cache and downloads again. When this shows up while segmenting, the message says what to do instead of the raw error. Studies, database and settings are not touched.
+- Segmentation (TotalSegmentator) broken on new installs: PyTorch 2.15/2.16, just released, removed TorchScript from `torch.jit`, and the timm/nnU-Net used by TotalSegmentator still depends on it — error "module 'torch.jit' has no attribute 'interface'" (reported on an M4 Mac, but it affects every system). The installers now stay on PyTorch 2.14 with torchvision 0.29, check PyTorch properly (not just that it imports) and, if the computer's one does not work, replace only it: delete the leftovers, clear the pip cache and install the right pair. They also retry each download. When segmenting, if the problem shows up, the message says what to do instead of the raw error. Studies, database and settings are not touched.
 
 ## 0.100.187 — Density on tomosynthesis, CPU and memory limit and spine in stations
 - CPU and memory limit: in Settings ▸ System ▸ Performance, **Maximum CPU use** and **Maximum memory use**, 80% by default. AI and heavy processing use at most that share of the cores (on Windows and Linux, pinned to them and below normal priority); if Ipê goes over the memory limit, the AI is stopped with a warning instead of freezing the computer.

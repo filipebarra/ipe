@@ -353,7 +353,7 @@ def test_par_torch_conserta_o_torchvision_descasado(monkeypatch, tmp_path):
     monkeypatch.setattr(IN.sys, "platform", "linux")
     IN.par_torch("py")
     reinst = [c for c in feitos if "--force-reinstall" in c]
-    assert len(reinst) == 1 and {"torch", "torchvision", "--no-deps"} <= set(reinst[0])
+    assert len(reinst) == 1 and {*IN.TORCH, "--no-deps", "--no-cache-dir"} <= set(reinst[0])   # 0.100.188: o par fixo
     assert reinst[0][reinst[0].index("--index-url") + 1] == IN.INDICE_CPU
     # já combinando: só confere, não reinstala nada
     feitos.clear()

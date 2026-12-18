@@ -109,7 +109,7 @@ if not defined VENV_OK (
 )
 set "PY=%VENV%\Scripts\python.exe"
 "%PY%" --version
-rem 0.100.188: rede instavel deixava o PyTorch pela metade ("torch.jit has no attribute interface"): mais tentativas
+rem 0.100.188: PyTorch 2.15+ tirou o TorchScript ("torch.jit has no attribute interface"): fica no 2.14; mais tentativas
 set "PIP_RETRIES=10"
 set "PIP_DEFAULT_TIMEOUT=120"
 "%PY%" -m pip install --upgrade pip >nul
@@ -117,7 +117,7 @@ set "PIP_DEFAULT_TIMEOUT=120"
 echo.
 echo [1/3] PyTorch (CPU)...
 rem 0.100.82: torch e torchvision juntos, do mesmo indice (o torchvision do PyPI e feito para outro PyTorch)
-"%PY%" -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+"%PY%" -m pip install "torch>=2.4,<2.15" "torchvision<0.30" --index-url https://download.pytorch.org/whl/cpu
 if errorlevel 1 call :refazer_torch
 rem sem o Visual C++ (OSError/WinError 126) quem resolve e o :vcredist mais abaixo; o resto e PyTorch pela metade
 "%PY%" -c "exec('try:\n import torch\nexcept OSError:\n raise SystemExit(0)\nimport torchvision; torch.jit.interface; torch.jit.script; (torch.ones(3) @ torch.ones(3)).item()')" >nul 2>&1
@@ -231,7 +231,7 @@ goto :eof
 rem --- Visual C++ Redistributable (o que o PyTorch precisa no Windows) -------------------
 :refazer_torch
 rem 0.100.188: PyTorch incompleto (download cortado, "checksum"): apaga o que sobrou e baixa de novo sem o cache
-echo PyTorch incompleto: apagando e baixando de novo...
+echo PyTorch que nao serve (versao nova demais ou incompleto): instalando o certo...
 "%PY%" -m pip cache purge >nul 2>&1
 "%PY%" -m pip uninstall -y torch torchvision >nul 2>&1
 for /f "usebackq delims=" %%S in (`"%PY%" -c "import sysconfig; print(sysconfig.get_paths()['purelib'])"`) do (
@@ -240,7 +240,7 @@ for /f "usebackq delims=" %%S in (`"%PY%" -c "import sysconfig; print(sysconfig.
   if exist "%%S\functorch" rmdir /s /q "%%S\functorch"
   if exist "%%S\torchgen" rmdir /s /q "%%S\torchgen"
 )
-"%PY%" -m pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cpu
+"%PY%" -m pip install --no-cache-dir "torch>=2.4,<2.15" "torchvision<0.30" --index-url https://download.pytorch.org/whl/cpu
 goto :eof
 
 :vcredist

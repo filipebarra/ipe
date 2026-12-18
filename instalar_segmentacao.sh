@@ -52,8 +52,9 @@ if [ ! -x "$VENV/bin/python" ]; then
     fi
   fi
 fi
-# 0.100.188: rede instável (relato de um Mac M4: "checksum" e downloads cortados) deixava o PyTorch pela metade —
-# "module 'torch.jit' has no attribute 'interface'". O pip tenta mais vezes, e o PyTorch é conferido de verdade.
+# 0.100.188 (relato de um Mac M4, "module 'torch.jit' has no attribute 'interface'"): o PyTorch 2.15+ tirou o
+# TorchScript do torch.jit e o timm/nnU-Net do TotalSegmentator ainda usa. Fica no 2.14 (torchvision 0.29) até isso
+# mudar. O pip tenta mais vezes cada download, e o PyTorch é conferido de verdade.
 export PIP_RETRIES=10 PIP_DEFAULT_TIMEOUT=120
 "$VENV/bin/python" -m pip install --upgrade pip
 # 0.100.82: torch e torchvision juntos, do mesmo índice. O torchvision entra por tabela (nnU-Net -> timm); vindo
@@ -67,14 +68,14 @@ fi
 TESTE="import torch, torchvision; torch.jit.interface; torch.jit.script; (torch.ones(3) @ torch.ones(3)).item(); torchvision.ops.nms(torch.zeros((1, 4)), torch.zeros(1), 0.5); mps = getattr(torch.backends, 'mps', None); print('PyTorch', torch.__version__, '+ torchvision', torchvision.__version__, 'ok', '(Apple MPS: ' + ('sim' if mps is not None and mps.is_available() else 'não') + ')' if mps is not None else '')"
 # PyTorch quebrado (download cortado): apaga o que sobrou, sem o cache do pip, e baixa de novo
 refazer_torch() {
-  echo "PyTorch incompleto ou corrompido: apagando e baixando de novo (sem o cache do pip)..."
+  echo "PyTorch que não serve (versão nova demais ou download incompleto): apagando e instalando o certo..."
   "$VENV/bin/python" -m pip cache purge >/dev/null 2>&1 || true
   "$VENV/bin/python" -m pip uninstall -y torch torchvision >/dev/null 2>&1 || true
   SITE="$("$VENV/bin/python" -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')"
   rm -rf "$SITE"/torch "$SITE"/torch-*.dist-info "$SITE"/torchvision "$SITE"/torchvision-*.dist-info "$SITE"/functorch "$SITE"/torchgen
-  "$VENV/bin/python" -m pip install --no-cache-dir torch torchvision $INDICE
+  "$VENV/bin/python" -m pip install --no-cache-dir "torch>=2.4,<2.15" "torchvision<0.30" $INDICE
 }
-if ! "$VENV/bin/python" -m pip install torch torchvision $INDICE; then
+if ! "$VENV/bin/python" -m pip install "torch>=2.4,<2.15" "torchvision<0.30" $INDICE; then
   refazer_torch
 fi
 if ! "$VENV/bin/python" -c "$TESTE"; then
