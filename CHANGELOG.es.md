@@ -3,7 +3,7 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
-## 0.100.188 (en preparación)
+## 0.100.188 — Segmentación: PyTorch incompleto se repara solo
 
 - Segmentación (TotalSegmentator) con red inestable: el instalador reintenta cada descarga, verifica PyTorch de verdad (no solo que abra) y, si quedó a medias — error "module 'torch.jit' has no attribute 'interface'", visto en un Mac M4 —, borra lo que quedó, limpia la caché de pip y descarga de nuevo. Cuando esto aparece al segmentar, el mensaje dice qué hacer en lugar del error crudo. Los estudios, la base de datos y la configuración no se tocan.
 
