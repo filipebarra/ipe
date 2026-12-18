@@ -34,6 +34,22 @@ log = logging.getLogger(__name__)
 
 #: o que marca as séries desta função: ficam só neste computador (o envio ao PACS as pula)
 MARCA = "· TotalSegmentator"
+
+#: 0.100.188 (relato de um Mac M4): download cortado deixa o PyTorch pela metade e o erro sai cru
+MSG_TORCH_QUEBRADO = ("O PyTorch deste computador ficou incompleto (um download foi interrompido ou chegou "
+                      "corrompido). Para consertar: Configurações ▸ CAD/IA ▸ Instalar a segmentação de órgãos "
+                      "(TotalSegmentator)… de novo. Ele apaga e baixa só o PyTorch; exames, banco e configurações "
+                      "não são tocados.")
+
+
+def torch_quebrado(texto: str) -> bool:
+    """O erro é de um PyTorch incompleto? (`torch.jit` sem `interface`, `torch` sem atributo básico, `_C` faltando,
+    biblioteca nativa do torch que não abre por arquivo truncado)."""
+    t = texto or ""
+    return (("module 'torch" in t and "has no attribute" in t)
+            or "No module named 'torch._C'" in t or "No module named 'torch." in t
+            or ("torch" in t and ("invalid ELF header" in t or "file too short" in t or "not a mach-o file" in t
+                                  or "truncated" in t)))
 #: as marcas das séries que o CAD/IA grava (ficam só neste computador): TotalSegmentator e SynthSeg (0.99.17)
 MARCAS_IA = (MARCA, "· SynthSeg", "· SynthSR", "· Ipê")          # 0.99.89: + carga tumoral e cálcio (· Ipê)
 DESC_SEG = f"Órgãos abdominais {MARCA}"
@@ -432,6 +448,8 @@ class Trabalho:
             if "dipy" in str(r.get("erro", "")).lower() and "module" in str(r.get("erro", "")).lower():
                 raise Falhou("O SynthSeg ainda não está instalado neste computador: rode de novo o "
                              "instalar_segmentacao (ele acrescenta a DIPY e os pesos do SynthSeg).")
+            if torch_quebrado(str(r.get("erro", "")) + "\n" + str(r.get("detalhe", ""))):
+                raise Falhou(MSG_TORCH_QUEBRADO)
             if "torchvision" in str(r.get("erro", "")):      # 0.100.82: o par torch + torchvision descasou
                 raise Falhou("O PyTorch e o torchvision deste computador não combinam (um pip install trocou um "
                              "deles). Para consertar: Configurações ▸ CAD/IA ▸ Instalar os modelos extras… — "

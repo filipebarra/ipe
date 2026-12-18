@@ -52,6 +52,9 @@ if [ ! -x "$VENV/bin/python" ]; then
     fi
   fi
 fi
+# 0.100.188: rede instável (relato de um Mac M4: "checksum" e downloads cortados) deixava o PyTorch pela metade —
+# "module 'torch.jit' has no attribute 'interface'". O pip tenta mais vezes, e o PyTorch é conferido de verdade.
+export PIP_RETRIES=10 PIP_DEFAULT_TIMEOUT=120
 "$VENV/bin/python" -m pip install --upgrade pip
 # 0.100.82: torch e torchvision juntos, do mesmo índice. O torchvision entra por tabela (nnU-Net -> timm); vindo
 # do PyPI, é feito para outro PyTorch e tudo cai em "operator torchvision::nms does not exist".
@@ -60,13 +63,29 @@ if [ "$(uname)" = "Darwin" ]; then                  # no macOS o PyTorch do PyPI
 else
   INDICE="--index-url https://download.pytorch.org/whl/cpu"
 fi
-"$VENV/bin/python" -m pip install torch torchvision $INDICE
+# conferência do PyTorch inteiro: abre, tem o torch.jit completo, faz uma conta e o par com o torchvision fecha
+TESTE="import torch, torchvision; torch.jit.interface; torch.jit.script; (torch.ones(3) @ torch.ones(3)).item(); torchvision.ops.nms(torch.zeros((1, 4)), torch.zeros(1), 0.5); mps = getattr(torch.backends, 'mps', None); print('PyTorch', torch.__version__, '+ torchvision', torchvision.__version__, 'ok', '(Apple MPS: ' + ('sim' if mps is not None and mps.is_available() else 'não') + ')' if mps is not None else '')"
+# PyTorch quebrado (download cortado): apaga o que sobrou, sem o cache do pip, e baixa de novo
+refazer_torch() {
+  echo "PyTorch incompleto ou corrompido: apagando e baixando de novo (sem o cache do pip)..."
+  "$VENV/bin/python" -m pip cache purge >/dev/null 2>&1 || true
+  "$VENV/bin/python" -m pip uninstall -y torch torchvision >/dev/null 2>&1 || true
+  SITE="$("$VENV/bin/python" -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')"
+  rm -rf "$SITE"/torch "$SITE"/torch-*.dist-info "$SITE"/torchvision "$SITE"/torchvision-*.dist-info "$SITE"/functorch "$SITE"/torchgen
+  "$VENV/bin/python" -m pip install --no-cache-dir torch torchvision $INDICE
+}
+if ! "$VENV/bin/python" -m pip install torch torchvision $INDICE; then
+  refazer_torch
+fi
+if ! "$VENV/bin/python" -c "$TESTE"; then
+  refazer_torch
+  "$VENV/bin/python" -c "$TESTE" || { echo "O PyTorch continua sem abrir. Confira a internet (download.pytorch.org, pypi.org, files.pythonhosted.org) e rode de novo." >&2; exit 1; }
+fi
 TRAVA="$BASE/travar-torch.txt"
 "$VENV/bin/python" -c "import importlib.metadata as m; print('torch=='+m.version('torch')); print('torchvision=='+m.version('torchvision'))" > "$TRAVA"
 "$VENV/bin/python" -m pip install "TotalSegmentator>=2.18" -c "$TRAVA"
-TESTE="import torch, torchvision; torchvision.ops.nms(torch.zeros((1, 4)), torch.zeros(1), 0.5); print('PyTorch', torch.__version__, '+ torchvision', torchvision.__version__, 'ok')"
-if ! "$VENV/bin/python" -c "$TESTE"; then
-  "$VENV/bin/python" -m pip install --force-reinstall --no-deps torch torchvision $INDICE
+if ! "$VENV/bin/python" -c "$TESTE"; then         # o TotalSegmentator pode ter trocado um dos dois
+  refazer_torch
   "$VENV/bin/python" -c "$TESTE"
 fi
 for t in total_fast total_fast_mr liver_segments liver_segments_mr vertebrae_mr vertebrae_body total_mr head_glands_cavities headneck_bones_vessels craniofacial_structures head_muscles headneck_muscles total lung_nodules trunk_cavities; do

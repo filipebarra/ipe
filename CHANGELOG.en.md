@@ -3,6 +3,10 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.188 (in preparation)
+
+- Segmentation (TotalSegmentator) on unstable networks: the installer retries each download, checks PyTorch properly (not just that it imports) and, if it was left half-installed — error "module 'torch.jit' has no attribute 'interface'", seen on an M4 Mac — deletes the leftovers, clears the pip cache and downloads again. When this shows up while segmenting, the message says what to do instead of the raw error. Studies, database and settings are not touched.
+
 ## 0.100.187 — Density on tomosynthesis, CPU and memory limit and spine in stations
 - CPU and memory limit: in Settings ▸ System ▸ Performance, **Maximum CPU use** and **Maximum memory use**, 80% by default. AI and heavy processing use at most that share of the cores (on Windows and Linux, pinned to them and below normal priority); if Ipê goes over the memory limit, the AI is stopped with a warning instead of freezing the computer.
 - Breast density (NYU network) on tomosynthesis studies: when a view exists only as synthetic 2D (GE V-Preview, C-View), density now uses it, with a warning; before, it was discarded as a tomo slice and the network said "Missing views: R-CC, L-CC". Automatic measurements where the network did not run are redone on their own. Vascular calcification also uses the synthetic 2D where there is no acquired image, in new measurements. The density window warnings follow the program language.

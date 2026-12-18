@@ -68,7 +68,8 @@ OPCIONAIS = ("dce", "ditado", "ditado_turbo")      # 0.100.171: + ditado
 #: 0.100.82: o PyTorch de CPU (Linux e Windows); no macOS o do PyPI já é o certo
 INDICE_CPU = "https://download.pytorch.org/whl/cpu"
 #: 0.100.82: o par torch + torchvision abre e roda um operador de verdade (o nms é o que quebra quando não combinam)
-TESTE_TORCH = ("import torch, torchvision; torchvision.ops.nms(torch.zeros((1, 4)), torch.zeros(1), 0.5); "
+TESTE_TORCH = ("import torch, torchvision; torch.jit.interface; torch.jit.script; (torch.ones(3) @ torch.ones(3)).item(); "
+               "torchvision.ops.nms(torch.zeros((1, 4)), torch.zeros(1), 0.5); "
                "print('  PyTorch', torch.__version__, '+ torchvision', torchvision.__version__, 'ok', flush=True)")
 ACEITE = "--aceito-uso-em-pesquisa"
 
@@ -84,6 +85,22 @@ def indice_torch() -> list[str]:
     return [] if sys.platform == "darwin" else ["--index-url", INDICE_CPU]
 
 
+def apagar_torch(py: str | Path, env: dict | None = None) -> None:
+    """0.100.188: tira o PyTorch e o torchvision do ambiente, até as pastas que um download cortado deixou sem
+    registro, e limpa o cache do pip (o arquivo baixado pela metade ficava lá e voltava a cada tentativa)."""
+    import shutil
+    subprocess.run([str(py), "-m", "pip", "cache", "purge"], env=env, capture_output=True)
+    subprocess.run([str(py), "-m", "pip", "uninstall", "-y", "torch", "torchvision"], env=env, capture_output=True)
+    r = subprocess.run([str(py), "-c", "import sysconfig; print(sysconfig.get_paths()['purelib'])"], env=env,
+                       capture_output=True, text=True)
+    site = Path(r.stdout.strip()) if r.returncode == 0 and r.stdout.strip() else None
+    if site is None or not site.is_dir():
+        return
+    for padrao in ("torch", "torchvision", "functorch", "torchgen", "torch-*.dist-info", "torchvision-*.dist-info"):
+        for d in site.glob(padrao):
+            shutil.rmtree(d, ignore_errors=True)
+
+
 def par_torch(py: str | Path, env: dict | None = None) -> None:
     """0.100.82: confere o torch + torchvision do ambiente e, se não combinam, reinstala os dois juntos.
 
@@ -94,10 +111,12 @@ def par_torch(py: str | Path, env: dict | None = None) -> None:
     if subprocess.run([str(py), "-c", TESTE_TORCH], env=env, capture_output=True).returncode == 0:
         subprocess.run([str(py), "-c", TESTE_TORCH], env=env)
         return
-    print("  o torchvision não combina com o PyTorch deste ambiente: reinstalando os dois juntos…", flush=True)
+    print("  o PyTorch deste ambiente não abre direito (incompleto, ou o torchvision não combina): "
+          "apagando e reinstalando os dois juntos…", flush=True)
     base = [str(py), "-m", "pip", "install"]
-    if subprocess.run([*base, "--force-reinstall", "--no-deps", "torch", "torchvision", *indice_torch()],
-                      env=env).returncode != 0:
+    apagar_torch(py, env)          # 0.100.188: download cortado deixava o torch pela metade (torch.jit sem interface)
+    if subprocess.run([*base, "--no-cache-dir", "--force-reinstall", "--no-deps", "torch", "torchvision",
+                       *indice_torch()], env=env).returncode != 0:
         raise RuntimeError("o pip falhou ao reinstalar o PyTorch (veja as mensagens acima)")
     extra = [] if sys.platform == "darwin" else ["--extra-index-url", "https://pypi.org/simple"]
     subprocess.run([*base, "torch", "torchvision", *indice_torch(), *extra], env=env)   # só o que faltar

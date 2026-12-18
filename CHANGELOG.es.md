@@ -3,6 +3,10 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.188 (en preparación)
+
+- Segmentación (TotalSegmentator) con red inestable: el instalador reintenta cada descarga, verifica PyTorch de verdad (no solo que abra) y, si quedó a medias — error "module 'torch.jit' has no attribute 'interface'", visto en un Mac M4 —, borra lo que quedó, limpia la caché de pip y descarga de nuevo. Cuando esto aparece al segmentar, el mensaje dice qué hacer en lugar del error crudo. Los estudios, la base de datos y la configuración no se tocan.
+
 ## 0.100.187 — Densidad en tomosíntesis, límite de CPU y memoria y columna en estaciones
 - Límite de CPU y de memoria: en Configuración ▸ Sistema ▸ Rendimiento, **Uso máximo de CPU** y **Uso máximo de memoria**, 80% por defecto. Las IA y el procesamiento pesado usan como máximo esa parte de los núcleos (en Windows y Linux, fijados a ellos y con prioridad por debajo de lo normal); si Ipê supera el límite de memoria, la IA se detiene con un aviso en lugar de bloquear la computadora.
 - Densidad mamaria (red de la NYU) en estudios de tomosíntesis: cuando una incidencia solo existe como 2D sintética (V-Preview de GE, C-View), la densidad ahora la usa, con un aviso; antes se descartaba como corte de tomo y la red decía "Faltan incidencias: R-CC, L-CC". Las medidas automáticas en las que la red no corrió se rehacen solas. La calcificación vascular también usa la 2D sintética donde no hay la adquirida, en las medidas nuevas. Los avisos de la ventana de densidad salen en el idioma del programa.

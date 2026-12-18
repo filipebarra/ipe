@@ -12814,5 +12814,6 @@
  "Uso máximo de CPU:": "Maximum CPU use:",
  "Uso máximo de memória:": "Maximum memory use:",
  "As IAs e o processamento usam até {} de {} núcleos. Menos = mais lento, e o computador responde melhor enquanto a IA roda.": "AI and processing use up to {} of {} cores. Fewer = slower, and the computer stays more responsive while the AI runs.",
- "Até {} GB. Se o Ipê (a janela + a IA) passar disso, a IA é parada com um aviso, em vez de travar o computador.": "Up to {} GB. If Ipê (the window + the AI) goes over this, the AI is stopped with a warning instead of freezing the computer."
+ "Até {} GB. Se o Ipê (a janela + a IA) passar disso, a IA é parada com um aviso, em vez de travar o computador.": "Up to {} GB. If Ipê (the window + the AI) goes over this, the AI is stopped with a warning instead of freezing the computer.",
+ "O PyTorch deste computador ficou incompleto (um download foi interrompido ou chegou corrompido). Para consertar: Configurações ▸ CAD/IA ▸ Instalar a segmentação de órgãos (TotalSegmentator)… de novo. Ele apaga e baixa só o PyTorch; exames, banco e configurações não são tocados.": "PyTorch on this computer is incomplete (a download was interrupted or arrived corrupted). To fix it: Settings ▸ CAD/AI ▸ Install organ segmentation (TotalSegmentator)… again. It deletes and downloads only PyTorch; studies, database and settings are not touched."
 }
