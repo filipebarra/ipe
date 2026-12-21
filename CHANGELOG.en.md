@@ -3,6 +3,10 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.189 (in preparation)
+
+- Philips MR (Ingenia, R5.x) in *Enhanced MR* format (one file with all slices): MPR and the AI tools said "The series has no position information (ImagePositionPatient)". Each slice's position and orientation are stored inside the file (Per-Frame Functional Groups) and are now read from there, with slices ordered by position. Applies to brain, prostate, breast and any other series in this format.
+
 ## 0.100.188 — Segmentation works again with the new PyTorch
 
 - Segmentation (TotalSegmentator) broken on new installs: PyTorch 2.15/2.16, just released, removed TorchScript from `torch.jit`, and the timm/nnU-Net used by TotalSegmentator still depends on it — error "module 'torch.jit' has no attribute 'interface'" (reported on an M4 Mac, but it affects every system). The installers now stay on PyTorch 2.14 with torchvision 0.29, check PyTorch properly (not just that it imports) and, if the computer's one does not work, replace only it: delete the leftovers, clear the pip cache and install the right pair. They also retry each download. When segmenting, if the problem shows up, the message says what to do instead of the raw error. Studies, database and settings are not touched.

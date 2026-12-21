@@ -607,11 +607,71 @@ def _spacing(ds) -> tuple[tuple[float, float] | None, str]:
                 return (float(v[0]), float(v[1])), kw
             except (TypeError, ValueError):
                 pass
+    # enhanced multiframe: no grupo compartilhado ou (Philips, 0.100.189) no grupo do quadro
+    for caminho in (lambda: ds.SharedFunctionalGroupsSequence[0].PixelMeasuresSequence[0].PixelSpacing,
+                    lambda: ds.PerFrameFunctionalGroupsSequence[0].PixelMeasuresSequence[0].PixelSpacing):
+        try:
+            pm = caminho()
+            return (float(pm[0]), float(pm[1])), "PixelSpacing"
+        except (AttributeError, IndexError, KeyError, TypeError, ValueError):
+            pass
+    return None, ""
+
+
+def geometria_por_quadro(path: str) -> list[tuple[np.ndarray | None, np.ndarray | None]]:
+    """0.100.189: posição e orientação de cada quadro de um multiframe "enhanced" (Enhanced MR/CT, como a Philips
+    Ingenia grava): ficam na Per-Frame Functional Groups (Plane Position/Orientation), e não no topo do arquivo — sem
+    isso o volume dizia "A série não tem informação de posição". A orientação pode estar no grupo compartilhado."""
     try:
-        pm = ds.SharedFunctionalGroupsSequence[0].PixelMeasuresSequence[0].PixelSpacing
-        return (float(pm[0]), float(pm[1])), "PixelSpacing"
-    except (AttributeError, IndexError, KeyError):
-        return None, ""
+        ds = pydicom.dcmread(path, stop_before_pixels=True, force=True)
+    except Exception:  # noqa: BLE001
+        return []
+
+    def _vetor(v, n):
+        try:
+            a = np.array([float(x) for x in v], dtype=float)
+            return a if a.size == n else None
+        except (TypeError, ValueError):
+            return None
+
+    def _do_grupo(grupo, seq, kw, n):
+        try:
+            return _vetor(getattr(getattr(grupo, seq)[0], kw), n)
+        except (AttributeError, IndexError, KeyError, TypeError):
+            return None
+
+    shared = (ds.get("SharedFunctionalGroupsSequence") or [None])[0]
+    ori_comum = (_do_grupo(shared, "PlaneOrientationSequence", "ImageOrientationPatient", 6)
+                 if shared is not None else None)
+    if ori_comum is None:
+        ori_comum = _vetor(ds.get("ImageOrientationPatient") or [], 6)
+    out = []
+    for fg in ds.get("PerFrameFunctionalGroupsSequence") or []:
+        pos = _do_grupo(fg, "PlanePositionSequence", "ImagePositionPatient", 3)
+        ori = _do_grupo(fg, "PlaneOrientationSequence", "ImageOrientationPatient", 6)
+        out.append((pos, ori if ori is not None else ori_comum))
+    return out
+
+
+def com_geometria_dos_quadros(frames: list[Frame]) -> list[Frame]:
+    """Completa posição/orientação dos quadros de multiframes enhanced que vieram do banco sem elas, e reordena
+    pela geometria. Quadros que já tinham posição ficam como estão."""
+    from dataclasses import replace
+    if all(f.position is not None and f.orientation is not None for f in frames):
+        return frames
+    geo: dict[str, list] = {}
+    novos = []
+    for f in frames:
+        if (f.position is None or f.orientation is None) and not f.is_virtual:
+            if f.path not in geo:
+                geo[f.path] = geometria_por_quadro(f.path)
+            g = geo[f.path]
+            if 0 <= f.frame_index < len(g):
+                pos, ori = g[f.frame_index]
+                f = replace(f, position=pos if f.position is None else f.position,
+                            orientation=ori if f.orientation is None else f.orientation)
+        novos.append(f)
+    return sort_frames(novos)
 
 
 class FrameCache:

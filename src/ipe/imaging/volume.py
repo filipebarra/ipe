@@ -85,6 +85,10 @@ def build_volume(frames: list[Frame], cache: FrameCache,
     if len(frames) < 3:
         raise VolumeError("MPR precisa de pelo menos 3 imagens na série.")
     if any(f.position is None or f.orientation is None for f in frames):
+        # 0.100.189: Enhanced MR/CT (Philips Ingenia) — a posição de cada corte está dentro do arquivo
+        from ipe.imaging.series import com_geometria_dos_quadros
+        frames = com_geometria_dos_quadros(frames)
+    if any(f.position is None or f.orientation is None for f in frames):
         raise VolumeError("A série não tem informação de posição (ImagePositionPatient).")
     ori = frames[0].orientation
     normal = np.cross(ori[:3], ori[3:])
