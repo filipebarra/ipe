@@ -3,7 +3,7 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
-## 0.100.192 (em preparo)
+## 0.100.192 — IAs importadas no automático e traçador do PET confirmado
 
 - **IAs importadas no automático e no botão direito**: na janela Modelos externos, **Automático…** faz o modelo rodar sozinho em todo exame que chega (na série da modalidade certa com mais imagens; opcionalmente só nas séries com um termo na descrição, ex.: STIR), uma vez por exame, na fila de IA. Na lista de exames, o botão direito ▸ IA (no exame ou na série) agora mostra as IAs importadas, para rodar num ou em vários exames; elas também entram no Lote a partir de planilha. Os modelos remotos não rodam sozinhos.
 - **Informações DICOM** não abria em alguns PET da GE (“Expected total bytes to be an even multiple…”, na tag privada (0009,109D)): uma tag privada com tamanho errado não derruba mais a lista; ela aparece como UN e as outras aparecem normalmente.

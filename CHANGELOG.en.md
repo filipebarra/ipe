@@ -3,7 +3,7 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
-## 0.100.192 (in preparation)
+## 0.100.192 — Imported AIs run automatically and confirmed PET tracer
 
 - **Imported AIs run automatically and from the right-click menu**: in the External models window, **Automatic…** makes the model run on its own on every incoming study (on the series of the right modality with the most images; optionally only on series with a term in the description, e.g. STIR), once per study, in the AI queue. In the study list, right-click ▸ AI (on the study or a series) now lists the imported AIs, to run on one or several studies; they are also available in Batch from spreadsheet. Remote models never run on their own.
 - **DICOM information** did not open on some GE PET images (“Expected total bytes to be an even multiple…”, private tag (0009,109D)): a private tag with the wrong length no longer breaks the list; it shows as UN and the others show normally.
