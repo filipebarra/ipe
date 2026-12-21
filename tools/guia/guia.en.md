@@ -2149,6 +2149,13 @@ AI models from other developers can run inside Ipê and show their result like I
 | `saida/mascaras/img_0001.png` | the label map of each image (2D) |
 | `saida/achados.json` | `rotulos`, `achados` (label, probability and position: `voxel`, `mm`, `pixel` + `imagem`, `caixa` or `contorno`), `medidas` and `resumo` |
 
+**Importing an AI you trained (0.100.190).** In **Settings ▸ CAD/AI ▸ Import an AI…** (or the **Import AI…** button in the External models window, which is now also in Settings ▸ CAD/AI) choose a folder or a ZIP:
+
+- **Trained nnU-Net v2 model**: the training folder (`nnUNet_results/DatasetXXX_Name/nnUNetTrainer__nnUNetPlans__3d_fullres`, with `dataset.json`, `plans.json` and `fold_0`, `fold_1`… holding `checkpoint_final.pth` or `.safetensors`), the `DatasetXXX_Name` folder above it (if there is more than one configuration, Ipê asks which) or the ZIP from `nnUNetv2_export_model_to_zip`. Ipê copies only what inference needs, takes the labels from `dataset.json` and the modality from the channels, and writes the manifest and the program that runs nnU-Net. It runs in the segmentation environment (TotalSegmentator's, which already has nnU-Net and respects the CPU limit); if it is not installed, Ipê says so. For now, **single-channel** models (one input series).
+- **AI in Ipê format**: a folder or ZIP with `ipe-modelo.json` — copied as is.
+
+After importing, Ipê shows the command and asks you to **accept** it (and offers to turn external models on if they are off). The AI appears under **AI ▸ External models** in the viewer, with the name you gave it, and the result is saved to the study like the others.
+
 **Create the example model…**, in the same window, writes a folder with a manifest and a `modelo.py` that follows the contract — the starting point for whoever wants to plug in their own model.
 
 ## AI tasks: progress and cancel

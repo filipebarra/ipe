@@ -178,6 +178,9 @@ class ModelosExternosDialog(QDialog):
         self.erros.setStyleSheet("color:#e06060")
         lay.addWidget(self.erros)
         bot = QHBoxLayout()
+        self.b_importar = QPushButton("Importar IA…")          # 0.100.190
+        self.b_importar.setToolTip("Uma IA treinada por você: modelo nnU-Net v2 (pasta do treino ou ZIP exportado) ou "
+                                   f"uma pasta/ZIP com {X.ARQ_MANIFESTO}")
         self.b_pasta = QPushButton("Adicionar pasta…")
         self.b_pasta.setToolTip(f"Uma pasta com {X.ARQ_MANIFESTO} (modelo local ou Docker)")
         self.b_remoto = QPushButton("Adicionar remoto…")
@@ -185,7 +188,7 @@ class ModelosExternosDialog(QDialog):
         self.b_editar = QPushButton("Editar…")
         self.b_remover = QPushButton("Remover")
         self.b_exemplo = QPushButton("Criar o modelo de exemplo…")
-        for b in (self.b_pasta, self.b_remoto, self.b_aceitar, self.b_editar, self.b_remover):
+        for b in (self.b_importar, self.b_pasta, self.b_remoto, self.b_aceitar, self.b_editar, self.b_remover):
             bot.addWidget(b)
         bot.addStretch(1)
         bot.addWidget(self.b_exemplo)
@@ -194,6 +197,7 @@ class ModelosExternosDialog(QDialog):
         bb.rejected.connect(self.reject)
         bb.accepted.connect(self.accept)
         lay.addWidget(bb)
+        self.b_importar.clicked.connect(lambda: importar_ia(self, self.settings, self.repo) and self.atualizar())
         self.b_pasta.clicked.connect(self.adicionar_pasta)
         self.b_remoto.clicked.connect(lambda: self.editar_remoto(None))
         self.b_aceitar.clicked.connect(self.aceitar_escolhido)
@@ -203,8 +207,8 @@ class ModelosExternosDialog(QDialog):
         self.c_ligado.toggled.connect(self._ligar)
         self.c_remotos.toggled.connect(self._ligar_remotos)
         pode = _pode_configurar()
-        for w in (self.c_ligado, self.c_remotos, self.b_pasta, self.b_remoto, self.b_aceitar, self.b_editar,
-                  self.b_remover):
+        for w in (self.c_ligado, self.c_remotos, self.b_importar, self.b_pasta, self.b_remoto, self.b_aceitar,
+                  self.b_editar, self.b_remover):
             w.setEnabled(pode)
         if not pode:
             self.erros.setText("Só quem pode configurar o programa (administrador) muda esta lista.")
@@ -322,6 +326,97 @@ class ModelosExternosDialog(QDialog):
 
 def abrir_lista(parent, settings, repo=None) -> None:
     ModelosExternosDialog(settings, repo, parent).exec()
+
+
+# ================================================================== 0.100.190: importar uma IA própria
+def importar_ia(parent, settings, repo=None) -> bool:
+    """Configurações ▸ CAD/IA ▸ Importar uma IA: pasta ou ZIP com o manifesto do Ipê, ou um modelo nnU-Net v2
+    treinado. Copia para a pasta dos modelos externos, cadastra e pede para aceitar. True se cadastrou."""
+    from PySide6.QtWidgets import QApplication, QInputDialog
+
+    from ipe.ai import importar_ia as IM
+    if not _pode_configurar():
+        QMessageBox.information(parent, TITULO, "Só quem pode configurar o programa (administrador) importa uma IA.")
+        return False
+    caixa = QMessageBox(QMessageBox.Question, "Importar IA",
+                        "O que você quer importar?\n\n• Um modelo nnU-Net v2 treinado: a pasta do treino (com "
+                        "dataset.json, plans.json e fold_0…), a pasta DatasetXXX acima dela ou o ZIP do "
+                        "nnUNetv2_export_model_to_zip.\n• Uma IA no formato do Ipê: pasta ou ZIP com "
+                        f"{X.ARQ_MANIFESTO}.", QMessageBox.NoButton, parent)
+    b_pasta = caixa.addButton("Pasta…", QMessageBox.AcceptRole)
+    b_zip = caixa.addButton("Arquivo ZIP…", QMessageBox.AcceptRole)
+    caixa.addButton("Cancelar", QMessageBox.RejectRole)
+    caixa.exec()
+    if caixa.clickedButton() is b_pasta:
+        caminho = QFileDialog.getExistingDirectory(parent, "Pasta da IA")
+    elif caixa.clickedButton() is b_zip:
+        caminho, _f = QFileDialog.getOpenFileName(parent, "ZIP da IA", "", "ZIP (*.zip)")
+    else:
+        return False
+    if not caminho:
+        return False
+    QApplication.setOverrideCursor(Qt.WaitCursor)
+    try:
+        an = IM.analisar(caminho)
+    except X.Erro as e:
+        QApplication.restoreOverrideCursor()
+        QMessageBox.warning(parent, "Importar IA", str(e))
+        return False
+    QApplication.restoreOverrideCursor()
+    try:
+        destino = X.pasta_padrao()
+        if an.tipo == "ipe":
+            m = IM.copiar_modelo_ipe(an.raiz, destino)
+        else:
+            t = an.treinos[0]
+            if len(an.treinos) > 1:
+                nomes = [f"{x.nome} — {x.trainer}, fold(s) {', '.join(x.folds)}" for x in an.treinos]
+                escolha, ok = QInputDialog.getItem(parent, "Importar IA", "Qual configuração treinada importar?",
+                                                   nomes, 0, False)
+                if not ok:
+                    return False
+                t = an.treinos[nomes.index(escolha)]
+            if len(t.canais) > 1:
+                raise IM.ErroImportar(f"o modelo pede {len(t.canais)} canais ({', '.join(t.canais.values())}); o "
+                                      "Ipê entrega uma série só — por enquanto só modelos de um canal")
+            nome, ok = QInputDialog.getText(parent, "Importar IA", "Nome da IA (aparece no menu IA):", text=t.dataset)
+            if not ok:
+                return False
+            prog = QProgressDialog("Copiando o modelo…", None, 0, 100, parent)
+            prog.setWindowTitle("Importar IA")
+            prog.setWindowModality(Qt.WindowModal)
+            prog.setMinimumDuration(0)
+
+            def andamento(p, texto):
+                prog.setValue(int(p))
+                prog.setLabelText(texto)
+                QApplication.processEvents()
+
+            try:
+                m = IM.preparar_nnunet(t, destino, nome=nome.strip() or t.dataset, progresso=andamento)
+            finally:
+                prog.close()
+    except X.Erro as e:
+        QMessageBox.warning(parent, "Importar IA", str(e))
+        return False
+    finally:
+        an.limpar()
+    X.adicionar(settings, m)
+    from ipe.auth import session as S
+    S.audit(repo, "IA importada", f"{m.nome} ({m.pasta})")
+    rot = ", ".join(f"{k} = {v}" for k, v in sorted(m.rotulos.items())[:12]) or "—"
+    QMessageBox.information(parent, "Importar IA", (
+        f"“{m.nome}” foi importada para\n{m.pasta}\n\nRótulos: {rot}\nModalidades: "
+        f"{', '.join(m.modalidades) or 'todas'}\n\nAgora é preciso aceitá-la (você vai ver o comando que ela roda)."
+        + ("" if an.tipo == "ipe" else "\n\nEla roda no ambiente da segmentação (o do TotalSegmentator), que já tem o "
+           "nnU-Net.")))
+    confirmar_confianca(parent, settings, m)
+    if not X.ligado(settings):
+        if QMessageBox.question(parent, "Importar IA", AVISO_LOCAL + "\n\nOs modelos externos estão desligados "
+                                "neste computador. Ligar agora?") == QMessageBox.Yes:
+            X._settings_set(settings, X.CHAVE_LIGADO, True)
+            S.audit(repo, "modelos externos", "ligados")
+    return True
 
 
 # ================================================================== rodar em segundo plano

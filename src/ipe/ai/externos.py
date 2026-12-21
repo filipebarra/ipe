@@ -950,6 +950,14 @@ def _comando(m: Manifesto, pasta: Path) -> list[str]:
             cmd += ["--gpus", "all"]
         return cmd + [m.docker["imagem"], *m.docker.get("args", [])]
     subst = {"{entrada}": ent, "{saida}": sai, "{modelo}": str(m.pasta or pasta), "{python}": sys.executable}
+    if any("{python_ia}" in parte for parte in m.comando):
+        # 0.100.190: IA importada (nnU-Net) roda no ambiente da segmentação, que já tem PyTorch e nnU-Net
+        from ipe.ai.totalseg import python_do_ambiente
+        py = python_do_ambiente()
+        if py is None:
+            raise Erro("esta IA roda no ambiente da segmentação, que não está instalado: Configurações ▸ CAD/IA ▸ "
+                       "Instalar a segmentação de órgãos (TotalSegmentator)…")
+        subst["{python_ia}"] = str(py)
     out = []
     for parte in m.comando:
         for k, v in subst.items():

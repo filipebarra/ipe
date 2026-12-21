@@ -2186,6 +2186,16 @@ class MainWindow(ImpressoesMixin, BancosMixin, FilmeUSMixin, DocumentosMixin, QM
             "em CAD/IA, roda sozinha quando a RM de mama chega.\n\nAgora:\n"
             + EX.texto_prontidao(self.settings, ("dce",)) + "\n\nAbrir o instalador?"))
 
+    def abrir_modelos_externos(self) -> None:
+        """0.100.190: Configurações ▸ CAD/IA ▸ Modelos externos."""
+        from ipe.ui.modelos_externos import abrir_lista
+        abrir_lista(self, self.settings, getattr(self, "repo", None))
+
+    def importar_ia(self) -> None:
+        """0.100.190: Configurações ▸ CAD/IA ▸ Importar uma IA (nnU-Net treinado ou pasta/ZIP do Ipê)."""
+        from ipe.ui.modelos_externos import importar_ia
+        importar_ia(self, self.settings, getattr(self, "repo", None))
+
     def instalar_ditado(self) -> None:
         """0.100.171: Configurações ▸ CAD/IA ▸ Instalar o ditado do laudo (faster-whisper, CPU)."""
         from ipe.ai import ditado as DT

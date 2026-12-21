@@ -3,6 +3,11 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.190 (em preparo)
+
+- **Importar uma IA treinada por você**: Configurações ▸ CAD/IA ▸ Importar uma IA… aceita um modelo nnU-Net v2 treinado (a pasta do treino, a pasta DatasetXXX ou o ZIP do `nnUNetv2_export_model_to_zip`) ou uma pasta/ZIP no formato do Ipê. O Ipê copia o modelo, tira os rótulos do `dataset.json`, escreve o manifesto e o programa que roda o nnU-Net no ambiente da segmentação, e pede para aceitar. A IA aparece em IA ▸ Modelos externos e grava o resultado no exame.
+- Configurações ▸ CAD/IA agora tem **Modelos externos…** (a lista, ligar, aceitar) e **Importar uma IA…**.
+
 ## 0.100.189 — RM Philips no formato Enhanced
 
 - RM Philips (Ingenia, R5.x) em formato *Enhanced MR* (um arquivo com todos os cortes): o MPR e as IAs diziam "A série não tem informação de posição (ImagePositionPatient)". A posição e a orientação de cada corte ficam dentro do arquivo (Per-Frame Functional Groups) e agora são lidas de lá, com os cortes ordenados pela posição. Vale para crânio, próstata, mama e qualquer outra série nesse formato.

@@ -95,6 +95,9 @@ CATALOGO: list[tuple[str, list[tuple[str, object, str]]]] = [
         ("Análises automáticas (CAD/IA)…", "p:cad_ia", ""),
         # 0.100.90: aqui entram, na primeira vez que o menu abre, todas as IAs da aba CAD/IA (cada uma abre a
         # página dela) — pedido dele: "coloque no menu as ias que temos para acessar mais rápido as configurações"
+        # 0.100.190: IAs de outros e as treinadas pelo próprio usuário
+        ("Modelos externos (IAs de fora e treinadas por você)…", "f:abrir_modelos_externos", "configure"),
+        ("Importar uma IA (nnU-Net ou pasta/ZIP do Ipê)…", "f:importar_ia", "configure"),
         ("Instalar a segmentação de órgãos (TotalSegmentator)…", "f:instalar_segmentacao", "configure"),
         ("Instalar os modelos extras (MedSAM2, autoPET, BraTS, FLAMeS, medula)…", "f:instalar_modelos_extras", "configure"),
         ("Instalar o alinhamento da dinâmica da mama (elastix, ~1,5 GB)…", "f:instalar_dce", "configure"),
