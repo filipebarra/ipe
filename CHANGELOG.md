@@ -3,6 +3,10 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.191 (em preparo)
+
+- IA importada (modelo externo) não aparecia no visualizador quando nenhuma IA do próprio Ipê valia para o exame (ex.: RM de mama): o botão **IA** ficava escondido. Agora ele aparece sempre que há modelo externo ligado, e os modelos externos também estão no botão **Aplicações**. A janela Modelos externos diz onde usar o modelo.
+
 ## 0.100.190 — Importar uma IA treinada por você
 
 - **Importar uma IA treinada por você**: Configurações ▸ CAD/IA ▸ Importar uma IA… aceita um modelo nnU-Net v2 treinado (a pasta do treino, a pasta DatasetXXX ou o ZIP do `nnUNetv2_export_model_to_zip`) ou uma pasta/ZIP no formato do Ipê. O Ipê copia o modelo, tira os rótulos do `dataset.json`, escreve o manifesto e o programa que roda o nnU-Net no ambiente da segmentação, e pede para aceitar. A IA aparece em IA ▸ Modelos externos e grava o resultado no exame.

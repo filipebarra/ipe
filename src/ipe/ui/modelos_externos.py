@@ -150,9 +150,10 @@ class ModelosExternosDialog(QDialog):
         self.setWindowTitle(TITULO)
         self.resize(900, 520)
         lay = QVBoxLayout(self)
-        intro = QLabel("Modelos de IA de outros desenvolvedores: o Ipê entrega a série (NIfTI, PNG ou DICOM), roda o "
-                       "modelo e mostra o resultado (máscaras e achados) como as IAs do próprio Ipê. O contrato está "
-                       "no guia (Ajuda ▸ Guia) e no modelo de exemplo.")
+        intro = QLabel("Modelos de IA de outros desenvolvedores ou treinados por você: o Ipê entrega a série (NIfTI, "
+                       "PNG ou DICOM), roda o modelo e mostra o resultado (máscaras e achados) como as IAs do próprio "
+                       "Ipê. O formato está no guia (Ajuda ▸ Guia) e no modelo de exemplo. Para usar um modelo: abra "
+                       "um exame e use o botão IA (ou Aplicações) do visualizador.")
         intro.setWordWrap(True)
         lay.addWidget(intro)
         self.c_ligado = QCheckBox("Permitir modelos externos neste computador (rodam código de terceiros)")
@@ -250,7 +251,7 @@ class ModelosExternosDialog(QDialog):
                 sit = "Aceito (desligado acima)"
             else:
                 sit = "Pronto"
-            for c, v in enumerate((f"{m.nome} {m.versao}".strip(), {"local": "Local", "docker": "Docker",
+            for c, v in enumerate((f"{m.nome} {m.versao}".strip(), {"local": "Programa", "docker": "Docker",
                                                                      "remoto": "Remoto"}[m.tipo],
                                    m.destino(), ", ".join(m.modalidades) or "todas", sit)):
                 it = QTableWidgetItem(v)

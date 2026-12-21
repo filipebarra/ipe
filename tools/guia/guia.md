@@ -2153,7 +2153,7 @@ Modelos de IA de outros desenvolvedores podem rodar dentro do Ipê e mostrar o r
 - **Modelo nnU-Net v2 treinado**: a pasta do treino (`nnUNet_results/DatasetXXX_Nome/nnUNetTrainer__nnUNetPlans__3d_fullres`, com `dataset.json`, `plans.json` e `fold_0`, `fold_1`… com `checkpoint_final.pth` ou `.safetensors`), a pasta `DatasetXXX_Nome` acima dela (se houver mais de uma configuração, o Ipê pergunta qual) ou o ZIP do `nnUNetv2_export_model_to_zip` (aceita também `.tar.gz`). O Ipê copia só o que a inferência usa, tira os rótulos do `dataset.json`, a modalidade dos canais e escreve o manifesto e o programa que roda o nnU-Net. Ela roda no ambiente da segmentação (o do TotalSegmentator, que já tem o nnU-Net e respeita o limite de CPU); se ele não estiver instalado, o Ipê avisa. Por enquanto, modelos de **um canal** (uma série de entrada).
 - **IA no formato do Ipê**: pasta ou ZIP com `ipe-modelo.json` — é copiada como está.
 
-Depois de importar, o Ipê mostra o comando e pede para **aceitar** (e oferece ligar os modelos externos, se estiverem desligados). A IA aparece em **IA ▸ Modelos externos** no visualizador, com o nome que você deu, e o resultado é gravado no exame como as outras.
+Depois de importar, o Ipê mostra o comando e pede para **aceitar** (e oferece ligar os modelos externos, se estiverem desligados). A IA aparece no visualizador no botão **IA** (e no botão **Aplicações**), na parte **Modelos externos**, com o nome que você deu, e o resultado é gravado no exame como as outras.
 
 **Criar o modelo de exemplo…**, na mesma janela, grava uma pasta com um manifesto e um `modelo.py` que segue o contrato — o ponto de partida para quem quer ligar o próprio modelo.
 

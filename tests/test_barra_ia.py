@@ -49,3 +49,40 @@ def test_botao_ia_junta_as_ias(env, tmp_path):
         w._really_quit = True
         w.settings.set("ui.confirmar_sair", False)
         w.close()
+
+
+def test_ia_importada_aparece_sem_ia_do_ipe_para_o_exame(env, tmp_path, monkeypatch):
+    """0.100.191 (Filipe, RM de mama): o botão IA só aparecia quando alguma IA do Ipê valia para o exame, e a IA
+    importada ficava inalcançável. Agora aparece com modelo externo ligado, e o menu Aplicações também a lista."""
+    from PySide6.QtWidgets import QApplication
+
+    from ipe.ai import externos as X
+    from ipe.core.config import Settings
+    from ipe.ui.main_window import MainWindow
+    app = QApplication.instance() or QApplication([])
+    paths, db, repo = env
+    _exame(env, tmp_path)
+    w = MainWindow(paths, Settings(paths.settings_file), repo=repo, db=db)
+    w.show()
+    try:
+        assert w.handle_external({"accession": "NOD01"}) == "aberto"
+        tab = w.tabs.currentWidget()
+        monkeypatch.setattr(tab, "ias_do_exame", lambda: ([], []))
+        monkeypatch.setattr(tab, "estado_das_aplicacoes", lambda: {a: (False, "") for a in tab._apps})
+        tab._atualizar_aplicacoes_base()
+        assert not tab._acao_ia.isVisible()                         # sem IA do Ipê e sem modelo externo
+        m = X.criar_exemplo(tmp_path / "exemplo")
+        X._settings_set(w.settings, X.CHAVE_LIGADO, True)
+        X.adicionar(w.settings, X.ler_manifesto(m))
+        tab._atualizar_aplicacoes_base()
+        app.processEvents()
+        assert tab._acao_ia.isVisible()
+        nome = X.ler_manifesto(m).nome
+        tab._encher_menu_ia()
+        assert any(a.text().startswith(nome) for a in tab.ia_menu.actions())
+        tab._encher_todas_as_aplicacoes()
+        assert any(a.text().startswith(nome) for a in tab.todas_menu.actions())
+    finally:
+        w._really_quit = True
+        w.settings.set("ui.confirmar_sair", False)
+        w.close()

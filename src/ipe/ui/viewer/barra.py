@@ -616,11 +616,21 @@ class BarraMixin:
             algum = algum or vis
         acao_ia = getattr(self, "_acao_ia", None)
         if acao_ia is not None:
-            acao_ia.setVisible(agrupar and ia_vale)
-            algum = algum or (agrupar and ia_vale)
+            # 0.100.191: com modelos externos (IAs importadas) o botão IA aparece mesmo sem IA do Ipê para o exame —
+            # antes a IA importada ficava inalcançável numa RM de mama
+            ver = (agrupar and ia_vale) or self._tem_modelo_externo()
+            acao_ia.setVisible(ver)
+            algum = algum or ver
         sep = getattr(self, "_sep_apps", None)
         if sep is not None:
             sep.setVisible(algum)
+
+    def _tem_modelo_externo(self) -> bool:
+        try:
+            from ipe.ai import externos as X
+            return X.ligado(self.settings) and bool(X.modelos(self.settings))
+        except Exception:  # noqa: BLE001
+            return False
 
     def ias_do_exame(self) -> tuple[list[str], list[tuple[str, str]]]:
         """As IAs que valem para este exame (na ordem da barra) e as outras, com o motivo."""
@@ -733,6 +743,11 @@ class BarraMixin:
                 m.addSection("Fora da barra (rodam mesmo assim)")
             for aid in sec_outras:
                 self._item_da_aplicacao(m, aid, estado[aid][1])
+        try:                                        # 0.100.191: as IAs importadas também aqui
+            from ipe.ui import modelos_externos as MX
+            MX.encher_menu(self, m)
+        except Exception:  # noqa: BLE001
+            log.debug("modelos externos no menu Aplicações", exc_info=True)
         m.addSeparator()
         a = QAction("Tarefas de IA (andamento e cancelar)…", m)          # 0.99.32
         a.triggered.connect(self.abrir_tarefas_ia)
