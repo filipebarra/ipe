@@ -3,7 +3,7 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
-## 0.100.191 (em preparo)
+## 0.100.191 — IA importada aparece no visualizador
 
 - IA importada (modelo externo) não aparecia no visualizador quando nenhuma IA do próprio Ipê valia para o exame (ex.: RM de mama): o botão **IA** ficava escondido. Agora ele aparece sempre que há modelo externo ligado, e os modelos externos também estão no botão **Aplicações**. A janela Modelos externos diz onde usar o modelo.
 

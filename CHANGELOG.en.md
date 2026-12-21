@@ -3,7 +3,7 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
-## 0.100.191 (in preparation)
+## 0.100.191 — Imported AI shows in the viewer
 
 - An imported AI (external model) did not show in the viewer when none of Ipê's own AI tools applied to the study (e.g. breast MRI): the **AI** button stayed hidden. It now appears whenever an external model is turned on, and external models are also in the **Applications** button. The External models window says where to use the model.
 
