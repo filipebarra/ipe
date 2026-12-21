@@ -6,6 +6,7 @@ El historial completo, con todas las versiones, está en portugués: [CHANGELOG.
 ## 0.100.192 (en preparación)
 
 - **IA importadas en automático y en el clic derecho**: en la ventana Modelos externos, **Automático…** hace que el modelo se ejecute solo en cada estudio que llega (en la serie de la modalidad correcta con más imágenes; opcionalmente solo en las series con un término en la descripción, p. ej.: STIR), una vez por estudio, en la cola de IA. En la lista de estudios, el clic derecho ▸ IA (en el estudio o en la serie) ahora muestra las IA importadas, para ejecutar en uno o en varios estudios; también entran en el Lote desde hoja de cálculo. Los modelos remotos no se ejecutan solos.
+- **Información DICOM** no abría en algunos PET de GE (“Expected total bytes to be an even multiple…”, etiqueta privada (0009,109D)): una etiqueta privada con tamaño incorrecto ya no rompe la lista; aparece como UN y las demás aparecen normalmente.
 
 ## 0.100.191 — La IA importada aparece en el visor
 

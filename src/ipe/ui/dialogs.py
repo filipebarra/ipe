@@ -11,6 +11,42 @@ from PySide6.QtWidgets import (
 
 
 
+def linhas_das_tags(path) -> list[str]:
+    """As tags do arquivo, uma por linha. 0.100.192: uma tag privada com tamanho errado (ex.: GE (0009,109D) no PET)
+    não derruba a lista inteira — vira "UN" ou uma linha de aviso, e as outras aparecem."""
+    antes = pydicom.config.convert_wrong_length_to_UN
+    pydicom.config.convert_wrong_length_to_UN = True
+    try:
+        try:
+            ds = pydicom.dcmread(str(path), stop_before_pixels=True, force=True)
+        except Exception as e:  # noqa: BLE001
+            return [f"Erro ao ler {path}: {e}"]
+        try:
+            return str(ds).splitlines()
+        except Exception:  # noqa: BLE001
+            return _linhas_uma_a_uma(ds)
+    finally:
+        pydicom.config.convert_wrong_length_to_UN = antes
+
+
+def _linhas_uma_a_uma(ds, nivel: int = 0) -> list[str]:
+    out = []
+    recuo = "  " * nivel
+    for tag in list(ds.keys()):
+        try:
+            el = ds[tag]
+            if el.VR == "SQ":
+                out.append(f"{recuo}{el.tag} {el.name}  {len(el.value)} item(ns)")
+                for k, it in enumerate(el.value):
+                    out.append(f"{recuo}  ---- item {k + 1}")
+                    out += _linhas_uma_a_uma(it, nivel + 2)
+            else:
+                out.append(f"{recuo}{el}")
+        except Exception as e:  # noqa: BLE001
+            out.append(f"{recuo}{tag} (ilegível: {str(e).splitlines()[0][:120]})")
+    return out
+
+
 class TagDialog(QDialog):
     """Ver as tags da imagem e, se precisar, corrigir as principais gravando uma cópia."""
 
@@ -21,11 +57,7 @@ class TagDialog(QDialog):
         self.on_fixed = on_fixed            # chamado com os arquivos corrigidos, para importar
         self.setWindowTitle("Informações DICOM")
         self.resize(780, 660)
-        try:
-            ds = pydicom.dcmread(self.path, stop_before_pixels=True, force=True)
-            self._lines = str(ds).splitlines()
-        except Exception as e:  # noqa: BLE001
-            self._lines = [f"Erro ao ler {self.path}: {e}"]
+        self._lines = linhas_das_tags(self.path)
         self.filter = QLineEdit(placeholderText="Filtrar (ex.: Window, 0028, Patient)")
         self.text = QPlainTextEdit(readOnly=True)
         mono = QFont("Consolas")
