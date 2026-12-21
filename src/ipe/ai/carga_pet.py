@@ -55,12 +55,9 @@ MIN_ML = 0.3
 MAX_ACHADOS = 30
 _FORA_CT = ("TOPO", "SCOUT", "LOCALIZER", "MIP", "DOSE", "SURVIEW", "PATIENT PROTOCOL")
 
-TRACADORES = {"fdg": "FDG", "psma": "PSMA", "sstr": "análogo de somatostatina (DOTA)"}
-_PADROES_TRACADOR = (
-    ("psma", r"PSMA|PYL|DCFPYL|GOZETOTID|PSMA.?11|PSMA.?1007|RH.?PSMA|PIFLUFOLASTAT|ILUCCIX|LOCAMETZ"),
-    ("sstr", r"DOTA|TATE|TOC\b|NOC\b|SSTR|SOMATOST|NETSPOT|DETECTNET|EDOTREOTID|OCTREO"),
-    ("fdg", r"FDG|FLUORODEOX|FLUDEOX|DEOXYGLUC|GLICOSE|GLUCOSE"),
-)
+from ipe.imaging import tracador as TR        # noqa: E402 - 0.100.192: o traçador (confirmado, cabeçalho, imagem)
+
+TRACADORES = TR.NOMES
 
 FISIOLOGICO = {
     "fdg": ("brain", "heart", "kidney_left", "kidney_right", "urinary_bladder"),
@@ -106,6 +103,7 @@ PADROES = {
     CHAVE_MIN_ML: MIN_ML,
     "carga_pet.preparar": True,          # 0.100.33: sessão preparada (ai/pet_preparo.py)
     "carga_pet.abrir_leitura": True,
+    "carga_pet.perguntar_tracador": True,  # 0.100.192: confirmar o traçador antes de rodar à mão
 }
 OPCOES = ((CHAVE_SUV_FDG, "Limiar no FDG:", 0, 20, " SUV", "0 = PERCIST (1,5 × fígado + 2 DP); outro valor = SUV fixo"),
           (CHAVE_SUV_PSMA, "Limiar no PSMA:", 0, 20, " SUV", "O qPSMA usa SUV 3"),
@@ -116,7 +114,10 @@ CAIXAS = (("carga_pet.preparar", "Sessão preparada: guardar as referências (f�
            "elas) e a TC é registrada com a do PET/CT anterior do paciente — ao abrir o anterior ao lado, os dois "
            "rolam juntos. Referência medida à mão e registro que já existe não são trocados."),
           ("carga_pet.abrir_leitura", "Abrir o exame preparado na Leitura PET (TC com fusão, PET e MIP girando)",
-           "Vale para o exame com a carga tumoral feita e ainda sem um estado de análise guardado."))
+           "Vale para o exame com a carga tumoral feita e ainda sem um estado de análise guardado."),
+          ("carga_pet.perguntar_tracador", "Perguntar o traçador antes de rodar à mão, quando não estiver confirmado",
+           "O nome do radiofármaco é opcional no DICOM. Sem confirmação (e no automático), o traçador vem do "
+           "cabeçalho, da descrição do exame ou da biodistribuição na imagem, com aviso no resultado."))
 PERFIL = {"modalidades": CHAVE_MODALIDADES, "exame_contem": CHAVE_EXAME_CONTEM, "prior_ct": CHAVE_PRIOR_CT,
           "prior_mr": CHAVE_PRIOR_CT, "espessura": CHAVE_ESPESSURA, "min_cortes": CHAVE_MIN_CORTES,
           "excluir": _FORA_CT}
@@ -191,21 +192,8 @@ def tarefas(modalidade: str = "CT", settings=None) -> list[dict]:
 
 
 def tracador_do_cabecalho(ds) -> str:
-    """fdg / psma / sstr / "" pelo radiofármaco e pelas descrições do exame e da série."""
-    textos = []
-    try:
-        for it in ds.get("RadiopharmaceuticalInformationSequence", []) or []:
-            textos.append(str(it.get("Radiopharmaceutical", "") or ""))
-            for c in it.get("RadiopharmaceuticalCodeSequence", []) or []:
-                textos.append(str(c.get("CodeMeaning", "") or ""))
-    except Exception:  # noqa: BLE001
-        pass
-    textos += [str(ds.get("StudyDescription", "") or ""), str(ds.get("SeriesDescription", "") or "")]
-    t = _sem_acento(" ".join(textos)).upper()
-    for nome, pad in _PADROES_TRACADOR:
-        if re.search(pad, t):
-            return nome
-    return ""
+    """fdg / psma / sstr / fes / amiloide / "" pelo radiofármaco e pelas descrições do exame e da série."""
+    return TR.do_cabecalho(ds) or TR.da_descricao(ds)
 
 
 def canais_extras(t) -> dict:
@@ -221,8 +209,13 @@ def canais_extras(t) -> dict:
         raise Falhou("O PET deste exame não tem imagens.")
     ds = pydicom.dcmread(str(inst[0]["path"]), stop_before_pixels=True, force=True)
     t.pet_series_uid = se.series_uid
-    t.tracador = tracador_do_cabecalho(ds)
-    if t.tracador == "psma" and not any(x.get("nome") == "head_glands_cavities" for x in t.lista_tarefas):
+    previa = TR.previa(t.repo, t.study_uid, ds)
+    t.tracador = previa.tracador
+    t.tracador_confirmado = previa.fonte == "confirmado"
+    # 0.100.192: sem o traçador confirmado, as glândulas salivares entram também — a biodistribuição precisa delas
+    # para reconhecer o PSMA na imagem
+    if (t.tracador == "psma" or not t.tracador_confirmado) and \
+            not any(x.get("nome") == "head_glands_cavities" for x in t.lista_tarefas):
         t.lista_tarefas = list(t.lista_tarefas) + [
             {"nome": "head_glands_cavities", "rotulo": "glândulas salivares (referência e fisiológico do PSMA)",
              "carga": True}]
@@ -281,6 +274,8 @@ class Lesao:
 @dataclass
 class Resultado:
     tracador: str = ""
+    tracador_fonte: str = ""                            # 0.100.192: confirmado / cabecalho / descricao / imagem / padrao
+    tracador_conferir: bool = False
     limiar: float | None = None
     limiar_como: str = ""
     refs: dict = field(default_factory=dict)            # pool, figado, parotida: SUV médio
@@ -382,14 +377,8 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
         res.avisos.append(f"sem o fator de SUV ({motivo})")
         return res
     ds = pydicom.dcmread(res.pet_frames[0].path, stop_before_pixels=True, force=True)
-    res.tracador = getattr(t, "tracador", "") or tracador_do_cabecalho(ds) or "fdg"
-    if not (getattr(t, "tracador", "") or tracador_do_cabecalho(ds)):
-        res.avisos.append("o traçador não está no cabeçalho do PET: contas de FDG")
     suv = np.asarray(pet.data, np.float32) * float(fator)
     voxel_ml = float(pet.dx * pet.dy * abs(pet.dz)) / 1000.0
-    res.elegibilidade = (f"PET ({TRACADORES.get(res.tracador, res.tracador)}), {pet.data.shape[0]} cortes de "
-                         f"{abs(pet.dz):.1f} mm; órgãos da TC “{t.descricao_serie or t.series_uid[-8:]}” levados à "
-                         f"grade do PET")
     # órgãos na grade do PET
     org: dict[str, np.ndarray] = {}
     for _tarefa, (lab, classes) in rotulos.items():
@@ -402,6 +391,14 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
                 org[nome] = org[nome] | m if nome in org else m
     if not org:
         res.avisos.append("o TotalSegmentator não achou órgãos na TC")
+    # 0.100.192: o traçador — confirmado no exame, cabeçalho, descrição ou a biodistribuição destes órgãos
+    escolha = TR.resolver(t.repo, t.study_uid, ds, suv, org)
+    res.tracador, res.tracador_fonte, res.tracador_conferir = escolha.tracador, escolha.fonte, escolha.conferir
+    res.avisos += escolha.avisos
+    if res.tracador in ("fes", "amiloide", "outro"):
+        res.avisos.append(f"carga tumoral não validada para {TR.NOMES[res.tracador]}: limiar e fisiológico de FDG")
+    res.elegibilidade = (f"PET ({escolha.texto()}), {pet.data.shape[0]} cortes de {abs(pet.dz):.1f} mm; órgãos da "
+                         f"TC “{t.descricao_serie or t.series_uid[-8:]}” levados à grade do PET")
     # referências: fígado (esfera de 3 cm no lobo direito), pool (aorta, erodida), parótida
     if "liver" in org:
         centro = PO.centro_da_mascara(org["liver"])
@@ -434,7 +431,7 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
     # fisiológico
     fora = np.zeros(pet.shape, bool)
     tirados = []
-    for nome in FISIOLOGICO.get(res.tracador, ()):
+    for nome in FISIOLOGICO.get(res.tracador, FISIOLOGICO["fdg"]):
         if nome in org:
             fora |= org[nome]
             tirados.append(nome)
@@ -466,23 +463,38 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
             res.avisos.append(f"{n - len(manter)} foco(s) menor(es) que {min_ml:.2f} mL ficaram de fora"
                               .replace(".", ","))
         mapa = np.zeros(pet.shape, np.uint8)
+        separados = 0
         for x in manter:
             idx = np.argwhere(rot == x)
             (k0, j0, i0), (k1, j1, i1) = idx.min(0), idx.max(0) + 1
-            mk = rot[k0:k1, j0:j1, i0:i1] == x
+            caixa = (k0, k1, j0, j1, i0, i1)
+            mk_todo = rot[k0:k1, j0:j1, i0:i1] == x
             sub = suv[k0:k1, j0:j1, i0:i1]
-            v = sub[mk]
-            vol_ml = float(mk.sum() * voxel_ml)
             kk, jj, ii = idx.mean(0)
             centro = [float(c) for c in pet.voxel_to_patient(ii, jj, kk)]
-            regiao, local = _regiao(mk, (k0, k1, j0, j1, i0, i1), osso, nome_osso, visc, org, centro, crista)
-            pk = suv_peak(pet, sub / float(fator), mk, float(fator))
-            les = Lesao(0, vol_ml, float(v.max()), float(v.mean()), pk, float(v.mean() * vol_ml), centro, regiao,
-                        local)
-            if res.tracador == "psma":
-                les.mipsma = escore_mipsma(les.suvmax, res.refs)
-            lesoes.append(les)
-            mapa[k0:k1, j0:j1, i0:i1][mk] = _CODIGO[regiao]
+            regiao, local = _regiao(mk_todo, caixa, osso, nome_osso, visc, org, centro, crista)
+            pedacos = [(mk_todo, regiao, local, centro)]
+            if regiao == "osso":                # 0.100.192: doença óssea confluente — um foco por osso
+                partes = separar_por_osso(mk_todo, caixa, nome_osso, max(1, int(np.ceil(min_ml / voxel_ml))))
+                if len(partes) > 1:
+                    separados += 1
+                    pedacos = []
+                    for pm, nome in partes:
+                        pk_ = np.argwhere(pm).mean(0) + (k0, j0, i0)
+                        c_ = [float(c) for c in pet.voxel_to_patient(pk_[2], pk_[1], pk_[0])]
+                        pedacos.append((pm, "osso", "osso" + (f" ({_nome_osso(nome)})" if nome else ""), c_))
+            for mk, regiao_, local_, centro_ in pedacos:
+                v = sub[mk]
+                vol_ml = float(mk.sum() * voxel_ml)
+                pk = suv_peak(pet, sub / float(fator), mk, float(fator))
+                les = Lesao(0, vol_ml, float(v.max()), float(v.mean()), pk, float(v.mean() * vol_ml), centro_,
+                            regiao_, local_)
+                if res.tracador == "psma":
+                    les.mipsma = escore_mipsma(les.suvmax, res.refs)
+                lesoes.append(les)
+                mapa[k0:k1, j0:j1, i0:i1][mk] = _CODIGO[regiao_]
+        if separados:
+            res.avisos.append(f"{separados} foco(s) ósseo(s) confluente(s) separado(s) por osso (o total não muda)")
         lesoes.sort(key=lambda x: -x.tlg)
         for i, x in enumerate(lesoes, start=1):
             x.n = i
@@ -536,6 +548,44 @@ def _nome_osso(nome: str) -> str:
             "clavicula_right": "clavícula direita"}.get(nome, nome.replace("_", " "))
 
 
+def separar_por_osso(mk: np.ndarray, caixa, nome_osso: dict, min_voxels: int) -> list[tuple[np.ndarray, str]]:
+    """0.100.192: um foco que pega vários ossos (doença óssea difusa, que encosta de vértebra em vértebra) vira um
+    pedaço por osso: cada osso com pelo menos `min_voxels` do foco é uma semente; o resto do foco (a margem fora do
+    osso, ossos com pouco) vai para a semente mais perto, crescendo por dentro do foco. Devolve [(máscara, osso)] na
+    caixa do foco; um pedaço só quando não há o que separar."""
+    k0, k1, j0, j1, i0, i1 = caixa
+    sementes = []
+    for nome, m in nome_osso.items():
+        dentro = m[k0:k1, j0:j1, i0:i1] & mk
+        if int(dentro.sum()) >= min_voxels:
+            sementes.append((nome, dentro))
+    if len(sementes) < 2:
+        return [(mk, sementes[0][0] if sementes else "")]
+    lab = np.zeros(mk.shape, np.int16)
+    for n, (_nome, d) in enumerate(sementes, start=1):
+        lab[d & (lab == 0)] = n
+    pad = np.pad(lab, 1)
+    dentro = np.pad(mk, 1)
+    for _ in range(400):                       # cresce de vizinho em vizinho, só por dentro do foco
+        livre = dentro & (pad == 0)
+        if not livre.any():
+            break
+        viz = np.zeros_like(pad)
+        for ax in range(3):
+            for d in (1, -1):
+                viz = np.maximum(viz, np.roll(pad, d, ax))
+        novo = livre & (viz > 0)
+        if not novo.any():
+            break
+        pad[novo] = viz[novo]
+    lab = pad[1:-1, 1:-1, 1:-1]
+    out = [((lab == n) & mk, nome) for n, (nome, _d) in enumerate(sementes, start=1)]
+    sobra = mk & (lab == 0)
+    if sobra.any():
+        out.append((sobra, ""))
+    return [(m, nome) for m, nome in out if m.any()]
+
+
 def _regiao(mk, caixa, osso, nome_osso, visc, org, centro, crista):
     k0, k1, j0, j1, i0, i1 = caixa
     n = max(int(mk.sum()), 1)
@@ -562,7 +612,10 @@ def _regiao(mk, caixa, osso, nome_osso, visc, org, centro, crista):
 
 # ------------------------------------------------------------------ banco e laudo
 def _n(v, u, n, casas=1):
-    return AC.numero(None if v is None else round(float(v), casas), u, n)
+    if v is None:
+        return AC.numero(None, u, n)
+    # 0.100.192: contagem é inteiro ("3", não "3,0")
+    return AC.numero(int(round(float(v))) if casas == 0 else round(float(v), casas), u, n)
 
 
 def _nome_tlg(tracador: str) -> str:
@@ -572,7 +625,8 @@ def _nome_tlg(tracador: str) -> str:
 def itens_para_o_banco(res: Resultado, t, versao: str) -> list[dict]:
     if not res.calculado or not res.fator:
         return []
-    eleg = res.elegibilidade + (". Atenção: " + "; ".join(res.avisos) if res.avisos else "")
+    eleg = res.elegibilidade + (f"; limiar {res.limiar_como}" if res.limiar_como else "") + \
+        (". Atenção: " + "; ".join(res.avisos) if res.avisos else "")
     base = {"series_uid": res.pet_series_uid or t.series_uid, "modelo": MODELO,
             "versao": versao or res.versao, "elegibilidade": eleg}
     tl = _nome_tlg(res.tracador)
@@ -587,8 +641,9 @@ def itens_para_o_banco(res: Resultado, t, versao: str) -> list[dict]:
                     ("parotida", "Parótida (SUV médio)")):
         if res.refs.get(k) is not None:
             num["ref_" + k] = _n(res.refs[k], "", nome, 2)
-    local = TRACADORES.get(res.tracador, res.tracador) + (f" · {res.mitnm}" if res.mitnm else "") + \
-        f" · limiar {res.limiar_como}"
+    # 0.100.192: o título curto (cabe na tabela); o limiar vai para a elegibilidade
+    local = TR.CURTOS.get(res.tracador, res.tracador) + (f" · {res.mitnm}" if res.mitnm else "") + \
+        (" · traçador a conferir" if res.tracador_conferir else "")
     itens = [{**base, "rotulo": "T", "tipo": TIPO_RESUMO, "local": local, "posicao": res.centro, "numeros": num}]
     for x in res.lesoes[:MAX_ACHADOS]:
         nl = {"vol_ml": _n(x.vol_ml, "mL", "Volume", 2), "suvmax": _n(x.suvmax, "", "SUVmáx"),
@@ -717,7 +772,8 @@ def laudo(achados: list[dict]) -> str:
     valem = [a for a in achados if a.get("estado") in AC.VALEM and a.get("tipo") == TIPO_LESAO]
     resumo_a = next((a for a in achados if a.get("tipo") == TIPO_RESUMO), None)
     local_r = (resumo_a or {}).get("local", "")
-    tracador = "psma" if local_r.startswith("PSMA") else "sstr" if local_r.startswith("análogo") else "fdg"
+    tracador = ("psma" if local_r.startswith("PSMA") else
+                "sstr" if local_r.startswith(("análogo", "DOTA")) else "fdg")
     tl = _nome_tlg(tracador)
     if not valem:
         return ""

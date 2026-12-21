@@ -51,15 +51,17 @@ def _fantoma(tracador: str):
     return ct, pet
 
 
-def _exame(tmp_path, env, tracador: str, nome: str):
+def _exame(tmp_path, env, tracador: str, nome: str, radiofarmaco=None, descricao=None):
     from ipe.importer.scanner import Importer
     paths, db, repo = env
     ct, pet = _fantoma(tracador)
     pat = {"name": f"CARGA^{nome}", "id": f"CG{nome}", "birth": "19550101", "sex": "M"}
     study = {"uid": generate_uid(), "date": "20261108", "accession": f"CG{nome}",
-             "description": "PET-CT " + ("PSMA" if tracador == "psma" else "ONCO"), "for": generate_uid()}
+             "description": descricao if descricao is not None else "PET-CT " + ("PSMA" if tracador == "psma" else "ONCO"),
+             "for": generate_uid()}
     rf = Dataset()
-    rf.Radiopharmaceutical = "Ga-68 PSMA-11" if tracador == "psma" else "Fluorodeoxyglucose"
+    rf.Radiopharmaceutical = (radiofarmaco if radiofarmaco is not None else
+                              "Ga-68 PSMA-11" if tracador == "psma" else "Fluorodeoxyglucose")
     _serie(tmp_path / nome, pat, study, "CT STD", "CT", ct, 2)
     uid_pet = _serie(tmp_path / nome, pat, study, "PET AC", "PT", np.rint(pet * 100).astype(np.int16), 3,
                      {"Units": "GML", "RescaleSlope": 0.01, "RadiopharmaceuticalInformationSequence": Sequence([rf])})
@@ -112,6 +114,8 @@ def test_psma_regioes_mitnm_e_mipsma(env, tmp_path):
     achados = repo.achados(study, "carga_pet")
     resumo = next(a for a in achados if a["tipo"] == CP.TIPO_RESUMO)
     assert resumo["local"].startswith("PSMA · miT+")
+    assert int(resumo["numeros"]["n_lnp"]["v"]) == resumo["numeros"]["n_lnp"]["v"]      # 0.100.192: contagem inteira
+    assert isinstance(resumo["numeros"]["n_lesoes"]["v"], int)
     lesoes = [a for a in achados if a["tipo"] == CP.TIPO_LESAO]
     for a in lesoes:
         repo.revisar_achado(a["id"], "descartado" if a["local"].startswith("pulmão") else "confirmado", "teste")
@@ -171,3 +175,56 @@ def test_rotulos_na_grade_vizinho_mais_proximo():
                     np.array([0, 0, 2.0]), 2.0, 2.0, None, "")
     r = CP.rotulos_na_grade(grosso, v_fino, fino)
     assert r.shape == (4, 4, 4) and r[1:3, 1:3, 1:3].all() and r[0, 0, 0] == 0 and r[3, 3, 3] == 0
+
+
+def test_tracador_errado_no_cabecalho_a_imagem_corrige(env, tmp_path):
+    """0.100.192: o caso do PSMA lido como DOTA — a biodistribuição (salivares muito acima do fígado) decide."""
+    study, uid_pet, pet = _exame(tmp_path, env, "psma", "E", radiofarmaco="Ga68 DOTATOC", descricao="PET CT")
+    t, res, versao = _rodar(env, study)
+    assert any(x["nome"] == "head_glands_cavities" for x in t.lista_tarefas)     # sem confirmação: pede as salivares
+    assert res.tracador == "psma" and res.tracador_fonte == "imagem" and res.tracador_conferir
+    assert res.avisos[0].startswith("TRAÇADOR A CONFERIR") and "salivares" in res.avisos[0]
+    assert res.mitnm
+    itens = CP.itens_para_o_banco(res, t, versao)
+    assert itens[0]["local"].endswith("traçador a conferir")
+    t.limpar()
+
+
+def test_tracador_confirmado_vale_mais(env, tmp_path):
+    from ipe.imaging import tracador as TR
+    paths, db, repo = env
+    study, uid_pet, pet = _exame(tmp_path, env, "psma", "C", radiofarmaco="", descricao="PET CT")
+    TR.confirmar(repo, study, "psma", "filipe")
+    from ipe.ai import biometria as B
+    B.guardar(repo, study, 1.7, 80, "M")                                       # editar o peso não apaga o traçador
+    assert TR.confirmado(repo, study) == "psma"
+    t, res, versao = _rodar(env, study)
+    assert res.tracador == "psma" and res.tracador_fonte == "confirmado" and not res.tracador_conferir
+    assert not any(a.startswith("TRAÇADOR") for a in res.avisos)
+    t.limpar()
+
+
+def test_sem_nada_o_fdg_pela_imagem(env, tmp_path):
+    study, uid_pet, pet = _exame(tmp_path, env, "fdg", "N", radiofarmaco="", descricao="PET CT")
+    t, res, versao = _rodar(env, study)
+    assert res.tracador == "fdg" and res.tracador_fonte == "imagem"
+    assert any("presumido pela imagem" in a for a in res.avisos)
+    t.limpar()
+
+
+def test_osso_confluente_separado_por_osso():
+    mk = np.zeros((10, 6, 6), bool)
+    mk[1:9, 1:5, 1:5] = True                              # um foco que vai de L3 a L4, com margem fora do osso
+    l3 = np.zeros((12, 8, 8), bool)
+    l4 = np.zeros((12, 8, 8), bool)
+    l3[2:5, 2:6, 2:6] = True                              # na grade inteira; a caixa do foco começa em (1, 1, 1)
+    l4[6:9, 2:6, 2:6] = True
+    partes = CP.separar_por_osso(mk, (1, 11, 1, 7, 1, 7), {"vertebrae_L3": l3, "vertebrae_L4": l4}, 5)
+    assert sorted(n for _m, n in partes) == ["vertebrae_L3", "vertebrae_L4"]
+    assert sum(int(m.sum()) for m, _n in partes) == int(mk.sum())      # nada se perde nem se repete
+    soma = np.zeros(mk.shape, int)
+    for m, _n in partes:
+        soma += m
+    assert soma.max() == 1
+    # um osso só: não separa
+    assert len(CP.separar_por_osso(mk, (1, 11, 1, 7, 1, 7), {"vertebrae_L3": l3}, 5)) == 1

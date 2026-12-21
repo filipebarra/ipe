@@ -334,6 +334,10 @@ class IAMixin:
         vp = vp or self.active or next((v for v in self.viewports if v.frames), None)
         if vp is None:
             return None
+        if tipo == "carga_pet" and not simular:   # 0.100.192: confirmar o traçador (como peso e glicemia)
+            from ipe.ui import tracador_dialog as TD
+            if not TD.pedir(self, self.repo, vp.study_uid or self.study_uid, self.settings):
+                return None
         if na_serie_do_quadro and not (tipo == "carga_pet" and (getattr(vp, "modality", "") or "").upper() == "PT"):
             return self.segmentar_orgaos(vp, simular=simular, tipo=tipo)
         if tipo == "carga_pet":                 # 0.99.88: os órgãos saem da TC do PET/CT, a conta é no PET

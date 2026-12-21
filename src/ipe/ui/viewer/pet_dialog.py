@@ -83,6 +83,25 @@ class PetDialog(QDialog):
                                  "(SUV × glicemia ÷ 100 mg/dL). Fica guardada no exame.")
         self.glicemia.setValue(float(B.glicemia(tab.repo, self.study_uid) or 0))
         self.glicemia.valueChanged.connect(self._glicemia)
+        # 0.100.192: o traçador (o nome do radiofármaco é opcional no DICOM) — confirmado aqui, vale para as IAs de PET
+        from PySide6.QtWidgets import QComboBox
+
+        from ipe.imaging import tracador as TR
+        from ipe.ui import tracador_dialog as TD
+        self.tracador = QComboBox()
+        self.tracador.addItem("não confirmado", "")
+        for k in TR.ORDEM:
+            self.tracador.addItem(TR.NOMES[k], k)
+        self.tracador.setCurrentIndex(max(0, self.tracador.findData(TR.confirmado(tab.repo, self.study_uid))))
+        try:
+            self.l_tracador = QLabel(TD.texto_da_previa(TR.previa(tab.repo, self.study_uid,
+                                                                  TD.cabecalho_pet(tab.repo, self.study_uid))))
+        except Exception:  # noqa: BLE001
+            self.l_tracador = QLabel("")
+        self.l_tracador.setWordWrap(True)
+        self.tracador.setToolTip("Confirme o traçador: a carga tumoral usa o limiar e a captação fisiológica dele. "
+                                 "Fica guardado no exame.")
+        self.tracador.currentIndexChanged.connect(self._tracador)
         self.qc = QPlainTextEdit()
         self.qc.setReadOnly(True)
         b_copiar = QPushButton("Copiar o Q.Check")
@@ -95,6 +114,8 @@ class PetDialog(QDialog):
         form.addRow("PERCIST:", self.l_limiar)
         form.addRow("Deauville 5 acima de:", self.fator5)
         form.addRow("Glicemia:", self.glicemia)
+        form.addRow("Traçador:", self.tracador)
+        form.addRow("", self.l_tracador)
         h1 = QHBoxLayout()
         for b in (b_auto, b_fig, b_med):
             h1.addWidget(b)
@@ -145,6 +166,15 @@ class PetDialog(QDialog):
         dados["refs"] = refs
         self._gravar(dados)
         self.recarregar()
+
+    def _tracador(self, _i: int) -> None:
+        from ipe.auth import session as S
+        from ipe.imaging import tracador as TR
+        try:
+            quem = getattr(S.get(), "username", "") or ""
+        except Exception:  # noqa: BLE001
+            quem = ""
+        TR.confirmar(self.tab.repo, self.study_uid, self.tracador.currentData() or "", quem)
 
     def _glicemia(self, v: float) -> None:
         from ipe.ai import biometria as B

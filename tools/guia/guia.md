@@ -2075,12 +2075,14 @@ As duas opções ficam em Configurações ▸ CAD/IA ▸ Carga tumoral: *Sessão
 
 Botão **Carga** (ou Aplicações ▸ Carga tumoral) num PET/CT. O TotalSegmentator acha os órgãos e os ossos na TC do exame (e, no PSMA, as glândulas salivares); os órgãos são levados à grade do PET. No PET, tudo acima do limiar do traçador que não está num órgão de captação fisiológica (dilatado 1 voxel) vira um **foco**:
 
-- **Traçador**: lido do cabeçalho (radiofármaco, descrição do exame ou da série). Sem ele, as contas são de FDG e o aviso diz isso.
+- **Traçador (0.100.192)**: o nome do radiofármaco é **opcional** no DICOM (muitos aparelhos não preenchem, ou deixam o de outro protocolo). Por isso, ao rodar a carga à mão, o Ipê pergunta o traçador quando ele ainda não foi confirmado no exame — como a altura, o peso e a glicemia —, já com o melhor palpite e de onde ele veio (cabeçalho, descrição do exame) e o radionuclídeo do cabeçalho (F-18, Ga-68). O traçador também pode ser confirmado na janela **PET…**; fica guardado no exame. Sem confirmação (no automático e no lote), vale o cabeçalho ou a descrição, conferidos pela **biodistribuição** na imagem: cérebro muito acima do fígado = FDG; baço muito acima do fígado = DOTA; glândulas salivares muito acima do fígado = PSMA. Quando a imagem discorda com folga, ela vence; em qualquer discordância o resultado traz **TRAÇADOR A CONFERIR** e o resumo diz *traçador a conferir*. Desligue a pergunta em Configurações ▸ CAD/IA ▸ Carga tumoral.
 - **Limiar**: FDG — PERCIST (1,5 × fígado + 2 DP, pela esfera de 3 cm no fígado segmentado; sem fígado, SUV 2,5), ou um SUV fixo nas configurações; **PSMA** — SUV 3 (qPSMA); **DOTA** — a média do fígado (Krenning).
 - **Captação fisiológica tirada**, por traçador: no FDG, encéfalo, coração, rins e bexiga; no PSMA, glândulas salivares, rins, bexiga, fígado, baço e intestino; no DOTA, fígado, baço, adrenais, rins, bexiga e intestino A lista tirada sai nos avisos — no PSMA e no DOTA uma lesão hepática **não entra** na conta.
 - Cada foco (≥ 0,3 mL, ajustável) tem volume, SUVmáx, SUVmédio, SUVpeak, TLG e **região**: próstata, osso (com o nome do osso: L3, 5º arco costal direito…), linfonodo pélvico (abaixo da crista ilíaca), linfonodo/partes moles extrapélvico ou víscera (pulmão, fígado…). Sai o **MTV** e a **TLG** totais.
 - **No PSMA**: o **miTNM** (PROMISE: miT pela próstata, miN1 pélvico, miM1a extrapélvico, M1b osso — uni, oligo até 3 ou disseminado —, M1c víscera) e o **escore miPSMA** de cada foco pelas referências do exame: 0 abaixo do pool sanguíneo (aorta), 1 abaixo do fígado, 2 abaixo da parótida, 3 acima.
 - Cada foco vira um achado em **Aplicações ▸ Achados de IA**. **Descartar** um foco (inflamação, músculo, gordura marrom, intestino…) tira ele do total: o texto do **laudo** soma só os confirmados e refaz o miTNM. A máscara fica numa SEG sobre o PET (série 987), um segmento por região.
+
+- **Doença óssea confluente (0.100.192)**: um foco que pega vários ossos (metástases difusas que encostam de vértebra em vértebra) é separado em um foco por osso; o total não muda.
 
 São contas automáticas por limiar: confira cada foco antes de usar o número.
 

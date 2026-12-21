@@ -2217,6 +2217,10 @@ class Browser(QWidget):
         from ipe.ai import externos as X
         if str(tipo).startswith(X.PREFIXO_TIPO):  # 0.100.192: modelo externo — a fila de IA, na série escolhida
             return self._rodar_externo(study_uid, tipo, series_uid)
+        if tipo == "carga_pet" and not simular:  # 0.100.192: confirmar o traçador (como peso e glicemia)
+            from ipe.ui import tracador_dialog as TD
+            if not TD.pedir(self, self.repo, study_uid, self.settings):
+                return None
         return self.segmentar_orgaos(study_uid, series_uid, simular=simular, tipo=tipo)
 
     def _rodar_externo(self, study_uid: str, tipo: str, series_uid: str) -> dict:

@@ -200,6 +200,6 @@ def test_abre_na_leitura_pet(env, tmp_path):
 
 
 def test_opcoes_na_tela_de_cad_ia():
-    assert [c[0] for c in CP.CAIXAS] == [PP.CHAVE_PREPARAR, PP.CHAVE_ABRIR]
+    assert [c[0] for c in CP.CAIXAS][:2] == [PP.CHAVE_PREPARAR, PP.CHAVE_ABRIR]
     assert CP.config(None, PP.CHAVE_PREPARAR) is True and CP.config(None, PP.CHAVE_ABRIR) is True
     assert PP.config(None, PP.CHAVE_TEMPO) == 60

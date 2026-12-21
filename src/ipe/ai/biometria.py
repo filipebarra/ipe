@@ -106,11 +106,13 @@ _SEM = object()
 
 
 def guardar(repo, study_uid: str, altura_m=None, peso_kg=None, sexo=None, glicemia_mgdl=_SEM) -> dict:
-    v = {"altura_m": _altura(altura_m) if altura_m not in (None, "") else None,
+    antes = guardado(repo, study_uid)
+    v = {k: antes[k] for k in ("tracador", "tracador_por") if antes.get(k)}   # 0.100.192: o traçador confirmado fica
+    v |= {"altura_m": _altura(altura_m) if altura_m not in (None, "") else None,
          "peso_kg": _peso(peso_kg) if peso_kg not in (None, "") else None,
          "sexo": (sexo or "").upper()[:1] if (sexo or "").upper()[:1] in ("M", "F") else ""}
     # a glicemia guardada não se perde quando só a altura e o peso são editados (e vice-versa, em glicemia())
-    v["glicemia_mgdl"] = (guardado(repo, study_uid).get("glicemia_mgdl") if glicemia_mgdl is _SEM
+    v["glicemia_mgdl"] = (antes.get("glicemia_mgdl") if glicemia_mgdl is _SEM
                           else _glicemia(glicemia_mgdl) if glicemia_mgdl not in (None, "") else None)
     if repo is not None and study_uid:
         repo.guardar_biometria(study_uid, v)

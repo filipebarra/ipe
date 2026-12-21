@@ -7,6 +7,8 @@
 
 - **IAs importadas no automático e no botão direito**: na janela Modelos externos, **Automático…** faz o modelo rodar sozinho em todo exame que chega (na série da modalidade certa com mais imagens; opcionalmente só nas séries com um termo na descrição, ex.: STIR), uma vez por exame, na fila de IA. Na lista de exames, o botão direito ▸ IA (no exame ou na série) agora mostra as IAs importadas, para rodar num ou em vários exames; elas também entram no Lote a partir de planilha. Os modelos remotos não rodam sozinhos.
 - **Informações DICOM** não abria em alguns PET da GE (“Expected total bytes to be an even multiple…”, na tag privada (0009,109D)): uma tag privada com tamanho errado não derruba mais a lista; ela aparece como UN e as outras aparecem normalmente.
+- **Traçador do PET confirmado**: o nome do radiofármaco é opcional no DICOM, e um PSMA chegou a ser contado como DOTA. Agora a carga tumoral pergunta o traçador antes de rodar à mão (como peso, altura e glicemia), com o palpite e de onde veio; ele também se confirma na janela PET… e fica guardado no exame. Sem confirmação (automático e lote), o cabeçalho e a descrição são conferidos pela biodistribuição na imagem (cérebro, baço e glândulas salivares contra o fígado) e qualquer discordância aparece como **traçador a conferir**. O FES e o amiloide passaram a ser reconhecidos.
+- **Carga tumoral no PET**: a doença óssea confluente (que encosta de vértebra em vértebra) vira um foco por osso, em vez de um foco de centenas de mL com o nome de um osso só; as contagens aparecem sem decimal; os nomes dos ossos aparecem traduzidos; o título do resumo ficou curto (o limiar foi para os detalhes).
 
 ## 0.100.191 — IA importada aparece no visualizador
 
