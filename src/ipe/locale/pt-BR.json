@@ -9531,7 +9531,9 @@
   "Um modelo externo é um programa de outra pessoa que roda neste computador, com as mesmas permissões do Ipê. Só aceite modelos de quem você confia.\n\nOs modelos externos estão desligados neste computador. Ligar agora?",
   "esta IA roda no ambiente da segmentação, que não está instalado: Configurações ▸ CAD/IA ▸ Instalar a segmentação de órgãos (TotalSegmentator)…",
   "o modelo pede {} canais ({}); o Ipê entrega uma série só — por enquanto só modelos de um canal",
-  "não reconheci um modelo aqui. O Ipê importa: (1) uma pasta ou ZIP com ipe-modelo.json; (2) um modelo nnU-Net v2 treinado — a pasta com dataset.json, plans.json e fold_N/checkpoint_final.pth, a pasta DatasetXXX acima dela, ou o ZIP do nnUNetv2_export_model_to_zip."
+  "não reconheci um modelo aqui. O Ipê importa: (1) uma pasta ou ZIP com ipe-modelo.json; (2) um modelo nnU-Net v2 treinado — a pasta com dataset.json, plans.json e fold_N/checkpoint_final.pth, a pasta DatasetXXX acima dela, ou o ZIP do nnUNetv2_export_model_to_zip.",
+  "Arquivo ZIP ou .tar.gz…",
+  "escolha uma pasta, um .zip ou um .tar.gz"
  ],
  "patterns": [
   "borda {} mm, centro {} mm (ponto marcado)",

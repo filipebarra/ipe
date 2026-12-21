@@ -139,6 +139,28 @@ def _extrair_zip(zip_path: Path, destino: Path) -> Path:
     return destino
 
 
+def _extrair_tar(tar_path: Path, destino: Path) -> Path:
+    """0.100.190: .tar.gz/.tgz (o que o Colab costuma gerar). Só arquivos e pastas, nada fora do destino."""
+    import tarfile
+    with tarfile.open(tar_path) as t:
+        membros = t.getmembers()
+        if sum(m.size for m in membros if m.isfile()) > MAX_ZIP_IMPORTAR:
+            raise ErroImportar("o arquivo aberto passaria de 8 GB")
+        base = destino.resolve()
+        bons = []
+        for m in membros:
+            alvo = (destino / m.name).resolve()
+            if not str(alvo).startswith(str(base)) or m.name.startswith(("/", "\\")):
+                raise ErroImportar(f"o arquivo tem um caminho fora da pasta: {m.name}")
+            if m.isfile() or m.isdir():
+                bons.append(m)
+        try:
+            t.extractall(destino, members=bons, filter="data")
+        except TypeError:                     # Python sem o filtro
+            t.extractall(destino, members=bons)
+    return destino
+
+
 def _manifesto_em(raiz: Path) -> Path | None:
     if (raiz / X.ARQ_MANIFESTO).is_file():
         return raiz
@@ -203,7 +225,8 @@ if __name__ == "__main__":
 '''
 
 _MODALIDADES = {"CT": "CT", "CBCT": "CT", "MRI": "MR", "MR": "MR", "T1": "MR", "T2": "MR", "FLAIR": "MR",
-                "ADC": "MR", "DWI": "MR", "PET": "PT", "PT": "PT", "US": "US", "MG": "MG", "CR": "CR", "DX": "DX"}
+                "ADC": "MR", "DWI": "MR", "STIR": "MR", "DIXON": "MR", "SWI": "MR", "PD": "MR", "DCE": "MR",
+                "SUB": "MR", "TIRM": "MR", "PET": "PT", "PT": "PT", "US": "US", "MG": "MG", "CR": "CR", "DX": "DX"}
 
 
 def _modalidades(canais: dict) -> list[str]:
@@ -308,11 +331,13 @@ def analisar(caminho) -> Analise:
     p = Path(caminho)
     temp = None
     if p.is_file():
-        if not zipfile.is_zipfile(p):
-            raise ErroImportar("escolha uma pasta ou um arquivo .zip")
+        import tarfile
+        eh_zip = zipfile.is_zipfile(p)
+        if not eh_zip and not tarfile.is_tarfile(p):
+            raise ErroImportar("escolha uma pasta, um .zip ou um .tar.gz")
         temp = Path(tempfile.mkdtemp(prefix="ipe_importar_"))
         try:
-            _extrair_zip(p, temp)
+            (_extrair_zip if eh_zip else _extrair_tar)(p, temp)
         except Exception:
             shutil.rmtree(temp, ignore_errors=True)
             raise

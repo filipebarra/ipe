@@ -344,13 +344,13 @@ def importar_ia(parent, settings, repo=None) -> bool:
                         "nnUNetv2_export_model_to_zip.\n• Uma IA no formato do Ipê: pasta ou ZIP com "
                         f"{X.ARQ_MANIFESTO}.", QMessageBox.NoButton, parent)
     b_pasta = caixa.addButton("Pasta…", QMessageBox.AcceptRole)
-    b_zip = caixa.addButton("Arquivo ZIP…", QMessageBox.AcceptRole)
+    b_zip = caixa.addButton("Arquivo ZIP ou .tar.gz…", QMessageBox.AcceptRole)
     caixa.addButton("Cancelar", QMessageBox.RejectRole)
     caixa.exec()
     if caixa.clickedButton() is b_pasta:
         caminho = QFileDialog.getExistingDirectory(parent, "Pasta da IA")
     elif caixa.clickedButton() is b_zip:
-        caminho, _f = QFileDialog.getOpenFileName(parent, "ZIP da IA", "", "ZIP (*.zip)")
+        caminho, _f = QFileDialog.getOpenFileName(parent, "ZIP da IA", "", "ZIP ou tar.gz (*.zip *.tar.gz *.tgz *.tar)")
     else:
         return False
     if not caminho:

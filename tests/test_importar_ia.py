@@ -162,3 +162,32 @@ def test_menu_de_configuracoes_tem_os_modelos_externos():
     assert "f:abrir_modelos_externos" in alvos and "f:importar_ia" in alvos
     from ipe.ui.main_window import MainWindow
     assert callable(getattr(MainWindow, "abrir_modelos_externos")) and callable(getattr(MainWindow, "importar_ia"))
+
+
+def test_modelo_do_silicone_como_esta_no_drive(tmp_path):
+    """A pasta do Filipe: silicone/nnUNetTrainer_250epochs__nnUNetPlans__3d_fullres (sem DatasetXXX acima), canal
+    STIR, fold_0 com final e best, e um .tar.gz do Colab."""
+    import tarfile
+    raiz = tmp_path / "silicone"
+    p = raiz / "nnUNetTrainer_250epochs__nnUNetPlans__3d_fullres"
+    (p / "fold_0" / "validation").mkdir(parents=True)
+    (p / "dataset.json").write_text(json.dumps({"channel_names": {"0": "STIR"}, "labels": {
+        "background": 0, "implante": 1, "liquido_pericapsular": 2}, "numTraining": 29, "file_ending": ".nii.gz"}))
+    (p / "plans.json").write_text("{}")
+    (p / ".DS_Store").write_bytes(b"x")
+    (p / "fold_0" / "checkpoint_final.pth").write_bytes(b"f")
+    (p / "fold_0" / "checkpoint_best.pth").write_bytes(b"b")
+    t = IM.analisar(p).treinos[0]
+    assert t.trainer == "nnUNetTrainer_250epochs" and t.configuracao == "3d_fullres"
+    assert t.folds == ["0"] and t.checkpoint == "checkpoint_final.pth"
+    m = IM.preparar_nnunet(t, tmp_path / "modelos", nome="Implante de silicone (RM)")
+    assert m.modalidades == ["MR"] and m.rotulos == {1: "implante", 2: "liquido_pericapsular"}
+    assert not (m.pasta / "modelo" / p.name / "fold_0" / "checkpoint_best.pth").exists()
+    tgz = tmp_path / "modelo_silicone_retreinado.tar.gz"
+    with tarfile.open(tgz, "w:gz") as tf:
+        tf.add(raiz, arcname="silicone")
+    an = IM.analisar(tgz)
+    try:
+        assert an.tipo == "nnunet" and an.treinos[0].rotulos[2] == "liquido_pericapsular"
+    finally:
+        an.limpar()
