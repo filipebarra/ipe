@@ -3,7 +3,7 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
-## 0.100.190 (in preparation)
+## 0.100.190 — Import an AI you trained
 
 - **Import an AI you trained**: Settings ▸ CAD/AI ▸ Import an AI… accepts a trained nnU-Net v2 model (the training folder, the DatasetXXX folder or the ZIP from `nnUNetv2_export_model_to_zip`) or a folder/ZIP in Ipê format. Ipê copies the model, takes the labels from `dataset.json`, writes the manifest and the program that runs nnU-Net in the segmentation environment, and asks you to accept it. The AI appears under AI ▸ External models and saves its result to the study.
 - Settings ▸ CAD/AI now has **External models…** (the list, turning on, accepting) and **Import an AI…**.

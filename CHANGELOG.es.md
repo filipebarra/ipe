@@ -3,7 +3,7 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
-## 0.100.190 (en preparación)
+## 0.100.190 — Importar una IA entrenada por usted
 
 - **Importar una IA entrenada por usted**: Configuración ▸ CAD/IA ▸ Importar una IA… acepta un modelo nnU-Net v2 entrenado (la carpeta del entrenamiento, la carpeta DatasetXXX o el ZIP de `nnUNetv2_export_model_to_zip`) o una carpeta/ZIP en formato Ipê. Ipê copia el modelo, toma las etiquetas del `dataset.json`, escribe el manifiesto y el programa que ejecuta nnU-Net en el entorno de la segmentación, y pide aceptarla. La IA aparece en IA ▸ Modelos externos y graba el resultado en el estudio.
 - Configuración ▸ CAD/IA ahora tiene **Modelos externos…** (la lista, activar, aceptar) e **Importar una IA…**.
