@@ -3,7 +3,7 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
-## 0.100.189 (in preparation)
+## 0.100.189 — Philips MR in Enhanced format
 
 - Philips MR (Ingenia, R5.x) in *Enhanced MR* format (one file with all slices): MPR and the AI tools said "The series has no position information (ImagePositionPatient)". Each slice's position and orientation are stored inside the file (Per-Frame Functional Groups) and are now read from there, with slices ordered by position. Applies to brain, prostate, breast and any other series in this format.
 

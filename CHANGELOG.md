@@ -3,7 +3,7 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
-## 0.100.189 (em preparo)
+## 0.100.189 — RM Philips no formato Enhanced
 
 - RM Philips (Ingenia, R5.x) em formato *Enhanced MR* (um arquivo com todos os cortes): o MPR e as IAs diziam "A série não tem informação de posição (ImagePositionPatient)". A posição e a orientação de cada corte ficam dentro do arquivo (Per-Frame Functional Groups) e agora são lidas de lá, com os cortes ordenados pela posição. Vale para crânio, próstata, mama e qualquer outra série nesse formato.
 
