@@ -2155,6 +2155,8 @@ Modelos de IA de otros desarrolladores pueden ejecutarse dentro de Ipê y mostra
 
 Después de importar, Ipê muestra el comando y pide **aceptarla** (y ofrece activar los modelos externos si están desactivados). La IA aparece en el visor en el botón **IA** (y en el botón **Aplicaciones**), en la parte **Modelos externos**, con el nombre que le dio, y el resultado se graba en el estudio como las demás.
 
+**Ejecutar sola y con el clic derecho (0.100.192).** En la ventana Modelos externos, elija el modelo y haga clic en **Automático…** (o doble clic en él): marque **Ejecutar solo en cada estudio que llega** y, si quiere, los términos de la serie (p. ej.: `STIR`; varios separados por coma). El modelo se ejecuta en la serie de la modalidad correcta con más imágenes, una vez por estudio, en la cola de IA (aparece en **Tareas de IA**). En la lista de estudios, el **clic derecho ▸ IA** (en el estudio o en una serie) también muestra las IA importadas, para ejecutar en la serie sugerida o en otra, en uno o en varios estudios; y entran en el **Lote desde hoja de cálculo**. Los modelos remotos no se ejecutan solos: cada envío al exterior se confirma a mano.
+
 **Crear el modelo de ejemplo…**, en la misma ventana, graba una carpeta con un manifiesto y un `modelo.py` que sigue el contrato — el punto de partida para quien quiera conectar su propio modelo.
 
 ## Tareas de IA: avance y cancelar

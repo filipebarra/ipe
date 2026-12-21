@@ -365,6 +365,100 @@ def pode_rodar(settings, m: Manifesto) -> tuple[bool, str]:
     return True, ""
 
 
+# ================================================================== automático e fila (0.100.192)
+CHAVE_AUTO = "ia.externos.auto"                # {id: {"ligado": bool, "serie": "termos, separados, por vírgula"}}
+PREFIXO_TIPO = "ext:"                          # o tipo na fila de IA do Ipê: "ext:<id do modelo>"
+NAO_SAO_IMAGEM = ("SR", "SEG", "OT", "PR", "KO", "RTSTRUCT", "DOC")
+
+
+def tipo_da_fila(m: Manifesto | str) -> str:
+    return PREFIXO_TIPO + (m if isinstance(m, str) else m.id)
+
+
+def do_tipo(settings, tipo: str) -> Manifesto | None:
+    """O modelo de um tipo da fila ("ext:<id>"), ou None."""
+    if not str(tipo or "").startswith(PREFIXO_TIPO):
+        return None
+    return modelo(settings, tipo[len(PREFIXO_TIPO):])
+
+
+def auto_config(settings, mid: str) -> dict:
+    d = (_settings_get(settings, CHAVE_AUTO, {}) or {}).get(mid) or {}
+    return {"ligado": bool(d.get("ligado")), "serie": str(d.get("serie") or "")}
+
+
+def definir_auto(settings, mid: str, ligado: bool, serie: str = "") -> None:
+    todos = dict(_settings_get(settings, CHAVE_AUTO, {}) or {})
+    todos[mid] = {"ligado": bool(ligado), "serie": str(serie or "").strip()}
+    _settings_set(settings, CHAVE_AUTO, todos)
+
+
+def pode_automatizar(m: Manifesto) -> tuple[bool, str]:
+    """O remoto não roda sozinho: cada envio para fora pede a confirmação de quem está na tela."""
+    if m.tipo == "remoto":
+        return False, "um modelo remoto não roda sozinho (cada envio para fora é confirmado à mão)"
+    return True, ""
+
+
+def automaticos(settings) -> list[Manifesto]:
+    """Os modelos marcados para rodar sozinhos quando o exame chega (e que podem rodar agora)."""
+    if not ligado(settings):
+        return []
+    out = []
+    for m in modelos(settings):
+        if auto_config(settings, m.id)["ligado"] and pode_automatizar(m)[0] and pode_rodar(settings, m)[0]:
+            out.append(m)
+    return out
+
+
+def na_fila(settings) -> list[Manifesto]:
+    """Os modelos que a fila de IA oferece (menu do botão direito, lote): ligados, aceitos e, se remotos, com os
+    remotos ligados."""
+    if not ligado(settings):
+        return []
+    return [m for m in modelos(settings) if pode_rodar(settings, m)[0]]
+
+
+def _sem_acento(s: str) -> str:
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFD", str(s or "").lower()) if unicodedata.category(c) != "Mn")
+
+
+def termos(filtro: str) -> list[str]:
+    return [_sem_acento(t).strip() for t in str(filtro or "").split(",") if t.strip()]
+
+
+def escolher_serie(repo, study_uid: str, m: Manifesto, filtro: str = "") -> tuple[str | None, str]:
+    """A série do exame em que o modelo roda: a modalidade do manifesto, o mínimo de imagens e, se houver, um dos
+    termos do filtro na descrição; entre as que servem, a de mais imagens. (série, "") ou (None, motivo)."""
+    series = [s for s in repo.series_for_study(study_uid)
+              if str(s.modality or "").upper() not in NAO_SAO_IMAGEM]
+    if not series:
+        return None, "o exame não tem séries de imagem"
+    mods = [s for s in series if not m.modalidades or str(s.modality or "").upper() in m.modalidades]
+    if not mods:
+        return None, f"o modelo é para {', '.join(m.modalidades)}"
+    chega = [s for s in mods if int(s.num_images or 0) >= m.min_imagens]
+    if not chega:
+        return None, f"o modelo pede pelo menos {m.min_imagens} imagens"
+    ts = termos(filtro)
+    if ts:
+        chega = [s for s in chega if any(t in _sem_acento(s.description or "") for t in ts)]
+        if not chega:
+            return None, "nenhuma série com “{}” na descrição".format(filtro.strip())
+    melhor = max(chega, key=lambda s: (int(s.num_images or 0), -(s.series_number or 0)))
+    return melhor.series_uid, ""
+
+
+def ja_feita(repo, study_uid: str, m: Manifesto) -> bool:
+    """O exame já tem a SEG ou o SR deste modelo (pela descrição da série que `gravar` escreve)."""
+    seg, sr = f"{m.nome[:44]} · externo", f"{m.nome[:40]} · externo SR"
+    try:
+        return any((s.description or "") in (seg, sr) for s in repo.series_for_study(study_uid, ocultas=True))
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def serve(m: Manifesto, modalidade: str, n_imagens: int) -> tuple[bool, str]:
     mod = (modalidade or "").upper()
     if m.modalidades and mod not in m.modalidades:

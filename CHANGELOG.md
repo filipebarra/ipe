@@ -3,6 +3,10 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.192 (em preparo)
+
+- **IAs importadas no automático e no botão direito**: na janela Modelos externos, **Automático…** faz o modelo rodar sozinho em todo exame que chega (na série da modalidade certa com mais imagens; opcionalmente só nas séries com um termo na descrição, ex.: STIR), uma vez por exame, na fila de IA. Na lista de exames, o botão direito ▸ IA (no exame ou na série) agora mostra as IAs importadas, para rodar num ou em vários exames; elas também entram no Lote a partir de planilha. Os modelos remotos não rodam sozinhos.
+
 ## 0.100.191 — IA importada aparece no visualizador
 
 - IA importada (modelo externo) não aparecia no visualizador quando nenhuma IA do próprio Ipê valia para o exame (ex.: RM de mama): o botão **IA** ficava escondido. Agora ele aparece sempre que há modelo externo ligado, e os modelos externos também estão no botão **Aplicações**. A janela Modelos externos diz onde usar o modelo.

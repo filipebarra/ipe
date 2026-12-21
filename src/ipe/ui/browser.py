@@ -2214,7 +2214,40 @@ class Browser(QWidget):
         from ipe.automation.engine import MAMA_TIPOS
         if tipo in MAMA_TIPOS:                    # 0.100.106: mamografia — a fila do motor (aqui ou no servidor)
             return self.rodar_ia_varios([study_uid], tipo)
+        from ipe.ai import externos as X
+        if str(tipo).startswith(X.PREFIXO_TIPO):  # 0.100.192: modelo externo — a fila de IA, na série escolhida
+            return self._rodar_externo(study_uid, tipo, series_uid)
         return self.segmentar_orgaos(study_uid, series_uid, simular=simular, tipo=tipo)
+
+    def _rodar_externo(self, study_uid: str, tipo: str, series_uid: str) -> dict:
+        """0.100.192: uma IA importada (modelo externo) pelo botão direito: entra na fila de IA, como as outras. O
+        remoto pede a confirmação do envio, como no visualizador."""
+        from ipe.ai import externos as X
+        from ipe.ai import onde as OND
+        from ipe.auth import session as S
+        from ipe.core.i18n import tr
+        m = X.do_tipo(self.settings, tipo)
+        if m is not None and m.tipo == "remoto":
+            if QMessageBox.question(self, m.nome, tr("A série vai para {} ({}, sem nome, ID, datas ou UIDs). "
+                                                     "Enviar?").format(m.destino(), m.formato.upper())) \
+                    != QMessageBox.Yes:
+                return {"pedidos": 0, "erros": []}
+        try:
+            if OND.cliente(self.repo) and self._onde_ia()[0] == OND.SERVIDOR:
+                self.repo.client.rpc("ia_pedir", {"study": study_uid, "tipo": tipo, "serie": series_uid or ""})
+                onde = tr("do servidor central")
+            else:
+                motor = self.motor_ia
+                if motor is None:
+                    raise RuntimeError(tr("a fila de IA não está ligada"))
+                motor.pedir(study_uid, tipo, series_uid or None, getattr(S.get(), "username", "") or "")
+                onde = tr("deste computador")
+        except Exception as e:  # noqa: BLE001
+            QMessageBox.warning(self, m.nome if m is not None else "IA", str(e))
+            return {"pedidos": 0, "erros": [str(e)]}
+        QMessageBox.information(self, m.nome if m is not None else "IA",
+                                tr("Na fila de IA {}. O andamento aparece em Tarefas de IA.").format(onde))
+        return {"pedidos": 1, "erros": []}
 
     def rodar_ia_varios(self, uids: list[str], tipo: str) -> dict:
         """A IA em vários exames: na fila do servidor (Ipê cliente) ou na fila de IA deste computador."""
@@ -2222,6 +2255,12 @@ class Browser(QWidget):
         from ipe.auth import session as S
         from ipe.core.i18n import tr
         no_servidor = OND.cliente(self.repo)
+        from ipe.ai import externos as X
+        m = X.do_tipo(self.settings, tipo)                 # 0.100.192: remoto pede a confirmação do envio
+        if m is not None and m.tipo == "remoto" and QMessageBox.question(
+                self, m.nome, tr("{} exame(s) vão para {} ({}, sem nome, ID, datas ou UIDs). Enviar?").format(
+                    len(uids), m.destino(), m.formato.upper())) != QMessageBox.Yes:
+            return {"pedidos": 0, "erros": []}
         pedidos, erros = 0, []
         for uid in uids:
             try:

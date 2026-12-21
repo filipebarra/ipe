@@ -142,7 +142,7 @@ class RemotoDialog(QDialog):
 
 # ================================================================== a lista (Configurações ▸ CAD/IA)
 class ModelosExternosDialog(QDialog):
-    COLUNAS = ("Modelo", "Tipo", "Para onde vai", "Modalidades", "Situação")
+    COLUNAS = ("Modelo", "Tipo", "Para onde vai", "Modalidades", "Automático", "Situação")
 
     def __init__(self, settings, repo=None, parent=None):
         super().__init__(parent)
@@ -153,7 +153,8 @@ class ModelosExternosDialog(QDialog):
         intro = QLabel("Modelos de IA de outros desenvolvedores ou treinados por você: o Ipê entrega a série (NIfTI, "
                        "PNG ou DICOM), roda o modelo e mostra o resultado (máscaras e achados) como as IAs do próprio "
                        "Ipê. O formato está no guia (Ajuda ▸ Guia) e no modelo de exemplo. Para usar um modelo: abra "
-                       "um exame e use o botão IA (ou Aplicações) do visualizador.")
+                       "um exame e use o botão IA (ou Aplicações) do visualizador, ou o botão direito na lista de "
+                       "exames ▸ IA. Em Automático…, o modelo roda sozinho em todo exame que chega.")
         intro.setWordWrap(True)
         lay.addWidget(intro)
         self.c_ligado = QCheckBox("Permitir modelos externos neste computador (rodam código de terceiros)")
@@ -170,7 +171,7 @@ class ModelosExternosDialog(QDialog):
         self.tabela.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.tabela.verticalHeader().setVisible(False)
         self.tabela.horizontalHeader().setStretchLastSection(True)
-        for c, w in enumerate((220, 80, 230, 110)):
+        for c, w in enumerate((220, 80, 200, 100, 150)):
             self.tabela.setColumnWidth(c, w)
         self.tabela.itemSelectionChanged.connect(self._botoes)
         lay.addWidget(self.tabela, 1)
@@ -187,9 +188,12 @@ class ModelosExternosDialog(QDialog):
         self.b_remoto = QPushButton("Adicionar remoto…")
         self.b_aceitar = QPushButton("Aceitar…")
         self.b_editar = QPushButton("Editar…")
+        self.b_auto = QPushButton("Automático…")              # 0.100.192
+        self.b_auto.setToolTip("Rodar o modelo sozinho em todo exame que chega (na série que serve)")
         self.b_remover = QPushButton("Remover")
         self.b_exemplo = QPushButton("Criar o modelo de exemplo…")
-        for b in (self.b_importar, self.b_pasta, self.b_remoto, self.b_aceitar, self.b_editar, self.b_remover):
+        for b in (self.b_importar, self.b_pasta, self.b_remoto, self.b_aceitar, self.b_editar, self.b_auto,
+                  self.b_remover):
             bot.addWidget(b)
         bot.addStretch(1)
         bot.addWidget(self.b_exemplo)
@@ -203,13 +207,15 @@ class ModelosExternosDialog(QDialog):
         self.b_remoto.clicked.connect(lambda: self.editar_remoto(None))
         self.b_aceitar.clicked.connect(self.aceitar_escolhido)
         self.b_editar.clicked.connect(lambda: self.editar_remoto(self.escolhido()))
+        self.b_auto.clicked.connect(self.automatico_escolhido)
+        self.tabela.doubleClicked.connect(lambda _i: self.automatico_escolhido())
         self.b_remover.clicked.connect(self.remover_escolhido)
         self.b_exemplo.clicked.connect(self.criar_exemplo)
         self.c_ligado.toggled.connect(self._ligar)
         self.c_remotos.toggled.connect(self._ligar_remotos)
         pode = _pode_configurar()
         for w in (self.c_ligado, self.c_remotos, self.b_importar, self.b_pasta, self.b_remoto, self.b_aceitar,
-                  self.b_editar, self.b_remover):
+                  self.b_editar, self.b_auto, self.b_remover):
             w.setEnabled(pode)
         if not pode:
             self.erros.setText("Só quem pode configurar o programa (administrador) muda esta lista.")
@@ -253,7 +259,8 @@ class ModelosExternosDialog(QDialog):
                 sit = "Pronto"
             for c, v in enumerate((f"{m.nome} {m.versao}".strip(), {"local": "Programa", "docker": "Docker",
                                                                      "remoto": "Remoto"}[m.tipo],
-                                   m.destino(), ", ".join(m.modalidades) or "todas", sit)):
+                                   m.destino(), ", ".join(m.modalidades) or "todas", _texto_auto(self.settings, m),
+                                   sit)):
                 it = QTableWidgetItem(v)
                 it.setToolTip(m.descricao or m.nome)
                 self.tabela.setItem(r, c, it)
@@ -270,6 +277,11 @@ class ModelosExternosDialog(QDialog):
         pode = _pode_configurar()
         self.b_aceitar.setEnabled(pode and m is not None and not X.confiavel(self.settings, m))
         self.b_editar.setEnabled(pode and m is not None and m.tipo == "remoto")
+        self.b_auto.setEnabled(pode and m is not None and X.pode_automatizar(m)[0])
+        if m is not None and not X.pode_automatizar(m)[0]:
+            self.b_auto.setToolTip(X.pode_automatizar(m)[1])
+        else:
+            self.b_auto.setToolTip("Rodar o modelo sozinho em todo exame que chega (na série que serve)")
         self.b_remover.setEnabled(pode and m is not None)
 
     def adicionar_pasta(self) -> None:
@@ -300,6 +312,13 @@ class ModelosExternosDialog(QDialog):
             confirmar_confianca(self, self.settings, m)
             self.atualizar()
 
+    def automatico_escolhido(self) -> None:
+        m = self.escolhido()
+        if m is None or not _pode_configurar() or not X.pode_automatizar(m)[0]:
+            return
+        if AutomaticoDialog(self.settings, m, self.repo, self).exec() == QDialog.Accepted:
+            self.atualizar()
+
     def aceitar_escolhido(self) -> None:
         m = self.escolhido()
         if m is not None and confirmar_confianca(self, self.settings, m):
@@ -323,6 +342,63 @@ class ModelosExternosDialog(QDialog):
         QMessageBox.information(self, TITULO, f"Criado em\n{p}\n\n{X.ARQ_MANIFESTO} descreve o modelo; modelo.py é o "
                                               "código (precisa de Python com NumPy e nibabel). Para usar: Adicionar "
                                               "pasta…")
+
+
+def _texto_auto(settings, m: X.Manifesto) -> str:
+    if not X.pode_automatizar(m)[0]:
+        return "—"
+    a = X.auto_config(settings, m.id)
+    from ipe.core.i18n import tr
+    if not a["ligado"]:
+        return tr("Não")
+    return tr("Sim · {}").format(a["serie"]) if a["serie"] else tr("Sim")
+
+
+class AutomaticoDialog(QDialog):
+    """0.100.192: o modelo roda sozinho em todo exame que chega (uma vez por exame), na série que serve."""
+
+    def __init__(self, settings, m: X.Manifesto, repo=None, parent=None):
+        super().__init__(parent)
+        self.settings, self.m, self.repo = settings, m, repo
+        from ipe.core.i18n import tr
+        self.setWindowTitle(tr("{} — automático").format(m.nome))
+        self.setMinimumWidth(520)
+        a = X.auto_config(settings, m.id)
+        lay = QVBoxLayout(self)
+        self.c_auto = QCheckBox("Rodar sozinho em todo exame que chega")
+        self.c_auto.setChecked(a["ligado"])
+        lay.addWidget(self.c_auto)
+        form = QFormLayout()
+        self.e_serie = QLineEdit(a["serie"])
+        self.e_serie.setPlaceholderText("ex.: STIR, T2 (vazio = qualquer série)")
+        form.addRow("Série com (na descrição):", self.e_serie)
+        lay.addLayout(form)
+        mods = ", ".join(m.modalidades) or tr("qualquer modalidade")
+        nota = QLabel(tr("Roda numa série de {} com pelo menos {} imagem(ns); com vários termos "
+                         "(separados por vírgula), vale qualquer um. Entre as que servem, a de mais imagens. Um exame "
+                         "que já tem o resultado do modelo não é refeito. O andamento aparece em Tarefas de IA. "
+                         "Também vale para a série escolhida no botão direito ▸ IA da lista de exames.").format(
+                             mods, m.min_imagens))
+        nota.setWordWrap(True)
+        lay.addWidget(nota)
+        bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        bb.accepted.connect(self._ok)
+        bb.rejected.connect(self.reject)
+        lay.addWidget(bb)
+
+    def _ok(self) -> None:
+        if self.c_auto.isChecked() and not X.confiavel(self.settings, self.m):
+            if not confirmar_confianca(self, self.settings, self.m):
+                return
+        X.definir_auto(self.settings, self.m.id, self.c_auto.isChecked(), self.e_serie.text())
+        from ipe.auth import session as S
+        S.audit(self.repo, "modelo externo automático",
+                f"{self.m.nome}: {'ligado' if self.c_auto.isChecked() else 'desligado'}"
+                + (f" (série: {self.e_serie.text().strip()})" if self.e_serie.text().strip() else ""))
+        if self.c_auto.isChecked() and not X.ligado(self.settings):
+            QMessageBox.information(self, self.windowTitle(), "Marcado. Para rodar, ligue também “Permitir modelos "
+                                                              "externos neste computador”.")
+        self.accept()
 
 
 def abrir_lista(parent, settings, repo=None) -> None:

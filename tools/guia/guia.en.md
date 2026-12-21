@@ -2156,6 +2156,8 @@ AI models from other developers can run inside Ipê and show their result like I
 
 After importing, Ipê shows the command and asks you to **accept** it (and offers to turn external models on if they are off). The AI appears in the viewer under the **AI** button (and the **Applications** button), in the **External models** section, with the name you gave it, and the result is saved to the study like the others.
 
+**Running on its own and from the right-click menu (0.100.192).** In the External models window, pick the model and click **Automatic…** (or double-click it): check **Run on its own on every incoming study** and, if you want, the series terms (e.g. `STIR`; several, comma-separated). The model runs on the series of the right modality with the most images, once per study, in the AI queue (it shows in **AI tasks**). In the study list, **right-click ▸ AI** (on the study or on a series) also lists the imported AIs, to run on the suggested series or another one, on one or several studies; and they are available in **Batch from spreadsheet**. Remote models never run on their own: each send outside is confirmed by hand.
+
 **Create the example model…**, in the same window, writes a folder with a manifest and a `modelo.py` that follows the contract — the starting point for whoever wants to plug in their own model.
 
 ## AI tasks: progress and cancel

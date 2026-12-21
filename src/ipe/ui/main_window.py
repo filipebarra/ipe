@@ -2218,6 +2218,10 @@ class MainWindow(ImpressoesMixin, BancosMixin, FilmeUSMixin, DocumentosMixin, QM
         from ipe.ui.segmentacao import carregar_na_aba
         for t in self.all_viewer_tabs():
             if study_uid in (getattr(t, "study_order", None) or [t.study_uid]):
+                if (saida or {}).get("externo"):                    # 0.100.192: modelo externo pela fila de IA
+                    from ipe.ui.modelos_externos import atualizar_aba
+                    atualizar_aba(t, study_uid)
+                    continue
                 carregar_na_aba(t, saida)
                 if (saida or {}).get("ferramenta") and hasattr(t, "achados_mudaram"):    # 0.99.46
                     t.achados_mudaram()

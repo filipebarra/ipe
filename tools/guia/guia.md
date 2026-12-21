@@ -2155,6 +2155,8 @@ Modelos de IA de outros desenvolvedores podem rodar dentro do Ipê e mostrar o r
 
 Depois de importar, o Ipê mostra o comando e pede para **aceitar** (e oferece ligar os modelos externos, se estiverem desligados). A IA aparece no visualizador no botão **IA** (e no botão **Aplicações**), na parte **Modelos externos**, com o nome que você deu, e o resultado é gravado no exame como as outras.
 
+**Rodar sozinha e pelo botão direito (0.100.192).** Na janela Modelos externos, escolha o modelo e clique **Automático…** (ou dê dois cliques nele): marque **Rodar sozinho em todo exame que chega** e, se quiser, os termos da série (ex.: `STIR`; vários separados por vírgula). O modelo roda na série da modalidade certa com mais imagens, uma vez por exame, na fila de IA (aparece em **Tarefas de IA**). Na lista de exames, o **botão direito ▸ IA** (no exame ou numa série) também mostra as IAs importadas, para rodar na série sugerida ou em outra, num ou em vários exames; e elas entram no **Lote a partir de planilha**. Os modelos remotos não rodam sozinhos: cada envio para fora é confirmado à mão.
+
 **Criar o modelo de exemplo…**, na mesma janela, grava uma pasta com um manifesto e um `modelo.py` que segue o contrato — o ponto de partida para quem quer ligar o próprio modelo.
 
 ## Tarefas de IA: andamento e cancelar

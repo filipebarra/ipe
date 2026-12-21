@@ -74,6 +74,8 @@ class AutomationEngine(QObject):
         self._seg_tarefas: dict[tuple, int] = {}       # (exame, tipo) -> id em ai/tarefas.REGISTRO (0.99.32)
         self._seg_simular = False                      # testes: o trabalhador devolve rótulos conhecidos
         self._seg_escolhida: dict[tuple, str] = {}     # 0.100.10: (exame, tipo) -> série pedida à mão
+        self._ext_fila: list[tuple] = []               # 0.100.192: (exame, "ext:<id>", série|None, tarefa) dos modelos externos
+        self._ext_rodando = False
         self._gestao_rodando: set[int] = set()        # regras da gestão automática em curso (0.99.6)
         self._gestao_tentativas: dict[int, int] = {}  # regra -> repetições depois de erro
         self._last_retention = 0.0
@@ -355,6 +357,7 @@ class AutomationEngine(QObject):
         self.indices_cranio(study_uid, info)
         self.niveis_linfonodais(study_uid, info)
         self.ias_genericas(study_uid, info)
+        self.modelos_externos(study_uid, info)
         self.changed.emit()
 
     # ------------------------------------------------------------ exames importados (0.99.1)
@@ -701,6 +704,12 @@ class AutomationEngine(QObject):
         gen = FE.modulo(tipo)
         if gen is not None:
             return gen.TITULO, gen.escolher_serie, gen.ja_feita
+        from ipe.ai import externos as X
+        m = X.do_tipo(self.settings, tipo)        # 0.100.192: modelos externos (IAs importadas)
+        if m is not None:
+            filtro = X.auto_config(self.settings, m.id)["serie"]
+            return (m.nome, lambda repo, uid, _s, mm=m, f=filtro: X.escolher_serie(repo, uid, mm, f),
+                    lambda repo, uid, mm=m: X.ja_feita(repo, uid, mm))
         mapa = {"abdome": (TS.escolher_serie, TS.ja_segmentado), "coluna": (COL.escolher_serie, COL.ja_identificado),
                 "cefalometria": (CF.escolher_serie, CF.ja_feita), "neuro": (NE.escolher_serie, NE.ja_feita),
                 "linfonodos": (LN.escolher_serie, LN.ja_feita)}
@@ -710,7 +719,16 @@ class AutomationEngine(QObject):
 
     def tipos_manuais(self) -> list[str]:
         from ipe.ai import ferramentas as FE
-        return list(self._TITULOS) + FE.tipos()
+        return list(self._TITULOS) + FE.tipos() + self.tipos_externos()
+
+    def tipos_externos(self) -> list[str]:
+        """0.100.192: os modelos externos ligados e aceitos, como tipos da fila de IA ("ext:<id>")."""
+        from ipe.ai import externos as X
+        try:
+            return [X.tipo_da_fila(m) for m in X.na_fila(self.settings)]
+        except Exception:  # noqa: BLE001
+            log.exception("modelos externos na fila de IA")
+            return []
 
     def ferramentas_do_exame(self, study_uid: str) -> list[dict]:
         """As ferramentas de IA para este exame: a série que cada uma usaria (ou por que não serve), se o exame já
@@ -750,6 +768,9 @@ class AutomationEngine(QObject):
         from ipe.ai import totalseg as TS
         if tipo in MAMA_TIPOS:                            # 0.100.106: densidade, calcificações, tirar o silicone
             return self._pedir_mama(study_uid, tipo, quem)
+        from ipe.ai import externos as X
+        if str(tipo).startswith(X.PREFIXO_TIPO):          # 0.100.192: modelo externo (não precisa do TotalSegmentator)
+            return self._pedir_externo(study_uid, tipo, serie, f"manual · {quem}" if quem else "manual")
         f = self._ferramenta(tipo)
         if f is None:
             raise KeyError(f"ferramenta desconhecida: {tipo}")
@@ -769,6 +790,123 @@ class AutomationEngine(QObject):
         self._seg_tarefas[chave] = tarefa.id
         self._seg_proximo()
         return tarefa.id
+
+    # ------------------------------------------------------------ 0.100.192: modelos externos (IAs importadas)
+    def modelos_externos(self, study_uid: str, info: dict | None = None) -> list[str]:
+        """Na chegada: cada modelo externo marcado como automático roda na série que serve (uma vez por exame)."""
+        from ipe.ai import externos as X
+        feitos = []
+        try:
+            modelos = X.automaticos(self.settings)
+        except Exception:  # noqa: BLE001
+            log.exception("modelos externos automáticos")
+            return []
+        for m in modelos:
+            tipo = X.tipo_da_fila(m)
+            try:
+                if X.ja_feita(self.repo, study_uid, m) or any(c[0] == study_uid and c[1] == tipo
+                                                               for c in self._ext_fila):
+                    continue
+                serie, _motivo = X.escolher_serie(self.repo, study_uid, m, X.auto_config(self.settings, m.id)["serie"])
+                if serie is None:
+                    continue
+                self._pedir_externo(study_uid, tipo, serie, "automática")
+                feitos.append(tipo)
+            except Exception:  # noqa: BLE001
+                log.exception("modelo externo automático %s em %s", m.id, study_uid)
+        return feitos
+
+    def _pedir_externo(self, study_uid: str, tipo: str, serie: str | None, origem: str) -> int:
+        from ipe.ai import externos as X
+        from ipe.ai import tarefas as TA
+        m = X.do_tipo(self.settings, tipo)
+        if m is None:
+            raise KeyError(f"modelo externo desconhecido: {tipo}")
+        ok, motivo = X.pode_rodar(self.settings, m)
+        if not ok:
+            raise RuntimeError(motivo)
+        if any(c[0] == study_uid and c[1] == tipo for c in self._ext_fila) or \
+                m.nome in {t.ferramenta for t in TA.REGISTRO.ativas(study_uid)}:
+            raise ValueError(f"{m.nome} já está na fila ou rodando neste exame")
+        info = self.repo.study_info(study_uid) or {}
+        nome = f"{info.get('patient_name', '')} {info.get('description', '')}".strip()
+        item = [study_uid, tipo, serie, None]
+        tarefa = TA.REGISTRO.nova(m.nome, study_uid, nome, origem,
+                                  cancelar=lambda it=item: self._ext_tirar(it))
+        item[3] = tarefa.id
+        self._ext_fila.append(item)
+        self.changed.emit()
+        self._ext_proximo()
+        return tarefa.id
+
+    def _ext_tirar(self, item) -> None:
+        if item in self._ext_fila:
+            self._ext_fila.remove(item)
+            from ipe.ai import tarefas as TA
+            TA.REGISTRO.mudar(item[3], TA.CANCELADO, etapa="", mensagem="cancelada")
+        self.changed.emit()
+
+    def _ext_proximo(self) -> None:
+        """Um modelo externo por vez, na fila do CAD/IA pesado (atrás do TotalSegmentator, se houver)."""
+        if self._ext_rodando or not self._ext_fila:
+            return
+        from ipe.ai import externos as X
+        from ipe.ai import tarefas as TA
+        study_uid, tipo, serie, tid = self._ext_fila.pop(0)
+        m = X.do_tipo(self.settings, tipo)
+        info = self.repo.study_info(study_uid) or {}
+        nome = f"{info.get('patient_name', '')} {info.get('description', '')}".strip()
+        titulo = m.nome if m is not None else tipo
+        if m is None:
+            TA.REGISTRO.mudar(tid, TA.ERRO, etapa="", mensagem="o modelo não está mais cadastrado")
+            QTimer.singleShot(0, self._ext_proximo)
+            return
+        if not serie:
+            serie, motivo = X.escolher_serie(self.repo, study_uid, m, X.auto_config(self.settings, m.id)["serie"])
+            if serie is None:
+                TA.REGISTRO.mudar(tid, TA.VAZIO, etapa="", mensagem=str(motivo))
+                self.repo.add_job_run("segmentacao", titulo, "vazio", 0, f"{nome}: {motivo}")
+                self.changed.emit()
+                QTimer.singleShot(0, self._ext_proximo)
+                return
+        self._ext_rodando = True
+        cancelado = {"sim": False}
+        TA.REGISTRO.mudar(tid, TA.PREPARANDO, etapa=f"série {serie[-8:]}")
+        TA.REGISTRO.ao_cancelar(tid, lambda: cancelado.__setitem__("sim", True))
+        inicio = datetime.now()
+
+        def andou(f, t, txt=""):
+            if txt:
+                TA.REGISTRO.mudar(tid, TA.RODANDO, etapa=str(txt))
+
+        def trabalho():
+            return X.rodar(self.repo, self.db, self.storage, self.settings, study_uid, serie, m, andou,
+                           lambda: cancelado["sim"], "Ipê (fila de IA)")
+
+        def pronto(out, err) -> None:
+            try:
+                if err is not None:
+                    raise err
+                resumo = X.texto_do_resultado(out).splitlines()[0]
+                n = int(out.get("rotulos") or 0) + int(out.get("achados") or 0)
+                self.repo.add_job_run("segmentacao", titulo, "ok", n, f"{nome}: {resumo}", None, inicio)
+                TA.REGISTRO.mudar(tid, TA.PRONTO, etapa="", mensagem=resumo)
+                self.segmentacao_pronta.emit(study_uid, {"series": out.get("series") or [], "externo": m.id})
+            except Exception as e:  # noqa: BLE001
+                if cancelado["sim"] or isinstance(e, X.Cancelado):
+                    TA.REGISTRO.mudar(tid, TA.CANCELADO, etapa="", mensagem="cancelado; nada gravado")
+                    self.repo.add_job_run("segmentacao", titulo, "vazio", 0, f"{nome}: cancelada", None, inicio)
+                else:
+                    log.warning("%s em %s: %s", titulo, study_uid, e)
+                    TA.REGISTRO.mudar(tid, TA.ERRO, etapa="", mensagem=str(e).splitlines()[0][:200] if str(e) else
+                                      type(e).__name__)
+                    self.repo.add_job_run("segmentacao", titulo, "error", 0, f"{nome}: {e}", None, inicio)
+            finally:
+                self._ext_rodando = False
+                self.changed.emit()
+                QTimer.singleShot(0, self._ext_proximo)
+
+        self.net.run_async(trabalho, pronto, self._pool_ia())
 
     def _tirar_da_fila(self, chave) -> None:
         self._seg_escolhida.pop(chave, None)

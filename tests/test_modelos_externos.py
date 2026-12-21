@@ -411,7 +411,7 @@ def test_tela_menu_ia_e_rodar(env, tmp_path, monkeypatch):
         assert t.estado == TA.PRONTO
         # a lista nas Configurações
         dlg = MX.ModelosExternosDialog(w.settings, repo)
-        assert dlg.tabela.rowCount() == 1 and dlg.tabela.item(0, 4).text() == "Pronto"
+        assert dlg.tabela.rowCount() == 1 and dlg.tabela.item(0, MX.ModelosExternosDialog.COLUNAS.index("Situação")).text() == "Pronto"
         dlg.tabela.selectRow(0)
         assert dlg.b_remover.isEnabled() and not dlg.b_aceitar.isEnabled()
         dlg.close()
