@@ -516,6 +516,56 @@ def _simular(vol, tarefas: list, afim=None) -> dict:
 ESPECIAIS = ("medsam2", "autopet", "brats", "synthsr", "flames", "totalspineseg", "prostata_zonas", "picai")
 
 
+# ------------------------------------------------------------------ 0.100.193: GPU
+#: o dispositivo em uso: "torch" para o PyTorch/nnU-Net ("cpu", "cuda", "mps"), "ts" para o TotalSegmentator ("cpu",
+#: "gpu", "mps") e o nome da placa
+_DISP = {"torch": "cpu", "ts": "cpu", "nome": "CPU"}
+_TS = {"cpu": "cpu", "cuda": "gpu", "mps": "mps"}
+
+
+def usar_dispositivo(qual: str, nome: str = "") -> None:
+    _DISP.update(torch=qual, ts=_TS.get(qual, "cpu"), nome=nome or {"cpu": "CPU", "mps": "Apple MPS"}.get(qual, qual))
+
+
+def escolher_dispositivo(job: dict) -> str:
+    """auto (padrão) = a GPU NVIDIA se houver, senão a CPU; gpu = idem, avisando se não há; mps = a GPU da Apple
+    (experimental); cpu = sempre a CPU. O pedido vem do job (Configurações ▸ Desempenho) ou de IPE_DISPOSITIVO."""
+    pedido = str(job.get("device") or os.environ.get("IPE_DISPOSITIVO") or "auto").lower()
+    usar_dispositivo("cpu")
+    if pedido == "cpu" or job.get("simular"):
+        return "cpu"
+    try:
+        import torch
+    except Exception:  # noqa: BLE001
+        return "cpu"
+    try:
+        if pedido in ("auto", "gpu", "cuda") and torch.cuda.is_available():
+            usar_dispositivo("cuda", torch.cuda.get_device_name(0))
+            return "cuda"
+        mps = getattr(torch.backends, "mps", None)
+        if pedido == "mps" and mps is not None and mps.is_available():
+            usar_dispositivo("mps")
+            return "mps"
+    except Exception:  # noqa: BLE001
+        pass
+    return "cpu"
+
+
+def erro_de_gpu(e: BaseException) -> bool:
+    t = f"{type(e).__name__}: {e}".lower()
+    return any(p in t for p in ("cuda", "cudnn", "cublas", "out of memory", "mps", "metal", "nvrtc", "device-side",
+                                "no kernel image", "outofmemory"))
+
+
+def _limpar_gpu() -> None:
+    try:
+        import torch
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def _pesos() -> Path:
     return Path(os.environ.get("IPE_PESOS") or os.environ.get("TOTALSEG_HOME_DIR") or ".")
 
@@ -588,7 +638,7 @@ def _medsam2(vol, t: dict):
     if not ckpt.is_file():
         raise RuntimeError(f"faltam os pesos do MedSAM2 ({ckpt}): rode o instalar_modelos_extras")
     etapa("MedSAM2: carregando o modelo")
-    pred = build_sam2_video_predictor_npz(_config_do_medsam2(), str(ckpt), device="cpu")
+    pred = build_sam2_video_predictor_npz(_config_do_medsam2(), str(ckpt), device=_DISP["torch"])
     caixa = np.array([x0, y0, x1, y1], np.float32)
     mask = np.zeros((k1 - k0, ny, nx), bool)
     with torch.inference_mode():
@@ -640,7 +690,7 @@ def _autopet(vol, canais: dict, job: dict):
         raise RuntimeError("a TC do PET/CT não veio (canal_ct)")
     etapa("autoPET: carregando o modelo")
     pred = nnUNetPredictor(tile_step_size=0.5, use_gaussian=True, use_mirroring=False,
-                           device=torch.device("cpu"), verbose=False, allow_tqdm=False)
+                           device=torch.device(_DISP["torch"]), verbose=False, allow_tqdm=False)
     pred.initialize_from_trained_model_folder(str(_autopet_pasta()), use_folds=(0,),
                                               checkpoint_name="checkpoint_final.pth")
     suv = canais.get("suv", vol)
@@ -754,7 +804,7 @@ def _flames(vol, job: dict, cerebro):
         raise RuntimeError("o encéfalo não foi segmentado (SynthSeg): o FLAMeS precisa do FLAIR sem o crânio")
     etapa("FLAMeS: carregando o modelo")
     pred = nnUNetPredictor(tile_step_size=0.5, use_gaussian=True, use_mirroring=False,
-                           device=torch.device("cpu"), verbose=False, allow_tqdm=False)
+                           device=torch.device(_DISP["torch"]), verbose=False, allow_tqdm=False)
     pred.initialize_from_trained_model_folder(str(_flames_pasta()), use_folds=(0,),
                                               checkpoint_name="checkpoint_final.pth")
     kk, jj, ii = np.nonzero(cerebro)                         # só a caixa do encéfalo: menos janelas na CPU
@@ -811,8 +861,13 @@ def _totalspineseg(vol, job: dict, d: Path):
     # Ele liga o "forkserver", que não existe no Windows ("cannot find context for 'forkserver'", 0.100.186); lá os
     # processos já nascem por "spawn", que não tem esse travamento.
     etapa("TotalSpineSeg: medula, canal, discos e vértebras (na primeira vez baixa o modelo, 2 GB)")
+    disp = "cpu"
+    if _DISP["torch"] == "cuda":            # 0.100.193: a GPU só se o PyTorch do ambiente da medula for de CUDA
+        r0 = subprocess.run([str(py), "-c", "import torch; print(torch.cuda.is_available())"], capture_output=True,
+                            text=True)
+        disp = "cuda" if r0.stdout.strip() == "True" else "cpu"
     cmd = [str(py), "-c", "from totalspineseg.inference import main; main()", str(ent), str(sai),
-           "--data-dir", str(dados), "--device", "cpu", "--quiet", "--keep-only", "step2_output",
+           "--data-dir", str(dados), "--device", disp, "--quiet", "--keep-only", "step2_output",
            "--max-workers", "2", "--max-workers-nnunet", "1"]
     if _sem_forkserver() is False:
         cmd.insert(cmd.index("--quiet") + 1, "--no-stalling")
@@ -1119,98 +1174,115 @@ def rodar_especial(nome: str, vol, d: Path, job: dict, t: dict, simular: bool, a
     raise RuntimeError(f"tarefa especial desconhecida: {nome}")
 
 
+def _executar(d: Path, job: dict, resultado: dict) -> None:
+    """O trabalho em si (as tarefas do job); levanta o erro. `main` tenta de novo na CPU se a GPU falhar."""
+    import numpy as np
+    vol = np.load(d / "volume.npy")
+    especiais = [t for t in job["tarefas"] if t["nome"] in ESPECIAIS]
+    comuns = [t for t in job["tarefas"] if t["nome"] not in ESPECIAIS]
+    if job.get("simular"):
+        etapa("simulando (teste)")
+        feitos = _simular(vol, comuns, job.get("affine")) if comuns else {}
+        for t in especiais:
+            feitos[t["nome"]] = rodar_especial(t["nome"], vol, d, job, t, True, dict(feitos))
+        for nome, (lab, classes) in feitos.items():
+            np.save(d / f"rotulos_{nome}.npy", lab)
+            resultado["tarefas"][nome] = {"classes": {str(k): v for k, v in classes.items()}, "segundos": 0.0}
+            if nome == "synthseg" and job.get("affine") is not None:
+                # como o de verdade: a grade "de 1 mm" (aqui, a própria série, nos eixos i, j, k)
+                np.save(d / f"rotulos_{nome}_1mm.npy", np.ascontiguousarray(lab.transpose(2, 1, 0)))
+                resultado["tarefas"][nome]["afim_1mm"] = job["affine"]
+        resultado["versao"] = "simulado"
+    elif not comuns:                                    # 0.99.83: só MedSAM2 / autoPET / BraTS
+        feitos = {}
+        for t in especiais:
+            etapa(t.get("rotulo", t["nome"]))
+            t0 = time.time()
+            lab, classes = rodar_especial(t["nome"], vol, d, job, t, False, feitos)
+            feitos[t["nome"]] = (lab, classes)
+            np.save(d / f"rotulos_{t['nome']}.npy", lab.astype(np.uint8))
+            resultado["tarefas"][t["nome"]] = {"classes": {str(k): v for k, v in classes.items()},
+                                               "segundos": round(time.time() - t0, 1)}
+        resultado["versao"] = _versao_especial(especiais)
+    else:
+        etapa("carregando o TotalSegmentator")
+        import nibabel as nib
+        import totalsegmentator as TS
+        from totalsegmentator.map_to_binary import class_map
+        from totalsegmentator.python_api import totalsegmentator
+        try:
+            from importlib.metadata import version
+            resultado["versao"] = version("TotalSegmentator")
+        except Exception:  # noqa: BLE001
+            resultado["versao"] = getattr(TS, "__version__", "")
+        if all(t["nome"] == "synthseg" for t in job["tarefas"]):
+            try:
+                from importlib.metadata import version
+                resultado["versao"] = f"SynthSeg · DIPY {version('dipy')}"
+            except Exception:  # noqa: BLE001
+                resultado["versao"] = "SynthSeg · DIPY"
+        afim = np.asarray(job["affine"], float)
+        img = nib.Nifti1Image(np.ascontiguousarray(vol.transpose(2, 1, 0)), afim)
+        feitos = {}
+        for t in comuns:
+            nome = t["nome"]
+            etapa(f"{t.get('rotulo', nome)}")
+            t0 = time.time()
+            if nome == "synthseg":                  # 0.99.17: encéfalo pela DIPY (não é do TotalSegmentator)
+                lab, classes, lab_1mm, afim_1mm = _synthseg(vol, afim)
+                np.save(d / f"rotulos_{nome}.npy", lab)
+                np.save(d / f"rotulos_{nome}_1mm.npy", lab_1mm)
+                resultado["tarefas"][nome] = {"classes": {str(k): v for k, v in classes.items()},
+                                              "segundos": round(time.time() - t0, 1),
+                                              "afim_1mm": np.asarray(afim_1mm, float).tolist()}
+                feitos[nome] = (lab, classes)           # 0.100.25: o FLAMeS usa o encéfalo daqui
+                continue
+            kw = dict(task=nome, ml=True, device=_DISP["ts"], quiet=False,
+                      nr_thr_resamp=1, nr_thr_saving=1)
+            if t.get("roi"):
+                kw["roi_subset"] = list(t["roi"])
+            if t.get("fast"):
+                kw["fast"] = True
+            entrada, volta = _reduzir_para_o_fast(vol, afim, nib) if t.get("fast") else (img, None)
+            seg = totalsegmentator(entrada, None, **kw)
+            lab = np.asarray(seg.dataobj)
+            if volta is not None:
+                lab = volta(lab)
+            if lab.shape != img.shape:
+                raise RuntimeError(f"{nome}: a segmentação voltou com outra grade ({lab.shape} × {img.shape})")
+            np.save(d / f"rotulos_{nome}.npy", lab.transpose(2, 1, 0).astype(np.uint8))
+            resultado["tarefas"][nome] = {"classes": {str(k): v for k, v in class_map[nome].items()},
+                                          "segundos": round(time.time() - t0, 1)}
+            feitos[nome] = (lab.transpose(2, 1, 0), {int(k): v for k, v in class_map[nome].items()})
+        for t in especiais:                             # 0.99.83: o BraTS usa o encéfalo do total_mr
+            etapa(t.get("rotulo", t["nome"]))
+            t0 = time.time()
+            lab, classes = rodar_especial(t["nome"], vol, d, job, t, False, feitos)
+            np.save(d / f"rotulos_{t['nome']}.npy", lab.astype(np.uint8))
+            resultado["tarefas"][t["nome"]] = {"classes": {str(k): v for k, v in classes.items()},
+                                               "segundos": round(time.time() - t0, 1)}
+        if especiais:
+            resultado["versao"] += " + " + _versao_especial(especiais)
+
+
 def main(pasta: str) -> int:
     d = Path(pasta)
     job = json.loads((d / "job.json").read_text(encoding="utf-8"))
     resultado = {"ok": False, "tarefas": {}, "erro": "", "versao": ""}
+    resultado["dispositivo"] = escolher_dispositivo(job)
     try:
-        import numpy as np
-        vol = np.load(d / "volume.npy")
-        especiais = [t for t in job["tarefas"] if t["nome"] in ESPECIAIS]
-        comuns = [t for t in job["tarefas"] if t["nome"] not in ESPECIAIS]
-        if job.get("simular"):
-            etapa("simulando (teste)")
-            feitos = _simular(vol, comuns, job.get("affine")) if comuns else {}
-            for t in especiais:
-                feitos[t["nome"]] = rodar_especial(t["nome"], vol, d, job, t, True, dict(feitos))
-            for nome, (lab, classes) in feitos.items():
-                np.save(d / f"rotulos_{nome}.npy", lab)
-                resultado["tarefas"][nome] = {"classes": {str(k): v for k, v in classes.items()}, "segundos": 0.0}
-                if nome == "synthseg" and job.get("affine") is not None:
-                    # como o de verdade: a grade "de 1 mm" (aqui, a própria série, nos eixos i, j, k)
-                    np.save(d / f"rotulos_{nome}_1mm.npy", np.ascontiguousarray(lab.transpose(2, 1, 0)))
-                    resultado["tarefas"][nome]["afim_1mm"] = job["affine"]
-            resultado["versao"] = "simulado"
-        elif not comuns:                                    # 0.99.83: só MedSAM2 / autoPET / BraTS
-            feitos = {}
-            for t in especiais:
-                etapa(t.get("rotulo", t["nome"]))
-                t0 = time.time()
-                lab, classes = rodar_especial(t["nome"], vol, d, job, t, False, feitos)
-                feitos[t["nome"]] = (lab, classes)
-                np.save(d / f"rotulos_{t['nome']}.npy", lab.astype(np.uint8))
-                resultado["tarefas"][t["nome"]] = {"classes": {str(k): v for k, v in classes.items()},
-                                                   "segundos": round(time.time() - t0, 1)}
-            resultado["versao"] = _versao_especial(especiais)
-        else:
-            etapa("carregando o TotalSegmentator")
-            import nibabel as nib
-            import totalsegmentator as TS
-            from totalsegmentator.map_to_binary import class_map
-            from totalsegmentator.python_api import totalsegmentator
-            try:
-                from importlib.metadata import version
-                resultado["versao"] = version("TotalSegmentator")
-            except Exception:  # noqa: BLE001
-                resultado["versao"] = getattr(TS, "__version__", "")
-            if all(t["nome"] == "synthseg" for t in job["tarefas"]):
-                try:
-                    from importlib.metadata import version
-                    resultado["versao"] = f"SynthSeg · DIPY {version('dipy')}"
-                except Exception:  # noqa: BLE001
-                    resultado["versao"] = "SynthSeg · DIPY"
-            afim = np.asarray(job["affine"], float)
-            img = nib.Nifti1Image(np.ascontiguousarray(vol.transpose(2, 1, 0)), afim)
-            feitos = {}
-            for t in comuns:
-                nome = t["nome"]
-                etapa(f"{t.get('rotulo', nome)}")
-                t0 = time.time()
-                if nome == "synthseg":                  # 0.99.17: encéfalo pela DIPY (não é do TotalSegmentator)
-                    lab, classes, lab_1mm, afim_1mm = _synthseg(vol, afim)
-                    np.save(d / f"rotulos_{nome}.npy", lab)
-                    np.save(d / f"rotulos_{nome}_1mm.npy", lab_1mm)
-                    resultado["tarefas"][nome] = {"classes": {str(k): v for k, v in classes.items()},
-                                                  "segundos": round(time.time() - t0, 1),
-                                                  "afim_1mm": np.asarray(afim_1mm, float).tolist()}
-                    feitos[nome] = (lab, classes)           # 0.100.25: o FLAMeS usa o encéfalo daqui
-                    continue
-                kw = dict(task=nome, ml=True, device=job.get("device", "cpu"), quiet=False,
-                          nr_thr_resamp=1, nr_thr_saving=1)
-                if t.get("roi"):
-                    kw["roi_subset"] = list(t["roi"])
-                if t.get("fast"):
-                    kw["fast"] = True
-                entrada, volta = _reduzir_para_o_fast(vol, afim, nib) if t.get("fast") else (img, None)
-                seg = totalsegmentator(entrada, None, **kw)
-                lab = np.asarray(seg.dataobj)
-                if volta is not None:
-                    lab = volta(lab)
-                if lab.shape != img.shape:
-                    raise RuntimeError(f"{nome}: a segmentação voltou com outra grade ({lab.shape} × {img.shape})")
-                np.save(d / f"rotulos_{nome}.npy", lab.transpose(2, 1, 0).astype(np.uint8))
-                resultado["tarefas"][nome] = {"classes": {str(k): v for k, v in class_map[nome].items()},
-                                              "segundos": round(time.time() - t0, 1)}
-                feitos[nome] = (lab.transpose(2, 1, 0), {int(k): v for k, v in class_map[nome].items()})
-            for t in especiais:                             # 0.99.83: o BraTS usa o encéfalo do total_mr
-                etapa(t.get("rotulo", t["nome"]))
-                t0 = time.time()
-                lab, classes = rodar_especial(t["nome"], vol, d, job, t, False, feitos)
-                np.save(d / f"rotulos_{t['nome']}.npy", lab.astype(np.uint8))
-                resultado["tarefas"][t["nome"]] = {"classes": {str(k): v for k, v in classes.items()},
-                                                   "segundos": round(time.time() - t0, 1)}
-            if especiais:
-                resultado["versao"] += " + " + _versao_especial(especiais)
+        try:
+            _executar(d, job, resultado)
+        except Exception as e:  # noqa: BLE001
+            if _DISP["torch"] == "cpu" or not erro_de_gpu(e):
+                raise
+            # 0.100.193: a GPU falhou (memória de vídeo, driver): de novo, do começo, na CPU
+            aviso = f"a GPU ({_DISP['nome']}) falhou ({type(e).__name__}: {str(e).splitlines()[0][:160]}); rodou na CPU"
+            etapa("a GPU falhou: de novo na CPU")
+            _limpar_gpu()
+            usar_dispositivo("cpu")
+            resultado.update({"tarefas": {}, "versao": "", "dispositivo": "cpu", "aviso_dispositivo": aviso})
+            _executar(d, job, resultado)
         resultado["ok"] = True
     except Exception as e:  # noqa: BLE001 - o motivo vai para o programa mostrar
         resultado["erro"] = f"{type(e).__name__}: {e}"

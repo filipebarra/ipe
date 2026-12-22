@@ -12969,5 +12969,16 @@
  "fígado {}, cérebro {}, baço {}": "hígado {}, cerebro {}, bazo {}",
  "fígado {}, cérebro {}": "hígado {}, cerebro {}",
  "fígado {}, salivares {}": "hígado {}, salivales {}",
- "fígado {}, cérebro {}, salivares {}": "hígado {}, cerebro {}, salivales {}"
+ "fígado {}, cérebro {}, salivares {}": "hígado {}, cerebro {}, salivales {}",
+ "Automático (a GPU NVIDIA, se houver)": "Automático (la GPU NVIDIA, si hay)",
+ "GPU NVIDIA": "GPU NVIDIA",
+ "GPU da Apple (experimental)": "GPU de Apple (experimental)",
+ "Só a CPU": "Solo la CPU",
+ "IAs na GPU:": "IA en la GPU:",
+ "Onde rodam as IAs do ambiente da segmentação (TotalSegmentator, nnU-Net, autoPET, MedSAM2 e as IAs importadas). Se a GPU falhar (memória de vídeo, driver), a IA roda de novo na CPU e avisa.": "Dónde se ejecutan las IA del entorno de segmentación (TotalSegmentator, nnU-Net, autoPET, MedSAM2 y las IA importadas). Si la GPU falla (memoria de video, driver), la IA se ejecuta de nuevo en la CPU y avisa.",
+ "   Mac: a GPU da Apple (MPS) é experimental — partes do nnU-Net ainda caem para a CPU ou dão erro; se der, a IA roda de novo na CPU.": "   Mac: la GPU de Apple (MPS) es experimental — partes de nnU-Net aún pasan a la CPU o fallan; si ocurre, la IA se ejecuta de nuevo en la CPU.",
+ "   Nenhuma placa NVIDIA encontrada neste computador: as IAs rodam na CPU.": "   No se encontró ninguna tarjeta NVIDIA en este equipo: las IA se ejecutan en la CPU.",
+ "   Placa: {}. A segmentação foi instalada com o PyTorch de CPU: rode de novo Configurações ▸ CAD/IA ▸ Instalar a segmentação de órgãos, que agora instala o PyTorch com GPU.": "   Tarjeta: {}. La segmentación se instaló con el PyTorch de CPU: ejecute de nuevo Configuración ▸ CAD/IA ▸ Instalar la segmentación de órganos, que ahora instala PyTorch con GPU.",
+ "   Placa: {}. A segmentação ainda não está instalada neste computador.": "   Tarjeta: {}. La segmentación aún no está instalada en este equipo.",
+ "   Placa: {}. Pronta para as IAs (o PyTorch da segmentação tem CUDA).": "   Tarjeta: {}. Lista para las IA (el PyTorch de la segmentación tiene CUDA)."
 }

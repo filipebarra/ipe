@@ -62,7 +62,17 @@ export PIP_RETRIES=10 PIP_DEFAULT_TIMEOUT=120
 if [ "$(uname)" = "Darwin" ]; then                  # no macOS o PyTorch do PyPI já é o certo (CPU e GPU da Apple)
   INDICE=""
 else
-  INDICE="--index-url https://download.pytorch.org/whl/cpu"
+  # 0.100.193: com placa NVIDIA (nvidia-smi), o PyTorch com CUDA da versão que o driver aceita — as IAs rodam na GPU
+  # (Configurações ▸ Desempenho). Sem placa, ou com IPE_TORCH_CPU=1, o de CPU, como antes.
+  CUDA="$("$VENV/bin/python" -c "import os, re, shutil, subprocess as s; o = s.run(['nvidia-smi'], capture_output=True, text=True).stdout if shutil.which('nvidia-smi') and not os.environ.get('IPE_TORCH_CPU') else ''; m = re.search(r'CUDA Version: (\d+)\.(\d+)', o); v = (int(m[1]), int(m[2])) if m else None; L = [((13, 0), 'cu130'), ((12, 8), 'cu128'), ((12, 6), 'cu126'), ((12, 4), 'cu124'), ((12, 1), 'cu121'), ((11, 8), 'cu118')]; print(next((c for t, c in L if v and v >= t), 'cpu'))" 2>/dev/null || echo cpu)"
+  INDICE="--index-url https://download.pytorch.org/whl/$CUDA"
+  if [ "$CUDA" != "cpu" ]; then
+    echo "Placa NVIDIA encontrada: PyTorch com GPU ($CUDA). O download é maior (alguns GB)."
+    # um PyTorch de CPU já instalado não é trocado pelo pip sozinho
+    if "$VENV/bin/python" -c "import torch, sys; sys.exit(0 if torch.version.cuda is None else 1)" >/dev/null 2>&1; then
+      "$VENV/bin/python" -m pip uninstall -y torch torchvision >/dev/null 2>&1 || true
+    fi
+  fi
 fi
 # conferência do PyTorch inteiro: abre, tem o torch.jit completo, faz uma conta e o par com o torchvision fecha
 TESTE="import torch, torchvision; torch.jit.interface; torch.jit.script; (torch.ones(3) @ torch.ones(3)).item(); torchvision.ops.nms(torch.zeros((1, 4)), torch.zeros(1), 0.5); mps = getattr(torch.backends, 'mps', None); print('PyTorch', torch.__version__, '+ torchvision', torchvision.__version__, 'ok', '(Apple MPS: ' + ('sim' if mps is not None and mps.is_available() else 'não') + ')' if mps is not None else '')"
@@ -81,6 +91,9 @@ fi
 if ! "$VENV/bin/python" -c "$TESTE"; then
   refazer_torch
   "$VENV/bin/python" -c "$TESTE" || { echo "O PyTorch continua sem abrir. Confira a internet (download.pytorch.org, pypi.org, files.pythonhosted.org) e rode de novo." >&2; exit 1; }
+fi
+if [ "${CUDA:-cpu}" != "cpu" ]; then
+  "$VENV/bin/python" -c "import torch; print('GPU NVIDIA:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'não abriu (driver?) — as IAs rodam na CPU')" || true
 fi
 TRAVA="$BASE/travar-torch.txt"
 "$VENV/bin/python" -c "import importlib.metadata as m; print('torch=='+m.version('torch')); print('torchvision=='+m.version('torchvision'))" > "$TRAVA"

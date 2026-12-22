@@ -87,8 +87,52 @@ def pasta_pesos() -> Path:
 TORCH = ("torch>=2.4,<2.15", "torchvision<0.30")
 
 
+#: 0.100.193: as versões do PyTorch com CUDA, da mais nova para a mais velha: (CUDA mínimo do driver, índice)
+CUDA_INDICES = (((13, 0), "cu130"), ((12, 8), "cu128"), ((12, 6), "cu126"), ((12, 4), "cu124"), ((12, 1), "cu121"),
+                ((11, 8), "cu118"))
+
+
+def cuda_do_driver(saida: str | None = None) -> tuple[int, int] | None:
+    """A versão de CUDA que o driver NVIDIA aceita (a do cabeçalho do nvidia-smi), ou None sem placa."""
+    import re
+    import shutil
+    if saida is None:
+        if os.environ.get("IPE_TORCH_CPU") or not shutil.which("nvidia-smi"):
+            return None
+        try:
+            saida = subprocess.run(["nvidia-smi"], capture_output=True, text=True, timeout=20).stdout
+        except Exception:  # noqa: BLE001
+            return None
+    m = re.search(r"CUDA Version: (\d+)\.(\d+)", saida or "")
+    return (int(m[1]), int(m[2])) if m else None
+
+
+def indice_cuda(versao: tuple[int, int] | None) -> str:
+    """"cu1xx" para a versão do driver, ou "cpu"."""
+    return next((c for t, c in CUDA_INDICES if versao and versao >= t), "cpu")
+
+
+def _cuda_do_torch_instalado() -> str:
+    """"cu124" se o PyTorch deste ambiente é de CUDA 12.4; "" se é de CPU ou não está instalado."""
+    try:
+        r = subprocess.run([sys.executable, "-c", "import torch; print(torch.version.cuda or '')"],
+                           capture_output=True, text=True, timeout=120)
+        v = r.stdout.strip()
+        if r.returncode == 0 and v:
+            a, b = (int(x) for x in v.split(".")[:2])
+            return indice_cuda((a, b))
+    except Exception:  # noqa: BLE001
+        pass
+    return ""
+
+
 def indice_torch() -> list[str]:
-    return [] if sys.platform == "darwin" else ["--index-url", INDICE_CPU]
+    """0.100.193: o índice do PyTorch: no macOS o do PyPI; com placa NVIDIA (ou um PyTorch de CUDA já instalado), o
+    da CUDA que o driver aceita — consertar o PyTorch não volta para o de CPU; sem placa, o de CPU."""
+    if sys.platform == "darwin":
+        return []
+    qual = _cuda_do_torch_instalado() or indice_cuda(cuda_do_driver())
+    return ["--index-url", f"https://download.pytorch.org/whl/{qual}"]
 
 
 def apagar_torch(py: str | Path, env: dict | None = None) -> None:
@@ -107,7 +151,7 @@ def apagar_torch(py: str | Path, env: dict | None = None) -> None:
             shutil.rmtree(d, ignore_errors=True)
 
 
-def par_torch(py: str | Path, env: dict | None = None) -> None:
+def par_torch(py: str | Path, env: dict | None = None, indice: list[str] | None = None) -> None:
     """0.100.82: confere o torch + torchvision do ambiente e, se não combinam, reinstala os dois juntos.
 
     O torchvision entra por tabela (o nnU-Net puxa o timm, que pede o torchvision) e vinha do PyPI, numa versão
@@ -121,11 +165,12 @@ def par_torch(py: str | Path, env: dict | None = None) -> None:
           "apagando e instalando o par certo…", flush=True)
     base = [str(py), "-m", "pip", "install"]
     apagar_torch(py, env)          # 0.100.188: download cortado deixava o torch pela metade (torch.jit sem interface)
+    indice = indice_torch() if indice is None else indice
     if subprocess.run([*base, "--no-cache-dir", "--force-reinstall", "--no-deps", *TORCH,
-                       *indice_torch()], env=env).returncode != 0:
+                       *indice], env=env).returncode != 0:
         raise RuntimeError("o pip falhou ao reinstalar o PyTorch (veja as mensagens acima)")
     extra = [] if sys.platform == "darwin" else ["--extra-index-url", "https://pypi.org/simple"]
-    subprocess.run([*base, *TORCH, *indice_torch(), *extra], env=env)   # só o que faltar
+    subprocess.run([*base, *TORCH, *indice, *extra], env=env)   # só o que faltar
     if subprocess.run([str(py), "-c", TESTE_TORCH], env=env).returncode != 0:
         raise RuntimeError("o PyTorch e o torchvision continuam sem combinar (veja as mensagens acima)")
 
@@ -361,8 +406,9 @@ def picai() -> None:
         if subprocess.run([str(py), "-m", "pip", "install", *args], env=env).returncode != 0:
             raise RuntimeError("o pip falhou (veja as mensagens acima)")
     pip_p("--upgrade", "pip")
-    pip_p(*TORCH, *indice_torch())         # 0.100.82: os dois juntos, do mesmo índice
-    par_torch(py, env)
+    cpu = [] if sys.platform == "darwin" else ["--index-url", INDICE_CPU]     # 0.100.193: o PI-CAI roda na CPU
+    pip_p(*TORCH, *cpu)                    # 0.100.82: os dois juntos, do mesmo índice
+    par_torch(py, env, cpu)
     # numpy < 2 onde há roda pronta (até o Python 3.12); no 3.13 só existe o numpy 2
     pip_p('numpy<2; python_version < "3.13"', "nnunet==1.7.0", "SimpleITK>=2.1.1.2", "picai_prep>=2.0.0", "picai_baseline>=0.5.2",
           "report_guided_annotation", "nibabel", *travar_torch(py, env))

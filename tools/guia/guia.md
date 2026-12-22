@@ -2179,6 +2179,15 @@ Em **Configurações ▸ Sistema ▸ Desempenho** há dois controles, **Uso máx
 - **Memória**: se o Ipê inteiro (a janela + a IA) passar dessa parte da RAM, a IA é parada com a mensagem *Parei a IA: o Ipê passou do limite de memória…*, em vez de travar o computador. Nada é gravado no exame; feche exames abertos ou aumente o limite e peça de novo. O cache de imagens e o teto do volume de MPR, na mesma página, continuam valendo como antes.
 - Menos CPU deixa as IAs mais lentas. A mudança vale a partir da próxima IA, sem reiniciar o programa.
 
+### As IAs na GPU (0.100.193)
+
+Na mesma página, **IAs na GPU** escolhe onde rodam as IAs do ambiente da segmentação (TotalSegmentator, nnU-Net, autoPET, MedSAM2, TotalSpineSeg e as IAs importadas): **Automático** (a GPU NVIDIA, se houver; é o padrão), **GPU NVIDIA**, **GPU da Apple (experimental)** ou **Só a CPU**. Abaixo aparece a placa encontrada (ex.: *NVIDIA GeForce RTX 3060, 12 GB*) e se a segmentação já está pronta para ela.
+
+- **Instalar**: com placa NVIDIA, o instalador da segmentação instala o PyTorch **com CUDA**, na versão que o driver aceita (o download é maior, alguns GB). Quem instalou antes, com o PyTorch de CPU, roda **Instalar a segmentação** de novo: ele troca só o PyTorch. Para forçar o de CPU numa máquina com placa, defina a variável `IPE_TORCH_CPU=1` antes de instalar.
+- **Se a GPU falhar** (memória de vídeo insuficiente, driver antigo), a IA roda de novo do começo na CPU e o resultado diz *CPU (a GPU falhou)* na versão. A versão também diz *GPU* quando rodou na placa — o resultado pode mudar um pouco entre CPU e GPU.
+- As IAs rodam uma por vez, para não estourar a memória de vídeo; o ideal são 8 GB ou mais. O PI-CAI, o ditado e as IAs de mamografia continuam na CPU.
+- **Mac**: a GPU da Apple (MPS) só quando escolhida, porque partes do nnU-Net ainda caem para a CPU ou dão erro nela.
+
 ### Instalar a segmentação (TotalSegmentator)
 
 As IAs de órgãos, coluna, cabeça e pescoço, nódulos e crânio rodam num ambiente Python à parte, instalado uma vez por **Configurações ▸ CAD/IA ▸ Instalar a segmentação de órgãos (TotalSegmentator)…**. Dá também para rodar o instalador fora do Ipê: o arquivo `instalar_segmentacao.bat` fica na pasta do programa, dentro de `_internal\ipe` (na versão do código-fonte, na pasta do projeto). Precisa de internet e de uns 5 GB.

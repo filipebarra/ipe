@@ -1052,6 +1052,9 @@ def _comando(m: Manifesto, pasta: Path) -> list[str]:
             raise Erro("esta IA roda no ambiente da segmentação, que não está instalado: Configurações ▸ CAD/IA ▸ "
                        "Instalar a segmentação de órgãos (TotalSegmentator)…")
         subst["{python_ia}"] = str(py)
+        if m.pasta:                       # 0.100.193: o rodar_nnunet.py do Ipê fica na versão atual (GPU)
+            from ipe.ai.importar_ia import atualizar_script
+            atualizar_script(Path(m.pasta))
     out = []
     for parte in m.comando:
         for k, v in subst.items():

@@ -114,10 +114,21 @@ set "PIP_RETRIES=10"
 set "PIP_DEFAULT_TIMEOUT=120"
 "%PY%" -m pip install --upgrade pip >nul
 
+rem 0.100.193: com placa NVIDIA (nvidia-smi), o PyTorch com CUDA da versao que o driver aceita: as IAs rodam na GPU
+rem (Configuracoes > Desempenho). Sem placa, ou com IPE_TORCH_CPU=1, o de CPU, como antes.
+set "CUDA=cpu"
+for /f "usebackq delims=" %%C in (`"%PY%" -c "import os, re, shutil, subprocess as s; o = s.run(['nvidia-smi'], capture_output=True, text=True).stdout if shutil.which('nvidia-smi') and not os.environ.get('IPE_TORCH_CPU') else ''; m = re.search(r'CUDA Version: (\d+)\.(\d+)', o); v = (int(m[1]), int(m[2])) if m else None; L = [((13, 0), 'cu130'), ((12, 8), 'cu128'), ((12, 6), 'cu126'), ((12, 4), 'cu124'), ((12, 1), 'cu121'), ((11, 8), 'cu118')]; print(next((c for t, c in L if v and v >= t), 'cpu'))" 2^>nul`) do set "CUDA=%%C"
+set "INDICE=https://download.pytorch.org/whl/!CUDA!"
 echo.
-echo [1/3] PyTorch (CPU)...
+if "!CUDA!"=="cpu" (
+  echo [1/3] PyTorch ^(CPU^)...
+) else (
+  echo [1/3] PyTorch com GPU NVIDIA ^(!CUDA!^): o download e maior ^(alguns GB^)...
+  "%PY%" -c "import torch, sys; sys.exit(0 if torch.version.cuda is None else 1)" >nul 2>&1
+  if not errorlevel 1 "%PY%" -m pip uninstall -y torch torchvision >nul 2>&1
+)
 rem 0.100.82: torch e torchvision juntos, do mesmo indice (o torchvision do PyPI e feito para outro PyTorch)
-"%PY%" -m pip install "torch>=2.4,<2.15" "torchvision<0.30" --index-url https://download.pytorch.org/whl/cpu
+"%PY%" -m pip install "torch>=2.4,<2.15" "torchvision<0.30" --index-url !INDICE!
 if errorlevel 1 call :refazer_torch
 rem sem o Visual C++ (OSError/WinError 126) quem resolve e o :vcredist mais abaixo; o resto e PyTorch pela metade
 "%PY%" -c "exec('try:\n import torch\nexcept OSError:\n raise SystemExit(0)\nimport torchvision; torch.jit.interface; torch.jit.script; (torch.ones(3) @ torch.ones(3)).item()')" >nul 2>&1
@@ -240,7 +251,8 @@ for /f "usebackq delims=" %%S in (`"%PY%" -c "import sysconfig; print(sysconfig.
   if exist "%%S\functorch" rmdir /s /q "%%S\functorch"
   if exist "%%S\torchgen" rmdir /s /q "%%S\torchgen"
 )
-"%PY%" -m pip install --no-cache-dir "torch>=2.4,<2.15" "torchvision<0.30" --index-url https://download.pytorch.org/whl/cpu
+if not defined INDICE set "INDICE=https://download.pytorch.org/whl/cpu"
+"%PY%" -m pip install --no-cache-dir "torch>=2.4,<2.15" "torchvision<0.30" --index-url !INDICE!
 goto :eof
 
 :vcredist

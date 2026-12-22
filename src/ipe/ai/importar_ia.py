@@ -17,6 +17,7 @@ preciso **aceitar** (o administrador vê o comando) e ter os modelos externos li
 from __future__ import annotations
 
 import json
+import logging
 import re
 import shutil
 import tempfile
@@ -25,6 +26,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from ipe.ai import externos as X
+
+log = logging.getLogger(__name__)
 
 #: o nnU-Net novo grava .safetensors; o antigo, .pth (o final antes do best)
 CHECKPOINTS = ("checkpoint_final.safetensors", "checkpoint_final.pth", "checkpoint_best.safetensors",
@@ -191,29 +194,44 @@ def main():
     import torch
     from nnunetv2.inference.predict_from_raw_data import nnUNetPredictor
 
-    if torch.cuda.is_available():
+    # 0.100.193: Configurações ▸ Desempenho ▸ GPU (IPE_DISPOSITIVO): auto/gpu = NVIDIA se houver; mps = Apple; cpu
+    pedido = (os.environ.get("IPE_DISPOSITIVO") or "auto").lower()
+    mps = getattr(torch.backends, "mps", None)
+    if pedido in ("auto", "gpu") and torch.cuda.is_available():
         dev = torch.device("cuda")
-    elif getattr(torch.backends, "mps", None) is not None and torch.backends.mps.is_available() and cfg.get("mps"):
+    elif (pedido == "mps" or cfg.get("mps")) and pedido != "cpu" and mps is not None and mps.is_available():
         dev = torch.device("mps")
     else:
         dev = torch.device("cpu")
-        n = int(os.environ.get("IPE_NUCLEOS") or 0)
-        if n:
-            torch.set_num_threads(n)
-    pred = nnUNetPredictor(tile_step_size=0.5, use_gaussian=True, use_mirroring=bool(cfg.get("espelhar", True)),
-                           device=dev, verbose=False, verbose_preprocessing=False, allow_tqdm=False)
-    folds = tuple(int(f) if str(f).isdigit() else str(f) for f in cfg["folds"])
-    progresso(15, f"Carregando o modelo ({len(cfg['folds'])} fold(s), {dev.type})")
-    pred.initialize_from_trained_model_folder(str(modelo / cfg["pasta"]), use_folds=folds,
-                                              checkpoint_name=cfg["checkpoint"])
+    n = int(os.environ.get("IPE_NUCLEOS") or 0)
+    if n:
+        torch.set_num_threads(n)
     img = entrada / "imagem_0000.nii.gz"
     if not img.is_file():
         print("entrada/imagem_0000.nii.gz não existe (o modelo espera um volume 3D)", file=sys.stderr)
         sys.exit(2)
     saida.mkdir(parents=True, exist_ok=True)
-    progresso(30, "Segmentando")
-    pred.predict_from_files([[str(img)]], [str(saida / "mascara")], save_probabilities=False, overwrite=True,
-                            num_processes_preprocessing=1, num_processes_segmentation_export=1)
+    folds = tuple(int(f) if str(f).isdigit() else str(f) for f in cfg["folds"])
+
+    def rodar(dev):
+        pred = nnUNetPredictor(tile_step_size=0.5, use_gaussian=True, use_mirroring=bool(cfg.get("espelhar", True)),
+                               device=dev, verbose=False, verbose_preprocessing=False, allow_tqdm=False)
+        progresso(15, f"Carregando o modelo ({len(cfg['folds'])} fold(s), {dev.type})")
+        pred.initialize_from_trained_model_folder(str(modelo / cfg["pasta"]), use_folds=folds,
+                                                  checkpoint_name=cfg["checkpoint"])
+        progresso(30, "Segmentando" + (" na GPU" if dev.type != "cpu" else ""))
+        pred.predict_from_files([[str(img)]], [str(saida / "mascara")], save_probabilities=False, overwrite=True,
+                                num_processes_preprocessing=1, num_processes_segmentation_export=1)
+
+    try:
+        rodar(dev)
+    except Exception as e:  # noqa: BLE001
+        if dev.type == "cpu":
+            raise
+        print(f"a GPU falhou ({type(e).__name__}: {e}); de novo na CPU", file=sys.stderr)
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+        rodar(torch.device("cpu"))
     if not (saida / "mascara.nii.gz").is_file():
         print("o nnU-Net terminou sem gravar saida/mascara.nii.gz", file=sys.stderr)
         sys.exit(3)
@@ -223,6 +241,20 @@ def main():
 if __name__ == "__main__":
     main()
 '''
+
+def atualizar_script(pasta: Path) -> bool:
+    """0.100.193: um modelo importado antes (com o rodar_nnunet.py de uma versão anterior) ganha o atual — o que
+    respeita a GPU das Configurações. Só mexe no script que o próprio Ipê escreveu (há o ipe-nnunet.json)."""
+    arq = Path(pasta) / "rodar_nnunet.py"
+    try:
+        if (Path(pasta) / "ipe-nnunet.json").is_file() and arq.is_file() and \
+                arq.read_text(encoding="utf-8") != RODAR_NNUNET:
+            arq.write_text(RODAR_NNUNET, encoding="utf-8")
+            return True
+    except OSError:
+        log.debug("atualizar o rodar_nnunet.py", exc_info=True)
+    return False
+
 
 _MODALIDADES = {"CT": "CT", "CBCT": "CT", "MRI": "MR", "MR": "MR", "T1": "MR", "T2": "MR", "FLAIR": "MR",
                 "ADC": "MR", "DWI": "MR", "STIR": "MR", "DIXON": "MR", "SWI": "MR", "PD": "MR", "DCE": "MR",

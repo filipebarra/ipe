@@ -3,6 +3,10 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.193 (in preparation)
+
+- **AIs on the GPU**: with an NVIDIA card, TotalSegmentator, nnU-Net, autoPET, MedSAM2, TotalSpineSeg and the imported AIs run on the GPU (from minutes to seconds). Settings ▸ System ▸ Performance ▸ **AIs on the GPU** (Automatic, NVIDIA GPU, experimental Apple GPU, CPU only) shows the card found. The segmentation installer installs PyTorch with CUDA when there is a card; if you installed before, run it again to replace only PyTorch. If the GPU fails, the AI runs again on the CPU and the result's version says so.
+
 ## 0.100.192 — Imported AIs run automatically and confirmed PET tracer
 
 - **Imported AIs run automatically and from the right-click menu**: in the External models window, **Automatic…** makes the model run on its own on every incoming study (on the series of the right modality with the most images; optionally only on series with a term in the description, e.g. STIR), once per study, in the AI queue. In the study list, right-click ▸ AI (on the study or a series) now lists the imported AIs, to run on one or several studies; they are also available in Batch from spreadsheet. Remote models never run on their own.

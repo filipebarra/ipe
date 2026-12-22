@@ -2179,6 +2179,15 @@ Ipê's AIs (abdominal organs, spine levels, cephalometry, skull indices, lymph n
 - **Memory**: if all of Ipê (the window + the AI) goes over that share of RAM, the AI is stopped with the message *Stopped the AI: Ipê went over the memory limit…*, instead of freezing the computer. Nothing is saved to the study; close open studies or raise the limit and run it again. The image cache and the MPR volume ceiling, on the same page, work as before.
 - Less CPU makes the AI slower. The change applies from the next AI run, without restarting the program.
 
+### AIs on the GPU (0.100.193)
+
+On the same page, **AIs on the GPU** chooses where the AIs of the segmentation environment run (TotalSegmentator, nnU-Net, autoPET, MedSAM2, TotalSpineSeg and the imported AIs): **Automatic** (the NVIDIA GPU, if any; the default), **NVIDIA GPU**, **Apple GPU (experimental)** or **CPU only**. Below it shows the card found (e.g. *NVIDIA GeForce RTX 3060, 12 GB*) and whether the segmentation is ready for it.
+
+- **Installing**: with an NVIDIA card, the segmentation installer installs PyTorch **with CUDA**, in the version the driver accepts (a bigger download, a few GB). If you installed before, with the CPU PyTorch, run **Install the segmentation** again: it replaces only PyTorch. To force the CPU build on a machine with a card, set the `IPE_TORCH_CPU=1` variable before installing.
+- **If the GPU fails** (not enough video memory, old driver), the AI runs again from the start on the CPU and the result says *CPU (the GPU failed)* in the version. The version also says *GPU* when it ran on the card — the result can change slightly between CPU and GPU.
+- The AIs run one at a time, so the video memory is not exceeded; 8 GB or more is ideal. PI-CAI, dictation and the mammography AIs stay on the CPU.
+- **Mac**: the Apple GPU (MPS) only when chosen, because parts of nnU-Net still fall back to the CPU or fail on it.
+
 ### Installing the segmentation (TotalSegmentator)
 
 The AIs for organs, spine, head and neck, nodules and skull run in a separate Python environment, installed once through **Settings ▸ CAD/AI ▸ Install organ segmentation (TotalSegmentator)…**. You can also run the installer outside Ipê: the `instalar_segmentacao.bat` file is in the program folder, inside `_internal\ipe` (in the source-code version, in the project folder). It needs internet and about 5 GB.

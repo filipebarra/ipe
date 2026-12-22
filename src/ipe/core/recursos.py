@@ -21,10 +21,12 @@ log = logging.getLogger(__name__)
 
 CHAVE_CPU = "performance.cpu_pct"
 CHAVE_RAM = "performance.ram_pct"
+CHAVE_GPU = "performance.gpu"                  # 0.100.193: auto / gpu / mps / cpu
 PADRAO = 80
 MINIMO = 10
+DISPOSITIVOS = ("auto", "gpu", "mps", "cpu")
 
-_cfg = {"cpu": PADRAO, "ram": PADRAO}
+_cfg = {"cpu": PADRAO, "ram": PADRAO, "gpu": "auto"}
 
 #: variáveis que as bibliotecas numéricas leem ao iniciar (torch, numpy/BLAS, ITK/SimpleITK, numexpr)
 VARIAVEIS = ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "NUMEXPR_NUM_THREADS",
@@ -45,9 +47,52 @@ def configurar(settings) -> None:
     try:
         _cfg["cpu"] = _pct(settings.get("performance.cpu_pct", PADRAO))
         _cfg["ram"] = _pct(settings.get("performance.ram_pct", PADRAO))
+        g = str(settings.get("performance.gpu", "auto") or "auto").lower()
+        _cfg["gpu"] = g if g in DISPOSITIVOS else "auto"
     except Exception:  # noqa: BLE001
         log.debug("limites de CPU/memória", exc_info=True)
     aplicar_no_proprio_processo()
+
+
+def dispositivo() -> str:
+    """0.100.193: onde as IAs rodam — "auto" (a GPU NVIDIA se houver), "gpu", "mps" (Apple, experimental), "cpu"."""
+    return _cfg["gpu"]
+
+
+def placa_nvidia() -> str:
+    """0.100.193: "NVIDIA GeForce RTX 3060, 12 GB" pelo nvidia-smi, ou "" sem placa (ou sem o driver)."""
+    import shutil
+    import subprocess
+    if not shutil.which("nvidia-smi"):
+        return ""
+    try:
+        r = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader,nounits"],
+                           capture_output=True, text=True, timeout=10)
+        linha = (r.stdout or "").strip().splitlines()[0] if r.returncode == 0 and r.stdout.strip() else ""
+        if not linha:
+            return ""
+        nome, _, mem = linha.partition(",")
+        mb = float(mem.strip()) if mem.strip() else 0.0
+        return f"{nome.strip()}, {mb / 1024:.0f} GB" if mb else nome.strip()
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def torch_da_segmentacao_tem_cuda(py) -> bool | None:
+    """True/False pelo torch/version.py do ambiente da segmentação (sem abrir o PyTorch); None se não achou."""
+    from pathlib import Path
+    if py is None:
+        return None
+    base = Path(py).resolve().parents[1]
+    for v in list(base.glob("lib/python*/site-packages/torch/version.py")) + \
+            list(base.glob("Lib/site-packages/torch/version.py")):
+        try:
+            for linha in v.read_text(encoding="utf-8", errors="replace").splitlines():
+                if linha.replace(" ", "").startswith("cuda:") or linha.replace(" ", "").startswith("cuda="):
+                    return "None" not in linha.split("=", 1)[-1]
+        except OSError:
+            continue
+    return None
 
 
 def cpu_pct() -> int:
@@ -83,6 +128,7 @@ def ambiente(env: dict | None = None) -> dict:
         env[k] = n
     env["IPE_NUCLEOS"] = n
     env["IPE_LIMITE_RAM_MB"] = str(limite_ram_mb())
+    env["IPE_DISPOSITIVO"] = dispositivo()            # 0.100.193: as IAs (e os modelos externos) leem daqui
     return env
 
 

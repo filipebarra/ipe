@@ -9671,7 +9671,18 @@
   "fígado {}, cérebro {}, baço {}",
   "fígado {}, cérebro {}",
   "fígado {}, salivares {}",
-  "fígado {}, cérebro {}, salivares {}"
+  "fígado {}, cérebro {}, salivares {}",
+  "Automático (a GPU NVIDIA, se houver)",
+  "GPU NVIDIA",
+  "GPU da Apple (experimental)",
+  "Só a CPU",
+  "IAs na GPU:",
+  "Onde rodam as IAs do ambiente da segmentação (TotalSegmentator, nnU-Net, autoPET, MedSAM2 e as IAs importadas). Se a GPU falhar (memória de vídeo, driver), a IA roda de novo na CPU e avisa.",
+  "   Mac: a GPU da Apple (MPS) é experimental — partes do nnU-Net ainda caem para a CPU ou dão erro; se der, a IA roda de novo na CPU.",
+  "   Nenhuma placa NVIDIA encontrada neste computador: as IAs rodam na CPU.",
+  "   Placa: {}. A segmentação foi instalada com o PyTorch de CPU: rode de novo Configurações ▸ CAD/IA ▸ Instalar a segmentação de órgãos, que agora instala o PyTorch com GPU.",
+  "   Placa: {}. A segmentação ainda não está instalada neste computador.",
+  "   Placa: {}. Pronta para as IAs (o PyTorch da segmentação tem CUDA)."
  ],
  "patterns": [
   "borda {} mm, centro {} mm (ponto marcado)",

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from copy import deepcopy
 
 from PySide6.QtCore import Qt
@@ -849,6 +850,28 @@ class PreferencesDialog(QDialog):
                                        "aviso, em vez de travar o computador.").format(
                                            RC.limite_ram_mb(self.s_ram.value()) / 1024))
 
+    def _texto_gpu(self) -> str:
+        from ipe.core import recursos as RC
+        from ipe.core.i18n import tr
+        placa = RC.placa_nvidia()
+        if sys.platform == "darwin":
+            return ("   Mac: a GPU da Apple (MPS) é experimental — partes do nnU-Net ainda caem para a CPU ou dão "
+                    "erro; se der, a IA roda de novo na CPU.")
+        if not placa:
+            return "   Nenhuma placa NVIDIA encontrada neste computador: as IAs rodam na CPU."
+        try:
+            from ipe.ai.totalseg import python_do_ambiente
+            cuda = RC.torch_da_segmentacao_tem_cuda(python_do_ambiente(self.settings))
+        except Exception:  # noqa: BLE001
+            cuda = None
+        if cuda is False:
+            return tr("   Placa: {}. A segmentação foi instalada com o PyTorch de CPU: rode de novo "
+                      "Configurações ▸ CAD/IA ▸ Instalar a segmentação de órgãos, que agora instala o PyTorch com "
+                      "GPU.").format(placa)
+        if cuda is None:
+            return tr("   Placa: {}. A segmentação ainda não está instalada neste computador.").format(placa)
+        return tr("   Placa: {}. Pronta para as IAs (o PyTorch da segmentação tem CUDA).").format(placa)
+
     def _performance_tab(self) -> QWidget:
         w = QWidget()
         f = QFormLayout(w)
@@ -882,6 +905,20 @@ class PreferencesDialog(QDialog):
         f.addRow(self.lb_ram)
         self._mostrar_nucleos()
         self._mostrar_ram()
+        # 0.100.193: as IAs na GPU (NVIDIA; a da Apple, experimental)
+        self.c_gpu = QComboBox()
+        for chave, texto in (("auto", "Automático (a GPU NVIDIA, se houver)"), ("gpu", "GPU NVIDIA"),
+                             ("mps", "GPU da Apple (experimental)"), ("cpu", "Só a CPU")):
+            self.c_gpu.addItem(texto, chave)
+        atual = str(self.settings.get(RC.CHAVE_GPU, "auto") or "auto")
+        self.c_gpu.setCurrentIndex(max(0, self.c_gpu.findData(atual)))
+        self.c_gpu.setToolTip("Onde rodam as IAs do ambiente da segmentação (TotalSegmentator, nnU-Net, autoPET, "
+                              "MedSAM2 e as IAs importadas). Se a GPU falhar (memória de vídeo, driver), a IA roda de "
+                              "novo na CPU e avisa.")
+        f.addRow("IAs na GPU:", self.c_gpu)
+        self.lb_gpu = QLabel(self._texto_gpu())
+        self.lb_gpu.setWordWrap(True)
+        f.addRow(self.lb_gpu)
         # Existiam no settings.json e em lugar nenhum da tela: quem não edita JSON nunca soube
         # que dava para mexer. Opção sem porta visível é opção que não existe.
         self.s_3d = QSpinBox(minimum=96, maximum=768, singleStep=32, suffix=" voxels")
@@ -963,6 +1000,7 @@ class PreferencesDialog(QDialog):
         s.set("performance.max_volume_mb", self.s_vol.value())
         s.set("performance.cpu_pct", self.s_cpu.value())
         s.set("performance.ram_pct", self.s_ram.value())
+        s.set("performance.gpu", self.c_gpu.currentData() or "auto")
         s.set("viewer.render3d_size", self.s_3d.value())
         s.set("viewer.loupe_size", self.s_lupa.value())
         s.set("viewer.click_max_ms", self.s_click_ms.value())

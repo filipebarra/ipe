@@ -3,6 +3,10 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.193 (em preparo)
+
+- **As IAs na GPU**: com placa NVIDIA, o TotalSegmentator, o nnU-Net, o autoPET, o MedSAM2, o TotalSpineSeg e as IAs importadas rodam na GPU (de minutos para segundos). Configurações ▸ Sistema ▸ Desempenho ▸ **IAs na GPU** (Automático, GPU NVIDIA, GPU da Apple experimental, Só a CPU) mostra a placa encontrada. O instalador da segmentação instala o PyTorch com CUDA quando há placa; quem já instalou roda de novo para trocar só o PyTorch. Se a GPU falhar, a IA roda de novo na CPU e a versão do resultado avisa.
+
 ## 0.100.192 — IAs importadas no automático e traçador do PET confirmado
 
 - **IAs importadas no automático e no botão direito**: na janela Modelos externos, **Automático…** faz o modelo rodar sozinho em todo exame que chega (na série da modalidade certa com mais imagens; opcionalmente só nas séries com um termo na descrição, ex.: STIR), uma vez por exame, na fila de IA. Na lista de exames, o botão direito ▸ IA (no exame ou na série) agora mostra as IAs importadas, para rodar num ou em vários exames; elas também entram no Lote a partir de planilha. Os modelos remotos não rodam sozinhos.

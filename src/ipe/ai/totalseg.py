@@ -379,7 +379,8 @@ class Trabalho:
             for nome, arr in (self.canais_extras(self) or {}).items():
                 np.save(self.pasta / f"canal_{nome}.npy", np.asarray(arr, np.float32))
                 canais.append(nome)
-        job = {"affine": afim_ras(self.vol).tolist(), "tarefas": self.lista_tarefas, "device": "cpu",
+        from ipe.core import recursos as RC
+        job = {"affine": afim_ras(self.vol).tolist(), "tarefas": self.lista_tarefas, "device": RC.dispositivo(),
                "simular": self.simular, "canais": canais,
                "espacamento": [float(abs(self.vol.dz)), float(self.vol.dy), float(self.vol.dx)]}
         (self.pasta / "job.json").write_text(json.dumps(job), encoding="utf-8")
@@ -458,6 +459,15 @@ class Trabalho:
         rotulos = {}
         self.extras = {}
         self.versao = r.get("versao", "")
+        # 0.100.193: onde rodou (a GPU entra na versão: o resultado pode mudar um pouco entre CPU e GPU)
+        self.dispositivo = str(r.get("dispositivo") or "cpu")
+        self.aviso_dispositivo = str(r.get("aviso_dispositivo") or "")
+        if self.aviso_dispositivo:
+            log.warning("IA: %s", self.aviso_dispositivo)
+            self.versao += " · CPU (a GPU falhou)"
+        elif self.dispositivo in ("cuda", "mps"):
+            self.versao += " · GPU" if self.dispositivo == "cuda" else " · Apple MPS"
+        r["versao"] = self.versao
         for nome, info in r["tarefas"].items():
             lab = np.load(self.pasta / f"rotulos_{nome}.npy")
             rotulos[nome] = (lab, {int(k): v for k, v in info["classes"].items()})
@@ -468,6 +478,8 @@ class Trabalho:
 
     extras: dict = field(default_factory=dict)          # tarefa -> (rótulos a 1 mm (i,j,k), afim RAS)
     versao: str = ""
+    dispositivo: str = "cpu"                            # 0.100.193: cpu / cuda / mps
+    aviso_dispositivo: str = ""
 
     def limpar(self) -> None:
         if self.pasta is not None:

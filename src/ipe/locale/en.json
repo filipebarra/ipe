@@ -12975,5 +12975,16 @@
  "fígado {}, cérebro {}, baço {}": "liver {}, brain {}, spleen {}",
  "fígado {}, cérebro {}": "liver {}, brain {}",
  "fígado {}, salivares {}": "liver {}, salivary {}",
- "fígado {}, cérebro {}, salivares {}": "liver {}, brain {}, salivary {}"
+ "fígado {}, cérebro {}, salivares {}": "liver {}, brain {}, salivary {}",
+ "Automático (a GPU NVIDIA, se houver)": "Automatic (the NVIDIA GPU, if any)",
+ "GPU NVIDIA": "NVIDIA GPU",
+ "GPU da Apple (experimental)": "Apple GPU (experimental)",
+ "Só a CPU": "CPU only",
+ "IAs na GPU:": "AIs on the GPU:",
+ "Onde rodam as IAs do ambiente da segmentação (TotalSegmentator, nnU-Net, autoPET, MedSAM2 e as IAs importadas). Se a GPU falhar (memória de vídeo, driver), a IA roda de novo na CPU e avisa.": "Where the AIs of the segmentation environment run (TotalSegmentator, nnU-Net, autoPET, MedSAM2 and the imported AIs). If the GPU fails (video memory, driver), the AI runs again on the CPU and warns you.",
+ "   Mac: a GPU da Apple (MPS) é experimental — partes do nnU-Net ainda caem para a CPU ou dão erro; se der, a IA roda de novo na CPU.": "   Mac: the Apple GPU (MPS) is experimental — parts of nnU-Net still fall back to the CPU or fail; if so, the AI runs again on the CPU.",
+ "   Nenhuma placa NVIDIA encontrada neste computador: as IAs rodam na CPU.": "   No NVIDIA card found on this computer: the AIs run on the CPU.",
+ "   Placa: {}. A segmentação foi instalada com o PyTorch de CPU: rode de novo Configurações ▸ CAD/IA ▸ Instalar a segmentação de órgãos, que agora instala o PyTorch com GPU.": "   Card: {}. The segmentation was installed with the CPU PyTorch: run Settings ▸ CAD/AI ▸ Install organ segmentation again, which now installs PyTorch with GPU.",
+ "   Placa: {}. A segmentação ainda não está instalada neste computador.": "   Card: {}. The segmentation is not installed on this computer yet.",
+ "   Placa: {}. Pronta para as IAs (o PyTorch da segmentação tem CUDA).": "   Card: {}. Ready for the AIs (the segmentation PyTorch has CUDA)."
 }

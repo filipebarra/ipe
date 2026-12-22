@@ -213,6 +213,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
         "max_volume_mb": 0,
         "cpu_pct": 80,          # 0.100.187: teto de núcleos das IAs e do processamento (core/recursos.py)
         "ram_pct": 80,          # 0.100.187: teto de memória (a IA é parada se o Ipê passar disso)
+        "gpu": "auto",          # 0.100.193: auto / gpu / mps / cpu — onde rodam as IAs do ambiente da segmentação
     },
     # Nó DICOM local e API de chamada externa
     "dicom": {
