@@ -122,3 +122,36 @@ def test_janela_de_confirmacao(monkeypatch):
     assert "F-18" in TD.texto_da_previa(TR.previa(r, "x", _ds(meia=6586.2)))
     monkeypatch.setattr(TD.TracadorDialog, "exec", lambda self: QDialog.Rejected)
     assert TD.pedir(None, _Repo(), "v", cfg) is False
+
+
+def test_psma_1007():
+    e = TR.previa(_Repo(), "u", _ds("[18F]PSMA-1007"))
+    assert (e.tracador, e.ligante, e.nome) == ("psma", "1007", TR.NOMES["psma1007"])
+    org = _org()
+    s = np.ones((10, 10, 10), np.float32)
+    s[org["liver"]], s[org["spleen"]], s[org["brain"]], s[org["parotid_gland_left"]] = 19, 9, 0.3, 17
+    e = TR.resolver(_Repo("PET COM PSMA"), "u", _ds(meia=6586.2), s, org)   # o 5959 de março
+    assert e.tracador == "psma" and e.ligante == "1007" and any("PSMA-1007" in a for a in e.avisos)
+    s[org["liver"]], s[org["parotid_gland_left"]] = 3, 7                      # o de outubro
+    e = TR.resolver(_Repo("PET COM PSMA"), "u", _ds(meia=6586.2), s, org)
+    assert e.tracador == "psma" and e.ligante == ""
+    r = _Repo()
+    TR.confirmar(r, "u", "psma1007")
+    e = TR.previa(r, "u", _ds())
+    assert e.fonte == "confirmado" and e.ligante == "1007"
+
+
+def test_autopet_nao_roda_fora_do_fdg():
+    from ipe.ai import autopet as AP
+
+    class _R(_Repo):
+        def series_for_study(self, uid):
+            from types import SimpleNamespace
+            return [SimpleNamespace(series_uid="s", modality="PT", description="PET AC", num_images=300)]
+
+        def instances_for_series(self, uid):
+            return []
+    r = _R("PET COM PSMA")
+    serie, motivo = AP.escolher_serie(r, "u")
+    assert serie is None and "treinado em FDG" in motivo and "PSMA" in motivo
+    assert AP.escolher_serie(_R("PET CT ONCO"), "u")[0] == "s"                # não se sabe: roda

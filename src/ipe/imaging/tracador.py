@@ -24,12 +24,16 @@ import numpy as np
 
 log = logging.getLogger(__name__)
 
-NOMES = {"fdg": "FDG", "psma": "PSMA", "sstr": "análogo de somatostatina (DOTA)", "fes": "FES (estradiol)",
-         "amiloide": "amiloide", "outro": "outro traçador"}
-CURTOS = {"fdg": "FDG", "psma": "PSMA", "sstr": "DOTA (SSTR)", "fes": "FES", "amiloide": "Amiloide",
-          "outro": "Outro traçador"}
-ORDEM = ("fdg", "psma", "sstr", "fes", "amiloide", "outro")
+NOMES = {"fdg": "FDG", "psma": "PSMA", "psma1007": "PSMA-1007 (¹⁸F)",
+         "sstr": "análogo de somatostatina (DOTA)", "fes": "FES (estradiol)", "amiloide": "amiloide",
+         "outro": "outro traçador"}
+CURTOS = {"fdg": "FDG", "psma": "PSMA", "psma1007": "PSMA-1007", "sstr": "DOTA (SSTR)", "fes": "FES",
+          "amiloide": "Amiloide", "outro": "Outro traçador"}
+#: na janela: "psma" é o PSMA-11, o DCFPyL e os outros de excreção urinária; o PSMA-1007 (¹⁸F) tem excreção
+#: hepatobiliar e fundo alto no fígado — limiar próprio na carga tumoral (0.100.193)
+ORDEM = ("fdg", "psma", "psma1007", "sstr", "fes", "amiloide", "outro")
 PADROES = (
+    ("psma1007", r"PSMA.?1007|RADELUMIN"),
     ("psma", r"PSMA|\bPYL|DCFPYL|GOZETOTID|PIFLUFOLASTAT|ILUCCIX|LOCAMETZ|POSLUMA|FLOTUFOLASTAT"),
     ("sstr", r"DOTA|TATE\b|TOC\b|NOC\b|SSTR|SOMATOST|NETSPOT|DETECTNET|EDOTREOTID|OCTREO"),
     ("fes", r"\bFES\b|FLUOROESTRAD|FLUOESTRAD|ESTRADIOL|CERIANNA"),
@@ -37,7 +41,7 @@ PADROES = (
     ("fdg", r"FDG|FLUORODEOX|FLUDEOX|DEOXYGLUC|GLICOSE|GLUCOSE"),
 )
 #: o radionuclídeo que cada traçador pode ter (vazio = qualquer)
-NUCLIDEOS = {"fdg": {"F18"}, "fes": {"F18"}, "amiloide": {"F18", "C11"}, "psma": {"F18", "GA68"},
+NUCLIDEOS = {"fdg": {"F18"}, "fes": {"F18"}, "amiloide": {"F18", "C11"}, "psma": {"F18", "GA68"}, "psma1007": {"F18"},
              "sstr": {"GA68", "F18", "CU64"}}
 FONTES = {"confirmado": "confirmado no exame", "cabecalho": "cabeçalho do PET", "descricao": "descrição do exame",
           "imagem": "biodistribuição na imagem", "padrao": "sem informação (contas de FDG)"}
@@ -46,6 +50,10 @@ FONTES = {"confirmado": "confirmado no exame", "cabecalho": "cabeçalho do PET",
 def _sem_acento(s) -> str:
     import unicodedata
     return "".join(c for c in unicodedata.normalize("NFD", str(s or "")) if unicodedata.category(c) != "Mn").upper()
+
+
+def _virgula(x: float) -> str:
+    return f"{x:.1f}".replace(".", ",")
 
 
 def do_texto(texto: str) -> str:
@@ -136,16 +144,14 @@ def da_biodistribuicao(suv: np.ndarray, org: dict) -> tuple[str, str, bool]:
 
     def f(x):
         return f"{x:.1f}".replace(".", ",")
-    partes = [f"fígado {f(fig)}"] + [f"{n} {f(v)}" for n, v in (("cérebro", cer), ("baço", bac), ("salivares", sal))
-                                    if v is not None]
-    medidas = "SUV médio: " + ", ".join(partes)
+    # 0.100.193: frases curtas, sem listas aninhadas (traduzem inteiras para o inglês e o espanhol)
     if rc is not None and rc >= 2.5:
-        return "fdg", f"cérebro {f(rc)} × o fígado ({medidas})", rc >= 3.0
+        return "fdg", f"cérebro {f(rc)} × o fígado", rc >= 3.0
     if rb is not None and rb >= 1.8 and (rs is None or rs < 1.5 or rb > rs):
-        return "sstr", f"baço {f(rb)} × o fígado ({medidas})", rb >= 2.5 and (rs is None or rs < 1.5)
+        return "sstr", f"baço {f(rb)} × o fígado", rb >= 2.5 and (rs is None or rs < 1.5)
     if rs is not None and rs >= 1.5 and (rb is None or rb < 1.8):
-        return "psma", f"glândulas salivares {f(rs)} × o fígado ({medidas})", rs >= 2.0 and (rb is None or rb < 1.5)
-    return "", f"biodistribuição sem padrão claro ({medidas})", False
+        return "psma", f"glândulas salivares {f(rs)} × o fígado", rs >= 2.0 and (rb is None or rb < 1.5)
+    return "", "biodistribuição sem padrão claro", False
 
 
 # ------------------------------------------------------------------ guardado no exame
@@ -175,16 +181,22 @@ class Escolha:
     nuclideo: str = ""
     palpites: dict = field(default_factory=dict)   # fonte -> traçador (o que cada uma disse)
     explicacao: str = ""
+    ligante: str = ""                         # 0.100.193: "1007" = ¹⁸F-PSMA-1007 (o traçador fica "psma")
 
     @property
     def nome(self) -> str:
+        if self.tracador == "psma" and self.ligante == "1007":
+            return NOMES["psma1007"]
         return NOMES.get(self.tracador, self.tracador)
 
+    def normalizar(self) -> "Escolha":
+        """"psma1007" vira traçador "psma" com ligante "1007" (o resto do Ipê só conhece "psma")."""
+        if self.tracador == "psma1007":
+            self.tracador, self.ligante = "psma", "1007"
+        return self
+
     def texto(self) -> str:
-        s = f"traçador {self.nome} ({FONTES.get(self.fonte, self.fonte)}"
-        if self.fonte == "imagem" and self.explicacao:
-            s += f": {self.explicacao}"
-        return s + ")"
+        return f"traçador {self.nome} ({FONTES.get(self.fonte, self.fonte)})"
 
 
 def descricao_do_exame(repo, study_uid: str) -> str:
@@ -208,7 +220,7 @@ def previa(repo, study_uid: str, ds) -> Escolha:
     nuc = radionuclideo(ds) if ds is not None else ""
     for fonte in ("confirmado", "cabecalho", "descricao"):
         if p.get(fonte):
-            return Escolha(p[fonte], fonte, nuclideo=nuc, palpites=p)
+            return Escolha(p[fonte], fonte, nuclideo=nuc, palpites=p).normalizar()
     return Escolha("", "padrao", nuclideo=nuc, palpites=p)
 
 
@@ -233,22 +245,31 @@ def resolver(repo, study_uid: str, ds, suv=None, org=None) -> Escolha:
         e.conferir = True
         if forte:
             e.avisos.insert(0, f"TRAÇADOR A CONFERIR: o {FONTES[e.fonte]} diz {NOMES[e.tracador]}, a "
-                               f"biodistribuição na imagem diz {NOMES[img]} ({explic}); usei {NOMES[img]}. "
-                               "Confirme o traçador na janela PET e refaça a conta")
+                               f"biodistribuição na imagem diz {NOMES[img]} ({explic}) — usei {NOMES[img]}, "
+                               "confirme o traçador na janela PET e refaça a conta")
             e.tracador, e.fonte = img, "imagem"
         else:
             e.avisos.insert(0, f"TRAÇADOR A CONFERIR: o {FONTES[e.fonte]} diz {NOMES[e.tracador]}, mas a "
-                               f"biodistribuição lembra {NOMES[img]} ({explic}); usei {NOMES[e.tracador]}. "
-                               "Confirme o traçador na janela PET e refaça a conta")
+                               f"biodistribuição lembra {NOMES[img]} ({explic}) — usei {NOMES[e.tracador]}, "
+                               "confirme o traçador na janela PET e refaça a conta")
     elif img and not e.tracador:
         e.tracador, e.fonte = img, "imagem"
         e.avisos.insert(0, f"traçador presumido pela imagem: {NOMES[img]} ({explic}) — confirme na janela PET")
     elif not e.tracador:
         e.tracador, e.fonte = "fdg", "padrao"
         e.avisos.insert(0, "TRAÇADOR A CONFERIR: o traçador não está no cabeçalho nem na descrição e a imagem não "
-                           f"decidiu ({explic or 'sem órgãos'}); contas de FDG. Confirme o traçador na janela PET")
+                           f"decidiu ({explic or 'sem órgãos'}) — contas de FDG, confirme o traçador na janela PET")
         e.conferir = True
-    if e.nuclideo and not compativel(e.tracador, e.nuclideo):
+    # 0.100.193: PSMA sem o ligante dito — o fígado no nível das parótidas (ou acima) lembra o ¹⁸F-PSMA-1007
+    if e.tracador == "psma" and not e.ligante and e.fonte != "confirmado" and suv is not None and org:
+        fig, sal = _media(suv, org, ("liver",)), _media(suv, org, SALIVARES)
+        if fig and sal and fig >= 0.8 * sal and e.nuclideo != "GA68":
+            e.ligante = "1007"
+            e.avisos.append(f"o fígado (SUV médio {_virgula(fig)}) está no nível das glândulas salivares "
+                            f"({_virgula(sal)}): lembra o ¹⁸F-PSMA-1007 — limiar dele, confirme o traçador na "
+                            "janela PET")
+    chave_nuc = "psma1007" if e.tracador == "psma" and e.ligante == "1007" else e.tracador
+    if e.nuclideo and not compativel(chave_nuc, e.nuclideo):
         e.avisos.insert(0, f"TRAÇADOR A CONFERIR: {NOMES[e.tracador]} não combina com o radionuclídeo do "
                            f"cabeçalho ({e.nuclideo})")
         e.conferir = True

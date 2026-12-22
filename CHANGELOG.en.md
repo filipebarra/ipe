@@ -6,6 +6,10 @@ The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG
 ## 0.100.193 (in preparation)
 
 - **AIs on the GPU**: with an NVIDIA card, TotalSegmentator, nnU-Net, autoPET, MedSAM2, TotalSpineSeg and the imported AIs run on the GPU (from minutes to seconds). Settings ▸ System ▸ Performance ▸ **AIs on the GPU** (Automatic, NVIDIA GPU, experimental Apple GPU, CPU only) shows the card found. The segmentation installer installs PyTorch with CUDA when there is a card; if you installed before, run it again to replace only PyTorch. If the GPU fails, the AI runs again on the CPU and the result's version says so.
+- **Safer PET tumour burden across tracers**: autoPET (trained on FDG) no longer runs on PSMA, DOTA etc. PET — it says to use the PET tumour burden instead. **¹⁸F-PSMA-1007** is now its own tracer in the PET window, with a fixed SUV 4 threshold (Mittlmeier et al., Front Oncol 2021; adjustable in Settings); a liver at the level of the parotids with no confirmed tracer also uses that threshold, with a warning.
+- **Huge foci outside the total**: a soft-tissue focus larger than 300 mL touching bowel, liver, bladder or kidneys (or above 1000 mL with low uptake) — almost always physiological uptake — is left out of the MTV and shows as F1, F2… to be checked. It can be turned off in Settings (bulky disease).
+- **References changed**: when the liver or blood pool changes more than twofold from the patient's previous PET, the result warns (different tracer, dose or weight) before the studies are compared.
+- **Language**: the external model/imported AI screens and the PET AI results (warnings, locations, types) now come out fully in English or Spanish, also in the exported results spreadsheet.
 
 ## 0.100.192 — Imported AIs run automatically and confirmed PET tracer
 

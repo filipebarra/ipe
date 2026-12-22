@@ -2179,6 +2179,13 @@ Ipê's AIs (abdominal organs, spine levels, cephalometry, skull indices, lymph n
 - **Memory**: if all of Ipê (the window + the AI) goes over that share of RAM, the AI is stopped with the message *Stopped the AI: Ipê went over the memory limit…*, instead of freezing the computer. Nothing is saved to the study; close open studies or raise the limit and run it again. The image cache and the MPR volume ceiling, on the same page, work as before.
 - Less CPU makes the AI slower. The change applies from the next AI run, without restarting the program.
 
+### PET: tracers, huge foci and references (0.100.193)
+
+- **autoPET** runs only on FDG PET; for PSMA, DOTA and others, use the **PET tumour burden**.
+- **¹⁸F-PSMA-1007** has its own threshold (SUV 4; Settings ▸ CAD/AI ▸ PET tumour burden ▸ Threshold for PSMA-1007). Choose it in the PET window when the header does not say.
+- Huge soft-tissue foci touching bowel, liver, bladder or kidneys are left **outside the total** and show as F1, F2… in the Findings to be checked. For bulky disease (bulky lymphoma), turn off “remove huge foci” and run it again.
+- If the liver or the blood pool changes more than twofold since the previous PET, the result warns: check tracer, dose and weight before comparing.
+
 ### AIs on the GPU (0.100.193)
 
 On the same page, **AIs on the GPU** chooses where the AIs of the segmentation environment run (TotalSegmentator, nnU-Net, autoPET, MedSAM2, TotalSpineSeg and the imported AIs): **Automatic** (the NVIDIA GPU, if any; the default), **NVIDIA GPU**, **Apple GPU (experimental)** or **CPU only**. Below it shows the card found (e.g. *NVIDIA GeForce RTX 3060, 12 GB*) and whether the segmentation is ready for it.

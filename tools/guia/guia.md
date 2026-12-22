@@ -2179,6 +2179,13 @@ Em **Configurações ▸ Sistema ▸ Desempenho** há dois controles, **Uso máx
 - **Memória**: se o Ipê inteiro (a janela + a IA) passar dessa parte da RAM, a IA é parada com a mensagem *Parei a IA: o Ipê passou do limite de memória…*, em vez de travar o computador. Nada é gravado no exame; feche exames abertos ou aumente o limite e peça de novo. O cache de imagens e o teto do volume de MPR, na mesma página, continuam valendo como antes.
 - Menos CPU deixa as IAs mais lentas. A mudança vale a partir da próxima IA, sem reiniciar o programa.
 
+### PET: traçadores, focos enormes e referências (0.100.193)
+
+- O **autoPET** só roda em PET de FDG; em PSMA, DOTA e outros, use a **Carga tumoral no PET**.
+- O **¹⁸F-PSMA-1007** tem limiar próprio (SUV 4; Configurações ▸ CAD/IA ▸ Carga tumoral no PET ▸ Limiar no PSMA-1007). Escolha-o na janela PET quando o cabeçalho não disser.
+- Focos enormes de partes moles encostados em intestino, fígado, bexiga ou rins ficam **fora do total** e aparecem como F1, F2… nos Achados para conferir. Em doença volumosa (linfoma bulky), desligue “tirar focos enormes” e refaça.
+- Se o fígado ou o pool sanguíneo mudarem mais que o dobro desde o PET anterior, o resultado avisa: confira traçador, dose e peso antes de comparar.
+
 ### As IAs na GPU (0.100.193)
 
 Na mesma página, **IAs na GPU** escolhe onde rodam as IAs do ambiente da segmentação (TotalSegmentator, nnU-Net, autoPET, MedSAM2, TotalSpineSeg e as IAs importadas): **Automático** (a GPU NVIDIA, se houver; é o padrão), **GPU NVIDIA**, **GPU da Apple (experimental)** ou **Só a CPU**. Abaixo aparece a placa encontrada (ex.: *NVIDIA GeForce RTX 3060, 12 GB*) e se a segmentação já está pronta para ela.

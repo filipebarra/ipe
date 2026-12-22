@@ -51,6 +51,7 @@ MODELO = "limiar + órgãos do TotalSegmentator"
 CHAVE_SAIDA = "carga_pet"
 TIPO_RESUMO = "Carga tumoral PET"
 TIPO_LESAO = "Foco PET"
+TIPO_SUSPEITO = "Foco PET fora do total (provável fisiológico)"   # 0.100.193
 MIN_ML = 0.3
 MAX_ACHADOS = 30
 _FORA_CT = ("TOPO", "SCOUT", "LOCALIZER", "MIP", "DOSE", "SURVIEW", "PATIENT PROTOCOL")
@@ -89,6 +90,10 @@ CHAVE_MIN_CORTES = "carga_pet.min_cortes"
 CHAVE_DESTINOS = "carga_pet.destinos"
 CHAVE_SUV_FDG = "carga_pet.suv_fdg"
 CHAVE_SUV_PSMA = "carga_pet.suv_psma"
+CHAVE_SUV_PSMA1007 = "carga_pet.suv_psma1007"      # 0.100.193: ¹⁸F-PSMA-1007 (fundo alto no fígado)
+CHAVE_TIRAR_GRANDES = "carga_pet.tirar_grandes"    # 0.100.193: foco enorme encostado em órgão fisiológico
+GRANDE_PERTO_ML = 300.0                             # encostado em órgão tirado (intestino, fígado, bexiga, rins…)
+GRANDE_ML = 1000.0                                  # ou só enorme e pouco ávido (média < 2,5 × o limiar)
 CHAVE_MIN_ML = "carga_pet.min_ml"
 PADROES = {
     CHAVE_AUTO: False,
@@ -100,6 +105,8 @@ PADROES = {
     CHAVE_DESTINOS: [],
     CHAVE_SUV_FDG: 0.0,                  # 0 = PERCIST pelo fígado
     CHAVE_SUV_PSMA: 3.0,
+    CHAVE_SUV_PSMA1007: 4.0,
+    CHAVE_TIRAR_GRANDES: True,
     CHAVE_MIN_ML: MIN_ML,
     "carga_pet.preparar": True,          # 0.100.33: sessão preparada (ai/pet_preparo.py)
     "carga_pet.abrir_leitura": True,
@@ -107,6 +114,8 @@ PADROES = {
 }
 OPCOES = ((CHAVE_SUV_FDG, "Limiar no FDG:", 0, 20, " SUV", "0 = PERCIST (1,5 × fígado + 2 DP); outro valor = SUV fixo"),
           (CHAVE_SUV_PSMA, "Limiar no PSMA:", 0, 20, " SUV", "O qPSMA usa SUV 3"),
+          (CHAVE_SUV_PSMA1007, "Limiar no PSMA-1007:", 0, 20, " SUV",
+           "¹⁸F-PSMA-1007: SUV 4 teve a melhor relação com o volume real (Mittlmeier et al., Front Oncol 2021)"),
           (CHAVE_MIN_ML, "Menor foco:", 0.05, 10, " mL", "Focos menores ficam de fora (ruído)"))
 CAIXAS = (("carga_pet.preparar", "Sessão preparada: guardar as referências (fígado e mediastino) e registrar com "
            "o PET/CT anterior",
@@ -115,6 +124,10 @@ CAIXAS = (("carga_pet.preparar", "Sessão preparada: guardar as referências (f�
            "rolam juntos. Referência medida à mão e registro que já existe não são trocados."),
           ("carga_pet.abrir_leitura", "Abrir o exame preparado na Leitura PET (TC com fusão, PET e MIP girando)",
            "Vale para o exame com a carga tumoral feita e ainda sem um estado de análise guardado."),
+          ("carga_pet.tirar_grandes", "Tirar do total os focos enormes encostados em órgão de captação fisiológica",
+           "Foco de partes moles com mais de 300 mL encostado em intestino, fígado, bexiga ou rins (ou com mais de "
+           "1000 mL e pouco ávido): quase sempre captação fisiológica que a TC não marcou. Ele aparece como F1, F2… "
+           "fora do total. Desligue se for doença volumosa (ex.: linfoma bulky)."),
           ("carga_pet.perguntar_tracador", "Perguntar o traçador antes de rodar à mão, quando não estiver confirmado",
            "O nome do radiofármaco é opcional no DICOM. Sem confirmação (e no automático), o traçador vem do "
            "cabeçalho, da descrição do exame ou da biodistribuição na imagem, com aviso no resultado."))
@@ -276,6 +289,8 @@ class Resultado:
     tracador: str = ""
     tracador_fonte: str = ""                            # 0.100.192: confirmado / cabecalho / descricao / imagem / padrao
     tracador_conferir: bool = False
+    ligante: str = ""                                    # 0.100.193: "1007" = ¹⁸F-PSMA-1007
+    suspeitos: list = field(default_factory=list)       # 0.100.193: focos enormes, provável fisiológico (fora do total)
     limiar: float | None = None
     limiar_como: str = ""
     refs: dict = field(default_factory=dict)            # pool, figado, parotida: SUV médio
@@ -335,7 +350,10 @@ def escore_mipsma(suvmax: float, refs: dict) -> int | None:
     return 3
 
 
-def _limiar(tracador: str, refs: dict, settings) -> tuple[float, str]:
+def _limiar(tracador: str, refs: dict, settings, ligante: str = "") -> tuple[float, str]:
+    if tracador == "psma" and ligante == "1007":
+        v = float(config(settings, CHAVE_SUV_PSMA1007) or 4.0)
+        return v, f"SUV {v:.1f} (¹⁸F-PSMA-1007)"
     if tracador == "psma":
         v = float(config(settings, CHAVE_SUV_PSMA) or 3.0)
         return v, f"SUV {v:.1f} (qPSMA)"
@@ -394,6 +412,7 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
     # 0.100.192: o traçador — confirmado no exame, cabeçalho, descrição ou a biodistribuição destes órgãos
     escolha = TR.resolver(t.repo, t.study_uid, ds, suv, org)
     res.tracador, res.tracador_fonte, res.tracador_conferir = escolha.tracador, escolha.fonte, escolha.conferir
+    res.ligante = escolha.ligante
     res.avisos += escolha.avisos
     if res.tracador in ("fes", "amiloide", "outro"):
         res.avisos.append(f"carga tumoral não validada para {TR.NOMES[res.tracador]}: limiar e fisiológico de FDG")
@@ -427,7 +446,7 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
             par |= org[k]
     if par.any():
         res.refs["parotida"] = float(suv[par].mean())
-    res.limiar, res.limiar_como = _limiar(res.tracador, res.refs, settings)
+    res.limiar, res.limiar_como = _limiar(res.tracador, res.refs, settings, res.ligante)
     # fisiológico
     fora = np.zeros(pet.shape, bool)
     tirados = []
@@ -435,8 +454,10 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
         if nome in org:
             fora |= org[nome]
             tirados.append(nome)
+    perto = _dilatar(fora, 3) if fora.any() else fora    # 0.100.193: "encostado em órgão fisiológico"
     fora = _dilatar(fora, 1)
     focos = (suv >= float(res.limiar)) & ~fora
+    tirar_grandes = bool(config(settings, CHAVE_TIRAR_GRANDES))
     min_ml = float(config(settings, CHAVE_MIN_ML) or MIN_ML)
     # região: osso, víscera, próstata, linfonodo (pélvico abaixo da crista ilíaca)
     osso = np.zeros(pet.shape, bool)
@@ -489,6 +510,14 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
                 pk = suv_peak(pet, sub / float(fator), mk, float(fator))
                 les = Lesao(0, vol_ml, float(v.max()), float(v.mean()), pk, float(v.mean() * vol_ml), centro_,
                             regiao_, local_)
+                # 0.100.193: foco de partes moles enorme, encostado em órgão fisiológico (ou enorme e pouco
+                # ávido) — quase sempre intestino, vias biliares ou urina que a TC não marcou: fora do total
+                if tirar_grandes and regiao_ != "osso" and (
+                        (vol_ml >= GRANDE_PERTO_ML and perto[k0:k1, j0:j1, i0:i1][mk].any()) or
+                        (vol_ml >= GRANDE_ML and float(v.mean()) < 2.5 * float(res.limiar))):
+                    les.local = f"provável captação fisiológica ({local_})"
+                    res.suspeitos.append(les)
+                    continue
                 if res.tracador == "psma":
                     les.mipsma = escore_mipsma(les.suvmax, res.refs)
                 lesoes.append(les)
@@ -505,11 +534,25 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
             res.offset = (int(a), int(b), int(c))
             res.centro = [float(x) for x in pet.voxel_to_patient(ii.mean(), jj.mean(), kk.mean())]
     res.lesoes = lesoes
+    for i, x in enumerate(res.suspeitos, start=1):
+        x.n = i
+    if res.suspeitos:
+        res.avisos.insert(0, "{} foco(s) enorme(s) de partes moles encostado(s) em órgão de captação fisiológica "
+                             "ficou(aram) FORA do total ({} mL): provável intestino, vias biliares ou urina — "
+                             "conferir F1… e, se for doença, desligar “tirar focos enormes” nas Configurações e "
+                             "refazer".format(len(res.suspeitos),
+                                             _virgula(sum(x.vol_ml for x in res.suspeitos), 0)))
     if lesoes:
         res.mtv = float(sum(x.vol_ml for x in lesoes))
         res.tlg = float(sum(x.tlg for x in lesoes))
         res.suvmax = float(max(x.suvmax for x in lesoes))
     # avisos
+    try:                                            # 0.100.193: comparar com o PET anterior engana?
+        av = aviso_referencias(res.refs, referencias_do_anterior(t.repo, t.study_uid))
+        if av:
+            res.avisos.insert(0, av)
+    except Exception:  # noqa: BLE001
+        log.debug("referências do PET anterior", exc_info=True)
     if tirados:
         res.avisos.append("captação fisiológica tirada: " + ", ".join(_nome_org(x) for x in tirados))
     if res.tracador in ("psma", "sstr") and "liver" in tirados:
@@ -611,6 +654,59 @@ def _regiao(mk, caixa, osso, nome_osso, visc, org, centro, crista):
 
 
 # ------------------------------------------------------------------ banco e laudo
+def _virgula(v: float, casas: int = 1) -> str:
+    return f"{v:.{casas}f}".replace(".", ",")
+
+
+def referencias_do_anterior(repo, study_uid: str) -> tuple[str, dict] | None:
+    """0.100.193: a data e as referências (fígado, pool, parótida) da carga tumoral do PET anterior mais recente
+    do mesmo paciente, ou None."""
+    import json
+    try:
+        info = repo.study_info(study_uid) or {}
+        hoje = str(info.get("study_date") or "")
+        outros = sorted(repo.other_studies_same_patient(study_uid), key=lambda r: str(r.study_date or ""),
+                        reverse=True)
+    except Exception:  # noqa: BLE001
+        return None
+    for r in outros:
+        if hoje and str(r.study_date or "") > hoje:
+            continue
+        try:
+            achados = repo.achados(r.study_uid, FERRAMENTA)
+        except Exception:  # noqa: BLE001
+            continue
+        for a in achados:
+            if a.get("tipo") != TIPO_RESUMO:
+                continue
+            num = a.get("numeros") or {}
+            if isinstance(num, str):
+                num = json.loads(num or "{}")
+            refs = {k: float(num[f"ref_{k}"]["v"]) for k in ("figado", "pool", "parotida")
+                    if isinstance(num.get(f"ref_{k}"), dict) and num[f"ref_{k}"].get("v") is not None}
+            if refs:
+                return str(r.study_date or ""), refs
+    return None
+
+
+def aviso_referencias(atual: dict, anterior: tuple[str, dict] | None, fator: float = 2.0) -> str:
+    """Se o fígado ou o pool mudaram mais que `fator` vezes desde o PET anterior: traçador, dose ou peso diferentes
+    — comparar os dois exames assim engana."""
+    if not anterior:
+        return ""
+    data, refs = anterior
+    mudou = []
+    for k, nome in (("figado", "fígado"), ("pool", "pool sanguíneo")):
+        a, b = refs.get(k), atual.get(k)
+        if a and b and a > 0 and b > 0 and max(a / b, b / a) >= fator:
+            mudou.append(f"{nome} {_virgula(a)} → {_virgula(b)}")
+    if not mudou:
+        return ""
+    d = f"{data[6:8]}/{data[4:6]}/{data[:4]}" if len(data) == 8 else data
+    return (f"REFERÊNCIAS MUDARAM desde o PET de {d} ({', '.join(mudou)}) — traçador, dose ou peso diferentes: "
+            "confira o traçador e os dados da janela PET antes de comparar os dois exames")
+
+
 def _n(v, u, n, casas=1):
     if v is None:
         return AC.numero(None, u, n)
@@ -626,7 +722,7 @@ def itens_para_o_banco(res: Resultado, t, versao: str) -> list[dict]:
     if not res.calculado or not res.fator:
         return []
     eleg = res.elegibilidade + (f"; limiar {res.limiar_como}" if res.limiar_como else "") + \
-        (". Atenção: " + "; ".join(res.avisos) if res.avisos else "")
+        ("; " + "; ".join(res.avisos) if res.avisos else "")   # 0.100.193: item a item (traduz cada aviso)
     base = {"series_uid": res.pet_series_uid or t.series_uid, "modelo": MODELO,
             "versao": versao or res.versao, "elegibilidade": eleg}
     tl = _nome_tlg(res.tracador)
@@ -642,7 +738,8 @@ def itens_para_o_banco(res: Resultado, t, versao: str) -> list[dict]:
         if res.refs.get(k) is not None:
             num["ref_" + k] = _n(res.refs[k], "", nome, 2)
     # 0.100.192: o título curto (cabe na tabela); o limiar vai para a elegibilidade
-    local = TR.CURTOS.get(res.tracador, res.tracador) + (f" · {res.mitnm}" if res.mitnm else "") + \
+    chave_tr = "psma1007" if res.tracador == "psma" and res.ligante == "1007" else res.tracador
+    local = TR.CURTOS.get(chave_tr, res.tracador) + (f" · {res.mitnm}" if res.mitnm else "") + \
         (" · traçador a conferir" if res.tracador_conferir else "")
     itens = [{**base, "rotulo": "T", "tipo": TIPO_RESUMO, "local": local, "posicao": res.centro, "numeros": num}]
     for x in res.lesoes[:MAX_ACHADOS]:
@@ -653,6 +750,10 @@ def itens_para_o_banco(res: Resultado, t, versao: str) -> list[dict]:
             nl["mipsma"] = _n(x.mipsma, "", "miPSMA", 0)
         itens.append({**base, "rotulo": f"L{x.n}", "tipo": TIPO_LESAO, "local": x.local, "posicao": x.centro,
                       "numeros": nl})
+    for x in res.suspeitos:                     # 0.100.193: fora do total, para o médico ver e decidir
+        itens.append({**base, "rotulo": f"F{x.n}", "tipo": TIPO_SUSPEITO, "local": x.local, "posicao": x.centro,
+                      "numeros": {"vol_ml": _n(x.vol_ml, "mL", "Volume", 2), "suvmax": _n(x.suvmax, "", "SUVmáx"),
+                                  "suvmean": _n(x.suvmean, "", "SUVmédio")}})
     if len(res.lesoes) > MAX_ACHADOS:
         itens[0]["elegibilidade"] += f"; {len(res.lesoes) - MAX_ACHADOS} focos menores não viraram achado"
     return itens
@@ -772,7 +873,7 @@ def laudo(achados: list[dict]) -> str:
     valem = [a for a in achados if a.get("estado") in AC.VALEM and a.get("tipo") == TIPO_LESAO]
     resumo_a = next((a for a in achados if a.get("tipo") == TIPO_RESUMO), None)
     local_r = (resumo_a or {}).get("local", "")
-    tracador = ("psma" if local_r.startswith("PSMA") else
+    tracador = ("psma" if local_r.startswith(("PSMA", "PSMA-1007")) else
                 "sstr" if local_r.startswith(("análogo", "DOTA")) else "fdg")
     tl = _nome_tlg(tracador)
     if not valem:

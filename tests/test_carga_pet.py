@@ -228,3 +228,64 @@ def test_osso_confluente_separado_por_osso():
     assert soma.max() == 1
     # um osso só: não separa
     assert len(CP.separar_por_osso(mk, (1, 11, 1, 7, 1, 7), {"vertebrae_L3": l3}, 5)) == 1
+
+
+def test_psma_1007_pelo_cabecalho_usa_o_limiar_dele(env, tmp_path):
+    """0.100.193: ¹⁸F-PSMA-1007 tem limiar próprio (SUV 4) e o título diz PSMA-1007."""
+    study, uid_pet, pet = _exame(tmp_path, env, "psma", "P7", radiofarmaco="F18 PSMA-1007", descricao="PET CT")
+    t, res, versao = _rodar(env, study)
+    assert res.tracador == "psma" and res.ligante == "1007"
+    assert res.limiar == 4.0 and "PSMA-1007" in res.limiar_como
+    itens = CP.itens_para_o_banco(res, t, versao)
+    assert itens[0]["local"].startswith("PSMA-1007")
+    t.limpar()
+
+
+def test_referencias_mudaram_desde_o_anterior():
+    av = CP.aviso_referencias({"figado": 3.03, "pool": 1.01}, ("20250305", {"figado": 19.32, "pool": 3.33}))
+    assert av.startswith("REFERÊNCIAS MUDARAM desde o PET de 05/03/2025") and "fígado 19,3 → 3,0" in av
+    assert CP.aviso_referencias({"figado": 6.0, "pool": 1.8}, ("20250305", {"figado": 5.2, "pool": 1.5})) == ""
+    assert CP.aviso_referencias({"figado": 6.0}, None) == ""
+
+
+def test_referencias_do_anterior_no_banco(env, tmp_path):
+    from ipe.ai import ferramentas as FE
+    paths, db, repo = env
+    study, uid_pet, pet = _exame(tmp_path, env, "psma", "R1", descricao="PET CT")
+    t, res, versao = _rodar(env, study)
+    FE.gravar_resultado(t, CP, res, versao, db, paths.storage, repo, None) if hasattr(FE, "gravar_resultado") \
+        else repo.gravar_achados(study, CP.FERRAMENTA, CP.itens_para_o_banco(res, t, versao))
+    t.limpar()
+    data, refs = CP.referencias_do_anterior(_Outro(repo, study), "novo")
+    assert refs.get("figado") and data
+
+
+class _Outro:
+    """Um repositório que finge haver um exame novo do mesmo paciente depois de `study`."""
+    def __init__(self, repo, study):
+        self.repo, self.study = repo, study
+
+    def study_info(self, uid):
+        return {"study_date": "29990101"}
+
+    def other_studies_same_patient(self, uid):
+        from types import SimpleNamespace
+        info = self.repo.study_info(self.study) or {}
+        return [SimpleNamespace(study_uid=self.study, study_date=info.get("study_date") or "20250101")]
+
+    def achados(self, uid, ferramenta=None):
+        return self.repo.achados(uid, ferramenta)
+
+
+def test_foco_enorme_encostado_em_orgao_fica_fora_do_total(env, tmp_path, monkeypatch):
+    monkeypatch.setattr(CP, "GRANDE_PERTO_ML", 0.5)          # no fantoma os focos são pequenos
+    study, uid_pet, pet = _exame(tmp_path, env, "fdg", "G", descricao="PET CT")
+    t, res, versao = _rodar(env, study)
+    assert res.suspeitos                                      # no fantoma, focos encostam em órgãos tirados
+    if res.suspeitos:
+        assert res.avisos[0].split(" ", 2)[1].startswith("foco") and "FORA do total" in res.avisos[0]
+        assert all(x.local.startswith("provável captação fisiológica") for x in res.suspeitos)
+        assert abs(res.mtv - sum(x.vol_ml for x in res.lesoes)) < 1e-6
+        itens = CP.itens_para_o_banco(res, t, versao)
+        assert any(i["tipo"] == CP.TIPO_SUSPEITO and i["rotulo"] == "F1" for i in itens)
+    t.limpar()

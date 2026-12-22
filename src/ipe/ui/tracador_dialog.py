@@ -36,7 +36,7 @@ def texto_da_previa(e: TR.Escolha) -> str:
     if e.fonte == "padrao" or not e.tracador:
         s = tr("O traçador não está no cabeçalho nem na descrição do exame.")
     else:
-        s = tr("Sugerido pelo {}: {}.").format(tr(TR.FONTES[e.fonte]), tr(TR.NOMES[e.tracador]))
+        s = tr("Sugerido pelo {}: {}.").format(tr(TR.FONTES[e.fonte]), tr(e.nome))
     if e.nuclideo:
         s += " " + tr("Radionuclídeo no cabeçalho: {}.").format(e.nuclideo.replace("F18", "F-18")
                                                                 .replace("GA68", "Ga-68").replace("CU64", "Cu-64")
@@ -63,7 +63,8 @@ class TracadorDialog(QDialog):
         self.combo = QComboBox()
         for k in TR.ORDEM:
             self.combo.addItem(tr(TR.NOMES[k]), k)
-        self.combo.setCurrentIndex(max(0, self.combo.findData(previa.tracador or "fdg")))
+        atual = "psma1007" if previa.tracador == "psma" and previa.ligante == "1007" else (previa.tracador or "fdg")
+        self.combo.setCurrentIndex(max(0, self.combo.findData(atual)))
         form.addRow(tr("Traçador:"), self.combo)
         lay.addLayout(form)
         self.c_perguntar = None

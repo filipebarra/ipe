@@ -6,6 +6,10 @@
 ## 0.100.193 (em preparo)
 
 - **As IAs na GPU**: com placa NVIDIA, o TotalSegmentator, o nnU-Net, o autoPET, o MedSAM2, o TotalSpineSeg e as IAs importadas rodam na GPU (de minutos para segundos). Configurações ▸ Sistema ▸ Desempenho ▸ **IAs na GPU** (Automático, GPU NVIDIA, GPU da Apple experimental, Só a CPU) mostra a placa encontrada. O instalador da segmentação instala o PyTorch com CUDA quando há placa; quem já instalou roda de novo para trocar só o PyTorch. Se a GPU falhar, a IA roda de novo na CPU e a versão do resultado avisa.
+- **Carga tumoral no PET mais segura entre traçadores**: o autoPET (treinado em FDG) não roda mais em PET de PSMA, DOTA etc. — avisa para usar a Carga tumoral no PET. O **¹⁸F-PSMA-1007** virou traçador próprio na janela PET, com limiar fixo SUV 4 (Mittlmeier et al., Front Oncol 2021; ajustável em Configurações); fígado no nível das parótidas sem traçador confirmado também puxa esse limiar, com aviso.
+- **Focos enormes fora do total**: foco de partes moles com mais de 300 mL encostado em intestino, fígado, bexiga ou rins (ou acima de 1000 mL e pouco ávido) — quase sempre captação fisiológica — fica fora do MTV e aparece como F1, F2… para conferir. Pode desligar em Configurações (doença volumosa).
+- **Referências mudaram**: quando o fígado ou o pool sanguíneo mudam mais que o dobro em relação ao PET anterior do paciente, o resultado avisa (traçador, dose ou peso diferentes) antes de comparar os exames.
+- **Idioma**: as telas dos modelos externos/IA importada e os resultados das IAs do PET (avisos, locais, tipos) saem inteiros em inglês ou espanhol, também na planilha de resultados exportada.
 
 ## 0.100.192 — IAs importadas no automático e traçador do PET confirmado
 

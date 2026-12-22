@@ -18,6 +18,8 @@ from PySide6.QtWidgets import (
 
 from ipe.ai import externos as X
 
+from ipe.core.i18n import tr  # noqa: E402
+
 log = logging.getLogger(__name__)
 
 TITULO = "Modelos externos"
@@ -35,26 +37,28 @@ def _pode_configurar() -> bool:
 
 # ================================================================== confirmar
 def texto_de_confirmacao(m: X.Manifesto) -> str:
+    from ipe.core.i18n import tr          # 0.100.193: cada pedaço traduzido (o texto montado não está no dicionário)
     linhas = [f"<b>{m.nome}</b> {m.versao}".strip()]
     if m.autor:
-        linhas.append(f"Autor: {m.autor}")
+        linhas.append(tr("Autor: {}").format(m.autor))
     if m.descricao:
         linhas.append(m.descricao)
     if m.tipo == "local":
-        linhas.append(f"<br>Comando: <code>{' '.join(m.comando)}</code>")
-        linhas.append(f"Pasta: <code>{m.pasta}</code>")
-        linhas.append("<br>" + AVISO_LOCAL)
+        linhas.append("<br>" + tr("Comando: {}").format(f"<code>{' '.join(m.comando)}</code>"))
+        linhas.append(tr("Pasta: {}").format(f"<code>{m.pasta}</code>"))
+        linhas.append("<br>" + tr(AVISO_LOCAL))
     elif m.tipo == "docker":
-        linhas.append(f"<br>Contêiner: <code>{m.docker.get('imagem', '')}</code> "
-                      + ("(com acesso à rede)" if m.docker.get("rede") else "(sem rede)")
-                      + (" com GPU" if m.docker.get("gpu") else ""))
-        linhas.append("<br>" + AVISO_LOCAL)
+        linhas.append("<br>" + tr("Contêiner: {}").format(f"<code>{m.docker.get('imagem', '')}</code>") + " "
+                      + tr("(com acesso à rede)" if m.docker.get("rede") else "(sem rede)")
+                      + (" " + tr("com GPU") if m.docker.get("gpu") else ""))
+        linhas.append("<br>" + tr(AVISO_LOCAL))
     else:
-        linhas.append(f"<br>As imagens vão para: <b>{m.destino()}</b><br><code>{m.url}</code>")
-        linhas.append(f"Formato enviado: {m.formato.upper()} (sem dados do paciente)")
-        linhas.append("<br>" + AVISO_REMOTO)
+        linhas.append("<br>" + tr("As imagens vão para: {}").format(f"<b>{m.destino()}</b>") +
+                      f"<br><code>{m.url}</code>")
+        linhas.append(tr("Formato enviado: {} (sem dados do paciente)").format(m.formato.upper()))
+        linhas.append("<br>" + tr(AVISO_REMOTO))
     if m.pesquisa:
-        linhas.append("<br><i>Modelo de pesquisa: o resultado não substitui a leitura do médico.</i>")
+        linhas.append("<br><i>" + tr("Modelo de pesquisa: o resultado não substitui a leitura do médico.") + "</i>")
     return "<br>".join(linhas)
 
 
@@ -135,7 +139,7 @@ class RemotoDialog(QDialog):
         try:
             self.manifesto = X.de_dict(self.dados())
         except X.Erro as e:
-            QMessageBox.warning(self, "Modelo remoto", str(e))
+            QMessageBox.warning(self, tr("Modelo remoto"), tr(str(e)))
             return
         self.accept()
 
@@ -223,7 +227,7 @@ class ModelosExternosDialog(QDialog):
 
     def _ligar(self, on: bool) -> None:
         if on and not X.ligado(self.settings):
-            if QMessageBox.warning(self, TITULO, AVISO_LOCAL + "\n\nLigar os modelos externos?",
+            if QMessageBox.warning(self, tr(TITULO), tr(AVISO_LOCAL) + "\n\n" + tr("Ligar os modelos externos?"),
                                    QMessageBox.Yes | QMessageBox.No) != QMessageBox.Yes:
                 self.c_ligado.blockSignals(True)
                 self.c_ligado.setChecked(False)
@@ -236,7 +240,7 @@ class ModelosExternosDialog(QDialog):
 
     def _ligar_remotos(self, on: bool) -> None:
         if on and not X.remotos_ligados(self.settings):
-            if QMessageBox.warning(self, TITULO, AVISO_REMOTO + "\n\nLigar os modelos remotos?",
+            if QMessageBox.warning(self, tr(TITULO), tr(AVISO_REMOTO) + "\n\n" + tr("Ligar os modelos remotos?"),
                                    QMessageBox.Yes | QMessageBox.No) != QMessageBox.Yes:
                 self.c_remotos.blockSignals(True)
                 self.c_remotos.setChecked(False)
@@ -264,7 +268,7 @@ class ModelosExternosDialog(QDialog):
                 it = QTableWidgetItem(v)
                 it.setToolTip(m.descricao or m.nome)
                 self.tabela.setItem(r, c, it)
-        self.erros.setText("\n".join(f"{o}: {e}" for o, e in erros) if erros else
+        self.erros.setText("\n".join(f"{o}: {tr(e)}" for o, e in erros) if erros else
                            ("" if _pode_configurar() else self.erros.text()))
         self._botoes()
 
@@ -291,7 +295,7 @@ class ModelosExternosDialog(QDialog):
         try:
             m = X.ler_manifesto(d)
         except X.Erro as e:
-            QMessageBox.warning(self, TITULO, str(e))
+            QMessageBox.warning(self, tr(TITULO), tr(str(e)))
             return
         X.adicionar(self.settings, m)
         self.atualizar()
@@ -416,10 +420,10 @@ def importar_ia(parent, settings, repo=None) -> bool:
         QMessageBox.information(parent, TITULO, "Só quem pode configurar o programa (administrador) importa uma IA.")
         return False
     caixa = QMessageBox(QMessageBox.Question, "Importar IA",
-                        "O que você quer importar?\n\n• Um modelo nnU-Net v2 treinado: a pasta do treino (com "
-                        "dataset.json, plans.json e fold_0…), a pasta DatasetXXX acima dela ou o ZIP do "
-                        "nnUNetv2_export_model_to_zip.\n• Uma IA no formato do Ipê: pasta ou ZIP com "
-                        f"{X.ARQ_MANIFESTO}.", QMessageBox.NoButton, parent)
+                        tr("O que você quer importar?\n\n• Um modelo nnU-Net v2 treinado: a pasta do treino (com "
+                           "dataset.json, plans.json e fold_0…), a pasta DatasetXXX acima dela ou o ZIP do "
+                           "nnUNetv2_export_model_to_zip.\n• Uma IA no formato do Ipê: pasta ou ZIP com {}.")
+                        .format(X.ARQ_MANIFESTO), QMessageBox.NoButton, parent)
     b_pasta = caixa.addButton("Pasta…", QMessageBox.AcceptRole)
     b_zip = caixa.addButton("Arquivo ZIP ou .tar.gz…", QMessageBox.AcceptRole)
     caixa.addButton("Cancelar", QMessageBox.RejectRole)
@@ -437,7 +441,7 @@ def importar_ia(parent, settings, repo=None) -> bool:
         an = IM.analisar(caminho)
     except X.Erro as e:
         QApplication.restoreOverrideCursor()
-        QMessageBox.warning(parent, "Importar IA", str(e))
+        QMessageBox.warning(parent, tr("Importar IA"), tr(str(e)))
         return False
     QApplication.restoreOverrideCursor()
     try:
@@ -482,15 +486,16 @@ def importar_ia(parent, settings, repo=None) -> bool:
     from ipe.auth import session as S
     S.audit(repo, "IA importada", f"{m.nome} ({m.pasta})")
     rot = ", ".join(f"{k} = {v}" for k, v in sorted(m.rotulos.items())[:12]) or "—"
-    QMessageBox.information(parent, "Importar IA", (
-        f"“{m.nome}” foi importada para\n{m.pasta}\n\nRótulos: {rot}\nModalidades: "
-        f"{', '.join(m.modalidades) or 'todas'}\n\nAgora é preciso aceitá-la (você vai ver o comando que ela roda)."
-        + ("" if an.tipo == "ipe" else "\n\nEla roda no ambiente da segmentação (o do TotalSegmentator), que já tem o "
-           "nnU-Net.")))
+    from ipe.core.i18n import tr
+    QMessageBox.information(parent, tr("Importar IA"), (
+        tr("“{}” foi importada para\n{}\n\nRótulos: {}\nModalidades: {}\n\nAgora é preciso aceitá-la (você vai ver o "
+           "comando que ela roda).").format(m.nome, m.pasta, rot, ", ".join(m.modalidades) or tr("todas"))
+        + ("" if an.tipo == "ipe" else "\n\n" + tr("Ela roda no ambiente da segmentação (o do TotalSegmentator), que "
+                                                    "já tem o nnU-Net."))))
     confirmar_confianca(parent, settings, m)
     if not X.ligado(settings):
-        if QMessageBox.question(parent, "Importar IA", AVISO_LOCAL + "\n\nOs modelos externos estão desligados "
-                                "neste computador. Ligar agora?") == QMessageBox.Yes:
+        if QMessageBox.question(parent, tr("Importar IA"), tr(AVISO_LOCAL) + "\n\n" + tr(
+                "Os modelos externos estão desligados neste computador. Ligar agora?")) == QMessageBox.Yes:
             X._settings_set(settings, X.CHAVE_LIGADO, True)
             S.audit(repo, "modelos externos", "ligados")
     return True
@@ -653,7 +658,7 @@ def rodar_modelo(tab, m: X.Manifesto) -> None:
                 return
             ok, motivo = X.pode_rodar(settings, m)
         if not ok:
-            QMessageBox.information(tab, m.nome, motivo)
+            QMessageBox.information(tab, m.nome, tr(motivo))
             return
     _vp, serie, study = _serie_do_quadro(tab)
     if not serie:
@@ -662,12 +667,12 @@ def rodar_modelo(tab, m: X.Manifesto) -> None:
     info = tab.repo.series_info(serie) or {}
     ok, motivo = X.serve(m, str(info.get("modality") or ""), len(tab.repo.instances_for_series(serie)))
     if not ok:
-        QMessageBox.information(tab, m.nome, f"{m.nome}: {motivo}.")
+        QMessageBox.information(tab, m.nome, f"{m.nome}: {tr(motivo)}.")
         return
     if m.tipo == "remoto":
         caixa = QMessageBox(QMessageBox.Warning, m.nome,
-                            f"A série “{info.get('description') or ''}” vai para <b>{m.destino()}</b> "
-                            f"({m.formato.upper()}, sem nome, ID, datas ou UIDs).<br><br>{AVISO_REMOTO}",
+                            tr("A série “{}” vai para <b>{}</b> ({}, sem nome, ID, datas ou UIDs).<br><br>{}")
+                            .format(info.get('description') or '', m.destino(), m.formato.upper(), tr(AVISO_REMOTO)),
                             QMessageBox.NoButton, tab)
         caixa.setTextFormat(Qt.RichText)
         sim = caixa.addButton("Enviar", QMessageBox.AcceptRole)
@@ -708,7 +713,8 @@ def encher_menu(tab, menu) -> None:
             rot = m.nome + (" — remoto" if m.tipo == "remoto" else "")
             if not X.confiavel(settings, m):
                 rot += " (aceitar…)"
-            a = QAction(rot if ok else f"{rot} — {motivo}", menu)
+            rot = tr(rot)
+            a = QAction(rot if ok else f"{rot} — {tr(motivo)}", menu)
             a.setEnabled(ok)
             a.setToolTip(m.descricao or m.nome)
             a.triggered.connect(lambda _=False, mm=m: rodar_modelo(tab, mm))

@@ -110,7 +110,9 @@ def folhas(dados: dict) -> list[tuple[str, list[list]]]:
         rows = [cab]
         for ex, campos in d["linhas"]:
             _, idv = _ident(ex, anon)
-            rows.append(idv + [ex["info"].get("study_date", "")] + [campos.get(c) for c in d["campos"]])
+            # 0.100.193: textos (local, região, achado) no idioma do Ipê, como na tela; números ficam como estão
+            rows.append(idv + [ex["info"].get("study_date", "")] +
+                        [tr(v) if isinstance(v, str) and v else v for v in (campos.get(c) for c in d["campos"])])
         nome = f"IA · {tr(titulo)}"[:31]
         base, k = nome, 2
         while nome in usados:

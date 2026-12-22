@@ -2178,6 +2178,13 @@ En **Configuración ▸ Sistema ▸ Rendimiento** hay dos controles, **Uso máxi
 - **Memoria**: si todo Ipê (la ventana + la IA) supera esa parte de la RAM, la IA se detiene con el mensaje *Detuve la IA: Ipê superó el límite de memoria…*, en lugar de bloquear la computadora. No se graba nada en el estudio; cierre estudios abiertos o aumente el límite y pídala de nuevo. La caché de imágenes y el tope del volumen del MPR, en la misma página, siguen valiendo como antes.
 - Menos CPU hace las IA más lentas. El cambio vale desde la próxima IA, sin reiniciar el programa.
 
+### PET: trazadores, focos enormes y referencias (0.100.193)
+
+- **autoPET** solo se ejecuta en PET de FDG; en PSMA, DOTA y otros, use la **carga tumoral en el PET**.
+- El **¹⁸F-PSMA-1007** tiene umbral propio (SUV 4; Configuración ▸ CAD/IA ▸ Carga tumoral en el PET ▸ Umbral en PSMA-1007). Elíjalo en la ventana PET cuando el encabezado no lo diga.
+- Los focos enormes de partes blandas en contacto con intestino, hígado, vejiga o riñones quedan **fuera del total** y aparecen como F1, F2… en los Hallazgos para verificar. En enfermedad voluminosa (linfoma bulky), desactive “quitar focos enormes” y repita.
+- Si el hígado o el pool sanguíneo cambian más del doble desde el PET anterior, el resultado avisa: verifique trazador, dosis y peso antes de comparar.
+
 ### Las IA en la GPU (0.100.193)
 
 En la misma página, **IA en la GPU** elige dónde se ejecutan las IA del entorno de segmentación (TotalSegmentator, nnU-Net, autoPET, MedSAM2, TotalSpineSeg y las IA importadas): **Automático** (la GPU NVIDIA, si hay; es el predeterminado), **GPU NVIDIA**, **GPU de Apple (experimental)** o **Solo la CPU**. Debajo aparece la tarjeta encontrada (p. ej.: *NVIDIA GeForce RTX 3060, 12 GB*) y si la segmentación ya está lista para ella.

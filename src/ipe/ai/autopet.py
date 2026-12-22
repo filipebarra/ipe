@@ -100,7 +100,35 @@ def escolher_serie(repo, study_uid: str, settings=None):
     bons = [s for s in bons if (s.num_images or 0) >= MIN_CORTES]
     if not bons:
         return None, "não há PET com cortes suficientes neste exame"
-    return max(bons, key=lambda s: s.num_images or 0).series_uid, ""
+    uid = max(bons, key=lambda s: s.num_images or 0).series_uid
+    motivo = tracador_nao_fdg(repo, study_uid, uid)
+    if motivo:
+        return None, motivo
+    return uid, ""
+
+
+def tracador_nao_fdg(repo, study_uid: str, serie_uid: str | None = None) -> str:
+    """0.100.193: o autoPET foi treinado em FDG — num PET de PSMA, DOTA, FES ou amiloide (confirmado no exame, no
+    cabeçalho ou na descrição) ele não roda: o volume não quer dizer nada e pode parecer resposta. Devolve o motivo,
+    ou "" se é FDG ou não se sabe."""
+    from ipe.imaging import tracador as TR
+    ds = None
+    try:
+        import pydicom
+        uid = serie_uid
+        if not uid:
+            pets = [s for s in repo.series_for_study(study_uid) if (s.modality or "").upper() == "PT"]
+            uid = max(pets, key=lambda s: s.num_images or 0).series_uid if pets else None
+        inst = repo.instances_for_series(uid) if uid else []
+        if inst:
+            ds = pydicom.dcmread(str(inst[0]["path"]), stop_before_pixels=True, force=True)
+    except Exception:  # noqa: BLE001
+        ds = None
+    e = TR.previa(repo, study_uid, ds)
+    if e.tracador and e.tracador != "fdg":
+        return (f"o autoPET é treinado em FDG, e este PET é de {TR.NOMES.get(e.tracador, e.tracador)} "
+                f"({TR.FONTES.get(e.fonte, e.fonte)}): use a Carga tumoral no PET")
+    return ""
 
 
 def ja_feita(repo, study_uid: str) -> bool:
@@ -134,6 +162,9 @@ def canais_extras(t) -> dict:
     from ipe.ai.totalseg import Falhou
     from ipe.imaging.series import build_frames
     from ipe.imaging.volume import build_volume
+    motivo = tracador_nao_fdg(t.repo, t.study_uid, getattr(t, "series_uid", None))
+    if motivo:                                   # 0.100.193: também quando a série foi escolhida à mão
+        raise Falhou(motivo[0].upper() + motivo[1:] + ".")
     se = serie_ct(t.repo, t.study_uid)
     if se is None:
         raise Falhou("O autoPET precisa da TC do PET/CT, e não há TC neste exame.")

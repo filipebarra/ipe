@@ -44,3 +44,20 @@ def test_com_identificacao(tmp_path):
     f = dict(EI.folhas(dados))
     assert f["Exames"][0][0] == "Paciente" and f["Exames"][1][0] == "Ana"
     assert len(f["Exames"]) == 3
+
+
+def test_valores_de_texto_saem_no_idioma():
+    """0.100.193: o local dos focos do PET ("osso (ilíaco esquerdo)") saía em português na planilha em inglês."""
+    from ipe.automation import exportar_ias as E
+    from ipe.core import i18n as I
+    dados = {"anonimizar": True, "exames": [{"caso": "Caso 001", "info": {"study_date": "20260301"}, "ias": {"x"}}],
+             "ias": {"Carga tumoral PET": {"campos": ["Local", "Volume"],
+                                           "linhas": [({"caso": "Caso 001", "info": {"study_date": "20260301"}},
+                                                       {"Local": "linfonodo pélvico", "Volume": 3.5})]}}}
+    I.load("en")
+    try:
+        folhas = dict(E.folhas(dados))
+    finally:
+        I.load("pt")
+    linhas = [f for n, f in folhas.items() if n.startswith("IA ·")][0]
+    assert "pelvic lymph node" in linhas[1] and 3.5 in linhas[1]
