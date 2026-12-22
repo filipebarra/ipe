@@ -3,7 +3,7 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
-## 0.100.193 (em preparo)
+## 0.100.193 — IAs na GPU, PET mais seguro entre traçadores e ponto decimal
 
 - **As IAs na GPU**: com placa NVIDIA, o TotalSegmentator, o nnU-Net, o autoPET, o MedSAM2, o TotalSpineSeg e as IAs importadas rodam na GPU (de minutos para segundos). Configurações ▸ Sistema ▸ Desempenho ▸ **IAs na GPU** (Automático, GPU NVIDIA, GPU da Apple experimental, Só a CPU) mostra a placa encontrada. O instalador da segmentação instala o PyTorch com CUDA quando há placa; quem já instalou roda de novo para trocar só o PyTorch. Se a GPU falhar, a IA roda de novo na CPU e a versão do resultado avisa.
 - **Carga tumoral no PET mais segura entre traçadores**: o autoPET (treinado em FDG) não roda mais em PET de PSMA, DOTA etc. — avisa para usar a Carga tumoral no PET. O **¹⁸F-PSMA-1007** virou traçador próprio na janela PET, com limiar fixo SUV 4 (Mittlmeier et al., Front Oncol 2021; ajustável em Configurações); fígado no nível das parótidas sem traçador confirmado também puxa esse limiar, com aviso.

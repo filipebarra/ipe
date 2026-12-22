@@ -3,7 +3,7 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
-## 0.100.193 (in preparation)
+## 0.100.193 — AIs on the GPU, safer PET across tracers and decimal point
 
 - **AIs on the GPU**: with an NVIDIA card, TotalSegmentator, nnU-Net, autoPET, MedSAM2, TotalSpineSeg and the imported AIs run on the GPU (from minutes to seconds). Settings ▸ System ▸ Performance ▸ **AIs on the GPU** (Automatic, NVIDIA GPU, experimental Apple GPU, CPU only) shows the card found. The segmentation installer installs PyTorch with CUDA when there is a card; if you installed before, run it again to replace only PyTorch. If the GPU fails, the AI runs again on the CPU and the result's version says so.
 - **Safer PET tumour burden across tracers**: autoPET (trained on FDG) no longer runs on PSMA, DOTA etc. PET — it says to use the PET tumour burden instead. **¹⁸F-PSMA-1007** is now its own tracer in the PET window, with a fixed SUV 4 threshold (Mittlmeier et al., Front Oncol 2021; adjustable in Settings); a liver at the level of the parotids with no confirmed tracer also uses that threshold, with a warning.
