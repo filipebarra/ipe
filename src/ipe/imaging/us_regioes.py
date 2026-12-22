@@ -2,7 +2,7 @@
 
 No ultrassom não existe `PixelSpacing`: a escala muda de imagem para imagem, porque o médico
 mexe na profundidade e no zoom durante o exame — na mesma série deste acervo há imagem com
-0,047 mm/pixel e imagem com 0,153 mm/pixel. Calibrar a série toda por uma imagem erraria por
+0.047 mm/pixel e imagem com 0.153 mm/pixel. Calibrar a série toda por uma imagem erraria por
 três vezes. Por isso a calibração é **por imagem**.
 
 O aparelho grava a escala na *Sequence of Ultrasound Regions*: um item por retângulo da tela,

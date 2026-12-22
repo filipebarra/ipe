@@ -98,7 +98,7 @@ def ar_e_pulmao(corpo: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
        voxel certo, sem deixar o ar de fora entrar no pulmão pela traqueia.
 
     Sem a barreira, o refinamento enchia o pulmão de "ar de fora": no acervo o pulmão caía para
-    0,23% do volume, a parede torácica ia parar nas costas (mediana 104 mm atrás do mamilo, quando
+    0.23% do volume, a parede torácica ia parar nas costas (mediana 104 mm atrás do mamilo, quando
     a parede está a 42-58 mm) e as distâncias à pele e ao peitoral saíam erradas.
     """
     from ipe.imaging.mama_mascara import LADO_MAX, _propagar
@@ -261,7 +261,7 @@ def menor_distancia(pontos: np.ndarray, nuvem: np.ndarray, fina: np.ndarray | No
     """Menor distância em mm, em duas passadas: a grossa acha a região, a fina é exata ali.
 
     Sem as duas passadas isto é um produto de milhões por milhares: a pele de uma RM de mama do
-    acervo tem 1,3 milhão de voxels.
+    acervo tem 1.3 milhão de voxels.
     """
     if len(pontos) == 0 or len(nuvem) == 0:
         return float("nan")

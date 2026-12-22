@@ -255,14 +255,14 @@ def resumo(ls: list[Linha], agora: datetime | None = None, dias_parado: int = 2)
 
 # --------------------------------------------------------------------------- texto
 def duracao(horas: float | None) -> str:
-    """Horas para texto curto: 35 min, 5,2 h, 3,1 d. `None` vira travessão."""
+    """Horas para texto curto: 35 min, 5.2 h, 3.1 d. `None` vira travessão."""
     if horas is None:
         return "—"
     if horas < 1:
         return f"{round(horas * 60):.0f} min"
     if horas < 48:
-        return f"{horas:.1f} h".replace(".", ",")
-    return f"{horas / 24:.1f} d".replace(".", ",")
+        return f"{horas:.1f} h"
+    return f"{horas / 24:.1f} d"
 
 
 def porcentagem(p: float | None) -> str:

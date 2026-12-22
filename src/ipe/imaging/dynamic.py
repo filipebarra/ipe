@@ -7,7 +7,7 @@ Definições (sinal S(t), S0 = fase pré-contraste; realce relativo E(t) = (S �
 * **PEI** (positive enhancement integral): integral (trapézios) da parte positiva da
   curva de realce, em %·min (ou sinal·min).
 * **SER** (signal enhancement ratio, Hylton): (S_inicial − S0) / (S_tardia − S0).
-  > 1,1 washout · 0,9–1,1 platô · < 0,9 persistente. Só onde o realce inicial passa
+  > 1.1 washout · 0.9–1.1 platô · < 0.9 persistente. Só onde o realce inicial passa
   do limiar; fora dele o mapa fica preto.
 * **Realce inicial** (%) na fase inicial, **subtração** (fase inicial − pré) e **tempo até o pico**.
 
@@ -554,7 +554,7 @@ class DynamicMaps:
         return st
 
     def reference_level(self) -> float:
-        """Sinal "cheio" do exame: percentil 99,5 do máximo entre as fases.
+        """Sinal "cheio" do exame: percentil 99.5 do máximo entre as fases.
 
         Serve de régua para a máscara de tecido. O mapa cinético é em **porcentagem do
         pré-contraste**, e onde o pré é quase zero (ar, pulmão) qualquer variação vira centenas
@@ -669,7 +669,7 @@ class DynamicMaps:
 
         **Pico é a fase inicial escolhida, não o máximo voxel a voxel.** Com o máximo, o tardio
         nunca supera o pico e "persistente" fica impossível por construção — foi assim que a
-        primeira medição no acervo deu 0,00% de persistente em todos os exames.
+        primeira medição no acervo deu 0.00% de persistente em todos os exames.
         """
         tecido = valid & (s0 >= self.reference_level() * self.sinal_min_pct / 100.0)
         pico = st[self.early if early_i is None else early_i]
@@ -959,7 +959,7 @@ class DynamicMaps:
 
         Monta o pré-contraste inteiro, como a máscara da mama: a pele e a parede são forma do
         tórax, não detalhe de um corte. Guardado na instância porque medir a segunda lesão com
-        isto já pronto leva 0,05 s — e montar leva uns 15.
+        isto já pronto leva 0.05 s — e montar leva uns 15.
         """
         from ipe.imaging import mama_distancias as MD
         from ipe.imaging.volume import VolumeError

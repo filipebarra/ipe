@@ -1,12 +1,12 @@
 """Lesões de substância branca no FLAIR pela IA (FLAMeS) — 0.100.25.
 
 O modelo é o **FLAMeS** (Dereskewicz, La Rosa et al., J Neuroimaging 2025; nnU-Net v2 `3d_fullres`, treinado em
-668 exames de esclerose múltipla de 1,5 T e 3 T; pesos CC BY 4.0 no Zenodo, registro 17955359). Entra **só o
+668 exames de esclerose múltipla de 1.5 T e 3 T; pesos CC BY 4.0 no Zenodo, registro 17955359). Entra **só o
 FLAIR**, sem o crânio; o Ipê tira o crânio com a máscara do SynthSeg (a mesma dos índices do crânio), na mesma
 rodada, e usa as estruturas do SynthSeg para dizer **onde** está cada lesão:
 
 - **infratentorial**: a maior parte da lesão no tronco ou no cerebelo;
-- **periventricular**: encosta num ventrículo lateral (até 1,5 mm);
+- **periventricular**: encosta num ventrículo lateral (até 1.5 mm);
 - **justacortical / cortical**: encosta no córtex;
 - **profunda**: as demais.
 
@@ -77,7 +77,7 @@ TITULO_CADIA = "Lesões de substância branca no FLAIR: número, volume e regiõ
 EXPLICACAO_CADIA = ("Na RM de crânio com FLAIR (de preferência 3D): tira o crânio, marca as lesões hiperintensas da "
                     "substância branca e conta por região (periventricular, justacortical, infratentorial, profunda), "
                     "com o volume total e a comparação com o exame anterior. Precisa dos modelos extras instalados "
-                    "(2,4 GB). O resultado aparece em Aplicações ▸ Achados de IA, para conferir.")
+                    "(2.4 GB). O resultado aparece em Aplicações ▸ Achados de IA, para conferir.")
 
 
 def config(settings, chave):
@@ -221,7 +221,7 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
     res = Resultado(versao=getattr(t, "versao", ""), series_uid=t.series_uid, calculado=True)
     desc = t.descricao_serie or t.series_uid[-8:]
     dz = float(abs(vol.dz))
-    res.elegibilidade = f"RM, FLAIR “{desc}”, {vol.data.shape[0]} cortes de {dz:.2f} mm".replace(".", ",")
+    res.elegibilidade = f"RM, FLAIR “{desc}”, {vol.data.shape[0]} cortes de {dz:.2f} mm"
     lab = rotulos.get("flames", (None, {}))[0]
     seg = rotulos.get("synthseg", (None, {}))[0]
     if lab is None or seg is None:
@@ -266,8 +266,7 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
         res.offset = (int(a), int(b), int(c))
     res.anterior = _anterior(t)
     if dz > ESPESSO_MM:
-        res.avisos.append(f"FLAIR 2D de {dz:.1f} mm: o modelo foi feito para FLAIR 3D e perde lesões pequenas"
-                          .replace(".", ","))
+        res.avisos.append(f"FLAIR 2D de {dz:.1f} mm: o modelo foi feito para FLAIR 3D e perde lesões pequenas")
     res.avisos.append("modelo de pesquisa feito para esclerose múltipla: marca qualquer hipersinal da substância "
                       "branca, sem distinguir a causa; confira as lesões na imagem")
     return res
@@ -331,7 +330,7 @@ def gravar(t, res: Resultado, versao: str, db, storage_root, repo=None, settings
 
 
 def _f(v, casas=1) -> str:
-    return "—" if v is None else f"{float(v):.{casas}f}".replace(".", ",")
+    return "—" if v is None else f"{float(v):.{casas}f}"
 
 
 def _data(d) -> str:

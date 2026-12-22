@@ -250,7 +250,7 @@ class StudyTableModel(QAbstractTableModel):
                 txt = EST.rotulo(v)
                 return txt + (" ✎" if getattr(r, "estado_manual", "") else "") if txt else ""
             if key in EDITAVEIS:
-                return "" if not v else (f"{v:.2f}" if key == "altura_m" else f"{v:.1f}").replace(".", ",")
+                return "" if not v else (f"{v:.2f}" if key == "altura_m" else f"{v:.1f}")
             if kind in ("int", "float") and not v:
                 return ""
             if key == "patient_name":
@@ -285,7 +285,7 @@ class StudyTableModel(QAbstractTableModel):
             return SLA.ORDEM.get(getattr(r, "prioridade", ""), 9)
         if role == Qt.EditRole and key in EDITAVEIS:
             v = getattr(r, key, 0.0)
-            return "" if not v else (f"{v:.2f}" if key == "altura_m" else f"{v:.1f}").replace(".", ",")
+            return "" if not v else (f"{v:.2f}" if key == "altura_m" else f"{v:.1f}")
         if role == Qt.ToolTipRole and key in EDITAVEIS:
             from ipe.core.i18n import tr
             fonte = getattr(r, key.split("_")[0] + "_fonte", "")

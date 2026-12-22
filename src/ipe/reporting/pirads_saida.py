@@ -81,7 +81,7 @@ def montar_sr(repo, study_uid: str, src_path: str, d: dict, autor: str = "") -> 
     if c["volume_ml"]:
         v = _num(_c("118565006", "SCT", "Volume"), c["volume_ml"], "ml")
         v.ContentSequence = Sequence([_texto(_c("370129005", "SCT", "Measurement Method"),
-                                             "elipsoide (0,52 × AP × T × CC)" if c["volume_fonte"] == "elipsoide"
+                                             "elipsoide (0.52 × AP × T × CC)" if c["volume_fonte"] == "elipsoide"
                                              else f"segmentação automática ({c['volume_fonte']})")])
         itens.append(v)
     if c.get("psa") is not None:

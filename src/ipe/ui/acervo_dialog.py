@@ -164,7 +164,7 @@ class AcervoDialog(QDialog):
         perda = acv.bytes_do_tipo(A.LOSSY)
         semperda = acv.bytes_do_tipo(A.LOSSLESS)
         self.resumo.setText(tr("{} arquivos, {} no total. Sem compressão: {} ({}%). Comprimidos sem perda: {} ({}%). Com perda: {} ({}%).").format(
-            f"{acv.arquivos:,}".replace(",", "."), A.tamanho(acv.bytes),
+            f"{acv.arquivos:,}".replace(",", " "), A.tamanho(acv.bytes),
             A.tamanho(sem), round(100 * sem / total),
             A.tamanho(semperda), round(100 * semperda / total),
             A.tamanho(perda), round(100 * perda / total)))

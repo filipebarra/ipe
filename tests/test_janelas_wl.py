@@ -44,7 +44,7 @@ def test_janela_do_quadro_vence_a_do_arquivo():
 def test_ler_wl():
     assert PJ.ler_wl("400 40") == (400.0, 40.0)
     assert PJ.ler_wl("W 1500 / L -600") == (1500.0, -600.0)
-    assert PJ.ler_wl("80,5; 40") == (80.5, 40.0)
+    assert PJ.ler_wl("80.5; 40") == (80.5, 40.0)
     assert PJ.ler_wl("400") is None and PJ.ler_wl("0 40") is None
 
 

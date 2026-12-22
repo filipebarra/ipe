@@ -40,8 +40,8 @@ def test_planilhas_ods_tsv_e_xls(tmp_path):
     assert P.abas(tmp_path / "a.ods") == ["Pacientes"]
     assert P.ler_planilha(tmp_path / "a.ods") == [["Prontuário", "Data do exame", "Agatston"],
                                                   ["00123", "15/03/2024", 12.5]]
-    (tmp_path / "b.tsv").write_text("ID\tAcesso\tData\n1,5\tA9\t2024-01-02\n", encoding="utf-8")
-    assert P.ler_planilha(tmp_path / "b.tsv")[1] == ["1,5", "A9", "2024-01-02"]
+    (tmp_path / "b.tsv").write_text("ID\tAcesso\tData\n1.5\tA9\t2024-01-02\n", encoding="utf-8")
+    assert P.ler_planilha(tmp_path / "b.tsv")[1] == ["1.5", "A9", "2024-01-02"]
     with pytest.raises(ValueError, match="xlsx"):
         P.ler_planilha(tmp_path / "c.xls")
 

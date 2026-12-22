@@ -66,7 +66,7 @@ def ler_wl(texto: str) -> tuple[float, float] | None:
 def ler_zoom(texto: str) -> tuple[str, float] | None:
     """O zoom digitado (0.99.45, plano AW item 9).
 
-    - '150', '150%', '1,5x' -> ("ajuste", 1.5): relativo a "ajustar à janela", o mesmo número do canto;
+    - '150', '150%', '1.5x' -> ("ajuste", 1.5): relativo a "ajustar à janela", o mesmo número do canto;
     - '1:1', 'pixel', '1 para 1' -> ("pixel", 1.0): 1 pixel da imagem = 1 pixel da tela;
     - '2:1' -> ("pixel", 2.0).
     Fora de 5% a 4000% devolve None."""

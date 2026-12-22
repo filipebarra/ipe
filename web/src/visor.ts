@@ -444,7 +444,7 @@ export const ARRANJO_PET_PADRAO: { l: number; c: number; quadros: ConteudoPet[] 
   { v: "fusao", plano: "AXIAL" }, { v: "pet", plano: "AXIAL" }, { v: "mip", plano: "CORONAL" }] };
 
 function fmtSuv(v: number): string {
-  return (Math.round(v * 10) / 10).toLocaleString(undefined, { maximumFractionDigits: 1 });
+  return (Math.round(v * 10) / 10).toLocaleString("en-US", { maximumFractionDigits: 1, useGrouping: false });
 }
 
 export class Grade {
@@ -1011,7 +1011,7 @@ export class Grade {
       return false;
     }
     if (!cabeNoVolume(s)) {
-      this.aviso(tr("Série grande demais para o volume no navegador (mais de 1,5 GB)."));
+      this.aviso(tr("Série grande demais para o volume no navegador (mais de 1.5 GB)."));
       return false;
     }
     const passo = passoDoVolume(s);

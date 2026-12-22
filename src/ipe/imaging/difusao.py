@@ -12,7 +12,7 @@ GE: Signa HDxt, SIGNA Pioneer, Creator, Voyager e Optima MR450w):
   imagens; o padrão **(0018,9087)** só nas imagens com b > 0. Numa série anonimizada só sobrou o
   (0018,9087): a imagem sem nenhum dos dois, numa série em que as outras têm b > 0, é o b0;
 - o aparelho grava o próprio ADC ("ADC (10^-6 mm²/s)", com intercept −1). No **crânio** o ADC daqui
-  bate com o dele: razão mediana 1,0002, diferença mediana 0,4 × 10⁻⁶ mm²/s, nos 24 cortes. Na
+  bate com o dele: razão mediana 1,0002, diferença mediana 0.4 × 10⁻⁶ mm²/s, nos 24 cortes. Na
   **mama** a diferença é de ruído (mediana 120 a 330; cai para 48 suavizando 5 × 5; nenhum
   deslocamento): o aparelho calcula a mama a partir das médias/direções que não grava na série DWI, e
   no Pioneer mascara 94% da imagem. Por isso o painel mostra, na mesma ROI, o ADC daqui **e** o do
@@ -21,7 +21,7 @@ GE: Signa HDxt, SIGNA Pioneer, Creator, Voyager e Optima MR450w):
 O cálculo: regressão log-linear de ln(S) contra b em todos os b escolhidos (com dois b, é a fórmula
 de sempre ln(S0/Sb)/b); unidade 10⁻⁶ mm²/s, a mesma do aparelho. Pixel com sinal de b0 abaixo do
 limiar de ruído (padrão: 5% do percentil 99 do b0) fica 0. Com três b ou mais, o ajuste tem R², e o
-pixel com R² abaixo do mínimo (padrão 0,25 — o "nível de confiança" da AW) fica 0.
+pixel com R² abaixo do mínimo (padrão 0.25 — o "nível de confiança" da AW) fica 0.
 
 A DWI sintética é S(b) = S0·e^(−ADC·b): **marcada como sintética** na descrição e no ImageType, e
 nunca é usada para calcular ADC (a AW proíbe o mesmo).

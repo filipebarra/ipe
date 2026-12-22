@@ -1,8 +1,8 @@
 """Densidade mamária na tela: mede o que está nos quadros, e mostra a máscara que produziu o número.
 
 Não há regra de seleção aqui **de propósito**: quem escolhe as imagens é o médico, pondo-as no
-quadro. O ponto da tela é poder **ver a máscara** — foi vendo a mesma mama dar 108,8 cm² numa
-imagem e 38,4 cm² na outra que o defeito da máscara apareceu.
+quadro. O ponto da tela é poder **ver a máscara** — foi vendo a mesma mama dar 108.8 cm² numa
+imagem e 38.4 cm² na outra que o defeito da máscara apareceu.
 """
 
 from types import SimpleNamespace
@@ -324,7 +324,7 @@ def test_fcm_acha_a_mesma_fracao_num_caso_facil():
 def test_fcm_e_limiar_quase_nao_se_distinguem():
     """E isso é o achado, não o defeito.
 
-    Medido no acervo do IMEB: r = 0,994 entre os dois, diferença média de 0,7 ponto percentual, só
+    Medido no acervo do IMEB: r = 0.994 entre os dois, diferença média de 0.7 ponto percentual, só
     1 imagem em 60 passando de 5 pontos. O segundo método entrega **precisão, não acerto**: mostra
     que a segmentação é estável, não que está certa. Este teste trava essa conclusão — se um dia os
     dois passarem a divergir em caso fácil, é sinal de que um deles quebrou.

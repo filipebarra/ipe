@@ -132,8 +132,8 @@ class DynamicDialog(QDialog):
         self.c_rigido = QCheckBox("Incluir rotação (registro rígido, mais lento)")
         self.c_rigido.setChecked(bool(prev.get("motion_rigido", False)))
         self.c_rigido.setToolTip("Além da translação, procura a rotação de cada fase (até uns 40 s por "
-                                 "fase). Só reamostra em 3D a fase que girou 0,75° ou mais; nas RM de "
-                                 "mama medidas a rotação entre as fases não passou de 0,5°.")
+                                 "fase). Só reamostra em 3D a fase que girou 0.75° ou mais; nas RM de "
+                                 "mama medidas a rotação entre as fases não passou de 0.5°.")
         self.c_rigido.setEnabled(self.c_motion.isChecked())
         self.c_motion.toggled.connect(self.c_rigido.setEnabled)
         f.addRow(self.c_rigido)
@@ -151,8 +151,8 @@ class DynamicDialog(QDialog):
         note = QLabel("<small>Mapa cinético: a cor diz o comportamento tardio (azul persistente, verde "
                       "platô, vermelho washout) e o brilho diz a intensidade do realce (escuro médio, "
                       "vivo rápido). MSI = maior inclinação de subida; PEI = integral do realce positivo; "
-                      "SER = (inicial − pré)/(tardia − pré): &lt; 0,9 persistente, 0,9–1,1 platô, "
-                      "&gt; 1,1 washout. Pesquisa e ensino — não destinado a uso diagnóstico.</small>")
+                      "SER = (inicial − pré)/(tardia − pré): &lt; 0.9 persistente, 0.9–1.1 platô, "
+                      "&gt; 1.1 washout. Pesquisa e ensino — não destinado a uso diagnóstico.</small>")
         note.setWordWrap(True)
         lay.addWidget(note)
         bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
@@ -471,9 +471,9 @@ class DynamicPanel(QWidget):
         colunas_ajustaveis(self.table)
         hint = QLabel("<small>Clique com a ferramenta <b>Intensidade</b> (V) para pontos ou desenhe ROIs "
                       "(elipse E, retângulo, polígono G) em qualquer quadro da dinâmica.<br>"
-                      "SER: <span style='color:#48f'>■</span> &lt; 0,9 persistente "
-                      "<span style='color:#fd0'>■</span> 0,9–1,1 platô "
-                      "<span style='color:#e22'>■</span> &gt; 1,1 washout<br>"
+                      "SER: <span style='color:#48f'>■</span> &lt; 0.9 persistente "
+                      "<span style='color:#fd0'>■</span> 0.9–1.1 platô "
+                      "<span style='color:#e22'>■</span> &gt; 1.1 washout<br>"
                       "Cinética — realce médio: <span style='color:#1a5fa0'>■</span> persistente "
                       "<span style='color:#1a7a44'>■</span> platô <span style='color:#8c3030'>■</span> washout "
                       "· rápido: <span style='color:#4a96ff'>■</span> persistente "

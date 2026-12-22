@@ -5,8 +5,8 @@ abrir o exame. isso vai variar por monitor por isso nao pode ser algo fixo".
 
 Medido no acervo dele antes de escrever a conta: nas imagens CESM de 2394 × 2850 a mama ocupa 33 a
 55% da largura — metade do campo é ar. Enquadrar pela imagem inteira é enquadrar o ar. Em 100
-imagens MG reais o ganho mediano foi 1,18 a 1,23× e o máximo 1,85×; nas séries ROUTINE3D_VOL, que o
-aparelho já entrega recortadas, o ganho é 1,00 — e tem de ser 1,00, não 0,94.
+imagens MG reais o ganho mediano foi 1.18 a 1.23× e o máximo 1.85×; nas séries ROUTINE3D_VOL, que o
+aparelho já entrega recortadas, o ganho é 1.00 — e tem de ser 1,00, não 0.94.
 """
 import numpy as np
 import pytest
@@ -38,7 +38,7 @@ def test_conta_do_zoom_com_os_numeros_do_acervo():
 
 
 def test_margem_folga_nao_vira_reducao():
-    """Com a mama ocupando a altura inteira, a folga pediria zoom < 1: tem de virar 1,0."""
+    """Com a mama ocupando a altura inteira, a folga pediria zoom < 1: tem de virar 1.0."""
     assert M.zoom_da_caixa((900, 1200), (900, 1200), (0, 0, 900, 1200), margem=0.05) == 1.0
     assert M.zoom_da_caixa((900, 1200), (900, 1200), (0, 0, 900, 1200), margem=0.0) == 1.0
 

@@ -93,8 +93,8 @@ def tracar_canal(arco: Arcada, semente, meio_altura_mm: float = 18.0, meio_prof_
                  passo_mm: float = 0.5, raio_busca_mm: float = 4.0) -> np.ndarray:
     """Canal que passa perto de `semente` (ponto do paciente, mm): (N, 3) mm, da direita para a esquerda.
 
-    Passos (0.100.169): (1) o bloco é amostrado fino (0,25 mm) e suavizado antes de descer para a grade de
-    0,5 mm, o que tira o ruído do CBCT; (2) o clique é **encostado no canal mais próximo** (até 4 mm): o mínimo
+    Passos (0.100.169): (1) o bloco é amostrado fino (0.25 mm) e suavizado antes de descer para a grade de
+    0.5 mm, o que tira o ruído do CBCT; (2) o clique é **encostado no canal mais próximo** (até 4 mm): o mínimo
     do contraste "mais escuro que em volta" dentro do osso; (3) o custo exige **osso em volta** (fora do osso,
     ar e partes moles também são escuros) e semelhança com a intensidade do canal achado; (4) caminho de custo
     mínimo nos dois sentidos, parando na linha média; (5) o fim é cortado onde o tubo deixa de ser mais escuro

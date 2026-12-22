@@ -41,7 +41,7 @@ def _data_iso(br: str) -> str:
 
 
 def adc_em_micro(v: float | None) -> float | None:
-    """O ADC na unidade do PI-RADS (× 10⁻⁶ mm²/s): mapas em mm²/s (0,0008) ou em × 10⁻³ (0,8) são convertidos."""
+    """O ADC na unidade do PI-RADS (× 10⁻⁶ mm²/s): mapas em mm²/s (0.0008) ou em × 10⁻³ (0.8) são convertidos."""
     if v is None or v <= 0:
         return None
     if v < 0.01:
@@ -162,7 +162,7 @@ class PiradsDialog(QDialog):
         b_med.setToolTip("Usa as três últimas réguas desenhadas neste exame, na ordem: AP, transverso e craniocaudal")
         b_med.clicked.connect(self._das_reguas)
         gl.addWidget(b_med, 1, 6)
-        self.r_elip = QRadioButton("Elipsoide (0,52 × AP × T × CC)")
+        self.r_elip = QRadioButton("Elipsoide (0.52 × AP × T × CC)")
         self.r_auto = QRadioButton("Segmentação automática")
         self.l_auto = QLabel()
         b_auto = QPushButton("Volume automático (IA)…")
@@ -175,7 +175,7 @@ class PiradsDialog(QDialog):
         gl.addWidget(b_auto, 2, 6)
         self.l_volume = QLabel()
         self.l_volume.setStyleSheet("font-weight:bold")
-        self.l_volume.setToolTip("Densidade do PSA = PSA ÷ volume. Valores a partir de 0,15 ng/mL/cm³ costumam ser "
+        self.l_volume.setToolTip("Densidade do PSA = PSA ÷ volume. Valores a partir de 0.15 ng/mL/cm³ costumam ser "
                                  "considerados elevados (confira a referência do seu serviço).")
         gl.addWidget(self.l_volume, 3, 0, 1, 7)
         self.biparam = QCheckBox("Biparamétrica (sem DCE)")

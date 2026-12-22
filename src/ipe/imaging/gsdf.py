@@ -1,7 +1,7 @@
 """Calibração GSDF do monitor (DICOM PS3.14).
 
 A ideia da GSDF: passos iguais de cinza têm de parecer passos iguais de brilho. O monitor
-comum não faz isso (ele segue mais ou menos um gama 2,2), então montamos uma tabela que
+comum não faz isso (ele segue mais ou menos um gama 2.2), então montamos uma tabela que
 corrige a saída — o mesmo que os monitores de laudo fazem por dentro.
 
 Sem fotômetro não dá para medir o monitor: o usuário informa o preto (L mín), o branco

@@ -137,7 +137,7 @@ class MgSession:
 
     def _aquecer(self, celulas: list) -> None:
         """0.100.38: as imagens da etapa são decodificadas em paralelo antes de os quadros serem montados (uma
-        mamografia leva ~0,15 s para decodificar; as quatro, uma atrás da outra, eram a maior parte da espera)."""
+        mamografia leva ~0.15 s para decodificar; as quatro, uma atrás da outra, eram a maior parte da espera)."""
         try:
             usados: dict[int, set] = {}
             quadros = []

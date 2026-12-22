@@ -99,7 +99,7 @@ class CorrigirDialog(QDialog):
         for k, d in (achado.get("numeros") or {}).items():
             if isinstance(d.get("v"), (list, tuple)):
                 continue
-            e = QLineEdit("" if nums[k].get("v") is None else str(nums[k]["v"]).replace(".", ","))
+            e = QLineEdit("" if nums[k].get("v") is None else str(nums[k]["v"]))
             form.addRow(f"{tr(d.get('n', k))} ({d.get('u', '')}):" if d.get("u") else f"{tr(d.get('n', k))}:", e)
             self.campos[k] = e
         self.nota = QLineEdit(achado.get("nota", ""))

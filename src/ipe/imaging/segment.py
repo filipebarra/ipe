@@ -3,7 +3,7 @@
 Métodos:
 - "range": voxels conectados (6 vizinhos) com valor entre mín e máx (TC em HU, RM em sinal);
 - "pet_pct": PET, limiar em % do SUVmáx da lesão (padrão 41%);
-- "pet_abs": PET, SUV acima de um valor fixo (padrão 2,5);
+- "pet_abs": PET, SUV acima de um valor fixo (padrão 2.5);
 - "realce_pct": RM dinâmica, limiar em % do realce **da própria lesão** (padrão 50%);
 - "realce": RM dinâmica, realce no pico acima de um limiar fixo em %.
 
@@ -144,7 +144,7 @@ def tres_eixos(pontos_mm: np.ndarray, voxel_mm) -> tuple[float, float, float]:
 
 def _componente_rapida(inside: np.ndarray, seed: tuple[int, int, int]) -> np.ndarray | None:
     """0.100.38: a mesma componente conectada (6 vizinhos; num corte só, 4), rotulada de uma vez pelo OpenCV
-    (num corte) ou pelo SciPy (em volume), quando estão instalados. A dilatação passo a passo levava ~0,15 s
+    (num corte) ou pelo SciPy (em volume), quando estão instalados. A dilatação passo a passo levava ~0.15 s
     numa máscara de mamografia (um passo por pixel de raio) — e a abertura da mamografia chama isto duas vezes
     por imagem. None = sem essas bibliotecas: fica a dilatação."""
     try:
@@ -196,7 +196,7 @@ def _grow(inside: np.ndarray, seed: tuple[int, int, int], max_iter: int = 100000
 
 
 def default_range(data: np.ndarray, seed: tuple[int, int, int], modality: str = "") -> tuple[float, float]:
-    """Faixa inicial: média ± 2,5 DP numa vizinhança 5×5×3 da semente (mín. ±40 HU na TC)."""
+    """Faixa inicial: média ± 2.5 DP numa vizinhança 5×5×3 da semente (mín. ±40 HU na TC)."""
     k, j, i = seed
     sub = data[max(0, k - 1):k + 2, max(0, j - 2):j + 3, max(0, i - 2):i + 3].astype(np.float64)
     m, sd = float(sub.mean()), float(sub.std())

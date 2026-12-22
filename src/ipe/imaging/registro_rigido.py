@@ -11,7 +11,7 @@ Como funciona (só NumPy, sem SciPy nem SimpleITK, como o resto do programa):
   p_B = R·(p_A − c) + c + t, com c o centro de A. Guardada como matriz 4 × 4.
 - Ponto de partida: a translação da correlação de fase (`register.register_translation`).
 - Busca em três resoluções (grade isotrópica de 8, 4 e 2 mm): em cada uma, descida por coordenada
-  nos seis parâmetros com passos que caem pela metade (rotação 4° → 0,25°; translação 8 → 0,5 mm).
+  nos seis parâmetros com passos que caem pela metade (rotação 4° → 0.25°; translação 8 → 0.5 mm).
 - Medida de semelhança: **correlação normalizada** (mesma modalidade e mesma sequência) ou
   **informação mútua** (modalidades ou sequências diferentes: TC × RM, T1 × T2, PET × TC), escolhida
   sozinha pela modalidade ou à mão.

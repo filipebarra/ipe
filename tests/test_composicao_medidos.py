@@ -36,8 +36,8 @@ def test_tabela_da_composicao_e_dmo(env, sample_dir, tmp_path):
     assert r["sma"] == 91.7 and r["l1"] == 140.0 and r["l1l4"] == 150.0 and r["dmo_coluna"] is None
     assert CT.situacao(r) == "Não revisada" and CT.filtrar(linhas, "sem_dmo") == linhas
     # a DMO digitada fica guardada no exame e volta na tabela
-    repo.guardar_dmo(uid, {"coluna": "-2,7", "femur": -1.4})
-    assert repo.dmo(uid) == {"coluna": "-2,7", "femur": -1.4}
+    repo.guardar_dmo(uid, {"coluna": "-2.7", "femur": -1.4})
+    assert repo.dmo(uid) == {"coluna": "-2.7", "femur": -1.4}
     r = repo.composicao_medidos()[0]
     assert r["dmo_coluna"] == -2.7 and r["dmo_femur"] == -1.4 and CT.dmo_minima(r) == -2.7
     assert CT.classe_dmo(CT.dmo_minima(r)) == "osteoporose" and CT.filtrar([r], "com_dmo") == [r]
@@ -53,9 +53,9 @@ def test_tabela_da_composicao_e_dmo(env, sample_dir, tmp_path):
     j.de.setDate(QDate(1900, 1, 1))
     j.carregar()
     assert j.tabela.rowCount() == 1
-    assert j.tabela.item(0, 9).text() == "140,0" and j.tabela.item(0, 12).text() == "-2,7"
+    assert j.tabela.item(0, 9).text() == "140.0" and j.tabela.item(0, 12).text() == "-2.7"
     # digitar a DMO do fêmur na célula grava no exame
-    j.tabela.item(0, 13).setText("-2,6")
+    j.tabela.item(0, 13).setText("-2.6")
     assert repo.dmo(uid)["femur"] == -2.6
     j.comparar()
     assert len(j.lb_analise.text().splitlines()) == 4          # L1 e L1–L4 × osteoporose e baixa densidade

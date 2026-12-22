@@ -71,7 +71,7 @@ class BiometriaDialog(QDialog):
 
     def _imc(self) -> None:
         v = B.imc(self.altura.value() / 100.0, self.peso.value())
-        self.l_imc.setText("—" if v is None else f"{v:.1f} kg/m²".replace(".", ","))
+        self.l_imc.setText("—" if v is None else f"{v:.1f} kg/m²")
 
     def valores(self) -> dict:
         return {"altura_m": (self.altura.value() / 100.0) or None, "peso_kg": self.peso.value() or None,

@@ -96,7 +96,7 @@ class Fusion:
     MODOS_DE_CONFERIR = ("mistura", "xadrez", "cortina", "diferenca")
 
     def cinza(self, vals: np.ndarray) -> np.ndarray:
-        """B em tons de cinza (0–255) pela janela dele (percentis 1 e 99,5)."""
+        """B em tons de cinza (0–255) pela janela dele (percentis 1 e 99.5)."""
         t = np.clip((np.nan_to_num(vals, nan=self.b_lo) - self.b_lo) / (self.b_hi - self.b_lo), 0, 1)
         return (t * 255).astype(np.uint8)
 

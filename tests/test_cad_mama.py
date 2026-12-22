@@ -41,7 +41,7 @@ def test_volume_angiovolume_e_realce():
 
 
 def test_o_maior_diametro_nunca_fica_abaixo_de_um_lado():
-    """Saiu "maior diâmetro 3D 26,4 mm" numa lesão de 30 mm de altura.
+    """Saiu "maior diâmetro 3D 26.4 mm" numa lesão de 30 mm de altura.
 
     O segmentador soma só o menor lado **no plano** ao maior eixo; com corte de 10 mm isso dá um
     número menor que o próprio diâmetro crânio-caudal — e o médico vê a contradição na hora.

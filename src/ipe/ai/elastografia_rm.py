@@ -21,8 +21,8 @@ A conta (por corte, como a ROI à mão — QIBA/Mayo):
    p25–p75, a média de cada corte e a heterogeneidade (CV entre cortes e IQR/mediana).
 
 Faixas de referência (2D, 60 Hz; Venkatesh, Yin & Ehman, JMRI 2013;37:544 — tabela de interpretação da Mayo), como
-texto ao lado do número: < 2,5 kPa normal; 2,5–2,9 normal ou inflamação; 2,9–3,5 fibrose estágio 1–2; 3,5–4,0
-estágio 2–3; 4,0–5,0 estágio 3–4; > 5,0 estágio 4 ou cirrose.
+texto ao lado do número: < 2.5 kPa normal; 2.5–2.9 normal ou inflamação; 2.9–3.5 fibrose estágio 1–2; 3.5–4.0
+estágio 2–3; 4.0–5.0 estágio 3–4; > 5.0 estágio 4 ou cirrose.
 """
 from __future__ import annotations
 
@@ -42,8 +42,8 @@ CONFIANCA_MINIMA = 0.30          # menos que isso do fígado dentro da confianç
 #: (limite superior kPa, texto) — Venkatesh, Yin & Ehman, JMRI 2013 (2D GRE, 60 Hz)
 FAIXAS = ((2.5, "normal"), (2.9, "normal ou inflamação"), (3.5, "fibrose estágio 1–2"),
           (4.0, "fibrose estágio 2–3"), (5.0, "fibrose estágio 3–4"), (float("inf"), "fibrose estágio 4 ou cirrose"))
-REF = ("< 2,5 kPa normal; 2,5–2,9 normal ou inflamação; 2,9–3,5 estágio 1–2; 3,5–4,0 estágio 2–3; 4,0–5,0 estágio "
-       "3–4; > 5,0 estágio 4 ou cirrose (2D, 60 Hz — Venkatesh, Yin & Ehman, JMRI 2013)")
+REF = ("< 2.5 kPa normal; 2.5–2.9 normal ou inflamação; 2.9–3.5 estágio 1–2; 3.5–4.0 estágio 2–3; 4.0–5.0 estágio "
+       "3–4; > 5.0 estágio 4 ou cirrose (2D, 60 Hz — Venkatesh, Yin & Ehman, JMRI 2013)")
 
 
 def faixa(kpa: float | None) -> str:
@@ -236,7 +236,7 @@ def imagem_de_conferencia(rigidez_pa: np.ndarray, valido: np.ndarray, figado: np
     txt = titulo or tr("Rigidez hepática — ROI automática")
     if resultado.get("kpa_media") is not None:
         txt += "   " + tr("média {} kPa · mediana {} · {} cortes · {} cm²").format(
-            f"{resultado['kpa_media']:.2f}".replace(".", ","), f"{resultado['kpa_mediana']:.2f}".replace(".", ","),
+            f"{resultado['kpa_media']:.2f}", f"{resultado['kpa_mediana']:.2f}",
             resultado["cortes"], f"{resultado['area_cm2']:.0f}")
     from ipe.ai.texto_tabela import numeros
     txt = numeros(txt)
@@ -261,8 +261,8 @@ def imagem_de_conferencia(rigidez_pa: np.ndarray, valido: np.ndarray, figado: np
         mosaico.paste(im, (x0, y0))
         c = valores.get(k)
         if c:
-            rot = tr("corte {}: {} kPa ({} cm²)").format(k + 1, f"{c['kpa_media']:.2f}".replace(".", ","),
-                                                         f"{c['area_mm2'] / 100:.1f}".replace(".", ","))
+            rot = tr("corte {}: {} kPa ({} cm²)").format(k + 1, f"{c['kpa_media']:.2f}",
+                                                         f"{c['area_mm2'] / 100:.1f}")
             from ipe.ai.texto_tabela import numeros
             rot = numeros(rot)
             larg = int(d.textlength(rot, font=f_txt)) if hasattr(d, "textlength") else 7 * len(rot)

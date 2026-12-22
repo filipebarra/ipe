@@ -72,14 +72,14 @@ class Config:
 
 
 def t1_padrao(campo_t: float) -> tuple[float, float]:
-    """(T1 do tecido fibroglandular, T1 do sangue) em ms, valores de literatura para 1,5 T e 3 T."""
+    """(T1 do tecido fibroglandular, T1 do sangue) em ms, valores de literatura para 1.5 T e 3 T."""
     return (1450.0, 1650.0) if campo_t and campo_t >= 2.5 else (1250.0, 1450.0)
 
 
 # ====================================================================== AIF
 def aif_parker(t_min, hematocrito: float = 0.42) -> np.ndarray:
     """A função de entrada arterial populacional de Parker et al. (MRM 2006;56:993) — concentração no **plasma**
-    (mM) para uma dose padrão de 0,1 mmol/kg; `t_min` em minutos desde o início da injeção (antes disso, zero)."""
+    (mM) para uma dose padrão de 0.1 mmol/kg; `t_min` em minutos desde o início da injeção (antes disso, zero)."""
     t = np.asarray(t_min, np.float64)
     a = (0.809, 0.330)
     tm = (0.17046, 0.365)
@@ -250,5 +250,5 @@ def avisos(cfg: Config, tempos_s, n_pos: int) -> list[str]:
     if cfg.aif == "roi" and cfg.aif_sinal:
         out.append("Entrada arterial medida na ROI: confira se ela está inteira dentro do vaso e sem saturação.")
     else:
-        out.append("Entrada arterial populacional (Parker), para a dose padrão de 0,1 mmol/kg.")
+        out.append("Entrada arterial populacional (Parker), para a dose padrão de 0.1 mmol/kg.")
     return out

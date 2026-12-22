@@ -103,7 +103,7 @@ def test_avisos_sem_contraste_e_corte_grosso_e_ilhas():
                    None, "")
     res = FL.calcular(t, _rotulos(hu, FL.tarefas("CT")))
     av = " ".join(res.avisos)
-    assert "sem contraste" in av and "cortes de 5,0 mm" in av and "ilha" in av
+    assert "sem contraste" in av and "cortes de 5.0 mm" in av and "ilha" in av
     assert len(res.lesoes) == 1
 
 

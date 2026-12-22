@@ -41,7 +41,7 @@ def test_mapas_do_fantoma():
     r = P.calcular(s, t, "CT", suavizar=False)
     cin = np.nanmedian(r.mapas["cbf"][:, 10:30, 2:18])
     bra = np.nanmedian(r.mapas["cbf"][:, 10:30, 22:38])
-    assert 2.0 < cin / bra < 2.9, "substância cinzenta com ~2,5× o fluxo da branca"
+    assert 2.0 < cin / bra < 2.9, "substância cinzenta com ~2.5× o fluxo da branca"
     assert 30 < cin < 50 and 12 < bra < 22, (cin, bra)          # mL/100 g/min (verdade ≈ 42 e 17)
     cbv = np.nanmedian(r.mapas["cbv"][:, 10:30, 2:18])
     assert 3.0 < cbv < 3.8                                       # verdade discreta ≈ 3,4 mL/100 g

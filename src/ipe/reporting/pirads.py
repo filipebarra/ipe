@@ -193,7 +193,7 @@ def normalizar(d: dict | None) -> dict:
 
 # ---------------------------------------------------------------------- as contas
 def volume_elipsoide(diametros) -> float | None:
-    """0,52 × AP × transverso × craniocaudal (mm → mL)."""
+    """0.52 × AP × transverso × craniocaudal (mm → mL)."""
     if not diametros or len(diametros) != 3 or not all(diametros):
         return None
     a, b, c = (float(x) for x in diametros)
@@ -272,11 +272,11 @@ def _f(v, casas: int = 1) -> str:
     if v is None:
         return "—"
     s = f"{float(v):.{casas}f}"
-    return s.replace(".", ",")
+    return s
 
 
 def _mm(v) -> str:
-    """Medida em mm sem o ",0" quando é inteira (12 mm; 12,5 mm)."""
+    """Medida em mm sem o ",0" quando é inteira (12 mm; 12.5 mm)."""
     if v is None:
         return "—"
     return str(int(round(float(v)))) if abs(float(v) - round(float(v))) < 0.05 else _f(v)

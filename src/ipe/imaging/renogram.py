@@ -3,8 +3,8 @@
 Tudo aqui é fórmula publicada, sem banco de normalidade proprietário:
 
 * **Função relativa** pelo método da integral (Patlak-Rutland simplificado): a área sob a curva
-  de cada rim entre 1 e 2,5 min, já sem fundo, normalizada entre os dois. A janela é essa porque
-  antes de 1 min ainda há sangue no campo e depois de 2,5 min já começou a excreção — nos dois
+  de cada rim entre 1 e 2.5 min, já sem fundo, normalizada entre os dois. A janela é essa porque
+  antes de 1 min ainda há sangue no campo e depois de 2.5 min já começou a excreção — nos dois
   casos a área deixa de medir captação.
 * **Tempo ao pico** e **T½** (tempo, depois do pico, para cair à metade).
 * **Razão 20 min / máximo** e o que resta aos 20 min.

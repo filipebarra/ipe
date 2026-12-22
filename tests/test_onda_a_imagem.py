@@ -31,7 +31,7 @@ def test_janela_do_perfil():
                          measure_spacing=lambda a=None: (1.0, 1.0))
     d = PerfilDialog(vp, ann)
     assert "Comprimento 50.0 mm" in d.info.text() and "HU" in d.info.text()
-    assert d.copiar().splitlines()[1].startswith("0,00\t-40,00")
+    assert d.copiar().splitlines()[1].startswith("0.00\t-40.00")
     ann.points[1] = (20.5, 10.5)                                  # mexeu na régua: o gráfico acompanha
     d._talvez_refresh()
     assert "Comprimento 10.0 mm" in d.info.text()

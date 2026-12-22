@@ -10,6 +10,7 @@ El historial completo, con todas las versiones, está en portugués: [CHANGELOG.
 - **Focos enormes fuera del total**: un foco de partes blandas de más de 300 mL en contacto con intestino, hígado, vejiga o riñones (o de más de 1000 mL y poco ávido) — casi siempre captación fisiológica — queda fuera del MTV y aparece como F1, F2… para verificar. Se puede desactivar en Configuración (enfermedad voluminosa).
 - **Las referencias cambiaron**: cuando el hígado o el pool sanguíneo cambian más del doble respecto al PET anterior del paciente, el resultado avisa (trazador, dosis o peso diferentes) antes de comparar los estudios.
 - **Idioma**: las pantallas de modelos externos/IA importada y los resultados de las IA del PET (avisos, localizaciones, tipos) salen completos en inglés o español, también en la planilla de resultados exportada.
+- **Decimal con punto en todos los idiomas**: medidas, resultados de las IA, informes, tablas, planillas e Ipê Web usan el punto (1.5 mm, SUV 2.5) también en portugués y español; los campos numéricos aceptan y muestran el punto. Los resultados antiguos grabados con coma aparecen con punto. Los números grandes salen sin separador de miles o con espacio (35 800).
 
 ## 0.100.192 — IA importadas en automático y trazador del PET confirmado
 

@@ -155,7 +155,7 @@ def _escala(ds) -> tuple[tuple[float, float] | None, str, tuple]:
 def _cinza_do_rgb(arr: np.ndarray) -> np.ndarray | None:
     """Quadro RGB em que os três canais são (quase) iguais -> tons de cinza float32 (0-255); senão None.
 
-    Tolera o ruído de croma da compressão JPEG: vale se menos de 0,1% dos pixels tem diferença entre canais maior
+    Tolera o ruído de croma da compressão JPEG: vale se menos de 0.1% dos pixels tem diferença entre canais maior
     que 12 níveis (um Doppler ou um rótulo colorido passa disso e mantém o quadro em cor)."""
     if arr.ndim != 3 or arr.shape[-1] != 3 or arr.dtype != np.uint8:
         return None
@@ -550,7 +550,7 @@ def decodificador_preferido(ts: str) -> str | None:
 
 def preaquecer() -> None:
     """Carrega os decodificadores antes do primeiro exame (o primeiro import do CharLS, do libjpeg e do
-    OpenJPEG custava ~0,3 s na primeira imagem). Roda numa linha à parte depois que a janela abre."""
+    OpenJPEG custava ~0.3 s na primeira imagem). Roda numa linha à parte depois que a janela abre."""
     try:
         from pydicom.pixels import get_decoder
         from pydicom.uid import JPEG2000, JPEG2000Lossless, JPEGBaseline8Bit, JPEGLossless, JPEGLSLossless, RLELossless

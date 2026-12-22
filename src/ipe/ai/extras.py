@@ -184,7 +184,7 @@ def prontidao(modelo: str, settings=None) -> Prontidao:
             return Prontidao(modelo, False, "falta a DIPY (SynthSeg): rode de novo o instalar_segmentacao")
         pasta = p / "flames"
         if not (pasta.is_dir() and any(pasta.rglob("fold_0/checkpoint_final.pth"))):
-            return Prontidao(modelo, False, "faltam os pesos do FLAMeS (2,4 GB)")
+            return Prontidao(modelo, False, "faltam os pesos do FLAMeS (2.4 GB)")
     elif modelo == "prostata_zonas":
         if not _pacote("monai"):
             return Prontidao(modelo, False, "falta o MONAI")
@@ -201,7 +201,7 @@ def prontidao(modelo: str, settings=None) -> Prontidao:
         from ipe.ai import dce_alinhar as DCE
         base = DCE.pasta_ambiente()
         if not ((base / "Scripts" / "python.exe").is_file() or (base / "bin" / "python").is_file()):
-            return Prontidao(modelo, False, "falta o ambiente do alinhamento da dinâmica (elastix, ~1,5 GB)")
+            return Prontidao(modelo, False, "falta o ambiente do alinhamento da dinâmica (elastix, ~1.5 GB)")
         sps = [base / "Lib" / "site-packages", *sorted((base / "lib").glob("python3*/site-packages"))]
         if not any((sp / "itk").is_dir() for sp in sps) or not any(list(sp.glob("itk_elastix*")) for sp in sps):
             return Prontidao(modelo, False, "falta o pacote itk-elastix")

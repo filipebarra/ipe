@@ -203,7 +203,7 @@ def zoom_da_caixa(quadro, imagem, caixa, aspecto: float = 1.0,
     `imagem` = (largura, altura) em pixels; `caixa` = (x0, y0, x1, y1) em pixels da imagem;
     `aspecto` = espaçamento linha/coluna (pixel não quadrado).
 
-    Nunca devolve menos de 1,0: o ajuste à janela já mostra tudo, e enquadrar a mama não pode
+    Nunca devolve menos de 1.0: o ajuste à janela já mostra tudo, e enquadrar a mama não pode
     deixá-la **menor** do que estava só para sobrar margem.
     """
     (qw, qh), (w, h) = quadro, imagem

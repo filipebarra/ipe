@@ -4,7 +4,7 @@ Usa a medida da altura dos corpos vertebrais que já existe no módulo Coluna (`
 0.99.4–0.99.5), desligada desde a 0.99.7 na numeração da coluna (pedido dele: "apenas nomeie as vértebras").
 Aqui ela volta como **ferramenta própria**, pedida à parte:
 
-- as vértebras vêm do TotalSegmentator em resolução cheia (TC: tarefa `total` a 1,5 mm, não o modo rápido de
+- as vértebras vêm do TotalSegmentator em resolução cheia (TC: tarefa `total` a 1.5 mm, não o modo rápido de
   3 mm da numeração; RM: `vertebrae_mr` + `total_mr`), nomeadas pela regra da Coluna (âncora em C2 ou na
   última costela);
 - em cada corpo, as alturas anterior, média e posterior na faixa sagital central;
@@ -35,7 +35,7 @@ DESC_SEG = f"Vértebras (Genant) {MARCA}"
 MIN_CORTES = 30
 MODALIDADES = ("CT", "MR")
 MOTIVO_MODALIDADE = "A altura das vértebras é medida na TC ou na RM."
-MODELO = "TotalSegmentator (vértebras 1,5 mm) + alturas do corpo (Coluna) + Genant"
+MODELO = "TotalSegmentator (vértebras 1.5 mm) + alturas do corpo (Coluna) + Genant"
 CHAVE_SAIDA = "genant"
 TIPO = "Fratura vertebral (Genant)"
 TIPO_RESUMO = "Alturas vertebrais (Genant)"
@@ -98,10 +98,10 @@ def tarefas(modalidade: str = "CT", settings=None) -> list[dict]:
     """As da Coluna, mas em resolução cheia: 3 mm (o modo rápido) é grosso demais para uma altura de 25 mm."""
     from ipe.ai import coluna as COL
     if (modalidade or "").upper() == "MR":
-        return [{"nome": "vertebrae_mr", "rotulo": "vértebras"}, {"nome": "total_mr", "rotulo": "discos (1,5 mm)"}]
+        return [{"nome": "vertebrae_mr", "rotulo": "vértebras"}, {"nome": "total_mr", "rotulo": "discos (1.5 mm)"}]
     vertebras = [f"vertebrae_{n}" for n in COL.ORDEM if n != "S2"] + ["sacrum"]
     vertebras += [f"rib_{lado}_{i}" for lado in ("left", "right") for i in range(1, 13)]
-    return [{"nome": "total", "roi": vertebras, "rotulo": "vértebras (1,5 mm)"},
+    return [{"nome": "total", "roi": vertebras, "rotulo": "vértebras (1.5 mm)"},
             {"nome": "vertebrae_body", "rotulo": "discos"}]
 
 

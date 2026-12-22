@@ -91,12 +91,12 @@ def test_linha_de_abertura_do_navegador():
     a = log_abertura_web({"tipo": "primeira", "modalidades": "MR\\SR", "series": 14, "versao": "0.100.60", "total": 1.923,
                           "etapas": {"series": 0.21, "exame": 0.05, "imagem": 1.36, "<b>": "x"},
                           "navegador": "Firefox 160", "tela": "1628x1064"})
-    assert a == ("Abertura web (MR\\SR, 14 séries): primeira imagem em 1,92 s — series 0,21 · exame 0,05 · imagem 1,36 · "
+    assert a == ("Abertura web (MR\\SR, 14 séries): primeira imagem em 1.92 s — series 0.21 · exame 0.05 · imagem 1.36 · "
                  "b ? | Firefox 160 1628x1064 | 0.100.60")
     t = log_abertura_web({"tipo": "tudo", "modalidades": "CT", "series": 3, "total": 12.4, "imagens": 1830, "mb": 85.23,
                           "mb_s": 9.14, "decod_ms": 6.21, "do_cache": 0, "navegador": "Chrome 150", "tela": "1920x1080",
                           "versao": "0.100.60"})
-    assert "tudo disponível em 12,40 s — 1830 imagens · 85,2 MB a 9,1 MB/s · decodificação 6,2 ms" in t
+    assert "tudo disponível em 12.40 s — 1830 imagens · 85.2 MB a 9.1 MB/s · decodificação 6.2 ms" in t
     # nada do que o navegador manda vira texto livre no registro
     ruim = log_abertura_web({"modalidades": "MR\n2026 INFO falso: <uid>", "series": "x" and 2, "total": "abc", "navegador": "a\nb"})
     assert "\n" not in ruim and "em ? s" in ruim
@@ -143,9 +143,9 @@ def test_abertura_do_cliente_vai_para_o_registro_do_servidor(monkeypatch):
 
     from ipe.central.server import log_abertura_cliente
     from ipe.core import cronometro as CR
-    a = log_abertura_cliente("Abertura (MG MAMOGRAFIA DIGITAL): primeira imagem em 2,90 s — servidor 0,63 · banco 0,08",
+    a = log_abertura_cliente("Abertura (MG MAMOGRAFIA DIGITAL): primeira imagem em 2.90 s — servidor 0.63 · banco 0.08",
                              "dra.ana", "192.168.1.20", "0.100.61")
-    assert a == ("Abertura cliente (MG MAMOGRAFIA DIGITAL): primeira imagem em 2,90 s — servidor 0,63 · banco 0,08"
+    assert a == ("Abertura cliente (MG MAMOGRAFIA DIGITAL): primeira imagem em 2.90 s — servidor 0.63 · banco 0.08"
                  " | dra.ana@192.168.1.20 | 0.100.61")
     assert log_abertura_cliente("2026 INFO falso", "x", "y", "z") == ""                  # só a linha da abertura
     assert "\n" not in log_abertura_cliente("Abertura (CT): a\nb", "u\nv", "h", "1")
@@ -191,8 +191,8 @@ def test_rpc_da_abertura_do_cliente(env):
         s = UserSession.__new__(UserSession)
         s.username, s.perms, s.role, s.user_id, s.full_name = "dr.teste", set(), "medico", 0, ""
         CentralServer.rpc(CentralServer.__new__(CentralServer), s, "abertura_cliente",
-                          ["Abertura (MR CRANIO): primeira imagem em 1,10 s — servidor 0,40", "0.100.61"], {}, "10.0.0.7")
+                          ["Abertura (MR CRANIO): primeira imagem em 1.10 s — servidor 0.40", "0.100.61"], {}, "10.0.0.7")
     finally:
         reg.removeHandler(h)
         reg.setLevel(nivel)
-    assert linhas == ["Abertura cliente (MR CRANIO): primeira imagem em 1,10 s — servidor 0,40 | dr.teste@10.0.0.7 | 0.100.61"]
+    assert linhas == ["Abertura cliente (MR CRANIO): primeira imagem em 1.10 s — servidor 0.40 | dr.teste@10.0.0.7 | 0.100.61"]

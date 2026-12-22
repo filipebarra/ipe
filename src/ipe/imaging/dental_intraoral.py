@@ -6,7 +6,7 @@ limiar dos dentes, na borda, perto da arcada quando ela existe) e encaixa o STL 
 dos piores pares (a gengiva do escaneamento não tem par no osso). Como o ICP depende do começo, tenta várias
 partidas — a identidade (o STL já pode vir nas coordenadas da CBCT) e os eixos principais das duas nuvens nos
 quatro sentidos possíveis — e fica com a de menor erro. O resultado diz o erro (RMS) e quanto do escaneamento
-ficou a menos de 0,5 mm dos dentes: abaixo disso não vale para planejamento.
+ficou a menos de 0.5 mm dos dentes: abaixo disso não vale para planejamento.
 """
 from __future__ import annotations
 

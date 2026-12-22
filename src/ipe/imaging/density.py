@@ -180,9 +180,9 @@ def mama(arr: np.ndarray, passo_mm: float) -> np.ndarray:
     O fechamento e o tapa-furos não são enfeite. Nas 2D processadas do GE ("2D_PROC") a mama não
     é um bloco claro: a gordura chega perto do fundo, o limiar recorta a mama em centenas de
     pedaços (525 numa das imagens do acervo) e a erosão da pele, de 3 mm, come o que sobrou — a
-    mesma mama dava 108,8 cm² na 2D sintética e 38,4 cm² na 2D processada. Fechar vãos de 2 mm,
+    mesma mama dava 108.8 cm² na 2D sintética e 38.4 cm² na 2D processada. Fechar vãos de 2 mm,
     pegar a maior região e encher cada linha resolve, e **não muda** a 2D sintética, onde a mama
-    já saía inteira (104,4 cm² antes e depois).
+    já saía inteira (104.4 cm² antes e depois).
     """
     lo, hi = np.percentile(arr, 1), np.percentile(arr, 99.5)
     if hi <= lo:
@@ -203,7 +203,7 @@ def peitoral(arr: np.ndarray, breast: np.ndarray, lado_tela: str) -> tuple[np.nd
     (a queda de intensidade mais forte de cada linha cai no ruído, não na borda). Crescer a partir
     do canto, acima do percentil **75** dos pixels da mama, deu 9% a 22% da área nas oito MLO
     testadas — que é a faixa anatômica. Os percentis vizinhos entram como segunda e terceira
-    tentativa; 85 chega a colapsar para 0,1%, e 60 vaza para 34%.
+    tentativa; 85 chega a colapsar para 0.1%, e 60 vaza para 34%.
 
     **Não reconheceu, não corta** — e diz que não reconheceu, porque peitoral dentro da conta
     infla a densidade e o usuário precisa saber.
@@ -250,7 +250,7 @@ def _fcm(centros: np.ndarray, pesos: np.ndarray, k: int, m: float = 2.0,
     """Fuzzy c-means em uma dimensão, sobre o **histograma** (não sobre cada pixel).
 
     Agrupar 2 milhões de pixels custaria segundos; agrupar 256 valores com o peso de cada um dá o
-    mesmo resultado, porque a conta só olha a intensidade. `m` é o expoente de nebulosidade — 2,0 é
+    mesmo resultado, porque a conta só olha a intensidade. `m` é o expoente de nebulosidade — 2.0 é
     o valor clássico, o mesmo que o LIBRA usa.
     """
     c = np.linspace(centros.min(), centros.max(), k) if k > 1 else centros.mean(keepdims=True)
@@ -295,7 +295,7 @@ def denso_fcm(arr: np.ndarray, regiao: np.ndarray,
     distância *dentro* das classes, com o pixel pertencendo às duas em graus.
 
     **Medido no acervo, os dois quase não se distinguem**: nas 60 mamografias do IMEB em que o
-    FCM usou 2 grupos, r = 0,994, diferença média de 0,7 ponto percentual, e só **1 imagem em 60**
+    FCM usou 2 grupos, r = 0,994, diferença média de 0.7 ponto percentual, e só **1 imagem em 60**
     passou de 5 pontos. Ou seja: *não* é uma segunda opinião de verdade — é a mesma medida por
     outro caminho. O que ele entrega é **precisão, não acerto**: onde os dois batem, a segmentação
     está estável; onde se afastam (a tal imagem em 60), a imagem é difícil e o número é frágil.
@@ -308,7 +308,7 @@ def denso_fcm(arr: np.ndarray, regiao: np.ndarray,
     (`grupos=(2, 3, 4, 5)`) foi medido no acervo e **reprovado**: em 74 das 91 imagens ele escolhia
     2, e nas outras saltava para 4 ou 5, onde só o grupo mais claro sobra e o PD% cai de 30 a 40
     pontos percentuais. O método passava a alternar entre **duas definições diferentes de denso**,
-    e a reprodutibilidade CC × MLO caía de 0,91 para 0,78. Medida que muda de definição no meio do
+    e a reprodutibilidade CC × MLO caía de 0.91 para 0.78. Medida que muda de definição no meio do
     caminho não é medida.
 
     Devolve (máscara, limiar em valor de pixel, k usado).

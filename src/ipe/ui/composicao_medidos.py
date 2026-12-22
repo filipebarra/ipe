@@ -34,7 +34,7 @@ def _data(d: str) -> str:
 
 
 def _num(v, casas=1) -> str:
-    return "" if v is None else f"{v:.{casas}f}".replace(".", ",")
+    return "" if v is None else f"{v:.{casas}f}"
 
 
 def texto_do_resumo(linhas: list[dict]) -> str:
@@ -174,7 +174,7 @@ class ComposicaoMedidosJanela(QDialog):
         txt = item.text().strip()
         valor = CT._t_score(txt)
         if txt and valor is None:
-            QMessageBox.information(self, tr(TITULO), tr("Digite o T-score como número (por exemplo −2,1)."))
+            QMessageBox.information(self, tr(TITULO), tr("Digite o T-score como número (por exemplo −2.1)."))
             self.preencher()
             return
         r["dmo_coluna" if item.column() == C_COLUNA else "dmo_femur"] = valor

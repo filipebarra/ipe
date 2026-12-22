@@ -10,6 +10,7 @@ The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG
 - **Huge foci outside the total**: a soft-tissue focus larger than 300 mL touching bowel, liver, bladder or kidneys (or above 1000 mL with low uptake) — almost always physiological uptake — is left out of the MTV and shows as F1, F2… to be checked. It can be turned off in Settings (bulky disease).
 - **References changed**: when the liver or blood pool changes more than twofold from the patient's previous PET, the result warns (different tracer, dose or weight) before the studies are compared.
 - **Language**: the external model/imported AI screens and the PET AI results (warnings, locations, types) now come out fully in English or Spanish, also in the exported results spreadsheet.
+- **Decimal point in every language**: measurements, AI results, reports, tables, spreadsheets and Ipê Web use the point (1.5 mm, SUV 2.5) in Portuguese and Spanish too; numeric fields accept and show the point. Older results saved with a comma are shown with a point. Large numbers come without a thousands separator or with a space (35 800).
 
 ## 0.100.192 — Imported AIs run automatically and confirmed PET tracer
 

@@ -170,7 +170,7 @@ class RoteiroPainel(QDialog):
                 marca = "✓"
             elif vals:
                 m = R.media(vals)
-                txt = f"{m:.1f}".replace(".", ",") + f" {unid}"
+                txt = f"{m:.1f}" + f" {unid}"
                 if len(vals) > 1:
                     txt += f" (média de {len(vals)})"
                 marca = "✓" if a.completo(p) else f"{feitas}/{p.vezes}"

@@ -2,7 +2,7 @@
 
 - **Segmentação por clique:** a partir do ponto clicado, os voxels conectados acima do limiar (−500 HU de
   fábrica, a parte sólida; −750 HU pega também o vidro fosco), numa caixa de 25 mm de raio. Os vasos e a pleura
-  que encostam saem por uma **abertura** (erosão e dilatação de 1 voxel no plano e nos cortes de até 1,5 mm): a
+  que encostam saem por uma **abertura** (erosão e dilatação de 1 voxel no plano e nos cortes de até 1.5 mm): a
   ponte fina entre o nódulo e o vaso some na erosão, e fica o pedaço que contém o clique. Se a região encosta na
   borda da caixa, avisa que vazou.
 - **Os números** são os mesmos dos candidatos da IA (`ai/nodulos.numeros_do_nodulo`): diâmetro maior e médio,

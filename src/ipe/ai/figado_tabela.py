@@ -14,7 +14,7 @@ from ipe.ai import figado_rm as F
 ESTADOS = {"sugerido": "sugerido", "confirmado": "confirmado", "corrigido": "corrigido", "descartado": "descartado"}
 SITUACOES = (("todas", "Todas"), ("revisadas", "Revisadas (confirmadas ou corrigidas)"),
              ("pendentes", "Não revisadas"), ("esteatose", "Com esteatose (PDFF ≥ 5%)"),
-             ("ferro", "Com sobrecarga de ferro (LIC ≥ 3,2)"), ("rigidez", "Com rigidez acima do normal"))
+             ("ferro", "Com sobrecarga de ferro (LIC ≥ 3.2)"), ("rigidez", "Com rigidez acima do normal"))
 
 
 def _t(a: dict | None, k: str) -> str:

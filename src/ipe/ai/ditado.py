@@ -7,7 +7,7 @@ quem não tem placa de vídeo. Decisões:
   CPU; o áudio não sai do computador (sem internet depois de instalado).
 - Ambiente **só dele** (`venv_ditado`, ~300 MB sem o modelo: não precisa do PyTorch), criado pelo instalador dos
   extras, como o do elastix.
-- Dois modelos: **small** (padrão, ~460 MB, para máquina modesta) e **large-v3-turbo** (~1,6 GB, acerta mais os
+- Dois modelos: **small** (padrão, ~460 MB, para máquina modesta) e **large-v3-turbo** (~1.6 GB, acerta mais os
   termos técnicos). A escolha fica em `ditado.modelo`.
 - O trabalhador (`ditado_trabalhador.py`) grava do microfone (sounddevice/PortAudio) e carrega o modelo **ao mesmo
   tempo**; ao parar, transcreve. O Qt do pacote não leva o QtMultimedia, por isso a gravação é no trabalhador.
@@ -27,7 +27,7 @@ CHAVE_IDIOMA = "ditado.idioma"             # "" = o idioma do programa
 #: nome → (repositório no Hugging Face, tamanho aproximado, rótulo)
 MODELOS = {
     "small": ("Systran/faster-whisper-small", "~460 MB", "small — rápido, para qualquer computador"),
-    "turbo": ("mobiuslabsgmbh/faster-whisper-large-v3-turbo", "~1,6 GB",
+    "turbo": ("mobiuslabsgmbh/faster-whisper-large-v3-turbo", "~1.6 GB",
               "large-v3-turbo — acerta mais os termos, mais lento na CPU"),
 }
 PADRAO = "small"

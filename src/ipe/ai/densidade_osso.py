@@ -215,7 +215,7 @@ def frase(a: dict) -> str:
 
     def v(k, casas=0):
         x = (n.get(k) or {}).get("v")
-        return None if x is None else f"{float(x):.{casas}f}".replace(".", ",")
+        return None if x is None else f"{float(x):.{casas}f}"
     partes = []
     if v("l1_hu"):
         partes.append(f"atenuação do osso trabecular de L1 de {v('l1_hu')} HU")

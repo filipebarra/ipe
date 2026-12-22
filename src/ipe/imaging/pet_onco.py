@@ -7,7 +7,7 @@
   SULmédio e o desvio-padrão); aqui a esfera procura, perto do ponto, o lugar com o menor desvio-padrão (e,
   com a máscara do fígado, só onde a esfera cabe inteira dentro dele). Mediastino (pool sanguíneo) — esfera de
   1 cm na aorta descendente.
-- **Limiar de mensurabilidade do PERCIST**: 1,5 × SULmédio do fígado + 2 × DP (Wahl et al., J Nucl Med 2009).
+- **Limiar de mensurabilidade do PERCIST**: 1.5 × SULmédio do fígado + 2 × DP (Wahl et al., J Nucl Med 2009).
 - **Deauville** (escala de 5 pontos, Lugano 2014): 1 sem captação; 2 ≤ mediastino; 3 > mediastino e ≤ fígado;
   4 > fígado; 5 bem acima do fígado (aqui, SUVmáx > 2 × o SUVmáx do fígado, ajustável) ou lesão nova; X captação
   nova provavelmente não linfoma. Proposta pelos números, com troca à mão.
@@ -228,22 +228,22 @@ def em_sul(r: dict | None) -> dict | None:
 
 # ------------------------------------------------------------------ PERCIST
 def limiar_percist(figado: dict | None, mediastino: dict | None = None) -> tuple[float | None, str]:
-    """Limiar de lesão mensurável: 1,5 × média do fígado + 2 × DP; sem o fígado, 2 × média do pool + 2 × DP."""
+    """Limiar de lesão mensurável: 1.5 × média do fígado + 2 × DP; sem o fígado, 2 × média do pool + 2 × DP."""
     if figado and figado.get("media") is not None:
-        return 1.5 * figado["media"] + 2.0 * (figado.get("dp") or 0.0), "1,5 × fígado + 2 DP"
+        return 1.5 * figado["media"] + 2.0 * (figado.get("dp") or 0.0), "1.5 × fígado + 2 DP"
     if mediastino and mediastino.get("media") is not None:
         return 2.0 * mediastino["media"] + 2.0 * (mediastino.get("dp") or 0.0), "2 × mediastino + 2 DP"
     return None, ""
 
 
 def comparar_figado(a: dict | None, b: dict | None) -> tuple[str, str] | None:
-    """PERCIST: o SULmédio do fígado não deve variar mais de 20% nem 0,3 entre os exames."""
+    """PERCIST: o SULmédio do fígado não deve variar mais de 20% nem 0.3 entre os exames."""
     if not a or not b or not a.get("media") or b.get("media") is None:
         return None
     d = b["media"] - a["media"]
     pct = 100.0 * d / a["media"]
     if abs(pct) > 20.0 or abs(d) > 0.3:
-        return "aviso", f"fígado {a['media']:.2f} → {b['media']:.2f} ({pct:+.0f}%): acima de 20% ou 0,3 — " \
+        return "aviso", f"fígado {a['media']:.2f} → {b['media']:.2f} ({pct:+.0f}%): acima de 20% ou 0.3 — " \
                         "os exames não são comparáveis pelo PERCIST"
     return "ok", f"fígado {a['media']:.2f} → {b['media']:.2f} ({pct:+.0f}%)"
 
@@ -435,7 +435,7 @@ def texto(itens: list[tuple[str, str, str]]) -> str:
 def esfera_suv(vol, centro_mm, raio_mm: float, fator: float) -> dict | None:
     """0.100.146: esfera de SUV (como a do Nik DICOM Viewer). Os voxels cujo centro cai a até `raio_mm` do ponto
     (mm do paciente); `fator` leva o valor do voxel a SUV (ou SUL). Devolve SUVmáx, SUVmédio, desvio-padrão,
-    SUVpeak (maior média de uma esfera de 1 cm³, de raio 6,2 mm, centrada num voxel de dentro), volume (mL) e
+    SUVpeak (maior média de uma esfera de 1 cm³, de raio 6.2 mm, centrada num voxel de dentro), volume (mL) e
     TLG; None se a esfera cai fora do volume. Esfera menor que um voxel mede o voxel mais perto (volume do voxel)."""
     try:
         ijk = np.asarray(vol.patient_to_voxel(np.asarray(centro_mm, float)), float)

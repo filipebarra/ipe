@@ -68,7 +68,7 @@ def total(itens: list[dict]) -> dict:
 
 
 def _h(x) -> str:
-    return "" if x is None else f"{x:.1f}".replace(".", ",")
+    return "" if x is None else f"{x:.1f}"
 
 
 def celulas(linha: dict) -> list[str]:

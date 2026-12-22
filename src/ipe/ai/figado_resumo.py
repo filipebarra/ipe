@@ -49,7 +49,7 @@ ESTADOS = {"sugerido": "não conferido pelo médico", "confirmado": "confirmado"
            "descartado": "descartado pelo médico"}
 REFERENCIAS = ("Fígado e baço: TotalSegmentator (total_mr); valores dos mapas do aparelho. PDFF: graus de Tang et al. "
                "(Radiology 2015).",
-               "Ferro: R2* → LIC (Wood 2005 e Hankins 2009; 3 T → 1,5 T para Wood, Alam 2016). Rigidez: faixas de Venkatesh, Yin & Ehman "
+               "Ferro: R2* → LIC (Wood 2005 e Hankins 2009; 3 T → 1.5 T para Wood, Alam 2016). Rigidez: faixas de Venkatesh, Yin & Ehman "
                "(JMRI 2013).")
 
 

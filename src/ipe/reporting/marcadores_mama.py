@@ -121,5 +121,5 @@ def achado_birads(numero: int, loc: dict, tipo: str = "Nódulo") -> dict:
     dist = loc.get("dist_mm")
     return {"side": LADO_PT.get(loc.get("lado", ""), ""), "type": tipo, "desc": "", "size": "",
             "location": loc.get("local", ""),
-            "distance": "" if dist is None else f"{dist / 10:.1f} cm".replace(".", ","),
+            "distance": "" if dist is None else f"{dist / 10:.1f} cm",
             "change": "", "category": "", "marcador": numero}

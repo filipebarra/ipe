@@ -387,7 +387,7 @@ def _pct(v) -> str:
 
 
 def _k(v) -> str:
-    return "—" if v is None else f"{v:.2f}".replace(".", ",")
+    return "—" if v is None else f"{v:.2f}"
 
 
 def texto_da_concordancia(c: dict) -> str:

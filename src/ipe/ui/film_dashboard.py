@@ -51,7 +51,7 @@ def _item(texto, direita: bool = False, ordem=None) -> QTableWidgetItem:
 
 
 class _ItemOrdenavel(QTableWidgetItem):
-    """Ordena pelo valor guardado (horas, datas), não pelo texto "3,1 d"."""
+    """Ordena pelo valor guardado (horas, datas), não pelo texto "3.1 d"."""
 
     def __lt__(self, other):  # noqa: D105
         a, b = self.data(Qt.UserRole), other.data(Qt.UserRole)
@@ -631,7 +631,7 @@ class FilmDashboard(QDialog):
                 w.writerow(COLUNAS + ["Horas exame → filme", "Horas filme → impressão",
                                       "Horas exame → impressão"])
                 for l in self.visiveis:
-                    h = [("" if v is None else f"{v:.2f}".replace(".", ","))
+                    h = [("" if v is None else f"{v:.2f}")
                          for v in (l.h_exame_filme, l.h_filme_impressao, l.h_exame_impressao)]
                     w.writerow([_data(l.criado), l.origem, l.criado_por, l.paciente, l.modalidade, _data(l.exame),
                                 l.exame_descricao, l.folhas, l.imagens, "Sim" if l.impresso else "Não",

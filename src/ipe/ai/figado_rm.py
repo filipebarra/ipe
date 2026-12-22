@@ -1,12 +1,12 @@
 """Gordura e ferro hepáticos na RM (0.99.49) — pedido dele em 04/11/2026: *"quero também medir o ferro e
 a gordura hepática na ressonância"*.
 
-**O que o acervo mostrou** (RM ABDOME TOTAL de 04/11, GE Optima MR450w, 1,5 T):
+**O que o acervo mostrou** (RM ABDOME TOTAL de 04/11, GE Optima MR450w, 1.5 T):
 - **IDEAL IQ**: o aparelho já grava os mapas — "FatFrac: IDEAL IQ (R2*)" (ImageType DERIVED\\PRIMARY\\
   DIXON\\FAT_FRACTION) e "R2*: IDEAL IQ (R2*)" (…\\R2_STAR_MAP), 32 cortes de 16 mm a cada 8 mm, pixel
-  1,56 mm. O mapa de gordura vem **em porcentagem** (a gordura subcutânea dá 91–100; o ar, ruído de −100 a
+  1.56 mm. O mapa de gordura vem **em porcentagem** (a gordura subcutânea dá 91–100; o ar, ruído de −100 a
   200); o de R2* em **s⁻¹** (tecido magro ≈ 47 s⁻¹).
-- **Dupla eco** "3D Ax IN/OUT": as duas ecos na **mesma série**, TE 2,08 ms (fora de fase) e 4,17 ms (em
+- **Dupla eco** "3D Ax IN/OUT": as duas ecos na **mesma série**, TE 2.08 ms (fora de fase) e 4.17 ms (em
   fase); e o LAVA Flex com "InPhase:" e "OutPhase:" em séries separadas.
 
 **O que o programa faz** — o fígado vem do TotalSegmentator (`total_mr`, fígado e baço, e
@@ -17,13 +17,13 @@ levada, ponto a ponto pela posição no paciente, para a grade de cada mapa:
 |---|---|---|
 | **PDFF** (fração de gordura pela densidade de prótons) | mapa de fração de gordura do aparelho (IDEAL IQ, mDIXON Quant, LiverLab) | mediana, média e p25–p75 no fígado (a borda, 1 voxel, fica de fora); por segmento |
 | **R2\\*** e T2\\* | mapa de R2\\* (ou de T2\\*, convertido: R2\\* = 1000/T2\\*) | mediana no fígado e no baço |
-| **ferro estimado** | R2\\* a 1,5 T | LIC ≈ 0,0254 · R2\\* + 0,202 mg Fe/g (Wood et al., Blood 2005) |
-| **ferro a 3 T** (0.99.50) | R2\\* a 3 T | R2\\* ÷ 2,05 = equivalente a 1,5 T (fígado, Alam et al., JCMR 2016), depois Wood |
-| **grau** (0.99.50) | LIC | 3,2–7 leve, 7–15 moderada, > 15 grave (mg Fe/g) — texto de referência |
+| **ferro estimado** | R2\\* a 1.5 T | LIC ≈ 0.0254 · R2\\* + 0.202 mg Fe/g (Wood et al., Blood 2005) |
+| **ferro a 3 T** (0.99.50) | R2\\* a 3 T | R2\\* ÷ 2.05 = equivalente a 1.5 T (fígado, Alam et al., JCMR 2016), depois Wood |
+| **grau** (0.99.50) | LIC | 3.2–7 leve, 7–15 moderada, > 15 grave (mg Fe/g) — texto de referência |
 | **fração de sinal de gordura** | dupla eco em fase / fora de fase | (EF − FF) / (2 · EF) com as médias do fígado; **não é PDFF** |
 
-Referências, como texto ao lado do número (nunca veredito): PDFF ≥ 6,4% grau ≥ 1, ≥ 17,4% grau ≥ 2,
-≥ 22,1% grau 3 — limiares de alta especificidade em DHGNA (Tang et al., Radiology 2015). Na dupla eco,
+Referências, como texto ao lado do número (nunca veredito): PDFF ≥ 6.4% grau ≥ 1, ≥ 17.4% grau ≥ 2,
+≥ 22.1% grau 3 — limiares de alta especificidade em DHGNA (Tang et al., Radiology 2015). Na dupla eco,
 em fase com sinal **menor** que fora de fase sugere ferro (a queda de T2\\* entre 2 e 4 ms) — e o ferro
 faz a fração de sinal de gordura sair menor que a real.
 """
@@ -66,15 +66,15 @@ ALAM_FATOR = 2.05
 HANKINS_A, HANKINS_B = 0.02802, -0.45485
 #: faixas de sobrecarga pelo LIC (mg Fe/g de peso seco) — Abdom Radiol 2022 (doi 10.1007/s00261-022-03762-4)
 LIC_GRAUS = ((15.0, "sobrecarga grave (> 15)"), (7.0, "sobrecarga moderada (7–15)"),
-             (3.2, "sobrecarga leve (3,2–7)"))
-LIC_REF = "LIC < 1,8 normal, 3,2–7 leve, 7–15 moderada, > 15 mg Fe/g grave"
+             (3.2, "sobrecarga leve (3.2–7)"))
+LIC_REF = "LIC < 1.8 normal, 3.2–7 leve, 7–15 moderada, > 15 mg Fe/g grave"
 #: 0.100.87: limite superior do normal do LIC (mg Fe/g de peso seco) — o mesmo usado na calibração de Wood
 LIC_NORMAL = 1.8
 #: graus histológicos da esteatose pelo PDFF — limiares de Tang et al. (Radiology 2015)
 PDFF_GRAUS = ((22.1, 3, "acentuada"), (17.4, 2, "moderada"), (6.4, 1, "leve"))
 #: PDFF a partir do qual se fala em esteatose (≥ 5% dos hepatócitos com gordura, o critério histológico)
 PDFF_ESTEATOSE = 5.0
-PDFF_REF = "PDFF ≥ 6,4% grau ≥ 1, ≥ 17,4% grau ≥ 2, ≥ 22,1% grau 3 (Tang et al., Radiology 2015)"
+PDFF_REF = "PDFF ≥ 6.4% grau ≥ 1, ≥ 17.4% grau ≥ 2, ≥ 22.1% grau 3 (Tang et al., Radiology 2015)"
 
 _FF_DESC = ("FATFRAC", "FAT FRAC", "FAT FRACTION", "FAT_FRACTION", "PDFF", "FF MAP", "FATFRACTION", "FAT%")
 _R2_DESC = ("R2*", "R2STAR", "R2 STAR", "R2_STAR")
@@ -113,14 +113,14 @@ TITULO_CADIA = ("Gordura (PDFF), ferro (R2*) e rigidez (elastografia) do fígado
                 "aparelho")
 EXPLICACAO_CADIA = ("Na RM de abdome: acha o fígado e o baço (e os segmentos de Couinaud) numa série axial e mede "
                     "nos mapas do aparelho — fração de gordura (IDEAL IQ, mDIXON Quant, LiverLab) e R2* —, com a "
-                    "estimativa de ferro a 1,5 T; com a dupla eco em fase / fora de fase, a fração de sinal de "
+                    "estimativa de ferro a 1.5 T; com a dupla eco em fase / fora de fase, a fração de sinal de "
                     "gordura; com a elastografia (MR-Touch e afins), a rigidez numa ROI automática — o fígado a ≥ 5 mm da "
                     "borda, dentro da confiança do aparelho e sem os vasos grandes —, com a imagem de conferência. Os "
                     "números aparecem em Aplicações ▸ Achados de IA, para conferir antes do laudo.")
 OPCOES = ((CHAVE_SEGMENTOS, "Por segmento de Couinaud (1 = sim, 0 = não):", 0.0, 1.0, "",
            "Roda também a tarefa liver_segments_mr e dá a gordura de cada segmento (uns minutos a mais)."),
           (CHAVE_FERRO_FORMULA, "Fórmula do ferro (LIC):", 0.0, 2.0, "",
-           "0 = pelo campo do aparelho (1,5 T Wood, 3 T Hankins); 1 = sempre Wood; 2 = sempre Hankins. As duas "
+           "0 = pelo campo do aparelho (1.5 T Wood, 3 T Hankins); 1 = sempre Wood; 2 = sempre Hankins. As duas "
            "aparecem nos resultados; esta escolha vale para o LIC principal e a classificação."),)
 CHAVES_GORDURA = ("pdff_mediana", "pdff_media", "pdff_p25", "pdff_p75", "pdff_segmentos", "voxels", "classificacao")
 CHAVES_FERRO = ("r2_mediana", "t2_ms", "r2_15", "lic", "lic_formula", "lic_wood", "lic_hankins", "lic_grau", "campo_t",
@@ -341,8 +341,8 @@ def grau_do_ferro(lic: float | None) -> str:
         if lic >= limite:
             return txt
     if lic >= LIC_NORMAL:
-        return "acima do normal (1,8–3,2), abaixo da sobrecarga leve"
-    return "normal (< 1,8)"
+        return "acima do normal (1.8–3.2), abaixo da sobrecarga leve"
+    return "normal (< 1.8)"
 
 
 def grau_da_gordura(pdff: float | None) -> int | None:
@@ -363,7 +363,7 @@ def classificar_gordura(pdff: float | None) -> str:
     if g:
         return {1: "Esteatose leve (grau 1)", 2: "Esteatose moderada (grau 2)", 3: "Esteatose acentuada (grau 3)"}[g]
     if pdff >= PDFF_ESTEATOSE:
-        return "Esteatose discreta (5–6,4%, abaixo do grau 1)"
+        return "Esteatose discreta (5–6.4%, abaixo do grau 1)"
     return "Sem esteatose (PDFF < 5%)"
 
 
@@ -385,18 +385,18 @@ DICAS = {
     "esteatose": "PDFF ≥ 5% é o limiar usual de esteatose na RM: corresponde ao critério histológico de 5% ou mais dos "
                  "hepatócitos com gordura.",
     "tang": "Grau histológico estimado pelo PDFF, com os limiares de alta especificidade de Tang et al. (Radiology "
-            "2015): < 6,4% grau 0; 6,4–17,4% grau 1; 17,4–22,1% grau 2; ≥ 22,1% grau 3. Estimativa, não "
+            "2015): < 6.4% grau 0; 6.4–17.4% grau 1; 17.4–22.1% grau 2; ≥ 22.1% grau 3. Estimativa, não "
             "substitui a biópsia.",
-    "lic": "Concentração de ferro estimada pelo R2*. Wood et al. (Blood 2005): LIC = 0,0254 · R2* + 0,202 mg Fe/g de "
-           "peso seco, a 1,5 T (a 3 T, R2* ÷ 2,05 antes — Alam et al., JCMR 2016). Hankins et al. (Blood 2009): "
-           "LIC = 0,02802 · R2* − 0,45485, no R2* do aparelho. As duas aparecem; a que vale na classificação vem "
-           "do campo do exame (1,5 T Wood, 3 T Hankins) ou da escolha nas Configurações. Faixas: < 1,8 normal; "
-           "3,2–7 leve; 7–15 moderada; > 15 grave.",
-    "rigidez": "Faixas da elastografia por RM 2D a 60 Hz (Venkatesh, Yin & Ehman, JMRI 2013): < 2,5 kPa normal; "
-               "2,5–2,9 normal ou inflamação; 2,9–3,5 fibrose estágio 1–2; 3,5–4,0 estágio 2–3; 4,0–5,0 estágio 3–4; "
-               "> 5,0 estágio 4 ou cirrose. Inflamação, congestão, colestase e jejum curto também aumentam a "
+    "lic": "Concentração de ferro estimada pelo R2*. Wood et al. (Blood 2005): LIC = 0.0254 · R2* + 0.202 mg Fe/g de "
+           "peso seco, a 1.5 T (a 3 T, R2* ÷ 2.05 antes — Alam et al., JCMR 2016). Hankins et al. (Blood 2009): "
+           "LIC = 0.02802 · R2* − 0,45485, no R2* do aparelho. As duas aparecem; a que vale na classificação vem "
+           "do campo do exame (1.5 T Wood, 3 T Hankins) ou da escolha nas Configurações. Faixas: < 1.8 normal; "
+           "3.2–7 leve; 7–15 moderada; > 15 grave.",
+    "rigidez": "Faixas da elastografia por RM 2D a 60 Hz (Venkatesh, Yin & Ehman, JMRI 2013): < 2.5 kPa normal; "
+               "2.5–2.9 normal ou inflamação; 2.9–3.5 fibrose estágio 1–2; 3.5–4.0 estágio 2–3; 4.0–5.0 estágio 3–4; "
+               "> 5.0 estágio 4 ou cirrose. Inflamação, congestão, colestase e jejum curto também aumentam a "
                "rigidez — texto de referência.",
-    "r2": "R2* do fígado a 1,5 T: o normal costuma ficar abaixo de ~70 s⁻¹ (T2* acima de ~14 ms). O do baço ajuda a "
+    "r2": "R2* do fígado a 1.5 T: o normal costuma ficar abaixo de ~70 s⁻¹ (T2* acima de ~14 ms). O do baço ajuda a "
           "ver o padrão: alto no baço junto com o fígado lembra o padrão reticuloendotelial (transfusões); só o "
           "fígado, o parenquimatoso (hemocromatose) — texto de referência.",
 }
@@ -430,7 +430,7 @@ def escalas_do_achado(a: dict) -> list[tuple[str, str, str]]:
         v = _valor(a, "pdff_mediana")
         if not isinstance(v, (int, float)):
             return []
-        num = f"{float(v):.1f}".replace(".", ",")
+        num = f"{float(v):.1f}"
         out.append(("Esteatose (PDFF ≥ 5%)", ("Sim — PDFF {}%" if v >= PDFF_ESTEATOSE else "Não — PDFF {}%").format(num),
                     DICAS["esteatose"]))
         g = grau_da_gordura(float(v))
@@ -440,10 +440,10 @@ def escalas_do_achado(a: dict) -> list[tuple[str, str, str]]:
         lic, r2, r15, baco = (_valor(a, k) for k in ("lic", "r2_mediana", "r2_15", "baco_r2"))
         if isinstance(lic, (int, float)):
             qual = _valor(a, "lic_formula")
-            out.append(("Ferro estimado (LIC)", f"{float(lic):.2f}".replace(".", ",") + " mg Fe/g — "
+            out.append(("Ferro estimado (LIC)", f"{float(lic):.2f}" + " mg Fe/g — "
                         + grau_do_ferro(float(lic)) + (f" ({qual})" if qual else ""), DICAS["lic"]))
             lw, lh, campo = (_valor(a, k) for k in ("lic_wood", "lic_hankins", "campo_t"))
-            partes = [f"{nome} {float(v):.2f}".replace(".", ",") for nome, v in (("Wood", lw), ("Hankins", lh))
+            partes = [f"{nome} {float(v):.2f}" for nome, v in (("Wood", lw), ("Hankins", lh))
                       if isinstance(v, (int, float))]
             if len(partes) == 2:
                 out.append(("LIC pelas duas fórmulas", " · ".join(partes) + " mg Fe/g"
@@ -451,7 +451,7 @@ def escalas_do_achado(a: dict) -> list[tuple[str, str, str]]:
         if isinstance(r2, (int, float)):
             txt = f"fígado {float(r2):.0f} s⁻¹"
             if isinstance(r15, (int, float)):
-                txt += f" ({float(r15):.0f} a 1,5 T)"
+                txt += f" ({float(r15):.0f} a 1.5 T)"
             if isinstance(baco, (int, float)):
                 txt += f" · baço {float(baco):.0f} s⁻¹"
             out.append(("R2*", txt, DICAS["r2"]))
@@ -459,19 +459,19 @@ def escalas_do_achado(a: dict) -> list[tuple[str, str, str]]:
         from ipe.ai import elastografia_rm as EL
         v = _valor(a, "kpa_media")
         if isinstance(v, (int, float)):
-            out.append(("Rigidez (2D, 60 Hz)", f"{float(v):.2f}".replace(".", ",") + " kPa — " + EL.faixa(float(v)),
+            out.append(("Rigidez (2D, 60 Hz)", f"{float(v):.2f}" + " kPa — " + EL.faixa(float(v)),
                         DICAS["rigidez"]))
     return out
 
 
 def lic_wood(r2: float, campo: float | None) -> float | None:
-    """LIC (mg Fe/g) pela calibração de Wood: R2* a 1,5 T (a 3 T, ÷ ALAM_FATOR antes). None se o campo não serve."""
+    """LIC (mg Fe/g) pela calibração de Wood: R2* a 1.5 T (a 3 T, ÷ ALAM_FATOR antes). None se o campo não serve."""
     r15, _como = r2_para_15t(r2, campo)
     return None if r15 is None else round(WOOD_A * r15 + WOOD_B, 2)
 
 
 def lic_hankins(r2: float, campo: float | None) -> float | None:
-    """LIC (mg Fe/g) pela calibração de Hankins, no R2* do aparelho (1,5 T ou 3 T); None se o campo não é 1,5 nem 3 T.
+    """LIC (mg Fe/g) pela calibração de Hankins, no R2* do aparelho (1.5 T ou 3 T); None se o campo não é 1.5 nem 3 T.
     Não vai abaixo de zero (o intercepto é negativo: R2* baixo daria LIC negativo)."""
     if campo is None or not (abs(campo - 1.5) < 0.2 or abs(campo - 3.0) < 0.3):
         return None
@@ -479,7 +479,7 @@ def lic_hankins(r2: float, campo: float | None) -> float | None:
 
 
 def formula_do_ferro(campo: float | None, escolha: float | int | None = 0) -> str:
-    """"wood" ou "hankins": 0 = pelo campo (1,5 T Wood, 3 T Hankins); 1 = Wood; 2 = Hankins."""
+    """"wood" ou "hankins": 0 = pelo campo (1.5 T Wood, 3 T Hankins); 1 = Wood; 2 = Hankins."""
     e = int(escolha or 0)
     if e == 1:
         return "wood"
@@ -489,14 +489,14 @@ def formula_do_ferro(campo: float | None, escolha: float | int | None = 0) -> st
 
 
 def r2_para_15t(r2: float, campo: float | None) -> tuple[float | None, str]:
-    """(R2* equivalente a 1,5 T, ou None; de onde veio). 1,5 T: o próprio; 3 T: ÷ ALAM_FATOR."""
+    """(R2* equivalente a 1.5 T, ou None; de onde veio). 1.5 T: o próprio; 3 T: ÷ ALAM_FATOR."""
     if campo is None:
         return None, "sem a intensidade do campo no arquivo"
     if abs(campo - 1.5) < 0.2:
-        return r2, "1,5 T"
+        return r2, "1.5 T"
     if abs(campo - 3.0) < 0.3:
         return r2 / ALAM_FATOR, "3 T"
-    return None, f"campo de {campo:g} T".replace(".", ",")
+    return None, f"campo de {campo:g} T"
 
 
 #: 0.100.86: troca água-gordura do Dixon — a fração vira 100 − a verdadeira (num exame do acervo, 10% no fígado
@@ -622,7 +622,7 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
                     ms_ = _ero2(_amostrar(vol, mk, vff), 1)
                     s2 = _stats(sem_troca(dados[ms_] * escala, trocados > 0)[0]) if ms_.sum() >= 5 else {}
                     if s2:
-                        por_seg.append(f"{nome} {s2['mediana']:.1f}".replace(".", ","))
+                        por_seg.append(f"{nome} {s2['mediana']:.1f}")
                 res.gordura["classificacao"] = AC.numero(classificar_gordura(st["mediana"]), "",
                                                          "Classificação sugerida")
                 if por_seg:
@@ -660,11 +660,11 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
                 if lic is None:           # a fórmula pedida não serve a este campo: usa a outra
                     lic, qual = (lw, "wood") if lw is not None else (lh, "hankins")
                 if res.campo is not None:
-                    res.ferro["campo_t"] = AC.numero(f"{res.campo:g} T".replace(".", ","), "",
+                    res.ferro["campo_t"] = AC.numero(f"{res.campo:g} T", "",
                                                      "Campo do aparelho (DICOM)")
                 if lic is not None:
                     if como == "3 T":
-                        res.ferro["r2_15"] = AC.numero(round(r15, 1), "s⁻¹", "R2* equivalente a 1,5 T")
+                        res.ferro["r2_15"] = AC.numero(round(r15, 1), "s⁻¹", "R2* equivalente a 1.5 T")
                     if lw is not None:
                         res.ferro["lic_wood"] = AC.numero(lw, "mg Fe/g", "LIC — Wood (2005)")
                     if lh is not None:
@@ -675,17 +675,17 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
                     res.ferro["lic_grau"] = AC.numero(grau_do_ferro(lic), "", "Faixa do LIC")
                     res.ferro["classificacao"] = AC.numero(classificar_ferro(lic), "", "Classificação sugerida")
                     if como == "3 T":
-                        res.avisos_ferro.append("exame a 3 T: Wood com o R2* ÷ 2,05 (equivalente a 1,5 T, Alam et al., "
+                        res.avisos_ferro.append("exame a 3 T: Wood com o R2* ÷ 2.05 (equivalente a 1.5 T, Alam et al., "
                                                 "JCMR 2016); Hankins no R2* do aparelho")
                     if qual == "hankins":
                         res.avisos_ferro.append("ferro (LIC) pela calibração de Hankins et al. (Blood 2009): "
-                                                "LIC = 0,02802 · R2* − 0,45485 mg Fe/g de peso seco, no R2* do aparelho")
+                                                "LIC = 0.02802 · R2* − 0.45485 mg Fe/g de peso seco, no R2* do aparelho")
                     else:
                         res.avisos_ferro.append("ferro (LIC) pela calibração de Wood et al. (Blood 2005): "
-                                                "LIC = 0,0254 · R2* (1,5 T) + 0,202 mg Fe/g de peso seco")
+                                                "LIC = 0.0254 · R2* (1.5 T) + 0.202 mg Fe/g de peso seco")
                     res.avisos_ferro.append("estimativa, não diagnóstico; referência: " + LIC_REF)
                 else:
-                    res.avisos_ferro.append(f"sem ferro estimado (LIC): {como} — as calibrações valem a 1,5 T e a 3 T")
+                    res.avisos_ferro.append(f"sem ferro estimado (LIC): {como} — as calibrações valem a 1.5 T e a 3 T")
                 if r15 is not None and r15 >= R2_ALTO and res.gordura:
                     res.avisos_gordura.append(f"R2* alto ({r2:.0f} s⁻¹): com muito ferro o sinal cai antes das ecos do "
                                               "Dixon e o PDFF fica menos confiável (ruído e troca água-gordura)")
@@ -830,7 +830,7 @@ def _rigidez(t, vol, figado, res: Resultado) -> None:
         "fracao_confiavel": AC.numero(round(100 * m["fracao_confiavel"]), "%", "Fígado dentro da confiança" + sufixo),
         "heterogeneidade": AC.numero("heterogênea" if m.get("heterogeneo") else "homogênea", "",
                                      f"Heterogeneidade (CV entre cortes {m['cv_cortes']:.2f}; IQR/mediana "
-                                     f"{m['iqr_rel']:.2f})".replace(".", ",")),
+                                     f"{m['iqr_rel']:.2f})"),
         "faixa": AC.numero(EL.faixa(m["kpa_media"]), "", "Faixa de referência" + sufixo),
         "classificacao": AC.numero(EL.classificar(m["kpa_media"]), "", "Classificação sugerida" + sufixo),
     }
@@ -853,12 +853,12 @@ def _rigidez(t, vol, figado, res: Resultado) -> None:
         dif = abs(ordem[0]["kpa_media"] - ordem[1]["kpa_media"])
         res.avisos_rigidez.append(
             "as duas aquisições foram medidas, cada uma com os seus números ("
-            + "; ".join(f"{o['descricao']}: {o['kpa_media']:.2f} kPa".replace(".", ",") for o in ordem)
-            + f"; diferença {dif:.2f} kPa)".replace(".", ",") + f"; a classificação usa a de mais fígado medível "
+            + "; ".join(f"{o['descricao']}: {o['kpa_media']:.2f} kPa" for o in ordem)
+            + f"; diferença {dif:.2f} kPa)" + f"; a classificação usa a de mais fígado medível "
             f"({m['descricao']})")
     for o in ordem:
         res.avisos_rigidez.append(f"{o['descricao']}: média de cada corte "
-                                  + ", ".join(f"{c['kpa_media']:.1f}".replace(".", ",") for c in o["por_corte"])
+                                  + ", ".join(f"{c['kpa_media']:.1f}" for c in o["por_corte"])
                                   + " kPa")
         if o["fracao_confiavel"] < EL.CONFIANCA_MINIMA:
             res.avisos_rigidez.append(f"{o['descricao']}: só {o['fracao_confiavel']:.0%} do fígado ficou dentro da "
@@ -1006,7 +1006,7 @@ def frase(a: dict) -> str:
         x = (n.get(k) or {}).get("v")
         if x is None:
             return None
-        return f"{float(x):.{casas}f}".replace(".", ",") if isinstance(x, (int, float)) else str(x)
+        return f"{float(x):.{casas}f}" if isinstance(x, (int, float)) else str(x)
     if a.get("tipo") == TIPO_GORDURA:
         txt = f"Fração de gordura hepática (PDFF) mediana de {v('pdff_mediana')}%"
         if v("pdff_p25") and v("pdff_p75"):
@@ -1018,7 +1018,7 @@ def frase(a: dict) -> str:
     if a.get("tipo") == TIPO_FERRO:
         txt = f"R2* hepático mediano de {v('r2_mediana', 0)} s⁻¹ (T2* {v('t2_ms')} ms)"
         if v("r2_15", 0):
-            txt += f", equivalente a {v('r2_15', 0)} s⁻¹ a 1,5 T"
+            txt += f", equivalente a {v('r2_15', 0)} s⁻¹ a 1.5 T"
         if v("lic", 2):
             txt += f", concentração de ferro estimada em {v('lic', 2)} mg Fe/g"
             if v("lic_grau"):

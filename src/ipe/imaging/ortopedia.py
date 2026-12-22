@@ -12,7 +12,7 @@ entra antes de qualquer ângulo, para não torcer o ângulo em imagem com pixel 
   linhas articulares do fêmur e da tíbia. Ângulo HKA (varo/valgo), desvio do eixo mecânico (MAD),
   mLDFA, mMPTA, JLCA e comprimentos.
 - **Osteotomia tibial alta** (Miniaci): quadril, tornozelo, bordas do platô, ponto de dobradiça e
-  início do corte. Ângulo de correção para a linha de carga passar no ponto de Fujisawa (62,5% do
+  início do corte. Ângulo de correção para a linha de carga passar no ponto de Fujisawa (62.5% do
   platô, a partir da borda medial) e a abertura da cunha.
 - **Arco do pé** (perfil em carga): ângulo de Costa-Bartani, inclinação do calcâneo e altura do
   arco.

@@ -88,7 +88,7 @@ def _synthseg(vol_kji, afim) -> tuple:
 
     Devolve (rótulos na grade da série (k,j,i), classes, rótulos a 1 mm (i,j,k), afim RAS da grade de
     1 mm). O SynthSeg segmenta a 1 mm qualquer que seja a série — é a "super-resolução" dele: uma
-    sagital de 5 mm com 6,5 mm entre cortes tem o 3º ventrículo num corte só, mas a segmentação a 1 mm
+    sagital de 5 mm com 6.5 mm entre cortes tem o 3º ventrículo num corte só, mas a segmentação a 1 mm
     tem a largura dele. As medidas são feitas nesta grade; a da série serve à SEG e à tela."""
     import numpy as np
     os.environ.setdefault("DIPY_NN_BACKEND", "torch")
@@ -914,7 +914,7 @@ def _glandula(anteriores: dict):
 def _prostata_zonas(vol, job: dict, glandula):
     """T2 axial → 1 zona de transição / glândula central, 2 zona periférica (MONAI prostate_mri_anatomy, UNet 3D).
 
-    Como no bundle: a imagem em RAS, 0,5 mm isotrópico, intensidade 0–1 e depois z-score, janelas de 96³ com 50% de
+    Como no bundle: a imagem em RAS, 0.5 mm isotrópico, intensidade 0–1 e depois z-score, janelas de 96³ com 50% de
     sobreposição. Antes, o recorte de 108 mm no axial em torno da glândula do TotalSegmentator (o Prostate158 foi
     recortado assim: 20% de cada lado de um campo de 180 mm). As probabilidades voltam à grade da série e ficam só
     perto da glândula."""
@@ -949,7 +949,7 @@ def _prostata_zonas(vol, job: dict, glandula):
     lo, hi_ = cantos[:, :3].min(0), cantos[:, :3].max(0)
     passo = 0.5
     tam = [max(8, int(math.ceil((hi_[d] - lo[d]) / passo)) + 1) for d in range(3)]        # X (R), Y (A), Z (S)
-    etapa(f"zonas da próstata (pesquisa): grade de {tam[0]}×{tam[1]}×{tam[2]} a 0,5 mm")
+    etapa(f"zonas da próstata (pesquisa): grade de {tam[0]}×{tam[1]}×{tam[2]} a 0.5 mm")
     inv = np.linalg.inv(a_sub)
     # da grade RAS (x, y, z) para o índice da série (i, j, k), e normalizado para o grid_sample
     gx, gy, gz = (lo[d] + passo * np.arange(tam[d]) for d in range(3))
@@ -1068,7 +1068,7 @@ def _rotulos_do_mapa(det):
 
 
 def _sim_picai(vol, canais: dict):
-    """Simulado: na glândula, ≥ 2500 é um foco de probabilidade 0,73 (e ≥ 3500, outro de 0,31)."""
+    """Simulado: na glândula, ≥ 2500 é um foco de probabilidade 0.73 (e ≥ 3500, outro de 0.31)."""
     import numpy as np
     det = np.zeros(vol.shape, np.float32)
     det[(vol >= 2500) & (vol < 3500)] = 0.73

@@ -14,7 +14,7 @@ Caminho, o de sempre na literatura (Østergaard 1996; Wintermark 2005):
    voxel pelo índice de oscilação (oSVD); ou um limiar fixo, se ele preferir. O resíduo R(t) dá **CBF** = máx R, **Tmax** = instante do máx.
 5. **CBV** = ∫C / ∫AIF; **MTT** = CBV / CBF (teorema do volume central); **TTP** = instante do pico da curva.
 
-Unidades: na TC, CBV em mL/100 g e CBF em mL/100 g/min (fator de hematócrito 0,73 e densidade 1,04 g/mL); na RM
+Unidades: na TC, CBV em mL/100 g e CBF em mL/100 g/min (fator de hematócrito 0.73 e densidade 1.04 g/mL); na RM
 os valores são **relativos** (a AIF em ΔR2* não é concentração absoluta) — a tela diz isso. MTT e Tmax em segundos.
 
 Ferramenta de pesquisa e ensino: os limiares de penumbra (Tmax > 6 s, CBF < 30%) não são aplicados aqui.

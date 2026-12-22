@@ -1,7 +1,7 @@
 """0.99.15: cefalometria do cavum automática — a geometria num fantoma com respostas conhecidas.
 
 O fantoma é desenhado em mm do paciente (LPS: +y posterior, +z superior), com 1 mm por voxel:
-via aérea vertical (raio 8 mm, estreitando para 4,5 mm em z = 70), palato mole de 36 mm × 10 mm,
+via aérea vertical (raio 8 mm, estreitando para 4.5 mm em z = 70), palato mole de 36 mm × 10 mm,
 palato duro, língua elipsoide, mandíbula com Me e Go conhecidos, hioide e C2–C4.
 """
 import copy
@@ -163,7 +163,7 @@ def test_referencias_trocadas_e_medida_editada(resultado):
     r = copy.deepcopy(resultado)
     r["lingua_ap"].valor, r["lingua_ap"].origem = 70.0, "editado"
     t = CF.texto_do_laudo(r, s)
-    assert "(35 ± 5 mm)" in t and "anteroposterior da língua: 70,0 mm" in t
+    assert "(35 ± 5 mm)" in t and "anteroposterior da língua: 70.0 mm" in t
     assert "corrigidas à mão: comprimento anteroposterior da língua" in t
 
 
@@ -297,13 +297,13 @@ def test_tela_automatica_abre_a_conferencia_e_edita(env, tmp_path, monkeypatch):
         assert avisos and avisos[-1].startswith("Cefalometria pronta"), avisos
         p = tab.cefalometria_painel
         assert p.automatica and p.isVisible()
-        assert p.tabela.item(1, 2).text().startswith("36,")                   # comprimento do palato
+        assert p.tabela.item(1, 2).text().startswith("36.")                   # comprimento do palato
         assert p.tabela.item(1, 4).text() == "automático"
         assert "7. Nível do hioide em relação à coluna: platô inferior de C3." in p.texto()
         # editar digitando: vira "editado" e o texto diz
-        p.tabela.item(5, 2).setText("12,5")
+        p.tabela.item(5, 2).setText("12.5")
         assert p.res["hioide_mp"].valor == pytest.approx(12.5) and p.tabela.item(5, 4).text() == "editado *"
-        assert "hioide ao plano mandibular: 12,5 mm" in p.texto() and "corrigidas à mão" in p.texto()
+        assert "hioide ao plano mandibular: 12.5 mm" in p.texto() and "corrigidas à mão" in p.texto()
         p.tabela.setCurrentCell(5, 2)
         p._voltar_ao_automatico()
         assert p.res["hioide_mp"].origem == "automático"
@@ -343,7 +343,7 @@ def test_a_mao_comeca_vazia_e_anda():
     assert all(m.valor is None for m in r.medidas.values())
     r["palato_comprimento"].valor, r["palato_comprimento"].origem = 33.0, "editado"
     t = CF.texto_do_laudo(r, automatica=False)
-    assert "1. Comprimento do palato mole: 33,0 mm (34 ± 6 mm)." in t and "corrigidas" not in t
+    assert "1. Comprimento do palato mole: 33.0 mm (34 ± 6 mm)." in t and "corrigidas" not in t
 
 
 def test_tarefas_sao_abertas_e_de_tc():
@@ -470,7 +470,7 @@ def test_automatica_na_chegada_e_o_botao_abre_o_resultado(env, tmp_path, monkeyp
         from ipe.imaging import overlays as O
         from ipe.ui.viewer.overlay_draw import slice_tolerance
         linhas = [o for o in tab.overlay_objects if o.source == CF.FONTE_OVERLAY]
-        assert len(linhas) == 1 and any(g.text.startswith("1: 36,") for g in linhas[0].planar)
+        assert len(linhas) == 1 and any(g.text.startswith("1: 36.") for g in linhas[0].planar)
         p.tabela.setCurrentCell(1, 2)                                    # comprimento do palato
         assert p.ver_no_quadro()
         vp = tab.active

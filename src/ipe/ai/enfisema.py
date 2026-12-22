@@ -12,7 +12,7 @@ original. Para cada lobo, cada pulmão e o total:
 Cada lobo é erodido 1 voxel (a borda com a parede e o mediastino tem volume parcial). As vias aéreas dentro do
 lobo (brônquios lobares e segmentares) entram na conta: somam pouco, mas somam, e a tela diz.
 
-O número depende de como a TC foi feita, e a elegibilidade avisa: corte fino (≤ 1,5 mm), filtro suave
+O número depende de como a TC foi feita, e a elegibilidade avisa: corte fino (≤ 1.5 mm), filtro suave
 (ex.: B30, STANDARD; filtro de pulmão/osso aumenta o ruído e a %LAA), sem contraste, inspiração plena. A
 traqueia serve de conferência da calibração do ar (perto de −1000 HU).
 
@@ -83,7 +83,7 @@ PADROES = {
 CAIXAS = ((CHAVE_RUIDO, "Reduzir o ruído antes do limiar quando a série é ruidosa (filtro duro ou ar da traqueia com "
                         "desvio alto)",
            "O ruído de um filtro duro (pulmão, osso) põe pontinhos abaixo de −950 HU no pulmão todo e aumenta a %LAA. "
-           "Com esta opção, nessas séries o Ipê aplica um filtro gaussiano leve (σ 0,8 mm) antes do limiar, como se "
+           "Com esta opção, nessas séries o Ipê aplica um filtro gaussiano leve (σ 0.8 mm) antes do limiar, como se "
            "faz para aproximar um filtro suave. O resultado diz quando isso foi feito."),)
 PERFIL = {"modalidades": CHAVE_MODALIDADES, "exame_contem": CHAVE_EXAME_CONTEM, "prior_ct": CHAVE_PRIOR_CT,
           "prior_mr": CHAVE_PRIOR_CT, "espessura": CHAVE_ESPESSURA, "min_cortes": CHAVE_MIN_CORTES}
@@ -188,7 +188,7 @@ def serie_melhor(repo, study_uid: str, series_uid: str, settings=None) -> str | 
 
 
 def reduzir_ruido(dados: np.ndarray, caixa: tuple, vol) -> np.ndarray:
-    """Os HU da caixa dos pulmões com um filtro gaussiano leve (σ 0,8 mm; no z só em corte de até 1,5 mm)."""
+    """Os HU da caixa dos pulmões com um filtro gaussiano leve (σ 0.8 mm; no z só em corte de até 1.5 mm)."""
     k0, k1, j0, j1, i0, i1 = caixa
     sub = np.asarray(dados[k0:k1, j0:j1, i0:i1], np.float32)
     dz = abs(float(vol.dz))
@@ -272,7 +272,7 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
                  is_[-1] + 1 + m)
         dados = reduzir_ruido(dados, caixa, vol)
         res.ruido_reduzido = True
-        res.elegibilidade += f"; ruído reduzido antes do limiar (gaussiano σ {SIGMA_MM:.1f} mm)".replace(".", ",")
+        res.elegibilidade += f"; ruído reduzido antes do limiar (gaussiano σ {SIGMA_MM:.1f} mm)"
     hus: dict[str, np.ndarray] = {s: np.asarray(dados[mk], np.float32) for s, mk in mascaras.items()}
     if not hus:
         res.avisos.append("a IA não achou os pulmões nesta série")
@@ -315,11 +315,11 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
             res.avisos.append(f"ar da traqueia em {res.traqueia_hu:.0f} HU (o esperado é perto de −1000): a "
                               f"calibração mexe na %LAA")
     if esp > ESPESSURA_MAX:
-        res.avisos.append(f"cortes de {esp:.1f} mm: a %LAA−950 é validada em cortes finos (≤ 1,5 mm); corte grosso "
+        res.avisos.append(f"cortes de {esp:.1f} mm: a %LAA−950 é validada em cortes finos (≤ 1.5 mm); corte grosso "
                           f"a subestima")
     if ruidosa and res.ruido_reduzido:
         motivo = f"filtro {cab['kernel']} (duro)" if duro else f"ruído alto (DP do ar da traqueia {res.ruido_hu:.0f} HU)"
-        sig = f"{SIGMA_MM:.1f}".replace(".", ",")
+        sig = f"{SIGMA_MM:.1f}"
         res.avisos.append(f"{motivo}: o ruído foi reduzido antes do limiar (gaussiano σ {sig} mm); o padrão "
                           f"continua sendo a série de filtro suave (ex.: B30, STANDARD)")
     elif ruidosa:
@@ -408,7 +408,7 @@ def gravar(t, res: Resultado, versao: str, db, storage_root, repo=None, settings
 
 
 def _pct(v) -> str:
-    return "—" if v is None else f"{float(v):.1f}".replace(".", ",") + "%"
+    return "—" if v is None else f"{float(v):.1f}" + "%"
 
 
 def resumo(res: Resultado) -> str:
@@ -438,7 +438,7 @@ def frase(a: dict) -> str:
 
     def v(k, casas=1):
         x = (n.get(k) or {}).get("v")
-        return None if x is None else f"{float(x):.{casas}f}".replace(".", ",")
+        return None if x is None else f"{float(x):.{casas}f}"
     txt = f"Áreas de baixa atenuação pulmonar (< −950 HU) em {v('laa_total')}% do volume pulmonar"
     lados = [f"{nome} {v(k)}%" for k, nome in (("laa_D", "direito"), ("laa_E", "esquerdo")) if v(k) is not None]
     if lados:

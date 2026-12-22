@@ -88,7 +88,7 @@ class ToftsDialog(QDialog):
         f.addRow("Início da injeção (depois da pré):", self.s_inicio)
         self.s_t10 = QDoubleSpinBox(minimum=100, maximum=5000, value=cfg.t10_ms, decimals=0, suffix=" ms", singleStep=50)
         self.s_t10.setToolTip("O T1 do tecido antes do contraste. Não há mapa de T1 no exame de rotina: é um valor "
-                              "de literatura (fibroglandular: cerca de 1250 ms a 1,5 T e 1450 ms a 3 T).")
+                              "de literatura (fibroglandular: cerca de 1250 ms a 1.5 T e 1450 ms a 3 T).")
         f.addRow("T1 do tecido antes do contraste:", self.s_t10)
         self.s_t10s = QDoubleSpinBox(minimum=100, maximum=5000, value=cfg.t10_sangue_ms, decimals=0, suffix=" ms",
                                      singleStep=50)
@@ -100,7 +100,7 @@ class ToftsDialog(QDialog):
         f.addRow("TR:", self.s_tr)
         f.addRow("Ângulo de inclinação:", self.s_ang)
         self.s_r1 = QDoubleSpinBox(minimum=1, maximum=20, value=cfg.r1, decimals=1, suffix=" /(mM·s)", singleStep=0.1)
-        self.s_r1.setToolTip("Relaxividade do contraste: cerca de 4,5 para os agentes de gadolínio comuns a 1,5 T, "
+        self.s_r1.setToolTip("Relaxividade do contraste: cerca de 4.5 para os agentes de gadolínio comuns a 1.5 T, "
                              "um pouco menos a 3 T; mais para os de alta relaxividade.")
         f.addRow("Relaxividade do contraste:", self.s_r1)
         self.s_hct = QDoubleSpinBox(minimum=0.2, maximum=0.6, value=cfg.hematocrito, decimals=2, singleStep=0.01)

@@ -138,7 +138,7 @@ PASSO_PADRAO = 2e-4
 
 def codificar_quase(arr: np.ndarray, passo: float, bits: int) -> tuple[bytes, str] | None:
     """HTJ2K com perda mínima (quantização fina), conferida: o erro máximo da volta tem de caber em
-    `passo`·2^bits·2,5 níveis; senão None (e quem chamou usa a cópia sem perda)."""
+    `passo`·2^bits·2.5 níveis; senão None (e quem chamou usa a cópia sem perda)."""
     try:
         import imagecodecs
         b = bytes(imagecodecs.htj2k_encode(arr, level=passo, reversible=False, prog_order="RPCL",

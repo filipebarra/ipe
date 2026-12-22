@@ -73,13 +73,13 @@ def test_revisar_pela_api(servidor):
     r = _api(srv, "/api/web/achados/revisar", {"id": a["id"], "estado": "confirmado"})
     assert r["achado"]["estado"] == "confirmado" and "Administrador" in r["achado"]["revisao"]
     d = _api(srv, f"/api/web/achados?study={srv.estudo}")
-    assert "12,4%" in d["texto_laudo"] and d["texto_laudo"] == WEB.texto_dos_achados(srv.repo_, srv.estudo)
+    assert "12.4%" in d["texto_laudo"] and d["texto_laudo"] == WEB.texto_dos_achados(srv.repo_, srv.estudo)
     # corrigir (vírgula decimal): fica "corrigido" e o laudo leva o número do médico
-    r = _api(srv, "/api/web/achados/revisar", {"id": a["id"], "corrigidos": {"laa_total": "10,5", "laa_D": "13"},
+    r = _api(srv, "/api/web/achados/revisar", {"id": a["id"], "corrigidos": {"laa_total": "10.5", "laa_D": "13"},
                                                "nota": "conferido"})
     assert r["achado"]["estado"] == "corrigido" and r["achado"]["nota"] == "conferido"
     assert srv.repo_.achado(a["id"])["corrigidos"] == {"laa_total": 10.5}            # igual ao da IA não conta
-    assert "10,5%" in _api(srv, f"/api/web/achados?study={srv.estudo}")["texto_laudo"]
+    assert "10.5%" in _api(srv, f"/api/web/achados?study={srv.estudo}")["texto_laudo"]
     # número inválido: 400, nada muda
     with pytest.raises(urllib.error.HTTPError) as e:
         _api(srv, "/api/web/achados/revisar", {"id": a["id"], "corrigidos": {"laa_total": "abc"}})
@@ -129,12 +129,12 @@ def test_revisar_no_navegador_e_mandar_ao_laudo(servidor):
         import os
         if os.environ.get("IPE_SHOT_DIR"):
             pg.screenshot(path=os.path.join(os.environ["IPE_SHOT_DIR"], "achados_web.png"))
-        pg.fill(f".achados-ia .achado[data-id='{srv.achado}'] input[name='laa_total']", "9,9")
+        pg.fill(f".achados-ia .achado[data-id='{srv.achado}'] input[name='laa_total']", "9.9")
         pg.click(f".achados-ia .achado[data-id='{srv.achado}'] button[type=submit]")
         pg.wait_for_function(f"() => document.querySelector(\".achados-ia .achado[data-id='{srv.achado}']\")?.classList.contains('corrigido')", timeout=10000)
         assert srv.repo_.achado(srv.achado)["corrigidos"] == {"laa_total": 9.9}
         # mandar ao laudo: abre o laudo e o texto entra
         pg.click(".achados-ia button:has-text('Mandar ao laudo')")
-        pg.wait_for_function("() => (document.querySelector('.painel-laudo textarea, .laudo textarea')?.value || '').includes('9,9%')", timeout=15000)
+        pg.wait_for_function("() => (document.querySelector('.painel-laudo textarea, .laudo textarea')?.value || '').includes('9.9%')", timeout=15000)
         b.close()
     assert not erros, erros

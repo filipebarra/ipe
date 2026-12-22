@@ -673,7 +673,7 @@ class VpDesenhoMixin:
         return zoom_txt
 
     def escala_da_letra(self, chave: str) -> float:
-        """Quanto o usuário aumentou (ou diminuiu) a letra, de 0,6 a 2,5."""
+        """Quanto o usuário aumentou (ou diminuiu) a letra, de 0.6 a 2.5."""
         if self.settings is None:
             return 1.0
         try:

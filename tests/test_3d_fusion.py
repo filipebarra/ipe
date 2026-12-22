@@ -456,7 +456,7 @@ def test_gui_canal_e_arcada_salva(env, sample_dir):
 
 # ---------------------------------------------------------------- 0.100.167: canal em 1 clique, implante, arcada automática
 def _mandibula_sintetica(vox=0.6, ruido=40.0, seed=0, realista=False):
-    """Volume sintético: mandíbula em ferradura (osso 1200 HU) com um canal escuro (250 HU, raio 1,6 mm)
+    """Volume sintético: mandíbula em ferradura (osso 1200 HU) com um canal escuro (250 HU, raio 1.6 mm)
     1 mm para lingual do eixo da arcada, subindo de 8 mm (frente) para 14 mm (atrás)."""
     from ipe.imaging.volume import Volume
     nx, ny, nz = 200, 170, 130
@@ -719,7 +719,7 @@ def test_gui_mover_pontos_da_arcada(env, sample_dir, monkeypatch):
 
 
 def test_canal_em_um_clique_realista_clique_fora_do_canal():
-    """Osso esponjoso + cortical + parede do canal + falhas de medula + ruído: o clique 2,5 mm fora do canal
+    """Osso esponjoso + cortical + parede do canal + falhas de medula + ruído: o clique 2.5 mm fora do canal
     (como na panorâmica) tem de ser encostado no canal; o traçado não pode ir para a borda do osso."""
     from ipe.imaging.dental import Arcada
     from ipe.imaging.dental_canal import tracar_canal

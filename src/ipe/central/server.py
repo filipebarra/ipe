@@ -46,7 +46,7 @@ def log_abertura_web(d: dict, ip: str = "") -> str:
 
     def num(v, casas=2) -> str:
         try:
-            return f"{max(0.0, min(float(v), 99999.0)):.{casas}f}".replace(".", ",")
+            return f"{max(0.0, min(float(v), 99999.0)):.{casas}f}"
         except (TypeError, ValueError):
             return "?"
 

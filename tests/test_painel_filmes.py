@@ -74,7 +74,7 @@ def test_filtro_e_periodo():
 
 def test_duracao_em_texto():
     assert F.duracao(None) == "—" and F.duracao(0.5) == "30 min"
-    assert F.duracao(5.25) == "5,2 h" and F.duracao(74.4) == "3,1 d"
+    assert F.duracao(5.25) == "5.2 h" and F.duracao(74.4) == "3.1 d"
 
 
 # ------------------------------------------------------------------ banco

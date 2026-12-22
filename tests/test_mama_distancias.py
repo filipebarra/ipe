@@ -5,7 +5,7 @@ mamilo e peitoral". As três referências foram medidas nos três exames reais d
 virar número na tela: nos 6 seios o mamilo automático caiu no ápice da cúpula da pele (a 30 mm de
 distância a pele já está 8 a 25 mm atrás do ponto), a profundidade mamilo→parede deu 24 a 58 mm, e
 sondas no meio do caminho deram 4 a 15 mm de pele e 12 a 29 mm de parede. Depois das referências
-prontas, cada lesão sai em 0,04 s.
+prontas, cada lesão sai em 0.04 s.
 
 O fantoma aqui é geométrico de propósito: com a forma conhecida, dá para exigir o número exato.
 """

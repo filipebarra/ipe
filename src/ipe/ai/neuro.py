@@ -86,7 +86,7 @@ CASAS = {"evans": 2, "calosal": 0, "hipo_assim": 0, "vic": 0}
 DERIVADAS = ("evans", "hipo_assim")
 CHAVE_REFERENCIAS = "neuro.referencias"
 REFERENCIAS = {
-    "evans": "acima de 0,30 indica ventriculomegalia",
+    "evans": "acima de 0.30 indica ventriculomegalia",
     "v3": "",
     "calosal": "abaixo de 90° favorece hidrocefalia de pressão normal",
 }
@@ -293,7 +293,7 @@ def calcular(vol, rotulos: dict, settings=None) -> Resultado:
                 linhas.append(onde)
         if larguras:
             m3.valor, m3.linhas = float(np.mean(larguras)), linhas
-            m3.texto = " / ".join(f"{x:.1f}".replace(".", ",") for x in larguras) + " mm"
+            m3.texto = " / ".join(f"{x:.1f}" for x in larguras) + " mm"
         else:
             m3.motivo = "3º ventrículo fino demais para medir"
 

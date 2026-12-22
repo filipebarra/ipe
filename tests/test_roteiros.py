@@ -24,7 +24,7 @@ def test_mrpi_e_mrpi2():
     assert res["MRPI 2.0"] == pytest.approx(2.0)
     assert a.pronto()
     texto = R.texto_do_laudo(a)
-    assert "MRPI: 10,00 (referência: acima de 13,55" in texto and "MRPI 2.0: 2,00" in texto
+    assert "MRPI: 10.00 (referência: acima de 13.55" in texto and "MRPI 2.0: 2.00" in texto
 
 
 def test_mrpi_sem_os_opcionais_nao_mostra_mrpi2():
@@ -57,7 +57,7 @@ def test_avisos_de_plano_e_espessura():
     p = R.MRPI.passos[0]                              # ponte: sagital
     assert R.avisos_da_medida(p, "Sagital", 1.0) == []
     av = R.avisos_da_medida(p, "Axial", 5.0)
-    assert any("plano axial" in x for x in av) and any("5,0" in x or "5.0" in x for x in av)
+    assert any("plano axial" in x for x in av) and any("5.0" in x or "5.0" in x for x in av)
 
 
 def test_refazer_tira_a_mais_antiga():
@@ -110,7 +110,7 @@ def test_painel_captura_as_medidas_e_anda_sozinho(aba):
     assert painel.passo_atual().id == "cranio"        # andou sozinho
     _medir(vp, "line", [(5, 50), (5 + 125 / sp[1], 50)])
     assert painel.andamento.pronto()
-    assert "Índice de Evans: 0,32" in painel.texto()
+    assert "Índice de Evans: 0.32" in painel.texto()
     assert not painel.andamento.avisos.get("cornos")  # TC axial: o plano é o pedido
 
 
@@ -149,7 +149,7 @@ def test_bulbos_somam_os_cortes_e_trocam_o_mesmo_corte():
     assert res["Volume dos bulbos olfatórios (soma)"] == pytest.approx(104.0)
     a.registrar(R.BULBOS.passos[2], 6.5)
     t = R.texto_do_laudo(a)
-    assert "Volume do bulbo olfatório direito: 54 mm³." in t and "sulco olfatório direito: 6,5 mm" in t
+    assert "Volume do bulbo olfatório direito: 54 mm³." in t and "sulco olfatório direito: 6.5 mm" in t
     assert "8 mm" in t
 
 

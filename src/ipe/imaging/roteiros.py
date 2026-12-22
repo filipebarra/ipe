@@ -63,7 +63,7 @@ class Resultado:
     def texto_valor(self) -> str:
         if self.valor is None:
             return "—"
-        v = f"{self.valor:.{self.casas}f}".replace(".", ",")
+        v = f"{self.valor:.{self.casas}f}"
         return f"{v} {self.unidade}".strip()
 
 
@@ -104,7 +104,7 @@ def _mrpi(valores: dict) -> list:
         Resultado("Pedúnculo cerebelar médio", mcp, "mm", casas=1),
         Resultado("Pedúnculo cerebelar superior", scp, "mm", casas=1),
         Resultado("PCM / PCS", ms),
-        Resultado("MRPI", mrpi, referencia="acima de 13,55 associado a PSP (Quattrone et al., 2008)"),
+        Resultado("MRPI", mrpi, referencia="acima de 13.55 associado a PSP (Quattrone et al., 2008)"),
     ]
     if v3 is not None or fh is not None:
         v3fh = _razao(v3, fh)
@@ -114,7 +114,7 @@ def _mrpi(valores: dict) -> list:
             Resultado("Cornos frontais", fh, "mm", casas=1),
             Resultado("3º ventrículo / cornos frontais", v3fh),
             Resultado("MRPI 2.0", mrpi2,
-                      referencia="≥ 2,18 PSP-P × doença de Parkinson; ≥ 2,50 PSP-RS × doença de Parkinson "
+                      referencia="≥ 2.18 PSP-P × doença de Parkinson; ≥ 2.50 PSP-RS × doença de Parkinson "
                                  "(Quattrone et al.)"),
         ]
     return out
@@ -156,7 +156,7 @@ def _evans(valores: dict) -> list:
     return [Resultado("Cornos frontais", fh, "mm", casas=1),
             Resultado("Diâmetro interno do crânio", cr, "mm", casas=1),
             Resultado("Índice de Evans", _razao(fh, cr),
-                      referencia="acima de 0,30 indica ventriculomegalia")]
+                      referencia="acima de 0.30 indica ventriculomegalia")]
 
 
 EVANS = Roteiro(

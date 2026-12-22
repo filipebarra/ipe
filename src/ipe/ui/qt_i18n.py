@@ -334,5 +334,30 @@ def install() -> bool:
         if cls is None or getattr(cls, "_i18n_base", None) is not None:
             continue
         setattr(m, name, _make_subclass(cls, idx, name in _CTOR_LIST_ARG))
+    _ponto_decimal(QtWidgets, QtGui)
     _installed = True
     return True
+
+
+def _ponto_decimal(QtWidgets, QtGui) -> None:
+    """0.100.193: decimal com ponto em todos os idiomas também nos campos numéricos do Qt (QDoubleSpinBox e
+    QDoubleValidator seguiam o idioma do sistema: vírgula num Windows em português)."""
+    from PySide6.QtCore import QLocale
+    loc = QLocale.c()
+    loc.setNumberOptions(QLocale.OmitGroupSeparator | QLocale.RejectGroupSeparator)
+
+    def sub(mod, nome):
+        base = getattr(mod, nome, None)
+        if base is None or getattr(base, "_ponto_base", None) is not None:
+            return
+
+        class ComPonto(base):
+            def __init__(self, *args, **kwargs):
+                super().__init__(*args, **kwargs)
+                self.setLocale(loc)
+        ComPonto.__name__ = base.__name__
+        ComPonto.__qualname__ = base.__qualname__
+        ComPonto._ponto_base = base
+        setattr(mod, nome, ComPonto)
+    sub(QtWidgets, "QDoubleSpinBox")
+    sub(QtGui, "QDoubleValidator")

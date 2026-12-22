@@ -15,7 +15,7 @@ Como cada parte é feita:
   lesão.
 * **Campo**: o plano **inteiro** (0.68, pedido dele: *"não aplique zoom na lesão no SC. mantenha
   o zoom no objeto todo"*) — a mama no sagital, as duas mamas no coronal e no axial — cada um na
-  proporção física dele (um coronal de 33,6 × 25 cm não vira quadrado), com régua de 10 mm. Com
+  proporção física dele (um coronal de 33.6 × 25 cm não vira quadrado), com régua de 10 mm. Com
   corte de 3 mm o axial e o coronal reconstruídos ficam em degraus; isso é a aquisição.
 * **Fase**: a 2ª fase da dinâmica (a primeira pós-contraste do VIBRANT), também a pedido dele.
 * **A curva** é o sinal médio **da lesão inteira** em cada fase, em % sobre a pré-contraste, com

@@ -67,7 +67,7 @@ TITULO_CADIA = "T1 sintético de 1 mm a partir de uma série 2D do crânio (Synt
 EXPLICACAO_CADIA = ("Cria no exame uma série T1 de 1 mm, isotrópica, a partir de uma série de qualquer contraste e "
                     "espessura (por exemplo o sagital T1 de 5 mm), para abrir no MPR e medir os índices do crânio "
                     "quando o protocolo não tem T1 3D. É imagem sintética: serve para medir a anatomia, não para "
-                    "procurar lesão. Na chegada, só roda nos exames que não têm uma série fina (até 1,5 mm).")
+                    "procurar lesão. Na chegada, só roda nos exames que não têm uma série fina (até 1.5 mm).")
 #: na chegada: exame com uma série assim já tem MPR bom — o sintético não acrescenta
 FINO_MM = 1.5
 
@@ -83,7 +83,7 @@ def config(settings, chave):
 
 
 def tem_serie_fina(repo, study_uid: str) -> bool:
-    """O exame já tem uma série de RM/TC fina (≤ 1,5 mm) com cortes bastantes para um MPR."""
+    """O exame já tem uma série de RM/TC fina (≤ 1.5 mm) com cortes bastantes para um MPR."""
     from ipe.ai import totalseg as TS
     try:
         for s in repo.series_for_study(study_uid):
@@ -113,7 +113,7 @@ def escolher_serie(repo, study_uid: str, settings=None):
     if info and not exame_serve(info, settings):
         return None, "o T1 sintético é para a RM do crânio"
     if tem_serie_fina(repo, study_uid):
-        return None, "o exame já tem uma série fina (até 1,5 mm): o T1 sintético não é necessário"
+        return None, "o exame já tem uma série fina (até 1.5 mm): o T1 sintético não é necessário"
     return TS.escolher_serie(repo, study_uid, settings, PERFIL, config, min_absoluto=MIN_CORTES)
 
 

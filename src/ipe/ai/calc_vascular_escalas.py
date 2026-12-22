@@ -12,8 +12,8 @@
   a artéria de lado a lado por ≥ 1 mm) + L (classe do comprimento somado: 0 sem; 1–4 pelos quartis da amostra dos
   autores — o artigo dá mediana 33 mm e intervalo interquartil 12–84 mm, usados aqui como cortes).
 
-Tudo é **estimativa**: "vaso" é o conjunto de trechos ligados a até 2,5 mm uns dos outros; "trilho" são dois trechos
-alongados paralelos a 0,5–3,5 mm; "sem luz" é um trecho com 1 mm ou mais de espessura por pelo menos 1 mm; a
+Tudo é **estimativa**: "vaso" é o conjunto de trechos ligados a até 2.5 mm uns dos outros; "trilho" são dois trechos
+alongados paralelos a 0.5–3.5 mm; "sem luz" é um trecho com 1 mm ou mais de espessura por pelo menos 1 mm; a
 extensão do vaso é o comprimento dele sobre a profundidade da mama na imagem. O médico confere nas imagens.
 """
 from __future__ import annotations

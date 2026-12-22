@@ -20,7 +20,7 @@ Saem as áreas (cm²), o HU médio do músculo (densidade muscular) e, com a alt
 muscular (SMA/altura², cm²/m²); com o peso, o IMC. Altura, peso e sexo vêm do arquivo (PatientSize,
 PatientWeight, PatientSex) e o médico confirma ou digita numa janela antes da conta, ou depois em
 Achados de IA ▸ Altura e peso… (0.99.80, `ai/biometria.py`). A referência de sarcopenia vai como **texto ao
-lado**, nunca como veredito: Prado et al., Lancet Oncol 2008 — índice < 52,4 cm²/m² (homens) e < 38,5
+lado**, nunca como veredito: Prado et al., Lancet Oncol 2008 — índice < 52.4 cm²/m² (homens) e < 38.5
 (mulheres), em pacientes com câncer de pulmão e TGI obesos; com o IMC, também Martin et al., J Clin Oncol 2013
 (sarcopenia: < 43 cm²/m² em homens com IMC < 25, < 53 com IMC ≥ 25, < 41 em mulheres; mioesteatose:
 densidade muscular < 41 HU com IMC < 25, < 33 HU com IMC ≥ 25).
@@ -28,10 +28,10 @@ densidade muscular < 41 HU com IMC < 25, < 33 HU com IMC ≥ 25).
 **Esteatose.** Fígado e baço da tarefa `total`, erodidos 2 voxels (a borda tem volume parcial):
 média e mediana do HU, fígado − baço e fígado / baço. Com contraste (ContrastBolusAgent ou a descrição)
 os limiares de TC sem contraste não valem, e a tela diz. Referências, também como texto, na TC sem contraste
-e 100% específicas para esteatose ≥ 30%: fígado − baço < −9 HU ou fígado / baço < 0,8 (Park et al., Radiology
+e 100% específicas para esteatose ≥ 30%: fígado − baço < −9 HU ou fígado / baço < 0.8 (Park et al., Radiology
 2006;239:105) e fígado < 48 HU (Pickhardt et al., Eur Radiol 2012;22:1075). Desde a 0.99.80 sai também um
 **resultado** em texto (`resultado_esteatose`): compatível com esteatose moderada a acentuada quando um
-desses critérios bate; fígado menos denso que o baço (fígado / baço < 1,0) sem bater nenhum = esteatose
+desses critérios bate; fígado menos denso que o baço (fígado / baço < 1.0) sem bater nenhum = esteatose
 leve possível; senão, sem sinais de esteatose moderada ou acentuada (a TC não exclui a leve). Na série com
 contraste, não classifica.
 
@@ -164,7 +164,7 @@ def numeros_biometria(sma, musculo_hu, altura, peso, sexo) -> tuple[dict, list]:
         avisos.append("sem a altura do paciente (no arquivo ou digitada): o índice muscular não sai")
     if not peso:
         avisos.append("sem o peso do paciente: o IMC e as referências de Martin (2013) não saem")
-    ref = {"M": "< 52,4", "F": "< 38,5"}.get(sexo)
+    ref = {"M": "< 52.4", "F": "< 38.5"}.get(sexo)
     if ref:
         avisos.append(f"referência de sarcopenia ({'homens' if sexo == 'M' else 'mulheres'}): índice "
                       f"{ref} cm²/m² (Prado et al., Lancet Oncol 2008) — texto de referência, não diagnóstico")
@@ -182,7 +182,7 @@ def numeros_biometria(sma, musculo_hu, altura, peso, sexo) -> tuple[dict, list]:
         def _cmp(v, lim, casas, un):
             if v is None:
                 return ""
-            return (f" (medido {f'{v:.{casas}f}'.replace('.', ',')} {un}: "
+            return (f" (medido {f'{v:.{casas}f}'} {un}: "
                     + ("abaixo do corte" if v < lim else "no corte ou acima") + ")")
         quem = {"M": "homem", "F": "mulher"}.get(sexo, "")
         partes = []
@@ -190,7 +190,7 @@ def numeros_biometria(sma, musculo_hu, altura, peso, sexo) -> tuple[dict, list]:
             partes.append(f"sarcopenia com índice < {lim_smi:.0f} cm²/m²" + _cmp(smi, lim_smi, 1, "cm²/m²"))
         partes.append(f"mioesteatose com densidade muscular < {lim_hu:.0f} HU" + _cmp(musculo_hu, lim_hu, 0, "HU"))
         avisos.append("referências de Martin et al., J Clin Oncol 2013, para "
-                      + (quem + ", " if quem else "") + "IMC " + f"{imc:.1f}".replace(".", ",") + " kg/m²: "
+                      + (quem + ", " if quem else "") + "IMC " + f"{imc:.1f}" + " kg/m²: "
                       + "; ".join(partes) + " — texto de referência, não diagnóstico")
     else:
         avisos.append("referências de Martin et al., J Clin Oncol 2013, sem o IMC não há classificação: mioesteatose "
@@ -470,7 +470,7 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
             res.avisos_figado.append("série com contraste: os limiares de esteatose da TC sem contraste não valem")
         else:
             res.avisos_figado.append("referências na TC sem contraste, 100% específicas para esteatose de 30% ou "
-                                     "mais: fígado − baço < −9 HU ou fígado / baço < 0,8 (Park et al., Radiology "
+                                     "mais: fígado − baço < −9 HU ou fígado / baço < 0.8 (Park et al., Radiology "
                                      "2006) e fígado < 48 HU (Pickhardt et al., Eur Radiol 2012) — texto de "
                                      "referência, não diagnóstico")
     # ---------------- densidade óssea em L1 e L1–L4 (0.100.129)
@@ -587,7 +587,7 @@ def frase(a: dict) -> str:
 
     def v(k, casas=1):
         x = (n.get(k) or {}).get("v")
-        return None if x is None else f"{float(x):.{casas}f}".replace(".", ",")
+        return None if x is None else f"{float(x):.{casas}f}"
     if a.get("tipo") == DO.TIPO_OSSO:
         return DO.frase(a)
     if a.get("tipo") == TIPO_L3:

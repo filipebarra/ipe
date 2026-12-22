@@ -306,7 +306,7 @@ class Database:
 
 def _criar_e_migrar(engine) -> None:
     """Cria as tabelas que faltam e acrescenta as colunas novas. 0.100.34: uma consulta ao catálogo para tudo (no
-    PostgreSQL, perguntar tabela por tabela levava 1,5 s a cada abertura do banco)."""
+    PostgreSQL, perguntar tabela por tabela levava 1.5 s a cada abertura do banco)."""
     from sqlalchemy import inspect
     insp = inspect(engine)
     existentes = set(insp.get_table_names())

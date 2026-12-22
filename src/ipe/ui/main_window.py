@@ -1900,7 +1900,7 @@ class MainWindow(ImpressoesMixin, BancosMixin, FilmeUSMixin, DocumentosMixin, QM
         ram = process_ram_mb()
         parts = []
         if ram is not None:
-            parts.append(f"RAM do programa: {ram:,.0f} MB".replace(",", "."))
+            parts.append(f"RAM do programa: {ram:,.0f} MB".replace(",", " "))
         parts.append(f"Cache de imagens: {self.cache.used_mb:.0f} / {self.cache.max_bytes / 1024 / 1024:.0f} MB")
         if vol_mb:
             parts.append(f"Volumes MPR: {vol_mb:.0f} MB")
@@ -2176,12 +2176,12 @@ class MainWindow(ImpressoesMixin, BancosMixin, FilmeUSMixin, DocumentosMixin, QM
         abrir_instalador_extras(self, settings=self.settings)
 
     def instalar_dce(self) -> None:
-        """0.100.119: Configurações ▸ CAD/IA ▸ Instalar o alinhamento da dinâmica da mama (elastix, ~1,5 GB)."""
+        """0.100.119: Configurações ▸ CAD/IA ▸ Instalar o alinhamento da dinâmica da mama (elastix, ~1.5 GB)."""
         from ipe.ai import extras as EX
         from ipe.ui.segmentacao import abrir_instalador_extras
         abrir_instalador_extras(self, ["dce"], settings=self.settings, texto=(
             "Instala, uma vez e com internet, o ambiente do alinhamento da dinâmica da mama: o elastix (registro "
-            "conjunto e deformável em 3D) num ambiente só dele, de cerca de 1,5 GB em disco.\n\n"
+            "conjunto e deformável em 3D) num ambiente só dele, de cerca de 1.5 GB em disco.\n\n"
             "Depois, a IA “Dinâmica da mama: alinhar as fases” fica disponível no menu IA do banco e, se você ligar "
             "em CAD/IA, roda sozinha quando a RM de mama chega.\n\nAgora:\n"
             + EX.texto_prontidao(self.settings, ("dce",)) + "\n\nAbrir o instalador?"))

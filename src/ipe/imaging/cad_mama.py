@@ -94,7 +94,7 @@ def maior_diametro(pontos_mm: np.ndarray, voxel_mm: np.ndarray) -> float:
 
     Reusar o `max_diam_mm` do segmentador dava um absurdo visível: ele soma só o menor lado
     **no plano**, e com corte de 10 mm o "maior diâmetro 3D" saía **menor** que o diâmetro
-    crânio-caudal da própria caixa (26,4 mm contra 30,0 mm). Aqui a correção é meio voxel em
+    crânio-caudal da própria caixa (26.4 mm contra 30.0 mm). Aqui a correção é meio voxel em
     cada ponta, projetado na direção medida — assim o maior diâmetro nunca fica abaixo de um
     dos lados.
     """

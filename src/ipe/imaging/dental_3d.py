@@ -243,7 +243,7 @@ def planejamento_malhas(dados: dict) -> list:
 
 
 def passo_para_malha(forma, alvo_vox: float = 220.0 ** 3) -> int:
-    """Quanto reduzir a máscara do osso antes da malha (CBCT de 0,1–0,3 mm passa de 500³ voxels)."""
+    """Quanto reduzir a máscara do osso antes da malha (CBCT de 0.1–0.3 mm passa de 500³ voxels)."""
     n = float(np.prod(forma))
     return max(1, int(np.ceil((n / alvo_vox) ** (1 / 3))))
 

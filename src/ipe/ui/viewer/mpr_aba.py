@@ -89,9 +89,8 @@ class MPRMixin:
         if est > limit and not perguntar:
             return None
         if est > limit and QMessageBox.question(
-                self, "MPR", f"O volume vai ocupar cerca de {est:,.0f} MB de memória, acima do "
-                f"limite de {limit:,.0f} MB (Preferências → Desempenho).\n\nMontar mesmo assim?"
-                .replace(",", ".")) != QMessageBox.Yes:
+                self, "MPR", f"O volume vai ocupar cerca de {est:.0f} MB de memória, acima do "
+                f"limite de {limit:.0f} MB (Preferências → Desempenho).\n\nMontar mesmo assim?") != QMessageBox.Yes:
             return None
         if not perguntar:
             # pedido do protocolo ao abrir o exame: sem janela de progresso — ela aparecia e
@@ -252,9 +251,8 @@ class MPRMixin:
         limite = int(self.settings.get("performance.max_volume_mb", 0) or auto_volume_mb())
         if est > limite and QMessageBox.question(
                 self, "Reconstrução do mapa",
-                f"O volume do mapa vai ocupar cerca de {est:,.0f} MB, acima do limite de "
-                f"{limite:,.0f} MB (Preferências → Desempenho).\n\nMontar mesmo assim?"
-                .replace(",", ".")) != QMessageBox.Yes:
+                f"O volume do mapa vai ocupar cerca de {est:.0f} MB, acima do limite de "
+                f"{limite:.0f} MB (Preferências → Desempenho).\n\nMontar mesmo assim?") != QMessageBox.Yes:
             return None
         dlg = QProgressDialog(f"Montando o volume do mapa {MAPS[kind][0]}…", "Cancelar",
                               0, sess.maps.n, self)

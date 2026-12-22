@@ -71,12 +71,12 @@ def test_pirads_no_navegador(servidor, env, tmp_path):
         assert _esperar(lambda: pg.inner_text(f"{jan} .pir-cat-calc") == "PI-RADS 4")
         _campo(pg, "Maior diâmetro (mm)").fill("12")
         _campo(pg, "Maior diâmetro (mm)").dispatch_event("change")
-        _campo(pg, "PSA (ng/mL)").fill("6,5")
+        _campo(pg, "PSA (ng/mL)").fill("6.5")
         _campo(pg, "PSA (ng/mL)").dispatch_event("change")
         for rot, v in (("AP", "40"), ("Transverso", "45"), ("Craniocaudal", "35")):
             _campo(pg, rot).fill(v)
             _campo(pg, rot).dispatch_event("change")
-        if not _esperar(lambda: "Densidade do PSA: 0,20" in pg.inner_text(f"{jan} .pir-volume")):
+        if not _esperar(lambda: "Densidade do PSA: 0.20" in pg.inner_text(f"{jan} .pir-volume")):
             pg.screenshot(path="/tmp/claude-0/-home-claude/17517496-92d1-5d02-96c2-645763e6bf90/scratchpad/pir_falha.png")
             raise AssertionError(pg.inner_text(f"{jan} .pir-volume") + " | " + str(P.ler(repo, uid)))
         d = P.calcular(P.ler(repo, uid))

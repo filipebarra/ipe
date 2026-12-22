@@ -38,7 +38,7 @@ class EcgDialog(QDialog):
         for g in (5.0, 10.0, 20.0):
             self.ganho.addItem(f"{g:g} mm/mV", g)
         self.ganho.setCurrentIndex(self.ganho.findData(E.PARAMETROS["ganho"]))
-        self.filtro = QCheckBox("Filtro (linha de base 0,5 Hz e ruído 40 Hz)")
+        self.filtro = QCheckBox("Filtro (linha de base 0.5 Hz e ruído 40 Hz)")
         self.filtro.setChecked(bool(E.PARAMETROS["filtro"]))
         form.addRow("Velocidade:", self.vel)
         form.addRow("Ganho:", self.ganho)
@@ -47,7 +47,7 @@ class EcgDialog(QDialog):
         self.info = QLabel("")
         self.info.setWordWrap(True)
         lay.addWidget(self.info)
-        dica = QLabel("A régua mede em mm no papel: a 25 mm/s, 1 mm = 40 ms; a 10 mm/mV, 1 mm = 0,1 mV. "
+        dica = QLabel("A régua mede em mm no papel: a 25 mm/s, 1 mm = 40 ms; a 10 mm/mV, 1 mm = 0.1 mV. "
                       "O Ipê não interpreta o ECG.")
         dica.setWordWrap(True)
         dica.setStyleSheet("color:#999")

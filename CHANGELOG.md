@@ -10,6 +10,7 @@
 - **Focos enormes fora do total**: foco de partes moles com mais de 300 mL encostado em intestino, fígado, bexiga ou rins (ou acima de 1000 mL e pouco ávido) — quase sempre captação fisiológica — fica fora do MTV e aparece como F1, F2… para conferir. Pode desligar em Configurações (doença volumosa).
 - **Referências mudaram**: quando o fígado ou o pool sanguíneo mudam mais que o dobro em relação ao PET anterior do paciente, o resultado avisa (traçador, dose ou peso diferentes) antes de comparar os exames.
 - **Idioma**: as telas dos modelos externos/IA importada e os resultados das IAs do PET (avisos, locais, tipos) saem inteiros em inglês ou espanhol, também na planilha de resultados exportada.
+- **Decimal com ponto em todos os idiomas**: medidas, resultados das IAs, laudos, tabelas, planilhas e o Ipê Web usam o ponto (1.5 mm, SUV 2.5) também em português e espanhol; os campos numéricos aceitam e mostram o ponto. Resultados antigos gravados com vírgula aparecem com ponto. Números grandes saem sem separador de milhar ou com espaço (35 800).
 
 ## 0.100.192 — IAs importadas no automático e traçador do PET confirmado
 

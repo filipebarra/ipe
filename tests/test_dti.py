@@ -16,7 +16,7 @@ B = 1000.0
 
 
 def _fantoma(nz=6, ny=32, nx=40):
-    """Cérebro isotrópico (MD 0,8e-3) com um feixe ao longo de x (λ 1,7 / 0,3 / 0,3 e-3) nas linhas 12–19."""
+    """Cérebro isotrópico (MD 0.8e-3) com um feixe ao longo de x (λ 1.7 / 0.3 / 0.3 e-3) nas linhas 12–19."""
     s0 = np.full((nz, ny, nx), 1000.0)
     iso = np.eye(3) * 0.8e-3
     feixe = np.diag([1.7e-3, 0.3e-3, 0.3e-3])

@@ -150,7 +150,7 @@ class Medida:
     def texto_valor(self) -> str:
         if self.valor is None:
             return self.texto or "—"
-        v = f"{self.valor:.{self.casas}f}".replace(".", ",")
+        v = f"{self.valor:.{self.casas}f}"
         if self.unidade in ("°", "%"):
             return f"{v}{self.unidade}"
         return f"{v} {self.unidade}".strip()

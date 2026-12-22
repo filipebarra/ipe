@@ -2,7 +2,7 @@
 
 Fantoma em mm (LPS: +x esquerda, +y posterior, +z superior), 1 mm por voxel, com os marcos em
 caixas de posição conhecida, espelhados nos dois lados: base do crânio em z = 200, borda de baixo do
-hioide em 120, da cricoide em 80, topo do manúbrio em 30, clavículas em 37,5; carótida com a borda
+hioide em 120, da cricoide em 80, topo do manúbrio em 30, clavículas em 37.5; carótida com a borda
 medial a 25 mm (comum) e 27 mm (interna) do meio; jugular até y = 12; esternocleidomastóideo até y = 25;
 submandibular até y = −10; barriga anterior do digástrico a 8 mm do meio.
 """

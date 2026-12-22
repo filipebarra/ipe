@@ -11,7 +11,7 @@ from ipe.imaging.lesions import measure_values
 
 
 def test_glicemia_conta_e_conferencia():
-    assert B._glicemia("110") == 110 and B._glicemia("6,1") == pytest.approx(109.8)   # mmol/L vira mg/dL
+    assert B._glicemia("110") == 110 and B._glicemia("6.1") == pytest.approx(109.8)   # mmol/L vira mg/dL
     assert B._glicemia(5) == 90 and B._glicemia(900) is None and B._glicemia("x") is None
     assert B.fator_glicemia(150) == 1.5 and B.fator_glicemia(None) is None
     assert PO.conferir_glicemia(None)[0] == "info"

@@ -236,7 +236,7 @@ class VpMamaMixin:
 
         Metade do campo de uma mamografia é ar: no acervo real a mama ocupa 33 a 55% da largura
         das imagens CESM. Enquadrar pela imagem inteira é enquadrar o ar. Nunca devolve menos de
-        1,0 — o ajuste de hoje já mostra tudo, e ninguém quer a mama menor do que estava.
+        1.0 — o ajuste de hoje já mostra tudo, e ninguém quer a mama menor do que estava.
         """
         if self._img is None or self._img.is_color:
             return None

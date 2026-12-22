@@ -261,7 +261,7 @@ def test_editar_lesao_sem_a_dinamica_aberta_oferece_abrir(lesao, monkeypatch):
 
 
 def test_aquisicao_sagital_como_a_dele():
-    """A RM de mama dele é sagital, corte de 3 mm e pixel de 0,45 mm: os três quadros têm de
+    """A RM de mama dele é sagital, corte de 3 mm e pixel de 0.45 mm: os três quadros têm de
     passar pela lesão e se chamar certo (o fantoma da dinâmica é axial)."""
     from ipe.imaging.volume import Volume
     from ipe.ui.viewer import lesao_captura as L

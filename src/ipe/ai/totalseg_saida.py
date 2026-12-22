@@ -30,7 +30,7 @@ FAIXA = (219, 225, 242)
 
 
 def _fmt(v, casas=1) -> str:
-    return "—" if v is None else f"{v:,.{casas}f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    return "—" if v is None else f"{v:.{casas}f}"
 
 
 def desenhar_tabela(res: "TS.Resultado", cab: dict) -> np.ndarray:
@@ -175,7 +175,7 @@ def cabecalho(trabalho: "TS.Trabalho") -> dict:
     esp = ds.get("SliceThickness")
     serie = trabalho.descricao_serie or str(ds.get("SeriesDescription", "") or "")
     if esp:
-        serie += f" ({float(esp):g} mm)".replace(".", ",")
+        serie += f" ({float(esp):g} mm)"
     return {"paciente": nome, "id": str(ds.get("PatientID", "") or ""),
             "aparelho": f"{ds.get('Manufacturer', '') or ''} {ds.get('ManufacturerModelName', '') or ''}".strip(),
             "data": data, "serie": serie, "cortes": trabalho.vol.data.shape[0],

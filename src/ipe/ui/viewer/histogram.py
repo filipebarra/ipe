@@ -75,7 +75,7 @@ class HistogramView(QWidget):
             txt = f"{val:.0f}" if abs(val) >= 10 else f"{val:.2f}"
             p.drawText(QPointF(min(x - fm.horizontalAdvance(txt) / 2, self.width() - fm.horizontalAdvance(txt) - 2),
                                plot.bottom() + fm.ascent() + 4), txt)
-        top_txt = f"{int(c.max()):,}".replace(",", ".") + (" (log)" if self.log else "")
+        top_txt = f"{int(c.max()):,}".replace(",", " ") + (" (log)" if self.log else "")
         p.drawText(QPointF(4, plot.top() + fm.ascent()), top_txt)
         p.drawText(QPointF(4, plot.bottom()), "0")
         p.end()
@@ -158,7 +158,7 @@ class HistogramDialog(QDialog):
         unit = M.unit_for(self.vp.modality)
         suv = getattr(self.vp, "suv_factor", None)
         p1, p50, p99 = np.percentile(v, [1, 50, 99])
-        txt = (f"{v.size:,} pixels".replace(",", ".") +
+        txt = (f"{v.size:,} pixels".replace(",", " ") +
                f" · média {v.mean():.1f} ± {v.std():.1f}{' ' + unit if unit else ''}"
                f" · mín {v.min():.1f} · mediana {p50:.1f} · máx {v.max():.1f}"
                f" · p1 {p1:.1f} · p99 {p99:.1f}")

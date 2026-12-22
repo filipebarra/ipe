@@ -89,7 +89,7 @@ def test_texto_recalculo_e_roteiro(res):
     import copy
     t = N.texto_do_laudo(res, modalidade="MR")
     assert t.startswith("Índices do crânio por RM (segmentação automática SynthSeg):")
-    assert "- Índice de Evans: 0," in t and "(referência: acima de 0,30" in t
+    assert "- Índice de Evans: 0." in t and "(referência: acima de 0.30" in t
     assert f"- Ângulo calosal: {round(res['calosal'].valor)}° (referência: abaixo de 90°" in t
     assert "- Volume dos hipocampos: direito " in t
     r = copy.deepcopy(res)
@@ -213,7 +213,7 @@ def test_tela_automatica_janela_e_mrpi_preenchido(env, tmp_path, monkeypatch):
             time.sleep(0.05)
         assert avisos and avisos[-1].startswith("Índices do crânio prontos"), avisos
         p = tab.neuro_painel
-        assert p.automatica and "Índice de Evans: 0," in p.texto()
+        assert p.automatica and "Índice de Evans: 0." in p.texto()
         linhas = [o for o in tab.overlay_objects if o.source == N.FONTE_OVERLAY]
         assert len(linhas) == 1 and len(linhas[0].planar) >= 6
         # trocar os cornos recalcula o Evans

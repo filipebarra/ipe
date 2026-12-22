@@ -98,7 +98,7 @@ def test_agatston_por_vaso_cac_drs_e_laudo(env, tmp_path):
     assert res.volume == pytest.approx(9 * 3 * 5)
     assert res.cac_drs == "CAC-DRS A2/N4" and res.categoria == "moderado"
     assert not any("sincronização" in a for a in res.avisos)              # a descrição diz escore de cálcio
-    assert any("somados em fatias de 3,0 mm" in a.replace("3.0", "3,0") for a in res.avisos)
+    assert any("somados em fatias de 3.0 mm" in a.replace("3.0", "3.0") for a in res.avisos)
     # banco, SEG e o laudo pelos vasos revisados
     out = FE.gravar(t, CA, res, versao, db, paths.storage, repo, None)
     assert CA.ja_feita(repo, study) and len(out["achados"]) == 7 and out["seg_path"]

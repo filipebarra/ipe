@@ -53,7 +53,7 @@ def _sem_acento(s) -> str:
 
 
 def _virgula(x: float) -> str:
-    return f"{x:.1f}".replace(".", ",")
+    return f"{x:.1f}"
 
 
 def do_texto(texto: str) -> str:
@@ -133,7 +133,7 @@ def _media(suv: np.ndarray, org: dict, nomes) -> float | None:
 def da_biodistribuicao(suv: np.ndarray, org: dict) -> tuple[str, str, bool]:
     """(traçador, explicação, forte) pela captação dos órgãos (máscaras da TC na grade do PET); ("", motivo, False)
     se não der. "Forte" = margem larga, que vale mais que o cabeçalho e a descrição (o baço do FDG depois de G-CSF
-    pode passar do fígado, mas raramente de 2,5 vezes; sem o cérebro no campo, o FDG não se reconhece pela imagem)."""
+    pode passar do fígado, mas raramente de 2.5 vezes; sem o cérebro no campo, o FDG não se reconhece pela imagem)."""
     fig = _media(suv, org, ("liver",))
     if not fig or fig <= 0.2:
         return "", "sem o fígado para comparar", False
@@ -143,7 +143,7 @@ def da_biodistribuicao(suv: np.ndarray, org: dict) -> tuple[str, str, bool]:
     rc, rb, rs = (None if x is None else x / fig for x in (cer, bac, sal))
 
     def f(x):
-        return f"{x:.1f}".replace(".", ",")
+        return f"{x:.1f}"
     # 0.100.193: frases curtas, sem listas aninhadas (traduzem inteiras para o inglês e o espanhol)
     if rc is not None and rc >= 2.5:
         return "fdg", f"cérebro {f(rc)} × o fígado", rc >= 3.0

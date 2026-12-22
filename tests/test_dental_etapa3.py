@@ -11,7 +11,7 @@ INCL_Y, INCL_X = 0.10, 0.05          # o plano oclusal sintético: z = 0,10·(y 
 
 
 def _dentes_sinteticos(faltando=("36",), vox=0.6):
-    """Arcadas superior e inferior em ferradura, coroas de 2500 com vãos de 1,5 mm, plano oclusal inclinado,
+    """Arcadas superior e inferior em ferradura, coroas de 2500 com vãos de 1.5 mm, plano oclusal inclinado,
     osso de 1200 abaixo e acima das coroas. Devolve (Volume, pontos da arcada, y0)."""
     from ipe.imaging.volume import Volume
     nx, ny, nz = 180, 150, 100
@@ -71,7 +71,7 @@ def test_catalogo_e_cadastro():
         assert x["conferir"] or x["fonte"].startswith("http")        # o que não foi conferido fica marcado
     cad = IC.todas([{"marca": "Minha", "linha": "X", "diametros": [4.0, 3.5], "comprimentos": [10]}, {"marca": "ruim"}])
     assert cad[0]["servico"] and cad[0]["diametros"] == [3.5, 4.0] and len(cad) == len(linhas) + 1
-    assert IC.numeros("3,5; 4.0 4,3 / 5") == [3.5, 4.0, 4.3, 5.0]
+    assert IC.numeros("3.5; 4.0 4.3 / 5") == [3.5, 4.0, 4.3, 5.0]
     assert IC.rotulo(blt, 4.1, 10) == "Straumann Bone Level Tapered (BLT) Ø4.1×10"
 
 

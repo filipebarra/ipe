@@ -221,7 +221,7 @@ def test_autopet_conta_e_achados(env, tmp_path):
     assert [i["rotulo"] for i in itens] == ["T", "P1", "P2"]
     f = AP.frase({**itens[0], "corrigidos": {}})
     assert f.startswith("Volume metabólico tumoral total (MTV)") and "2 lesão(ões)" in f
-    assert "SUVmáx 8,0" in AP.frase({**itens[1], "corrigidos": {}})
+    assert "SUVmáx 8.0" in AP.frase({**itens[1], "corrigidos": {}})
     out = FE.gravar(t, AP, res, versao, db, paths.storage, repo, None)
     assert AP.ja_feita(repo, study) and len(out["achados"]) == 3
     t.limpar()
@@ -391,7 +391,7 @@ def test_erro_do_torchvision_vira_instrucao(tmp_path):
 
 
 def test_fast_reduz_volume_grande_e_devolve_na_grade(monkeypatch):
-    """0.100.85: série fina demais para o modo rápido entra reduzida a 1,5 mm; os rótulos voltam à grade original."""
+    """0.100.85: série fina demais para o modo rápido entra reduzida a 1.5 mm; os rótulos voltam à grade original."""
     import nibabel as nib
     import numpy as np
     from ipe.ai import totalseg_worker as W

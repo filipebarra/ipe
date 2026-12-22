@@ -261,8 +261,7 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
                 segmentos=fr, centro=[float(c) for c in vol.voxel_to_patient(ii, jj, kk)],
                 caixa=(int(k0), int(k1), int(j0), int(j1), int(i0), int(i1))))
         if pequenas:
-            res.avisos.append(f"{pequenas} ilha(s) menor(es) que {MIN_ML:.2f} mL ficaram de fora (ruído do modelo)"
-                              .replace(".", ","))
+            res.avisos.append(f"{pequenas} ilha(s) menor(es) que {MIN_ML:.2f} mL ficaram de fora (ruído do modelo)")
     # o recorte da caixa do fígado (para a SEG)
     ks, js, is_ = (np.nonzero(figado.any(axis=a))[0] for a in ((1, 2), (0, 2), (0, 1)))
     k0, k1, j0, j1, i0, i1 = ks[0], ks[-1] + 1, js[0], js[-1] + 1, is_[0], is_[-1] + 1
@@ -278,8 +277,7 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
         res.avisos.append("série que parece sem contraste: o modelo acha melhor as lesões nas fases com contraste "
                           "(portal ou hepatobiliar); lesões pequenas ou isodensas podem ficar de fora")
     if esp > ESPESSURA_MAX:
-        res.avisos.append(f"cortes de {esp:.1f} mm: lesões menores que o dobro do corte ficam subestimadas ou de fora"
-                          .replace(".", ","))
+        res.avisos.append(f"cortes de {esp:.1f} mm: lesões menores que o dobro do corte ficam subestimadas ou de fora")
     res.avisos.append("o modelo não classifica a lesão (cisto, hemangioma, nódulo, metástase): é contagem e volume "
                       "— conferir cada uma")
     return res
@@ -374,7 +372,7 @@ def gravar(t, res: Resultado, versao: str, db, storage_root, repo=None, settings
 
 
 def _f(v, casas=1) -> str:
-    return "—" if v is None else f"{float(v):.{casas}f}".replace(".", ",")
+    return "—" if v is None else f"{float(v):.{casas}f}"
 
 
 def resumo(res: Resultado) -> str:

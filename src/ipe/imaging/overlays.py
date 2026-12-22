@@ -92,7 +92,7 @@ class MaskVolume:
     """Máscara 3D em milímetros: aparece em **qualquer** plano de **qualquer** série do exame.
 
     Pedido dele (10/10/2026): *"replique a segmentação em TODAS as sequências"*. A `MaskFrame`
-    só se desenha numa imagem paralela à da aquisição (e a 0,5 corte dela); numa reconstrução
+    só se desenha numa imagem paralela à da aquisição (e a 0.5 corte dela); numa reconstrução
     coronal de um sagital, ou na sequência T2 em outro plano, a lesão simplesmente não aparecia.
     Aqui a máscara guarda a própria grade (canto e passos em mm) e cada quadro pergunta, pixel a
     pixel, se aquele ponto do paciente cai num voxel da lesão (`fatia`).

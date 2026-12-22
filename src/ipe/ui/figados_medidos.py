@@ -31,14 +31,14 @@ def _data(d: str) -> str:
 
 
 def _num(v, casas=1) -> str:
-    return "" if v is None else f"{v:.{casas}f}".replace(".", ",")
+    return "" if v is None else f"{v:.{casas}f}"
 
 
 def texto_do_resumo(linhas: list[dict]) -> str:
     c = FT.resumo(linhas)
     return (tr("{} exame(s) medido(s), {} revisado(s).").format(c["exames"], c["revisados"]) + " " +
             tr("Gordura: {} medido(s), {} com esteatose (PDFF ≥ 5%).").format(c["pdff"], c["esteatose"]) + " " +
-            tr("Ferro: {} medido(s), {} com sobrecarga (LIC ≥ 3,2 mg Fe/g).").format(c["lic"], c["ferro"]) + " " +
+            tr("Ferro: {} medido(s), {} com sobrecarga (LIC ≥ 3.2 mg Fe/g).").format(c["lic"], c["ferro"]) + " " +
             tr("Rigidez: {} medida(s), {} acima do normal.").format(c["kpa"], c["rigidez"]))
 
 

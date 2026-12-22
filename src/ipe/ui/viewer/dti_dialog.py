@@ -132,7 +132,7 @@ class DtiDialog(QDialog):
         f2 = QFormLayout()
         self.semente = QComboBox()
         self.semente.addItem("ROI selecionada no quadro ativo", "roi")
-        self.semente.addItem("Cérebro inteiro (FA ≥ 0,3)", "cerebro")
+        self.semente.addItem("Cérebro inteiro (FA ≥ 0.3)", "cerebro")
         f2.addRow("Sementes:", self.semente)
         self.fa_min = QDoubleSpinBox()
         self.fa_min.setRange(0.05, 0.6)
@@ -212,7 +212,7 @@ class DtiDialog(QDialog):
         self._mostrar_corte()
         n_dir = int((self.aq.bs > 50).sum())
         self.info.setText(f"{n_dir} direções, b = {int(self.aq.bs.max())}; FA mediano na substância branca "
-                          f"(FA > 0,2): {np.median(self.t.fa[self.t.fa > 0.2]) if (self.t.fa > 0.2).any() else 0:.2f}")
+                          f"(FA > 0.2): {np.median(self.t.fa[self.t.fa > 0.2]) if (self.t.fa > 0.2).any() else 0:.2f}")
         return True
 
     def _mostrar_corte(self) -> None:

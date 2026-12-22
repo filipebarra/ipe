@@ -126,7 +126,7 @@ class PerfilDialog(QDialog):
             self.info.setText("Sem valores (imagem colorida ou linha sem pontos).")
 
     def copiar(self) -> str:
-        linhas = ["distancia\tvalor"] + [f"{a:.2f}\t{b:.2f}".replace(".", ",") for a, b in zip(self._d, self._v)]
+        linhas = ["distancia\tvalor"] + [f"{a:.2f}\t{b:.2f}" for a, b in zip(self._d, self._v)]
         texto = "\n".join(linhas)
         QApplication.clipboard().setText(texto)
         return texto

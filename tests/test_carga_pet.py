@@ -243,7 +243,7 @@ def test_psma_1007_pelo_cabecalho_usa_o_limiar_dele(env, tmp_path):
 
 def test_referencias_mudaram_desde_o_anterior():
     av = CP.aviso_referencias({"figado": 3.03, "pool": 1.01}, ("20250305", {"figado": 19.32, "pool": 3.33}))
-    assert av.startswith("REFERÊNCIAS MUDARAM desde o PET de 05/03/2025") and "fígado 19,3 → 3,0" in av
+    assert av.startswith("REFERÊNCIAS MUDARAM desde o PET de 05/03/2025") and "fígado 19.3 → 3.0" in av
     assert CP.aviso_referencias({"figado": 6.0, "pool": 1.8}, ("20250305", {"figado": 5.2, "pool": 1.5})) == ""
     assert CP.aviso_referencias({"figado": 6.0}, None) == ""
 

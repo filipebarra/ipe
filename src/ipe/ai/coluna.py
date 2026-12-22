@@ -104,11 +104,11 @@ def ja_identificado(repo, study_uid: str) -> bool:
 
 def tarefas(modalidade: str, settings=None) -> list[dict]:
     """O que pedir ao trabalhador. Na TC, o `total` rápido basta para dar nome às vértebras; os discos
-    vêm do `vertebrae_body` (1,5 mm). Na RM, para **medir** (0.99.3) os discos vêm do `total_mr`
-    completo (1,5 mm): o de `roi_subset` usa 3 mm, grosso demais para uma altura de ~10 mm."""
+    vêm do `vertebrae_body` (1.5 mm). Na RM, para **medir** (0.99.3) os discos vêm do `total_mr`
+    completo (1.5 mm): o de `roi_subset` usa 3 mm, grosso demais para uma altura de ~10 mm."""
     if (modalidade or "").upper() == "MR":
         medir = bool(config(settings, CHAVE_MEDIR))
-        discos = ({"nome": "total_mr", "rotulo": "discos (1,5 mm)"} if medir
+        discos = ({"nome": "total_mr", "rotulo": "discos (1.5 mm)"} if medir
                   else {"nome": "total_mr", "roi": ["intervertebral_discs"], "rotulo": "discos"})
         return [{"nome": "vertebrae_mr", "rotulo": "vértebras"}, discos]
     vertebras = [f"vertebrae_{n}" for n in ORDEM if n != "S2"] + ["sacrum"]
@@ -352,7 +352,7 @@ def _corpos(vol, rotulos: dict, disco: np.ndarray) -> list[_Corpo]:
 
 def _cadeia_continua(corpos: list[_Corpo], de: int) -> bool:
     """Da vértebra `de` até o fim, não falta vértebra: nenhum vão entre centros vizinhos maior que
-    1,7× o maior dos dois vãos ao lado (o espaçamento cresce da cervical para a lombar)."""
+    1.7× o maior dos dois vãos ao lado (o espaçamento cresce da cervical para a lombar)."""
     c = [k.centro for k in corpos[de:] if not k.sacro]      # o centro do sacro fica longe: não conta
     if len(c) < 2:
         return True
@@ -1362,7 +1362,7 @@ CAMPOS = ("anterior", "media", "posterior")
 
 
 def _num(v, casas=1):
-    return "—" if v is None else f"{v:.{casas}f}".replace(".", ",")
+    return "—" if v is None else f"{v:.{casas}f}"
 
 
 def _pontos_mm(mv) -> np.ndarray:
@@ -1960,7 +1960,7 @@ def cabecalho_do_seg(repo, seg_path: str) -> dict:
         data = f"{data[6:]}/{data[4:6]}/{data[:4]}"
     esp = src.get("SliceThickness")
     if esp:
-        serie_desc += f" ({float(esp):g} mm)".replace(".", ",")
+        serie_desc += f" ({float(esp):g} mm)"
     return {"paciente": str(src.get("PatientName", "") or "").replace("^", " ").strip(),
             "id": str(src.get("PatientID", "") or ""), "data": data, "serie": serie_desc,
             "modalidade": str(src.get("Modality", "") or ""), "fonte": fonte or seg_path,

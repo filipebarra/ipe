@@ -81,7 +81,7 @@ def test_cronometro_escreve_uma_linha_por_abertura(caplog):
     assert len(linhas) == 2
     assert linhas[0].startswith("Abertura (CT TC ABDOME): primeira imagem em ") and "imagem" in linhas[0]
     assert "depois de fechada" not in linhas[0]
-    assert "sobreposições pronto em" in linhas[1] and "(0,50 s)" in linhas[1]
+    assert "sobreposições pronto em" in linhas[1] and "(0.50 s)" in linhas[1]
     CR.cancelar()
     CR.marca("nada")                           # sem abertura em curso: não faz nada
     CR.primeira_imagem()

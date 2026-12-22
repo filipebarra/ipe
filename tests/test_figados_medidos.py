@@ -51,7 +51,7 @@ def test_tabela_do_figado(env, sample_dir, tmp_path):
     j.de.setDate(QDate(1900, 1, 1))
     j.carregar()
     assert j.tabela.rowCount() == 1
-    assert j.tabela.item(0, 4).text().startswith("4,0")
+    assert j.tabela.item(0, 4).text().startswith("4.0")
     destino = tmp_path / "f.csv"
     j.gravar_csv(str(destino))
     with open(destino, encoding="utf-8-sig") as f:
@@ -80,7 +80,7 @@ def test_resumo_do_figado_em_imagem(env, sample_dir):
     assert ds.Rows > 400 and ds.SamplesPerPixel == 3
     lin = FR.linhas(FR._do_exame(repo, uid))
     textos = [b for _t, _a, b in lin]
-    assert any("13" in t for t in textos) and any("5,2" in t for t in textos)
+    assert any("13" in t for t in textos) and any("5.2" in t for t in textos)
     assert FR.situacao(FR._do_exame(repo, uid)).startswith("medida automática")
     # revisar refaz: continua uma série só, com o número corrigido e quem conferiu
     novo = repo.revisar_achado(ids[0], "corrigido", "dra", {"pdff_mediana": 4.0})

@@ -8,12 +8,12 @@ A rede é a **SCU-Net** de Guo, O'Neill, Vey, Yang, Kim, Ghassemi, Pan, Gichoya,
 learning method for segmentation and quantification of breast arterial calcifications on mammograms*, Med Phys
 2021;48:5851–61 (https://github.com/Emory-HITI/BAC_segmentation), licença **MIT**, treinada pelos autores em
 mamografias digitais da Emory. Usamos o peso `SCU_Net_512_512_best_BCE_pos_all.pt` ("o que funciona melhor em
-imagens com e sem calcificação"), convertido para ONNX sem alteração (diferença para o PyTorch ≤ 1,1 × 10⁻⁵).
+imagens com e sem calcificação"), convertido para ONNX sem alteração (diferença para o PyTorch ≤ 1.1 × 10⁻⁵).
 
 O preparo segue o código dos autores (`utils.py`/`dataset.py`): a imagem em 8 bits (aqui: com a janela/LUT do
 próprio arquivo, tecido claro), filtro de mediana 5 × 5, pedaços de 512 × 512 a cada 480 pixels (pula os de fundo:
-média ≤ 20 ou desvio ≤ 10), normalização (x/255 − 0,2813)/0,1256 em três canais iguais; o mapa da imagem inteira é o
-máximo dos pedaços. Pixel de calcificação: saída > 0,65 (o limiar do `AutoSeg.py`; aqui depois da sigmoide).
+média ≤ 20 ou desvio ≤ 10), normalização (x/255 − 0.2813)/0.1256 em três canais iguais; o mapa da imagem inteira é o
+máximo dos pedaços. Pixel de calcificação: saída > 0.65 (o limiar do `AutoSeg.py`; aqui depois da sigmoide).
 
 Quantidade: área segmentada em mm² (pelo espaçamento do detector) por incidência; por mama, a maior entre CC e MLO.
 Conta para a sugestão só o que é **alongado** (pedaço com ≥ `COMPRIMENTO_MIN` mm no maior lado), o jeito do vaso; os

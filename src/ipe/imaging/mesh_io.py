@@ -169,7 +169,7 @@ def masks_from_seg(vol, obj) -> dict:
 def decimate(verts: np.ndarray, faces: np.ndarray, fator: float) -> tuple:
     """Menos triângulos, juntando vértices que caem na mesma casinha de uma grade.
 
-    `fator` é a fração de triângulos que se quer manter (0,3 = 30%). É o método mais
+    `fator` é a fração de triângulos que se quer manter (0.3 = 30%). É o método mais
     simples que funciona bem em superfície médica: rápido, previsível e sem dependência
     nova. Não preserva quina viva — para peça anatômica não faz falta.
     """

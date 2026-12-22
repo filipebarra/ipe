@@ -286,8 +286,8 @@ def brats() -> None:
 
 
 def flames() -> None:
-    """0.100.25: FLAMeS (lesões de substância branca no FLAIR) — nnU-Net do Zenodo, CC BY 4.0, 2,4 GB."""
-    print("\n[FLAMeS] modelo nnU-Net das lesões no FLAIR (Zenodo, 2,4 GB)", flush=True)
+    """0.100.25: FLAMeS (lesões de substância branca no FLAIR) — nnU-Net do Zenodo, CC BY 4.0, 2.4 GB."""
+    print("\n[FLAMeS] modelo nnU-Net das lesões no FLAIR (Zenodo, 2.4 GB)", flush=True)
     raiz = pasta_pesos() / "flames"
     if raiz.is_dir() and any(raiz.rglob("fold_0/checkpoint_final.pth")):
         print("  já instalado", flush=True)
@@ -369,7 +369,7 @@ def prostata_zonas() -> None:
 
 def dce() -> None:
     """0.100.119: o ambiente do alinhamento da dinâmica da mama — itk-elastix (Apache-2.0) num venv só dele."""
-    print("\n[DCE] alinhamento da dinâmica da mama (registro conjunto, elastix) — ambiente de ~1,5 GB", flush=True)
+    print("\n[DCE] alinhamento da dinâmica da mama (registro conjunto, elastix) — ambiente de ~1.5 GB", flush=True)
     base = pasta_pesos().parent / "venv_dce"
     py = base / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     if not py.is_file():
@@ -490,7 +490,7 @@ def ditado() -> None:
 
 
 def ditado_turbo() -> None:
-    print("\n[Ditado] Whisper large-v3-turbo no faster-whisper (CPU) — modelo de ~1,6 GB", flush=True)
+    print("\n[Ditado] Whisper large-v3-turbo no faster-whisper (CPU) — modelo de ~1.6 GB", flush=True)
     _modelo_whisper("turbo")
 
 

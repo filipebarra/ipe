@@ -9,7 +9,7 @@ O que acontece:
 
 1. acha a dinâmica do exame (as mesmas fases que o visualizador usa: `automation.dinamica.series_da_dinamica`);
 2. grava as fases em arquivos temporários e chama o **trabalhador** (`dce_trabalhador.py`) no ambiente próprio
-   `venv_dce` (itk-elastix, instalado à parte, ~1,5 GB em disco): registro conjunto no plano reduzido e a
+   `venv_dce` (itk-elastix, instalado à parte, ~1.5 GB em disco): registro conjunto no plano reduzido e a
    transformação aplicada na resolução cheia;
 3. a **porta do movimento**: se o registro não tirou pelo menos `min_pct` % do resíduo |pós − pré| (o realce fica,
    o desalinhamento sai), o exame não tem movimento que valha corrigir e **nada é gravado**;

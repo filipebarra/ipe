@@ -463,7 +463,7 @@ class CadIaTab(QWidget):
         self.c_col_estacoes.setChecked(bool(cfg(COL.CHAVE_ESTACOES)))
         f.addRow("", self.c_col_estacoes)
         self.c_col_medir = QCheckBox("Medir os discos (altura e volume) e os corpos vertebrais (altura e perda de altura) — tabelas no exame")
-        self.c_col_medir.setToolTip("Na RM usa o modelo de discos de 1,5 mm (mais lento; o de 3 mm é grosso demais "
+        self.c_col_medir.setToolTip("Na RM usa o modelo de discos de 1.5 mm (mais lento; o de 3 mm é grosso demais "
                                     "para uma altura de ~10 mm). A tabela é refeita quando você renumera.")
         self.c_col_medir.setChecked(bool(cfg(COL.CHAVE_MEDIR)))
         if COL.MEDIR_DISPONIVEL:                         # 0.99.7: só nomeia (medidas desligadas)

@@ -220,7 +220,7 @@ def suavizar(e: Estrutura, grade: Grade, metodo: str = "mediana", mm: float = 2.
 
 # ====================================================================== limiar automático e ilhas
 def limiar_otsu(valores, bins: int = 256) -> float:
-    """O limiar de Otsu (o corte que melhor separa o histograma em duas classes). Os extremos (0,5% de cada lado)
+    """O limiar de Otsu (o corte que melhor separa o histograma em duas classes). Os extremos (0.5% de cada lado)
     ficam fora da conta para um pixel estourado não esticar o histograma."""
     v = np.asarray(valores, np.float64).ravel()
     v = v[np.isfinite(v)]
@@ -460,10 +460,10 @@ def crescer_de_sementes(estruturas, grade: Grade, dados: np.ndarray, margem_mm: 
 def por_diametro(dados: np.ndarray, grade: Grade, a_mm, b_mm, ajuste: float = 0.0, normal=None) -> dict | None:
     """A lesão a partir do **maior diâmetro** desenhado sobre ela (de `a_mm` a `b_mm`): o contorno 3D.
 
-    1. Dentro: a intensidade ao longo dos 60% centrais da linha. Fora: a casca entre 1,25 e 1,6 raios do centro.
+    1. Dentro: a intensidade ao longo dos 60% centrais da linha. Fora: a casca entre 1.25 e 1.6 raios do centro.
     2. Limiar = o meio entre as duas (o `ajuste`, de −1 a +1, leva o limiar para fora — lesão maior — ou para
        dentro); a lesão pode ser mais clara ou mais escura que o entorno.
-    3. Fica o pedaço ligado à linha, dentro de um elipsoide de 1,35 raio (no eixo dos cortes, o mesmo em mm), com os
+    3. Fica o pedaço ligado à linha, dentro de um elipsoide de 1.35 raio (no eixo dos cortes, o mesmo em mm), com os
        furos fechados corte a corte e as pontas tiradas.
     Devolve {"mascara", "caixa", "limiar", "dentro", "fora", "contraste", "clara", "aviso"} ou None (linha curta
     demais ou fora da série)."""

@@ -132,7 +132,7 @@ def _sens_esp(positivos, negativos, corte):
 def analise_osso(linhas: list[dict], campo: str = "l1l4", alvo: str = "osteoporose", limites: dict | None = None) -> dict:
     """Compara o HU (`campo`: "l1" ou "l1l4") com a DMO digitada (a pior das duas).
 
-    `alvo`: "osteoporose" (T ≤ −2,5) ou "baixa" (T < −1,0, osteopenia ou pior). Devolve n, positivos, AUC, o melhor
+    `alvo`: "osteoporose" (T ≤ −2.5) ou "baixa" (T < −1,0, osteopenia ou pior). Devolve n, positivos, AUC, o melhor
     corte (Youden: sensibilidade + especificidade − 1; doente = HU ≤ corte) e a sensibilidade/especificidade nos
     cortes que o serviço usa hoje (`limites`: osteo, baixa, normal).
     """
@@ -163,7 +163,7 @@ def analise_osso(linhas: list[dict], campo: str = "l1l4", alvo: str = "osteoporo
 
 def texto_da_analise(a: dict) -> str:
     nome = "L1" if a["campo"] == "l1" else "L1–L4"
-    alvo = "osteoporose (T ≤ −2,5)" if a["alvo"] == "osteoporose" else "baixa densidade (T < −1,0)"
+    alvo = "osteoporose (T ≤ −2.5)" if a["alvo"] == "osteoporose" else "baixa densidade (T < −1.0)"
     if a["n"] == 0:
         return f"{nome}: sem exames com HU e DMO ao mesmo tempo."
     if a["auc"] is None:

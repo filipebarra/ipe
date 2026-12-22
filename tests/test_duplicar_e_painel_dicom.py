@@ -134,8 +134,8 @@ def test_painel_conta_a_impressao_dicom(env, sample_dir):
     i = linhas["Gama câmara"]
     assert d.t_filmes.item(i, col["Origem"]).text() == "Impressão DICOM"
     assert d.t_filmes.item(i, col["Modalidade"]).text() == "NM"
-    assert d.t_filmes.item(i, col["Exame → filme"]).text() == "1,0 h"
-    assert d.t_filmes.item(i, col["Filme → impressão"]).text() == "2,0 h"
+    assert d.t_filmes.item(i, col["Exame → filme"]).text() == "1.0 h"
+    assert d.t_filmes.item(i, col["Filme → impressão"]).text() == "2.0 h"
     # filtro por origem
     d.c_tipo.setCurrentIndex(d.c_tipo.findData("filme"))
     assert d.t_filmes.rowCount() == 0

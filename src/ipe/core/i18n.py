@@ -247,9 +247,28 @@ def com_teclas_do_mac(text: str) -> str:
     return _RX_ALT.sub("⌥", _RX_CTRL_SO.sub("⌘", _RX_CTRL.sub("⌘", text)))
 
 
+_DEC_VIRGULA = re.compile(r"(?<![\d{,\\.])(\d+),(\d+)(?![\d,])")
+
+
+def _r_ponto(m) -> str:
+    a, b = m.group(1), m.group(2)
+    prox = m.string[m.end():m.end() + 1]
+    if (len(a) == 4 and (len(b) == 4 or re.match(r"[A-Fa-f]", prox or " "))) or (a == "0" and b == "0"):
+        return m.group(0)                        # tag DICOM "(0020,0010)", "0,0"
+    return f"{a}.{b}"
+
+
+def ponto_decimal(text):
+    """0.100.193: o decimal é o ponto em todos os idiomas — "1,5 mm" (texto antigo, guardado no banco) → "1.5 mm".
+    Deixa como está as tags DICOM, "0,0" e listas como "1,2,3"."""
+    if not isinstance(text, str) or "," not in text:
+        return text
+    return _DEC_VIRGULA.sub(_r_ponto, text)
+
+
 def tr(text):
     """Traduz o texto para o idioma atual (devolve igual se não houver tradução). No macOS, com as teclas do Mac."""
-    out = _tr_idioma(text)
+    out = _tr_idioma(ponto_decimal(text))
     if _MAC["ligado"] and isinstance(out, str) and out:
         return com_teclas_do_mac(out)
     return out

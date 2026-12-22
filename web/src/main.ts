@@ -1944,7 +1944,7 @@ async function telaExame(study: string, tela: 1 | 2 = 1, janela = 0, anteriorDe 
       op.onchange = () => { opac = Number(op.value); g.fusao({ opacidade: opac }); };
       const topos = [...new Set([3, 5, 6, 8, 10, 15, 20, topo])].sort((a, b) => a - b);
       const tp = el("select", { title: tr("Topo da janela de SUV") },
-        ...topos.map((n) => el("option", { value: n, selected: n === topo }, `SUV ${n.toLocaleString(undefined, { maximumFractionDigits: 2 })}`))) as HTMLSelectElement;
+        ...topos.map((n) => el("option", { value: n, selected: n === topo }, `SUV ${n.toLocaleString("en-US", { useGrouping: false, maximumFractionDigits: 2 })}`))) as HTMLSelectElement;
       tp.onchange = () => { topo = Number(tp.value); g.fusao({ suvMax: topo }); };
       const sg = el("select", { title: tr("Segmentação (SEG)") }, el("option", { value: "" }, tr("Sem segmentação")),
         ...segs.map((x) => el("option", { value: API.texto(x, "0020000E"), selected: segEscolhida === API.texto(x, "0020000E") }, nomeSeg(x)))) as HTMLSelectElement;

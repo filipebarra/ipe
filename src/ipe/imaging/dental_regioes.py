@@ -93,7 +93,7 @@ def segmentar_cavidade(data: np.ndarray, espac_zyx, semente_ijk, meia_caixa_mm=(
     """Cavidade de ar ligada à semente (voxel i, j, k), dentro de uma caixa em volta dela.
 
     O limiar é meio caminho entre o cinza do ar (em volta da semente) e o do tecido mole (a moda do
-    recorte), e **desce** (0,5 → 0,2) se a cavidade vazar pelos lados da caixa. `abertura_mm` > 0 faz uma
+    recorte), e **desce** (0.5 → 0.2) se a cavidade vazar pelos lados da caixa. `abertura_mm` > 0 faz uma
     abertura morfológica antes de rotular, para cortar passagens finas (óstio do seio).
 
     Devolve {mascara, offset (k0, j0, i0), limiar, ar, tecido, vazou}.
@@ -260,8 +260,8 @@ def altura_ossea_residual(data: np.ndarray, grade, ponto_mm, passo_mm: float = 0
                           t_ar: float | None = None) -> dict:
     """Altura (mm) do osso acima do ponto da crista até o ar do seio, na vertical do paciente (+z).
 
-    Média de 5 colunas (centro e quatro vizinhas a 0,75 mm) para não depender de um voxel ruidoso. Para no
-    primeiro trecho de ar (≥ 0,75 mm seguidos) acima do osso. Devolve {altura_mm, ponto_fim (mm)}."""
+    Média de 5 colunas (centro e quatro vizinhas a 0.75 mm) para não depender de um voxel ruidoso. Para no
+    primeiro trecho de ar (≥ 0.75 mm seguidos) acima do osso. Devolve {altura_mm, ponto_fim (mm)}."""
     if t_ar is None:
         t_ar, _ = limiares_globais(data)
     P = np.asarray(ponto_mm, float)

@@ -21,8 +21,8 @@ A consistência pelo HU é **proposta**: em nódulo de poucos milímetros o volu
 um nódulo sólido pode parecer vidro fosco. Por isso fica marcada como "pelo HU".
 
 Filtros: diâmetro equivalente ≥ `nodulos.diametro_min` (3 mm de fábrica); no máximo 30 candidatos
-(os maiores). Elegibilidade: TC, e o aviso quando o corte passa de 2,5 mm (o Fleischner pede cortes
-finos, ≤ 1,5 mm, para nódulos pequenos).
+(os maiores). Elegibilidade: TC, e o aviso quando o corte passa de 2.5 mm (o Fleischner pede cortes
+finos, ≤ 1.5 mm, para nódulos pequenos).
 
 Saída: SEG "Nódulos pulmonares · TotalSegmentator" (série 981), um segmento por candidato, e os
 achados no banco. Nada vai ao laudo sem revisão.
@@ -176,7 +176,7 @@ def elegibilidade(t) -> tuple[str, list[str]]:
     grosso = max(esp or 0.0, passo)
     if grosso > 2.5:
         avisos.append(f"cortes de {grosso:.1f} mm: nódulos pequenos podem não aparecer e o volume sai menos "
-                      "preciso (o Fleischner pede cortes de até 1,5 mm)")
+                      "preciso (o Fleischner pede cortes de até 1.5 mm)")
     return txt, avisos
 
 
@@ -358,7 +358,7 @@ def frase(a: dict) -> str:
         partes.append(f"no {a['local']}")
     medidas = []
     if medio is not None:
-        medidas.append(f"diâmetro médio de {float(medio):.1f} mm".replace(".", ","))
+        medidas.append(f"diâmetro médio de {float(medio):.1f} mm")
     if vol is not None:
         medidas.append(f"volume de {float(vol):.0f} mm³")
     txt = " ".join(partes) + (", " + " e ".join(medidas) if medidas else "")

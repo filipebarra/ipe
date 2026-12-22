@@ -5,8 +5,8 @@ Pedido dele (10/12/2026), depois de ver o Inobitec ("ECG Viewer").
 - Lê a Waveform Sequence (ECG de 12 derivações, ECG geral, Holter, hemodinâmica): canais, frequência de
   amostragem, sensibilidade, linha de base e unidade (µV/mV), dados intercalados.
 - Desenha no papel do eletrocardiógrafo: grade de 1 e 5 mm, 25 mm/s e 10 mm/mV (ajustáveis), as 12 derivações em
-  3 linhas × 4 colunas de 2,5 s, a tira de ritmo de DII com 10 s e o pulso de calibração. O desenho é uma imagem
-  com pixel em mm: a régua do Ipê mede em mm (a 25 mm/s, 1 mm = 40 ms; a 10 mm/mV, 1 mm = 0,1 mV).
+  3 linhas × 4 colunas de 2.5 s, a tira de ritmo de DII com 10 s e o pulso de calibração. O desenho é uma imagem
+  com pixel em mm: a régua do Ipê mede em mm (a 25 mm/s, 1 mm = 40 ms; a 10 mm/mV, 1 mm = 0.1 mV).
 - Frequência cardíaca e RR pelos picos R de DII (Pan-Tompkins simplificado), para conferência.
 O Ipê não interpreta o ECG: mostra e mede.
 """
@@ -101,7 +101,7 @@ def _media_movel(x: np.ndarray, n: int) -> np.ndarray:
 
 
 def filtrar(x: np.ndarray, fs: float) -> np.ndarray:
-    """Tira a linha de base (passa-alta ~0,5 Hz por média móvel de 1,6 s) e suaviza o ruído (~40 Hz)."""
+    """Tira a linha de base (passa-alta ~0.5 Hz por média móvel de 1.6 s) e suaviza o ruído (~40 Hz)."""
     linha = _media_movel(_media_movel(x, fs * 0.2), fs * 0.6)
     y = x - linha
     return _media_movel(y, max(1, round(fs / 80)))
@@ -210,7 +210,7 @@ def renderizar(ecg: ECG, velocidade: float | None = None, ganho: float | None = 
             y0 = 8 + r * linha_mm + linha_mm / 2
             pulso(y0)
             tracar(y0, margem_mm, proc[c.nome], c.fs, 0.0, (largura_mm - margem_mm - 10) / velocidade, c.nome)
-    _texto(img, f"{velocidade:g} mm/s   {ganho:g} mm/mV" + ("   filtro 0,5-40 Hz" if filtro else ""),
+    _texto(img, f"{velocidade:g} mm/s   {ganho:g} mm/mV" + ("   filtro 0.5-40 Hz" if filtro else ""),
            int(margem_mm * px_mm), H - int(4 * px_mm))
     return img
 

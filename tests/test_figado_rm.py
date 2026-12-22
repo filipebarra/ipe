@@ -3,7 +3,7 @@
 Fantoma com o arranjo da RM de abdome do acervo (GE, IDEAL IQ): uma série anatômica "WATER: 3D Ax LAVA S/C"
 onde o simulador acha o fígado (600) e o baço (500); o mapa "FatFrac: IDEAL IQ (R2*)" (ImageType
 …\\FAT_FRACTION, em %) e o "R2*: IDEAL IQ (R2*)" (…\\R2_STAR_MAP, s⁻¹), numa grade **mais grossa** (pixel
-3 mm, cortes a cada 8 mm), a 1,5 T; e a dupla eco "3D Ax IN/OUT" com as duas ecos na mesma série.
+3 mm, cortes a cada 8 mm), a 1.5 T; e a dupla eco "3D Ax IN/OUT" com as duas ecos na mesma série.
 """
 import time
 
@@ -167,14 +167,14 @@ def test_gordura_ferro_e_dupla_eco(env, tmp_path):
         g = res.gordura
         assert g["pdff_p25"]["v"] == pytest.approx(6, abs=0.5) and g["pdff_p75"]["v"] == pytest.approx(18, abs=0.5)
         assert 6 <= g["pdff_mediana"]["v"] <= 18
-        assert "S7 18,0" in g["pdff_segmentos"]["v"] and "S2 6,0" in g["pdff_segmentos"]["v"]
+        assert "S7 18.0" in g["pdff_segmentos"]["v"] and "S2 6.0" in g["pdff_segmentos"]["v"]
         f = res.ferro
         assert f["r2_mediana"]["v"] == 80 and f["t2_ms"]["v"] == 12.5 and f["baco_r2"]["v"] == 40
         assert f["lic"]["v"] == pytest.approx(0.0254 * 80 + 0.202, abs=0.01)           # 1,5 T: Wood
         assert f["lic_wood"]["v"] == f["lic"]["v"] and f["lic_formula"]["v"] == "Wood"
         assert f["lic_hankins"]["v"] == pytest.approx(0.02802 * 80 - 0.45485, abs=0.01)
-        assert f["campo_t"]["v"] == "1,5 T"
-        assert f["lic_grau"]["v"].startswith("acima do normal (1,8–3,2)") and "r2_15" not in f
+        assert f["campo_t"]["v"] == "1.5 T"
+        assert f["lic_grau"]["v"].startswith("acima do normal (1.8–3.2)") and "r2_15" not in f
         assert any("Wood" in a for a in res.avisos_ferro) and any("Tang" in a for a in res.avisos_gordura)
         d = res.dixon
         assert d["ff_sinal"]["v"] == pytest.approx(10.0) and d["razao_ef_ff"]["v"] == 1.25
@@ -183,7 +183,7 @@ def test_gordura_ferro_e_dupla_eco(env, tmp_path):
         assert [a["tipo"] for a in ach] == [F.TIPO_GORDURA, F.TIPO_FERRO, F.TIPO_DIXON]
         assert saida["seg_path"] and F.ja_feita(repo, t.study_uid)
         txt = F.frase({**ach[1], "estado": "confirmado"})
-        assert txt.startswith("R2* hepático mediano de 80 s⁻¹ (T2* 12,5 ms)") and "mg Fe/g" in txt
+        assert txt.startswith("R2* hepático mediano de 80 s⁻¹ (T2* 12.5 ms)") and "mg Fe/g" in txt
         assert AC.texto_do_laudo(ach, F.frase) == ""          # tudo sugerido: nada vai ao laudo
     finally:
         t.limpar()
@@ -218,7 +218,7 @@ def _campo(monkeypatch, tesla):
 
 
 def test_3t_converte_por_alam(env, tmp_path, monkeypatch):
-    """0.99.50 — a 3 T: R2* ÷ 2,05 (Alam, JCMR 2016) e depois Wood."""
+    """0.99.50 — a 3 T: R2* ÷ 2.05 (Alam, JCMR 2016) e depois Wood."""
     _campo(monkeypatch, 3.0)
     t, res, _v, *_r = _rodar(env, tmp_path)
     try:
@@ -231,7 +231,7 @@ def test_3t_converte_por_alam(env, tmp_path, monkeypatch):
         assert f["campo_t"]["v"] == "3 T"
         assert any("Alam" in a for a in res.avisos_ferro)
         txt = F.frase({"tipo": F.TIPO_FERRO, "numeros": f, "estado": "confirmado"})
-        assert "equivalente a 39 s⁻¹ a 1,5 T" in txt
+        assert "equivalente a 39 s⁻¹ a 1.5 T" in txt
     finally:
         t.limpar()
 
@@ -263,16 +263,16 @@ def test_outro_campo_nao_estima(env, tmp_path, monkeypatch):
     _campo(monkeypatch, 0.35)
     t, res, _v, *_r = _rodar(env, tmp_path)
     try:
-        assert "lic" not in res.ferro and any("0,35 T" in a for a in res.avisos_ferro)
+        assert "lic" not in res.ferro and any("0.35 T" in a for a in res.avisos_ferro)
     finally:
         t.limpar()
 
 
 def test_faixas_do_lic():
-    assert F.grau_do_ferro(2.2).startswith("acima do normal") and F.grau_do_ferro(1.2) == "normal (< 1,8)"
+    assert F.grau_do_ferro(2.2).startswith("acima do normal") and F.grau_do_ferro(1.2) == "normal (< 1.8)"
     assert "leve" in F.grau_do_ferro(3.2) and "moderada" in F.grau_do_ferro(7.0)
     assert "grave" in F.grau_do_ferro(15.0) and F.grau_do_ferro(None) == ""
-    assert F.r2_para_15t(80, 1.5) == (80, "1,5 T") and F.r2_para_15t(80, None)[0] is None
+    assert F.r2_para_15t(80, 1.5) == (80, "1.5 T") and F.r2_para_15t(80, None)[0] is None
 
 
 def test_na_tela(env, tmp_path, monkeypatch):
@@ -469,9 +469,9 @@ def test_rigidez_da_elastografia(env, tmp_path):
         saida = F.gravar(t, res, versao, db, paths.storage, repo=repo)
         ach = repo.achados(uid, F.FERRAMENTA)
         rig = [a for a in ach if a["tipo"] == F.TIPO_RIGIDEZ][0]
-        assert F.frase(rig).startswith("Rigidez hepática média na elastografia por RM de 3,00 kPa")
+        assert F.frase(rig).startswith("Rigidez hepática média na elastografia por RM de 3.00 kPa")
         assert F.resultado_do_achado(rig) == "Rigidez compatível com fibrose estágio 1–2"
-        assert F.escalas_do_achado(rig)[0][1] == "3,00 kPa — fibrose estágio 1–2"
+        assert F.escalas_do_achado(rig)[0][1] == "3.00 kPa — fibrose estágio 1–2"
         descs = [s.description for s in repo.series_for_study(uid)]
         assert any(d.startswith(F.DESC_RIGIDEZ) for d in descs) and len(saida["series"]) >= 2
     finally:
@@ -505,7 +505,7 @@ def test_rigidez_nas_duas_aquisicoes(env, tmp_path):
         F.gravar(t, res, versao, db, paths.storage, repo=repo)
         rig = [a for a in repo.achados(uid, F.FERRAMENTA) if a["tipo"] == F.TIPO_RIGIDEZ][0]
         txt = F.frase(rig)
-        assert "3,00 kPa na Ax MR-Touch Standard" in txt and "4,00 kPa na Ax MR-Touch Short T2*" in txt
+        assert "3.00 kPa na Ax MR-Touch Standard" in txt and "4.00 kPa na Ax MR-Touch Short T2*" in txt
         lin = FT.linha({}, [rig])
         assert "Standard 3.00" in lin["rigidez_aquisicoes"] and "Short T2* 4.00" in lin["rigidez_aquisicoes"]
         from ipe.ai import figado_resumo as FR

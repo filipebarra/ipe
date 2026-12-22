@@ -25,7 +25,7 @@ N_ANGULOS = 180
 def limiar_do_metal(data: np.ndarray) -> float | None:
     """O cinza acima do qual é metal; None se o exame não tem metal claro.
 
-    Metal é o que passa bem do osso cortical: acima de 1,5× o percentil 99,5 (o osso e o esmalte mais densos),
+    Metal é o que passa bem do osso cortical: acima de 1.5× o percentil 99.5 (o osso e o esmalte mais densos),
     contado em relação ao ar."""
     amostra = np.asarray(data[::2, ::2, ::2], np.float32)
     ar = float(np.percentile(amostra, 1))

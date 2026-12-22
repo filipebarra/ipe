@@ -8,7 +8,7 @@ como no Ipê). A arcada fica gravada no mesmo lugar do Ipê de mesa (`arcada.<s�
 outro.
 
 As imagens vão como int16 (zlib + base64) com o espaçamento; a janela é aplicada no navegador. Coordenadas de
-imagem trocadas com o navegador: o canto do pixel 0 em 0,0 (o centro do pixel i em i + 0,5).
+imagem trocadas com o navegador: o canto do pixel 0 em 0,0 (o centro do pixel i em i + 0.5).
 """
 from __future__ import annotations
 

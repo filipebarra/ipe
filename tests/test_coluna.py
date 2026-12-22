@@ -296,7 +296,7 @@ def test_tarefas_da_rm_para_medir_usam_o_modelo_de_15_mm(env, medir):
     from ipe.core.config import Settings
     paths, _db, _repo = env
     st = Settings(paths.settings_file)
-    assert COL.tarefas("MR", st)[1] == {"nome": "total_mr", "rotulo": "discos (1,5 mm)"}
+    assert COL.tarefas("MR", st)[1] == {"nome": "total_mr", "rotulo": "discos (1.5 mm)"}
     st.set(COL.CHAVE_MEDIR, False)
     assert COL.tarefas("MR", st)[1]["roi"] == ["intervertebral_discs"]
     assert [t["nome"] for t in COL.tarefas("CT", st)] == ["total", "vertebrae_body"]
@@ -351,12 +351,12 @@ def test_renumerar_refaz_a_tabela(env, tmp_path, monkeypatch, medir):
             time.sleep(0.05)
         assert "Medidas: 5 discos medidos" in avisos[-1], avisos
         col = next(o for o in tab.overlay_objects if o.source == "Coluna")
-        assert any(f.startswith("📏 L4-L5: altura 6,0 mm") for f in col.findings)
+        assert any(f.startswith("📏 L4-L5: altura 6.0 mm") for f in col.findings)
         antes = [s.series_uid for s in repo.series_for_study(uid) if s.description == COL.DESC_TABELA]
         tab.renumerar_coluna(vp, 1)
         depois = [s.series_uid for s in repo.series_for_study(uid) if s.description == COL.DESC_TABELA]
         assert len(antes) == len(depois) == 1 and antes != depois       # a tabela velha saiu, a nova entrou
-        assert any(f.startswith("📏 L5-S1: altura 6,0 mm") for f in col.findings)
+        assert any(f.startswith("📏 L5-S1: altura 6.0 mm") for f in col.findings)
         assert not any(f.startswith("📏 L1-L2") for f in col.findings)
     finally:
         w.close()

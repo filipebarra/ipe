@@ -7,7 +7,7 @@ comparar o mesmo serviço ao longo do tempo, não para virar categoria. Aqui a g
 De onde vem o contraste entre gordura e glândula, em ordem de preferência:
 
 1. **Dixon** (VIBRANT FLEX, IDEAL: séries "WATER:" e "FAT:" da mesma aquisição): fração de gordura
-   F/(F+W) < 0,5 é glândula. Não depende de bobina nem de limiar.
+   F/(F+W) < 0.5 é glândula. Não depende de bobina nem de limiar.
 2. **T1 sem saturação de gordura** ("A T1", "Axi T1", "Ax T1 FSE" do protocolo dele): a gordura é clara e a
    glândula escura. É o padrão das medidas de FGT na literatura.
 3. **Pré-contraste da dinâmica com saturação de gordura** (VIBRANT): a gordura é escura e a glândula

@@ -6,7 +6,7 @@ A aorta vem do TotalSegmentator (tarefa `total`, que é aberta; o relatório ofi
    sumir). A ponta distal é o ponto mais baixo (bifurcação ou o fim da série); a proximal, o ponto mais longe dela
    por dentro da aorta (a raiz, quando a série pega o coração). O caminho entre as duas é o de menor custo, com
    custo maior perto da parede, e depois é suavizado e reamostrado a cada 2 mm.
-2. **Plano perpendicular** em cada ponto (a tangente da linha central): a máscara é amostrada num plano de 0,5 mm
+2. **Plano perpendicular** em cada ponto (a tangente da linha central): a máscara é amostrada num plano de 0.5 mm
    e fica o pedaço que contém o centro. Mede-se o **diâmetro máximo** (o maior calibre entre 36 direções), o
    **perpendicular a ele** e o diâmetro do círculo de mesma área.
 3. **Segmentos** pelos marcos do TotalSegmentator: **raiz** (os primeiros 15 mm, quando a série começa no
@@ -21,7 +21,7 @@ sincronizada com o ECG; sem ECG, a raiz não vale. Referências como texto, nunc
 
 - ascendente e arco: ≥ 40 mm costuma ser relatado como dilatação; ≥ 55 mm (≥ 50 mm em centro experiente) é o
   limiar de cirurgia da ACC/AHA 2022; descendente: ≥ 55 mm;
-- infrarrenal: aneurisma ≥ 30 mm (ou 1,5 × o normal); o ACR (Khosa et al., JACR 2013) sugere controle em 5 anos
+- infrarrenal: aneurisma ≥ 30 mm (ou 1.5 × o normal); o ACR (Khosa et al., JACR 2013) sugere controle em 5 anos
   para 25–29 mm, 3 anos para 30–34, 2 anos para 35–39, 1 ano para 40–44, 6 meses para 45–49 e 3–6 meses para
   50–55 mm.
 
@@ -669,7 +669,7 @@ def gravar(t, res: Resultado, versao: str, db, storage_root, repo=None, settings
 
 
 def _f(v, casas=0) -> str:
-    return "—" if v is None else f"{float(v):.{casas}f}".replace(".", ",")
+    return "—" if v is None else f"{float(v):.{casas}f}"
 
 
 def resumo(res: Resultado) -> str:

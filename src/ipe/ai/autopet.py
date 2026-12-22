@@ -247,7 +247,7 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
             x.n = i
         res.lesoes = les
         if pequenas:
-            res.avisos.append(f"{pequenas} ilha(s) menor(es) que {MIN_ML:.1f} mL ficaram de fora".replace(".", ","))
+            res.avisos.append(f"{pequenas} ilha(s) menor(es) que {MIN_ML:.1f} mL ficaram de fora")
     if m.any():
         res.mtv = float(m.sum() * voxel_ml)
         res.tlg = float(suv[m].mean() * res.mtv)
@@ -322,7 +322,7 @@ def gravar(t, res: Resultado, versao: str, db, storage_root, repo=None, settings
 
 
 def _f(v, casas=1) -> str:
-    return "—" if v is None else f"{float(v):.{casas}f}".replace(".", ",")
+    return "—" if v is None else f"{float(v):.{casas}f}"
 
 
 def resumo(res: Resultado) -> str:

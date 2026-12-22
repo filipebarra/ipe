@@ -1,6 +1,6 @@
 """0.99.47: composição corporal em L3 e atenuação hepática (TotalSegmentator + limiares de HU).
 
-Fantoma axial (pixel 1,5 mm, cortes de 2,5 mm): corpo em elipse com gordura subcutânea (−100 HU),
+Fantoma axial (pixel 1.5 mm, cortes de 2.5 mm): corpo em elipse com gordura subcutânea (−100 HU),
 parede muscular (40 HU), cavidade abdominal com gordura visceral (−101 HU), fígado (61 HU), baço
 (51 HU) e alça (21 HU); vértebra posterior (701 HU nos cortes de L3, 700 nos outros) e uma ilha de
 gordura intermuscular (−100 HU) dentro da parede. O simulador do trabalhador lê esses códigos.
@@ -130,7 +130,7 @@ def test_altura_da_o_indice(monkeypatch):
     monkeypatch.setattr(C, "_altura_sexo", lambda _t: (1.70, "M"))
     res = C.calcular(t, _rotulos(t.vol.data))
     assert res.l3["smi"]["v"] == pytest.approx(res.l3["sma_cm2"]["v"] / 1.7 ** 2, abs=0.1)
-    assert any("52,4" in x and "Prado" in x for x in res.avisos_l3)
+    assert any("52.4" in x and "Prado" in x for x in res.avisos_l3)
 
 
 # ------------------------------------------------------------------ na tela
@@ -194,7 +194,7 @@ def test_tela_composicao(env, tmp_path, monkeypatch):
         assert [a["tipo"] for a in ach] == [C.TIPO_L3, C.TIPO_FIGADO]
         l3 = ach[0]["numeros"]
         assert l3["smi"]["v"] == pytest.approx(l3["sma_cm2"]["v"] / 1.6 ** 2, abs=0.1)
-        assert "38,5" in ach[0]["elegibilidade"]                    # mulher: a referência dela
+        assert "38.5" in ach[0]["elegibilidade"]                    # mulher: a referência dela
         p = tab.achados_painel
         assert p.t.rowCount() == 2 and "cm²" in p.t.item(0, 2).text() and "HU" in p.t.item(1, 2).text()
         p.t.selectRow(0)
@@ -282,7 +282,7 @@ def test_atualizar_biometria_refaz_indice_e_avisos():
     sma = a["numeros"]["sma_cm2"]["v"]
     assert nums["smi"]["v"] == pytest.approx(sma / 1.6 ** 2, abs=0.1)
     assert nums["imc"]["v"] == pytest.approx(19.5, abs=0.05)
-    assert "sem a altura" not in eleg and "38,5" in eleg and "< 41 HU" in eleg
+    assert "sem a altura" not in eleg and "38.5" in eleg and "< 41 HU" in eleg
     assert eleg.startswith(a["elegibilidade"].partition(". Atenção: ")[0])
     # trocar de novo não acumula avisos repetidos
     a2 = {**a, "numeros": nums, "elegibilidade": eleg}
@@ -494,7 +494,7 @@ def test_martin_so_o_corte_do_paciente_e_kvp_contraste(monkeypatch):
     nums, avisos = C.numeros_biometria(60.0, 35.0, 1.60, 55.0, "F")           # IMC 21,5; SMI 23,4
     m = next(x for x in avisos if "Martin" in x)
     assert "mulher" in m and "< 41 cm²/m²" in m and "< 41 HU" in m and "< 43" not in m and "< 53" not in m
-    assert "medido 23,4 cm²/m²: abaixo do corte" in m and "medido 35 HU: abaixo do corte" in m
+    assert "medido 23.4 cm²/m²: abaixo do corte" in m and "medido 35 HU: abaixo do corte" in m
     _n, av = C.numeros_biometria(120.0, 50.0, 1.70, 90.0, "M")                 # IMC 31,1
     m = next(x for x in av if "Martin" in x)
     assert "homem" in m and "< 53 cm²/m²" in m and "< 33 HU" in m and "medido 50 HU: no corte ou acima" in m
@@ -548,9 +548,9 @@ def test_colunas_altura_e_peso_na_lista(env, tmp_path):
     m.guardar = lambda u, c, v: B.guardar_campo(repo, u, c, v)
     m.rele = lambda u: {"altura_m": 1.7, "altura_fonte": "digitado", "peso_kg": 58.0, "peso_fonte": "arquivo"}
     ca, cp = BR.KEY_INDEX["altura_m"], BR.KEY_INDEX["peso_kg"]
-    assert m.data(m.index(0, ca)) == "1,60" and m.data(m.index(0, cp)) == "58,0"
+    assert m.data(m.index(0, ca)) == "1.60" and m.data(m.index(0, cp)) == "58.0"
     assert m.flags(m.index(0, ca)) & Qt.ItemIsEditable and not m.flags(m.index(0, BR.KEY_INDEX["patient_id"])) & Qt.ItemIsEditable
-    assert m.setData(m.index(0, ca), "1,70") and m.data(m.index(0, ca)) == "1,70"
+    assert m.setData(m.index(0, ca), "1.70") and m.data(m.index(0, ca)) == "1.70"
     assert B.guardado(repo, uid)["altura_m"] == 1.7 and "Digitado" in m.data(m.index(0, ca), Qt.ToolTipRole)
     assert not m.setData(m.index(0, ca), "abc")
     assert not m.setData(m.index(0, BR.KEY_INDEX["patient_id"]), "x")

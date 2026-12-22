@@ -57,7 +57,7 @@ def test_dados_do_laudo_no_servidor(servidor):
     sug = next(m for m in d["modelos"] if m["id"] == d["sugerido"])
     assert "CT" in sug["modalities"]                                     # o exame é uma TC
     assert d["contexto"]["paciente"] == "MPR, FANTOMA" and d["contexto"]["data_exame"] == "08/11/2026"
-    assert "N1" in d["ia"] and "7,2" in d["ia"] and "N2" not in d["ia"]  # só o revisado
+    assert "N1" in d["ia"] and "7.2" in d["ia"] and "N2" not in d["ia"]  # só o revisado
     assert d["trava"] is None and d["eu"]["usuario"] == "admin"
     # o técnico vê, mas não escreve nem assina
     t = _get(servidor, f"/api/web/laudo?study={study}", _token(servidor, "tec", "tec12345"))

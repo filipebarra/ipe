@@ -244,7 +244,7 @@ const ESTADOS: Record<string, string> = { sugerido: "Sugerido", confirmado: "Con
 
 function numeroBr(v: number | string | null): string {
   if (v === null || v === undefined) return "";
-  return typeof v === "number" ? String(Math.round(v * 100) / 100).replace(".", ",") : String(v);
+  return typeof v === "number" ? String(Math.round(v * 100) / 100) : String(v);
 }
 
 /** Os achados de IA do exame para revisar — como o painel "Achados de IA" do Ipê: Ir até, Confirmar, Corrigir,

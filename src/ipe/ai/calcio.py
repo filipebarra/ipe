@@ -1,7 +1,7 @@
 """Escore de cálcio coronariano (Agatston) na TC sem contraste (0.99.89; backlog IA 2 / AW B1).
 
 Sem um modelo de coronária: a tarefa `coronary_arteries` do TotalSegmentator exige licença, e o AI-CAC (VA) tem
-pesos de 1,2 GB num PyTorch antigo. O caminho é o do SmartScore, com a IA só para tirar o que não é coronária:
+pesos de 1.2 GB num PyTorch antigo. O caminho é o do SmartScore, com a IA só para tirar o que não é coronária:
 
 1. **Órgãos** (TotalSegmentator `total`, rápido): coração, aorta, esterno, cartilagens costais, costelas,
    vértebras torácicas e (0.100.142) fígado, estômago e esôfago.
@@ -717,7 +717,7 @@ def gravar(t, res: Resultado, versao: str, db, storage_root, repo=None, settings
 
 
 def _f(v, casas=0) -> str:
-    return "—" if v is None else f"{float(v):.{casas}f}".replace(".", ",")
+    return "—" if v is None else f"{float(v):.{casas}f}"
 
 
 def resumo(res: Resultado) -> str:

@@ -13,7 +13,7 @@ Como faz:
 4. o raio de cada direção é filtrado pela mediana das direções vizinhas (um raio que escapou por uma fresta não puxa
    o contorno);
 5. **correção do volume parcial**: numa esfera borrada pela resolução do aparelho, a queda mais íngreme fica um
-   pouco para dentro da borda verdadeira (2–3% numa lesão de 4 cm, ~17% numa de 1,3 cm). Com o perfil exato de uma
+   pouco para dentro da borda verdadeira (2–3% numa lesão de 4 cm, ~17% numa de 1.3 cm). Com o perfil exato de uma
    esfera uniforme borrada por uma gaussiana, cada raio medido volta ao raio verdadeiro. A resolução (FWHM) vem da
    própria lesão quando ela é grande o bastante para mostrá-la (a largura da queda); senão, do valor ajustado
    (padrão 6 mm, o de um PET/TC atual);
@@ -141,7 +141,7 @@ def centroide(data: np.ndarray, c: tuple, voxel_mm: tuple, raio_mm: float = 20.0
 
 
 def _erf(x: np.ndarray) -> np.ndarray:
-    """erf vetorizado (Abramowitz–Stegun 7.1.26, erro < 1,5e-7)."""
+    """erf vetorizado (Abramowitz–Stegun 7.1.26, erro < 1.5e-7)."""
     x = np.asarray(x, np.float64)
     sgn = np.sign(x)
     a = np.abs(x)
@@ -160,7 +160,7 @@ def perfil_esfera(r: np.ndarray, raio: float, sigma: float) -> np.ndarray:
 
 
 def tabela_raio(sigma: float, raio_max_mm: float = 80.0) -> tuple[np.ndarray, np.ndarray]:
-    """(raio da queda mais íngreme, raio verdadeiro) para esferas de 0,3σ a `raio_max_mm`."""
+    """(raio da queda mais íngreme, raio verdadeiro) para esferas de 0.3σ a `raio_max_mm`."""
     reais = np.linspace(0.3 * sigma, raio_max_mm, 400)
     r = np.linspace(0, raio_max_mm + 4 * sigma, 4000)
     medidos = np.empty_like(reais)

@@ -193,7 +193,7 @@ PROTOCOLS: dict[str, Protocol] = {
     "livre": Protocol("livre", "Livre (só as curvas)", ["ROI 1", "ROI 2", "ROI 3", "Fundo"]),
     "renograma": _Renograma(
         "renograma", "Renograma (DTPA / MAG3)", ["Rim direito", "Rim esquerdo", "Fundo"],
-        reference="Função relativa pela integral de 1 a 2,5 min."),
+        reference="Função relativa pela integral de 1 a 2.5 min."),
     "gastrico": _Gastrico(
         "gastrico", "Esvaziamento gástrico", ["Estômago", "Fundo"],
         reference="Guia SNMMI 3.0 (refeição sólida): retenção acima de 90% em 1 h, 60% em 2 h ou "

@@ -34,9 +34,9 @@ def _fmt(d: dict) -> str:
         return "—"
     if isinstance(v, float):
         casas = 0 if abs(v) >= 100 or (abs(v) >= 10 and float(v).is_integer()) else 1
-        txt = f"{v:.{casas}f}".replace(".", ",")
+        txt = f"{v:.{casas}f}"
     elif isinstance(v, (list, tuple)):
-        txt = " × ".join(f"{float(x):.1f}".replace(".", ",") for x in v)
+        txt = " × ".join(f"{float(x):.1f}" for x in v)
     else:
         txt = str(v)
     return f"{txt} {u}".strip()
@@ -59,7 +59,7 @@ def texto_dos_numeros(a: dict, chaves=None) -> str:
 
 
 def resumo_curto(a: dict, chaves=None) -> str:
-    """'N1 · lobo inferior direito · 6,2 mm · 98 mm³'."""
+    """'N1 · lobo inferior direito · 6.2 mm · 98 mm³'."""
     nums = numeros_validos(a)
     chaves = chaves or list(nums)[:2]
     partes = [a.get("rotulo", ""), a.get("local", "")] + [_fmt(nums[k]) for k in chaves if k in nums]

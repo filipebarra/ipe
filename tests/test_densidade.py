@@ -176,8 +176,8 @@ def test_tapa_furos_enche_a_linha_entre_as_pontas():
 def test_mama_esburacada_sai_inteira():
     """Na 2D processada a gordura chega perto do fundo e o limiar recorta a mama em pedaços.
 
-    Sem tapar os furos a área despencava: a mesma mama do acervo dava 108,8 cm² na 2D sintética
-    e 38,4 cm² na processada.
+    Sem tapar os furos a área despencava: a mesma mama do acervo dava 108.8 cm² na 2D sintética
+    e 38.4 cm² na processada.
     """
     forma = _meia_elipse()
     arr = np.full(forma.shape, 300.0)

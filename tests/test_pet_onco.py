@@ -202,7 +202,7 @@ def test_janela_pet(janela):
     tab.segment_at(vp, 13.5, 20.5)                                 # coluna 13, linha 20: dentro do fígado
     r = d.refs()["figado"]
     assert r["media"] == pytest.approx(5000 * vp.suv_factor, rel=0.02) and r["dp"] < 0.05
-    assert "1,5 × fígado + 2 DP" in d.l_limiar.text() and tab._ref_pet_pendente is None
+    assert "1.5 × fígado + 2 DP" in d.l_limiar.text() and tab._ref_pet_pendente is None
     # mediastino na aorta
     d.pedir_clique("mediastino")
     tab.segment_at(vp, 29.5, 31.5)

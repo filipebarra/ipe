@@ -10,7 +10,7 @@ Pedido dele (10/12/2026), depois de ver o Inobitec ("Diffusion Tensor Imaging An
    autovetores por voxel.
 3. **Mapas**: FA, MD (mm²/s ×10⁻³), AD, RD e o FA colorido (vermelho direita-esquerda, verde ântero-posterior,
    azul crânio-caudal; brilho = FA).
-4. **Tratografia**: linhas de corrente determinísticas (Euler com passo de 0,5 voxel, interpolação do autovetor
+4. **Tratografia**: linhas de corrente determinísticas (Euler com passo de 0.5 voxel, interpolação do autovetor
    principal com o sinal acertado), paradas por FA < limiar, curva > ângulo máximo ou saída do cérebro. Sementes:
    uma ROI desenhada (todos os voxels dela) ou o cérebro inteiro (um a cada n voxels com FA alto).
 Pesquisa e ensino: a tratografia determinística tem falsos positivos e negativos conhecidos (cruzamentos).

@@ -245,7 +245,7 @@ def _fonte(tam: int):
 def _fmt(v, casas=1) -> str:
     if v is None:
         return "—"
-    return f"{float(v):,.{casas}f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    return f"{float(v):.{casas}f}"
 
 
 def imagem_marcada(ds, img: dict, paciente: str) -> np.ndarray:

@@ -390,7 +390,7 @@ def frase(a: dict) -> str:
     from ipe.reporting.pirads import MARCA_PESQUISA
     txt = f"Foco sugerido em {a.get('local') or 'próstata'}"
     if d:
-        txt += f", com {str(round(float(d))).replace('.', ',')} mm"
+        txt += f", com {str(round(float(d)))} mm"
     if p is not None:
-        txt += f" (probabilidade do modelo {float(p):.2f})".replace(".", ",")
+        txt += f" (probabilidade do modelo {float(p):.2f})"
     return txt + f" — {MARCA_PESQUISA}."

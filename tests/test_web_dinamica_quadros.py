@@ -27,7 +27,7 @@ def _din(srv, series=None):
 
 
 def _por_t2(srv, tmp_path):
-    """Uma série que não é da dinâmica: o dobro de cortes, a 1,5 mm (outra geometria)."""
+    """Uma série que não é da dinâmica: o dobro de cortes, a 1.5 mm (outra geometria)."""
     from ipe.core.sample_data import _base, _mono, _save
     from ipe.importer.scanner import Importer
     st = srv.estudo

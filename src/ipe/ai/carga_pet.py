@@ -6,7 +6,7 @@ máscaras dos órgãos que o TotalSegmentator acha na **TC** do PET/CT; cada foc
 porque não depende de um modelo treinado num traçador — e roda em segundos depois dos órgãos.
 
 **Limiar** (Configurações ▸ CAD/IA ou o padrão do traçador):
-- FDG: PERCIST — 1,5 × média do fígado + 2 DP (esfera de 3 cm no lobo direito); sem fígado, SUV 2,5;
+- FDG: PERCIST — 1.5 × média do fígado + 2 DP (esfera de 3 cm no lobo direito); sem fígado, SUV 2.5;
 - PSMA: SUV 3 (o corte do qPSMA, Seifert/Gafita 2021);
 - DOTA/SSTR: a média do fígado (Krenning ≥ 3 = acima do fígado).
 
@@ -112,7 +112,7 @@ PADROES = {
     "carga_pet.abrir_leitura": True,
     "carga_pet.perguntar_tracador": True,  # 0.100.192: confirmar o traçador antes de rodar à mão
 }
-OPCOES = ((CHAVE_SUV_FDG, "Limiar no FDG:", 0, 20, " SUV", "0 = PERCIST (1,5 × fígado + 2 DP); outro valor = SUV fixo"),
+OPCOES = ((CHAVE_SUV_FDG, "Limiar no FDG:", 0, 20, " SUV", "0 = PERCIST (1.5 × fígado + 2 DP); outro valor = SUV fixo"),
           (CHAVE_SUV_PSMA, "Limiar no PSMA:", 0, 20, " SUV", "O qPSMA usa SUV 3"),
           (CHAVE_SUV_PSMA1007, "Limiar no PSMA-1007:", 0, 20, " SUV",
            "¹⁸F-PSMA-1007: SUV 4 teve a melhor relação com o volume real (Mittlmeier et al., Front Oncol 2021)"),
@@ -366,8 +366,8 @@ def _limiar(tracador: str, refs: dict, settings, ligante: str = "") -> tuple[flo
         return v, f"SUV {v:.1f} (fixo)"
     f = refs.get("figado_ref")
     if f:
-        return 1.5 * f["media"] + 2 * f["dp"], "PERCIST: 1,5 × fígado + 2 DP"
-    return 2.5, "SUV 2,5 (sem o fígado)"
+        return 1.5 * f["media"] + 2 * f["dp"], "PERCIST: 1.5 × fígado + 2 DP"
+    return 2.5, "SUV 2.5 (sem o fígado)"
 
 
 def calcular(t, rotulos: dict, settings=None) -> Resultado:
@@ -481,8 +481,7 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
         cont = np.bincount(rot.ravel(), minlength=n + 1)
         manter = [x for x in range(1, n + 1) if cont[x] * voxel_ml >= min_ml]
         if n - len(manter):
-            res.avisos.append(f"{n - len(manter)} foco(s) menor(es) que {min_ml:.2f} mL ficaram de fora"
-                              .replace(".", ","))
+            res.avisos.append(f"{n - len(manter)} foco(s) menor(es) que {min_ml:.2f} mL ficaram de fora")
         mapa = np.zeros(pet.shape, np.uint8)
         separados = 0
         for x in manter:
@@ -560,7 +559,7 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
     if res.tracador == "psma" and "parotida" not in res.refs:
         res.avisos.append("sem a parótida: o escore miPSMA vai no máximo até 2")
     if res.tracador == "fdg" and "figado_ref" not in res.refs and not float(config(settings, CHAVE_SUV_FDG) or 0):
-        res.avisos.append("sem o fígado para o PERCIST: limiar SUV 2,5")
+        res.avisos.append("sem o fígado para o PERCIST: limiar SUV 2.5")
     res.avisos.append("limiar e máscaras automáticos: conferir cada foco — inflamação, músculo, gordura marrom e "
                       "intestino podem entrar; descartar nos Achados tira o foco do total do laudo")
     # 0.100.33: sessão preparada — referências do PERCIST/Deauville e registro com o PET/CT anterior
@@ -655,7 +654,7 @@ def _regiao(mk, caixa, osso, nome_osso, visc, org, centro, crista):
 
 # ------------------------------------------------------------------ banco e laudo
 def _virgula(v: float, casas: int = 1) -> str:
-    return f"{v:.{casas}f}".replace(".", ",")
+    return f"{v:.{casas}f}"
 
 
 def referencias_do_anterior(repo, study_uid: str) -> tuple[str, dict] | None:
@@ -805,7 +804,7 @@ def gravar(t, res: Resultado, versao: str, db, storage_root, repo=None, settings
 
 
 def _f(v, casas=1) -> str:
-    return "—" if v is None else f"{float(v):.{casas}f}".replace(".", ",")
+    return "—" if v is None else f"{float(v):.{casas}f}"
 
 
 def resumo(res: Resultado) -> str:

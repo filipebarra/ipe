@@ -152,7 +152,7 @@ class ConcordanciaIAJanela(QDialog):
             cats = d["categorias"]
             mat = "  ·  ".join(f"{a}: " + " ".join(f"{d['matriz'][a][b]}" for b in cats) for a in cats)
             for c, (txt, num) in enumerate([(d["nome"], None), (d["n"], d["n"]), (_pct(d["concordancia"]), None),
-                                            (f"{d['kappa']:.2f}".replace(".", ","), None),
+                                            (f"{d['kappa']:.2f}", None),
                                             (f"[{' '.join(cats)}]  {mat}", None)]):
                 self.t_cls.setItem(r, c, _item(txt, num))
         self.t_det.setRowCount(0)

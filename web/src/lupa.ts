@@ -115,7 +115,7 @@ export class Lupa {
     ctx.stroke();
     ctx.fillStyle = "rgb(255, 210, 60)";
     ctx.font = `${12 * dpr}px system-ui, sans-serif`;
-    ctx.fillText(`${aumento.toLocaleString(undefined, { maximumFractionDigits: 1 })}×`, n * 0.72, n * 0.93);
+    ctx.fillText(`${aumento.toLocaleString("en-US", { maximumFractionDigits: 1, useGrouping: false })}×`, n * 0.72, n * 0.93);
   }
 
   /** A lupa tirada dos pixels da imagem: cada pixel da lupa vai ao pixel da imagem, com a janela e a inversão

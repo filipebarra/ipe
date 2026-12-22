@@ -121,7 +121,7 @@ class OdontoMarMixin:
         QApplication.restoreOverrideCursor()
         pct = 100 * reg["fracao_05mm"]
         txt = (f"Escaneamento intraoral sobreposto: erro {reg['rms_mm']:.2f} mm (RMS), {pct:.0f}% dos pontos a menos "
-               "de 0,5 mm dos dentes da CBCT.")
+               "de 0.5 mm dos dentes da CBCT.")
         if reg["rms_mm"] > 0.5 or pct < 50:
             txt += " CUIDADO: o encaixe não está bom; confira nos cortes antes de usar."
         self._guardar_relatorio(txt)

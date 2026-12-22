@@ -15,7 +15,7 @@ suavizada; em cada nível o corte é **perpendicular à linha central**:
   disco e nos meios dos corpos vertebrais de cima e de baixo.
 
 Os diâmetros e as áreas são a média de ±2 mm ao longo da medula. No disco vale o ponto de menor AP a até 3 mm
-do centro do disco, quando ele é pelo menos 0,5 mm mais estreito que no centro. Cada disco vira um achado
+do centro do disco, quando ele é pelo menos 0.5 mm mais estreito que no centro. Cada disco vira um achado
 revisável; nada é classificado: o número vai ao laudo só depois de conferido.
 
 Em série sagital 2D (cortes de 3–4 mm), o diâmetro transverso e a área saem de poucos cortes: o programa avisa
@@ -261,8 +261,7 @@ def calcular(t, rotulos: dict, settings=None) -> Resultado:
     M = np.asarray(vol.matrix(), float)
     passo_rl = float(np.linalg.norm(M[:, int(np.argmax(np.abs(M[0])))]))     # mm por voxel no eixo direita-esquerda
     res.aproximado = passo_rl > GROSSO_MM
-    res.elegibilidade = (f"RM, série “{desc}”, {vol.data.shape[0]} cortes de {abs(vol.dz):.1f} mm"
-                         .replace(".", ","))
+    res.elegibilidade = (f"RM, série “{desc}”, {vol.data.shape[0]} cortes de {abs(vol.dz):.1f} mm")
     linha = linha_central(medula, vol)
     if len(linha) < 10:
         res.avisos.append("a medula não foi achada nesta série")
@@ -423,7 +422,7 @@ def gravar(t, res: Resultado, versao: str, db, storage_root, repo=None, settings
 
 
 def _f(v, casas=1) -> str:
-    return "—" if v is None else f"{float(v):.{casas}f}".replace(".", ",")
+    return "—" if v is None else f"{float(v):.{casas}f}"
 
 
 def resumo(res: Resultado) -> str:

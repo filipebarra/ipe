@@ -38,7 +38,7 @@ def texto_do_quadro(feitas: int, total: int) -> str:
 
 
 class VigiaDownload:
-    """De 0,7 em 0,7 s, enquanto o exame da aba chega do servidor: atualiza a tira e os quadros."""
+    """De 0.7 em 0.7 s, enquanto o exame da aba chega do servidor: atualiza a tira e os quadros."""
 
     INTERVALO_MS = 700
     RELER_S = 1.5

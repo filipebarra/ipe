@@ -52,12 +52,12 @@ def test_numero_e_formatos():
     a = {"rotulo": "N1", "local": "lobo médio", "estado": "sugerido",
          "numeros": {"diametro_mm": AC.numero(6.24, "mm", "Diâmetro maior"),
                      "volume_mm3": AC.numero(98.0, "mm³", "Volume")}, "corrigidos": {}}
-    assert AC.resumo_curto(a) == "N1 · lobo médio · 6,2 mm · 98 mm³"
+    assert AC.resumo_curto(a) == "N1 · lobo médio · 6.2 mm · 98 mm³"
     a["corrigidos"] = {"diametro_mm": 7.0}
     assert AC.numeros_validos(a)["diametro_mm"]["v"] == 7.0
     assert AC.texto_do_laudo([a]) == ""                         # sugerido não vai ao laudo
     a["estado"] = "corrigido"
-    assert "7,0 mm" in AC.texto_do_laudo([a])
+    assert "7.0 mm" in AC.texto_do_laudo([a])
 
 
 def test_calcular_candidatos():
@@ -91,7 +91,7 @@ def test_corte_grosso_avisa():
     t = _T()
     t.vol.slice_vec = np.array([0, 0, -5.0])
     txt, avisos = N.elegibilidade(t)
-    assert "5,0" in avisos[0].replace(".", ",") or "5.0" in avisos[0]
+    assert "5.0" in avisos[0].replace(".", ",") or "5.0" in avisos[0]
     assert "AX PULMAO" in txt
 
 
@@ -100,7 +100,7 @@ def test_frase_do_laudo():
          "numeros": {"medio_mm": AC.numero(6.2, "mm", "Diâmetro médio"),
                      "volume_mm3": AC.numero(120.0, "mm³", "Volume"),
                      "consistencia": AC.numero("sólido", "", "Consistência")}}
-    assert N.frase(a) == "Nódulo sólido no lobo inferior direito, diâmetro médio de 6,2 mm e volume de 120 mm³ (N1)."
+    assert N.frase(a) == "Nódulo sólido no lobo inferior direito, diâmetro médio de 6.2 mm e volume de 120 mm³ (N1)."
 
 
 def test_conciliar_com_os_revisados():

@@ -45,7 +45,7 @@ async function json<T>(c: string, corpo?: unknown): Promise<T> {
 }
 
 const fmt = (v: number | null | undefined, casas = 1): string =>
-  v === null || v === undefined ? "—" : v.toFixed(casas).replace(".", ",");
+  v === null || v === undefined ? "—" : v.toFixed(casas);
 
 function dentro(p: number[][], x: number, y: number): boolean {
   let d = false;
@@ -174,17 +174,17 @@ export class PainelPirads {
 
     // ---- glândula e PSA
     const d = e.diametros.length === 3 ? e.diametros : [0, 0, 0];
-    const diam = (i: number) => this.entrada(d[i] ? String(d[i]).replace(".", ",") : "", (v) => {
+    const diam = (i: number) => this.entrada(d[i] ? String(d[i]) : "", (v) => {
       const n = e.diametros.length === 3 ? [...e.diametros] : [0, 0, 0];
       n[i] = numero(v) || 0;
       e.diametros = n;                                 // o elipsoide só vale com os três (o servidor confere)
     }, { size: "5", placeholder: "mm" });
-    const usar = this.escolha([["elipsoide", "Elipsoide (0,52 × AP × T × CC)"],
+    const usar = this.escolha([["elipsoide", "Elipsoide (0.52 × AP × T × CC)"],
       ...(e.volume_auto ? [["auto", `${tr("Segmentação automática")}: ${fmt(e.volume_auto.ml)} mL (${e.volume_auto.fonte})`] as [string, string]] : [])],
     e.volume_usar || (e.volume_auto ? "auto" : "elipsoide"), (v) => { e.volume_usar = v; });
     const vol = el("div", { class: "pir-volume" });
     const gl = el("fieldset", { class: "pir-grupo" }, el("legend", {}, tr("Glândula e PSA")),
-      this.campo("PSA (ng/mL)", this.entrada(e.psa !== null ? String(e.psa).replace(".", ",") : "", (v) => { e.psa = numero(v); }, { size: "6" })),
+      this.campo("PSA (ng/mL)", this.entrada(e.psa !== null ? String(e.psa) : "", (v) => { e.psa = numero(v); }, { size: "6" })),
       this.campo("Data do PSA", (() => {
         const i = el("input", { type: "date", value: e.psa_data || "" });
         if (!r.pode) i.disabled = true;
@@ -234,7 +234,7 @@ export class PainelPirads {
       editor.append(
         this.campo("Zona", this.escolha(zonas, lesao.zona, (v) => { lesao.zona = v; })),
         el("div", { class: "pir-setores" }),
-        this.campo("Maior diâmetro (mm)", this.entrada(lesao.tamanho_mm ? String(lesao.tamanho_mm).replace(".", ",") : "",
+        this.campo("Maior diâmetro (mm)", this.entrada(lesao.tamanho_mm ? String(lesao.tamanho_mm) : "",
           (v) => { lesao.tamanho_mm = numero(v); }, { size: "5" })),
         el("div", { class: "pir-linha" },
           this.campo("T2", this.escolha(pontos, lesao.t2 ? String(lesao.t2) : "", (v) => { lesao.t2 = v ? Number(v) : null; })),

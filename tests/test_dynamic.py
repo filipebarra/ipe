@@ -203,7 +203,7 @@ def test_mapa_cinetico_classifica_como_o_cadstream():
 def test_o_pico_e_uma_fase_nao_o_maximo_voxel_a_voxel():
     """Com o máximo entre as pós, o tardio nunca supera o pico e "persistente" some.
 
-    A primeira medição no acervo do usuário deu 0,00% de persistente nos três exames — era isso.
+    A primeira medição no acervo do usuário deu 0.00% de persistente nos três exames — era isso.
     """
     m = _maps_falso()
     assert _classe(m, 200, 340, 420) == 1, "a curva que sobe até o fim tem que ser persistente"
@@ -317,7 +317,7 @@ def test_sem_image_type_legivel_sobra_o_nome(monkeypatch):
 def test_cada_classe_cai_no_meio_da_sua_cor():
     """A classe tem que sair com a cor dela, não com a da vizinha.
 
-    Com a janela centrada em 3,5 o valor da classe caía bem na emenda entre duas faixas: a lesão
+    Com a janela centrada em 3.5 o valor da classe caía bem na emenda entre duas faixas: a lesão
     classificada como "rápido/washout" (vermelho) aparecia verde na tela — e o número da tabela
     dizia uma coisa e a imagem dizia outra.
     """

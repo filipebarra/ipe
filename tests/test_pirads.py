@@ -2,7 +2,7 @@
 pela IA (TotalSegmentator simulado) e os modelos de pesquisa (zonas e PI-CAI simulados), com a licença e as marcas.
 
 Os exames são fantomas: a glândula é tudo ≥ 800 (o trabalhador simulado devolve "prostate"), a zona periférica é
-≥ 1500, e o foco "suspeito" do PI-CAI simulado é 2500–3500 (probabilidade 0,73).
+≥ 1500, e o foco "suspeito" do PI-CAI simulado é 2500–3500 (probabilidade 0.73).
 """
 import json
 import os
@@ -49,7 +49,7 @@ def test_setores_volume_psad_e_texto():
     assert P.zona_do_setor("medio_PZpl_D") == "PZ" and P.zona_do_setor("VS_D") == ""
     x, y = P.centro_do_setor("medio_PZpl_D")
     assert 0 < x < 0.5 and 0.4 < y < 0.8                     # à direita do paciente (esquerda da figura), no meio
-    d = {"psa": "6,2", "psa_data": "2026-10-12", "diametros": [45, 50, 38],
+    d = {"psa": "6.2", "psa_data": "2026-10-12", "diametros": [45, 50, 38],
          "lesoes": [{"setores": ["medio_PZpl_D", "base_PZpl_D"], "tamanho_mm": 12, "t2": 4, "dwi": 3, "dce": "+",
                      "adc": 750, "epe": "nao"},
                     {"zona": "TZ", "setores": ["apice_TZa_E"], "tamanho_mm": 8, "t2": 2, "dwi": 4}]}
@@ -60,7 +60,7 @@ def test_setores_volume_psad_e_texto():
     txt = P.texto_laudo(d)
     assert "zona periférica posterolateral direita, base e terço médio" in txt
     assert "T2 4, difusão 3, DCE positivo" in txt and "ADC médio de 750 × 10⁻⁶ mm²/s" in txt
-    assert "PSA de 6,20 ng/mL (12/10/2026); densidade do PSA de 0,14 ng/mL/cm³" in txt
+    assert "PSA de 6.20 ng/mL (12/10/2026); densidade do PSA de 0.14 ng/mL/cm³" in txt
     assert "IMPRESSÃO:\nPI-RADS 4: probabilidade alta" in txt and "lesão 1" in txt
     assert P.MARCA_PESQUISA not in txt
     e = P.esquema(c)

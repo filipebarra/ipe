@@ -9,7 +9,7 @@ resposta pelo critério escolhido:
 - RECIST 1.1: soma dos maiores diâmetros (menor eixo nos linfonodos); RP ≤ −30% da base;
   DP ≥ +20% do nadir e ≥ 5 mm, ou lesão nova, ou progressão inequívoca de não alvo.
 - mRECIST (carcinoma hepatocelular): mesma conta, medindo só a parte viável (realce arterial).
-- PERCIST 1.0 (PET): SUVpeak da lesão mais ávida; RMP ≤ −30% e ≥ 0,8; DMP ≥ +30% e ≥ 0,8
+- PERCIST 1.0 (PET): SUVpeak da lesão mais ávida; RMP ≤ −30% e ≥ 0.8; DMP ≥ +30% e ≥ 0.8
   ou lesão nova.
 """
 
