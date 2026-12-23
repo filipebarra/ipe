@@ -87,6 +87,9 @@ def _mostrar_botao_de_sobra(tb) -> None:
     ext.blockSignals(True)                     # o clique ligava a janelinha do Qt (conexão interna) por cima do menu
     ext.setMenu(menu)
     ext.setPopupMode(QToolButton.InstantPopup)
+    # 0.100.196: no Windows nem assim abria (o botão do Qt tem regras próprias). O botão que vale agora fica FORA da
+    # barra (BarraMixin._barra_com_sobra); o do Qt encolhe a nada.
+    ext.setFixedSize(0, 0)
 
 
 def botoes_que_sobram(tb) -> list:
@@ -133,6 +136,49 @@ def encher_menu_de_sobra(tb, menu) -> int:
 
 class BarraMixin:
     """Barra de ferramentas, botões e menus do ViewerTab."""
+
+    def _barra_com_sobra(self):
+        """A barra e, à direita dela (fora, para nunca ser empurrado para a sobra), o “»” com os botões que não couberam.
+        0.100.196: o botão de sobra do próprio Qt não abria no Windows."""
+        from PySide6.QtCore import QEvent, QObject, QTimer
+        from PySide6.QtWidgets import QHBoxLayout, QWidget
+        from ipe.core.i18n import tr
+        caixa = QWidget()
+        hl = QHBoxLayout(caixa)
+        hl.setContentsMargins(0, 0, 0, 0)
+        hl.setSpacing(0)
+        hl.addWidget(self.toolbar, 1)
+        b = QToolButton(caixa)
+        b.setObjectName("ipe_sobra_da_barra")
+        b.setIcon(_icone_sobra())
+        b.setIconSize(QSize(12, 22))
+        b.setAutoRaise(True)
+        b.setToolTip(tr("Mais ferramentas (as que não cabem na barra)"))
+        b.setStyleSheet("QToolButton{padding:0px 2px;margin:0px;background:#33363c;border-radius:3px}"
+                        "QToolButton:hover{background:#4a4e57}QToolButton::menu-indicator{image:none;width:0px}")
+        m = QMenu(b)
+        m.aboutToShow.connect(lambda mm=m: encher_menu_de_sobra(self.toolbar, mm))
+        b.setMenu(m)
+        b.setPopupMode(QToolButton.InstantPopup)
+        b.setVisible(False)
+        hl.addWidget(b)
+        self.botao_de_sobra = b
+
+        def conferir():
+            try:
+                b.setVisible(bool(botoes_que_sobram(self.toolbar)))
+            except RuntimeError:
+                pass
+
+        class _Vigia(QObject):
+            def eventFilter(self, obj, ev):  # noqa: N802
+                if ev.type() in (QEvent.Resize, QEvent.LayoutRequest, QEvent.Show, QEvent.ChildAdded):
+                    QTimer.singleShot(0, conferir)
+                return False
+        self._vigia_da_barra = _Vigia(caixa)
+        self.toolbar.installEventFilter(self._vigia_da_barra)
+        QTimer.singleShot(0, conferir)
+        return caixa
 
     # ================================================================ toolbar
     def _act(self, action_id: str, text: str, slot, checkable: bool = False,

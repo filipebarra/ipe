@@ -325,7 +325,7 @@ class ViewerTab(BarraMixin, MPRMixin, OdontoRegioesMixin, OdontoPlanejamentoMixi
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(0)
-        root.addWidget(self.toolbar)
+        root.addWidget(self._barra_com_sobra())
         root.addWidget(self.mpr_bar)
         root.addWidget(self.render3d_bar)
         root.addWidget(self.fusion_bar)

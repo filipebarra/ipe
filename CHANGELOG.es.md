@@ -6,6 +6,7 @@ El historial completo, con todas las versiones, está en portugués: [CHANGELOG.
 ## 0.100.196 (en preparación)
 
 - **Juntar las IA en el botón IA** de nuevo: con cada IA en su botón, el botón IA (donde estaba la opción) desaparecía y no había cómo volver. Ahora la opción está también en el menú **Aplicaciones**, en el clic derecho de la barra y en el clic derecho de cada IA.
+- **» de la barra en Windows** (de nuevo): el botón de sobra del propio Qt seguía sin abrir. Ahora el » es un botón de Ipê, a la derecha de la barra (fuera de ella), que aparece cuando algún botón no cabe y abre el menú con los que sobraron.
 
 ## 0.100.195 — Hallazgos por IA, borrar los resultados de una IA y lista de series en una columna
 

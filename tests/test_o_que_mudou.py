@@ -168,6 +168,16 @@ def test_telas(env, tmp_path, monkeypatch):
         lt.so_mudou.setChecked(True)
         lt.grafico.repaint()
         lt.close()
+        # 0.100.196: o » fora da barra aparece quando os botões não cabem e lista os escondidos
+        from PySide6.QtWidgets import QMenu
+        from ipe.ui.viewer import barra as BA
+        w.resize(500, 700)
+        w.show()
+        for _ in range(5):
+            QApplication.processEvents()
+        assert tab.botao_de_sobra.isVisible()
+        m = QMenu()
+        assert BA.encher_menu_de_sobra(tab.toolbar, m) > 0
         d = LTD.LinhaDoTempoDialog(repo, ea, None)
         assert d.linha.exames and isinstance(d, QDialog)
         d.close()

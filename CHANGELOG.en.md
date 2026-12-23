@@ -6,6 +6,7 @@ The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG
 ## 0.100.196 (in preparation)
 
 - **Group the AIs under the AI button** again: with each AI on its own button, the AI button (where the option lived) disappeared and there was no way back. The option is now also in the **Applications** menu, in the toolbar right-click menu and in each AI's right-click menu.
+- **Toolbar » on Windows** (again): Qt's own overflow button still did not open. The » is now an Ipê button to the right of the toolbar (outside it), shown when a button doesn't fit, opening the menu with the hidden ones.
 
 ## 0.100.195 — Findings by AI, deleting an AI's results and a one-column series list
 

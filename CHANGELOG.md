@@ -6,6 +6,7 @@
 ## 0.100.196 (em preparo)
 
 - **Juntar as IAs no botão IA** de volta: com cada IA no seu botão, o botão IA (onde ficava a opção) sumia e não havia como voltar. Agora a opção fica também no menu **Aplicações**, no botão direito da barra e no botão direito de cada IA.
+- **» da barra no Windows** (de novo): o botão de sobra do próprio Qt continuava sem abrir. Agora o » é um botão do Ipê, à direita da barra (fora dela), que aparece quando algum botão não cabe e abre o menu com os que sobraram.
 
 ## 0.100.195 — Achados por IA, apagar resultados de uma IA e lista de séries numa coluna
 
