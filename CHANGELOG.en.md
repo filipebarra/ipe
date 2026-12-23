@@ -3,7 +3,7 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
-## 0.100.195 (in preparation)
+## 0.100.195 — Findings by AI, deleting an AI's results and a one-column series list
 
 - **English**: the postpone button (new version, AI notice, compression notice) said “Then”; it now says “Later” (and “Más tarde” in Spanish).
 - **AI findings**: an **AI** column (which AI each finding came from), a filter by AI besides the status, and a Refresh button. “What changed?” refreshes the window when it finishes.

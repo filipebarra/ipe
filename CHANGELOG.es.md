@@ -3,7 +3,7 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
-## 0.100.195 (en preparación)
+## 0.100.195 — Hallazgos por IA, borrar los resultados de una IA y lista de series en una columna
 
 - **Inglés**: el botón de posponer (versión nueva, aviso de las IA, aviso de la compresión) decía “Then”; ahora dice “Later” (y “Más tarde” en español).
 - **Hallazgos de IA**: columna **IA** (de qué IA vino cada hallazgo), filtro por IA además del estado y botón Actualizar. “¿Qué cambió?” actualiza la ventana al terminar.

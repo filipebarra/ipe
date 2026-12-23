@@ -3,7 +3,7 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
-## 0.100.195 (em preparo)
+## 0.100.195 — Achados por IA, apagar resultados de uma IA e lista de séries numa coluna
 
 - **Inglês**: o botão de adiar (versão nova, aviso das IAs, aviso da compressão) dizia “Then”; agora diz “Later” (e “Más tarde” em espanhol).
 - **Achados de IA**: coluna **IA** (de qual IA veio cada achado), filtro pela IA além do estado e botão Atualizar. O “O que mudou?” atualiza a janela ao terminar.
