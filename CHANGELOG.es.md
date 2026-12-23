@@ -3,7 +3,7 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
-## 0.100.194 (en preparación)
+## 0.100.194 — ¿Qué cambió? y línea de tiempo del paciente
 
 - **¿Qué cambió? (flecha del botón Lesiones ▸ ¿Qué cambió?)**: en la serie del cuadro activo, Ipê encuentra el estudio anterior del paciente y la serie más parecida (avisa cuando el espesor, el plano, el campo o el equipo no coinciden), alinea los dos (rígido; **por partes** en columna y rodilla), iguala la intensidad y muestra el **mapa de cambio**: regiones que **aumentaron**, **disminuyeron** o son **nuevas**, por encima del ruido del propio par (con margen en los bordes, para los cortes gruesos de los estudios 2D). El cuadro queda actual × anterior registrado, desplazándose juntos; la SEG “Qué cambió” muestra las regiones en cualquier plano y la ventana lista cada una (doble clic lleva hasta ella). Todo queda guardado como hallazgos revisables.
 - **Línea de tiempo del paciente (flecha del botón Lesiones, o clic derecho en la lista de estudios)**: los números de las IA de todos los estudios del paciente en un gráfico por biomarcador, con la variación, lo que cambió de forma relevante (PET ±30%, conteos que suben, volúmenes cerebrales ±5%/año, el resto ±20%) y lo que no se compara (trazador o referencia del PET diferentes). Clic en un punto abre el estudio; exporta a Excel.
