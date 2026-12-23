@@ -3,6 +3,10 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.196 (em preparo)
+
+- **Juntar as IAs no botão IA** de volta: com cada IA no seu botão, o botão IA (onde ficava a opção) sumia e não havia como voltar. Agora a opção fica também no menu **Aplicações**, no botão direito da barra e no botão direito de cada IA.
+
 ## 0.100.195 — Achados por IA, apagar resultados de uma IA e lista de séries numa coluna
 
 - **Inglês**: o botão de adiar (versão nova, aviso das IAs, aviso da compressão) dizia “Then”; agora diz “Later” (e “Más tarde” em espanhol).

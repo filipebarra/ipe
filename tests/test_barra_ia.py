@@ -87,3 +87,32 @@ def test_ia_importada_aparece_sem_ia_do_ipe_para_o_exame(env, tmp_path, monkeypa
         w._really_quit = True
         w.settings.set("ui.confirmar_sair", False)
         w.close()
+
+
+def test_volta_a_juntar_as_ias_sem_o_botao_ia(env, tmp_path):
+    """0.100.196: com cada IA no seu botão o botão IA some; "Juntar as IAs no botão IA" fica no menu Aplicações, no
+    botão direito da barra e no de cada IA."""
+    from PySide6.QtWidgets import QApplication
+    from ipe.core.config import Settings
+    from ipe.ui.main_window import MainWindow
+    from ipe.ui.viewer import aplicacoes as AP
+    QApplication.instance() or QApplication([])
+    paths, db, repo = env
+    _exame(env, tmp_path)
+    w = MainWindow(paths, Settings(paths.settings_file), repo=repo, db=db)
+    try:
+        assert w.handle_external({"accession": "NOD01"}) == "aberto"
+        tab = w.tabs.currentWidget()
+        tab.agrupar_ia(False)
+        assert not AP.ia_agrupada(tab.settings)
+        tab._encher_todas_as_aplicacoes()
+        a = next(x for x in tab.todas_menu.actions() if x.text() == "Juntar as IAs no botão IA")
+        assert not a.isChecked()
+        a.trigger()
+        assert AP.ia_agrupada(tab.settings)
+        aid = next(x for x in AP.IA if x in tab._apps)
+        assert any(x.text() == "Juntar as IAs no botão IA" for x in tab.menu_da_aplicacao(aid).actions())
+    finally:
+        w._really_quit = True
+        w.settings.set("ui.confirmar_sair", False)
+        w.close()

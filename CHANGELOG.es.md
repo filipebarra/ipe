@@ -3,6 +3,10 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.196 (en preparación)
+
+- **Juntar las IA en el botón IA** de nuevo: con cada IA en su botón, el botón IA (donde estaba la opción) desaparecía y no había cómo volver. Ahora la opción está también en el menú **Aplicaciones**, en el clic derecho de la barra y en el clic derecho de cada IA.
+
 ## 0.100.195 — Hallazgos por IA, borrar los resultados de una IA y lista de series en una columna
 
 - **Inglés**: el botón de posponer (versión nueva, aviso de las IA, aviso de la compresión) decía “Then”; ahora dice “Later” (y “Más tarde” en español).

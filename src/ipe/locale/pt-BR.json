@@ -9885,7 +9885,8 @@
   "As séries originais do exame não são tocadas. Não dá para desfazer.",
   "Este banco não aceita apagar daqui.",
   "Resultados apagados: {} achado(s) e {} série(s).",
-  "Apagar os resultados do “O que mudou?” (neste exame)…"
+  "Apagar os resultados do “O que mudou?” (neste exame)…",
+  "Juntar as IAs no botão IA"
  ],
  "patterns": [
   "borda {} mm, centro {} mm (ponto marcado)",

@@ -642,6 +642,7 @@ class BarraMixin:
             a.setChecked(ident not in fora)
             a.toggled.connect(lambda on, ii=ident: self.mudar_barra(
                 escondidos=(self.barra_escondidos() - {ii}) if on else (self.barra_escondidos() | {ii})))
+        self._acao_agrupar_ia(m)
         m.addSeparator()
         av = m.addAction("Avisar os cortes saltados ao rolar depressa")
         av.setCheckable(True)
@@ -816,6 +817,17 @@ class BarraMixin:
         a = QAction("Configurar a barra e as aplicações…", m)
         a.triggered.connect(self._configurar_barra)
         m.addAction(a)
+        self._acao_agrupar_ia(m)
+
+    def _acao_agrupar_ia(self, menu: QMenu) -> QAction:
+        """0.100.196: “Juntar as IAs no botão IA” — com cada IA no seu botão, o botão IA (onde ficava a opção) some;
+        a volta fica também no menu Aplicações, no botão direito da barra e no de cada IA."""
+        from ipe.ui.viewer import aplicacoes as AP
+        a = QAction("Juntar as IAs no botão IA", menu, checkable=True)
+        a.setChecked(AP.ia_agrupada(self.settings))
+        a.triggered.connect(lambda v: self.agrupar_ia(bool(v)))
+        menu.addAction(a)
+        return a
 
     def _item_da_aplicacao(self, menu: QMenu, aid: str, motivo: str) -> None:
         btn, _acao = self._apps[aid]
@@ -884,6 +896,8 @@ class BarraMixin:
         a = QAction("Configurar a barra e as aplicações…", m)
         a.triggered.connect(self._configurar_barra)
         m.addAction(a)
+        if aid in AP.IA:
+            self._acao_agrupar_ia(m)
         return m
 
     def _definir_modo_da_aplicacao(self, aid: str, modo: str, regiao: str) -> None:
