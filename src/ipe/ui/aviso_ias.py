@@ -30,7 +30,7 @@ def avisar(win, f: dict | None = None) -> str:
         caixa.setInformativeText(tr("Ainda não estão instalados:") + "\n• " + "\n• ".join(f["extras"]))
         rotulo = tr("Instalar os modelos extras")
     b_inst = caixa.addButton(rotulo, QMessageBox.AcceptRole)
-    caixa.addButton(tr("Depois"), QMessageBox.RejectRole)
+    caixa.addButton(tr("Mais tarde"), QMessageBox.RejectRole)
     # 0.100.181: o botão vermelho, como no aviso da compressão
     from ipe.ui.aviso_compressao import ESTILO_VERMELHO
     b_nunca = caixa.addButton(tr("Entendi, não mostrar mais"), QMessageBox.DestructiveRole)

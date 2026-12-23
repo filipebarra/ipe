@@ -9873,7 +9873,8 @@
   "central",
   "qualidade do alinhamento {}",
   "Qualidade do alinhamento {} ({} {}); {}; {} da região com sinal mudou; {} s.",
-  "O que mudou desde o exame anterior: alinha os dois, mostra o mapa de mudança e lista as regiões"
+  "O que mudou desde o exame anterior: alinha os dois, mostra o mapa de mudança e lista as regiões",
+  "Mais tarde"
  ],
  "patterns": [
   "borda {} mm, centro {} mm (ponto marcado)",

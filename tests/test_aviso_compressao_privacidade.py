@@ -39,9 +39,9 @@ def test_aviso_da_compressao(env, monkeypatch):
     monkeypatch.delenv("IPE_SEM_GITHUB", raising=False)
     w = _janela(env)
     try:
-        vistos = _clicar(monkeypatch, "Depois")
+        vistos = _clicar(monkeypatch, "Mais tarde")
         assert AC.avisar(w) == "depois" and "Compressão do acervo" in vistos[0][1]
-        assert AC.precisa_avisar(w.settings, w.repo)                 # "Depois": aparece de novo
+        assert AC.precisa_avisar(w.settings, w.repo)                 # "Mais tarde": aparece de novo
         abertos = []
         monkeypatch.setattr(type(w), "abrir_compressao", lambda self: abertos.append(1))
         _clicar(monkeypatch, "Abrir as configurações")

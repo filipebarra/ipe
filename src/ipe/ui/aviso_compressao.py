@@ -55,7 +55,7 @@ def avisar(win) -> str:
     caixa.setText(tr("O banco de dados está com compressão automática."))
     caixa.setInformativeText(texto(s))
     b_conf = caixa.addButton(tr("Abrir as configurações"), QMessageBox.ActionRole)
-    caixa.addButton(tr("Depois"), QMessageBox.RejectRole)
+    caixa.addButton(tr("Mais tarde"), QMessageBox.RejectRole)
     b_ok = caixa.addButton(tr("Entendi, não mostrar mais"), QMessageBox.AcceptRole)
     b_ok.setStyleSheet(ESTILO_VERMELHO)
     caixa.setDefaultButton(b_ok)

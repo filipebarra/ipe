@@ -53,7 +53,7 @@ def test_aviso_depois_nao_desliga(env, monkeypatch):
     QApplication.instance() or QApplication([])
     w = _janela(env)
     try:
-        vistos = _clicar(monkeypatch, "Depois", marcar=False)
+        vistos = _clicar(monkeypatch, "Mais tarde", marcar=False)
         assert aviso_ias.avisar(w, {"segmentacao": True, "extras": []}) == "depois"
         assert vistos and w.settings.get(AV.CHAVE_AVISAR, True) is True
     finally:
@@ -65,7 +65,7 @@ def test_aviso_nao_me_notificar_mais_desliga(env, monkeypatch):
     QApplication.instance() or QApplication([])
     w = _janela(env)
     try:
-        _clicar(monkeypatch, "Depois", marcar=True)
+        _clicar(monkeypatch, "Mais tarde", marcar=True)
         assert aviso_ias.avisar(w, {"segmentacao": False, "extras": ["BraTS"]}) == "nunca"
         assert w.settings.get(AV.CHAVE_AVISAR, True) is False
         monkeypatch.delenv("IPE_SEM_GITHUB", raising=False)
@@ -100,7 +100,7 @@ def test_aviso_de_versao_nova_tem_o_checkbox(env, monkeypatch):
     w = _janela(env)
     try:
         info = {"versao": "99.0.0", "notas": "", "pagina": "https://x", "pacotes": []}
-        _clicar(monkeypatch, "Depois", marcar=True)
+        _clicar(monkeypatch, "Mais tarde", marcar=True)
         assert G.responder(w, info, None, True) == "depois"
         assert w.settings.get(G.CHAVE_LIGADO, True) is False and __version__ != "99.0.0"
     finally:

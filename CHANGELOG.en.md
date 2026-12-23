@@ -3,6 +3,10 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.195 (in preparation)
+
+- **English**: the postpone button (new version, AI notice, compression notice) said “Then”; it now says “Later” (and “Más tarde” in Spanish).
+
 ## 0.100.194 — What changed? and patient timeline
 
 - **What changed? (Lesions button arrow ▸ What changed?)**: on the active series, Ipê finds the patient's prior study and the most similar series (warning when slice thickness, plane, field strength or scanner differ), aligns both (rigid; **piecewise** for spine and knee), matches intensity and shows the **change map**: regions that **increased**, **decreased** or are **new**, above the pair's own noise (with an allowance at edges, for the thick slices of 2D studies). The layout becomes current × registered prior, scrolling together; the “What changed” SEG shows the regions in any plane and the window lists each one (double-click goes to it). Everything is saved as reviewable findings.

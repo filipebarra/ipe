@@ -13172,5 +13172,6 @@
  "central": "central",
  "qualidade do alinhamento {}": "alignment quality {}",
  "Qualidade do alinhamento {} ({} {}); {}; {} da região com sinal mudou; {} s.": "Alignment quality {} ({} {}); {}; {} of the region with signal changed; {} s.",
- "O que mudou desde o exame anterior: alinha os dois, mostra o mapa de mudança e lista as regiões": "What changed since the prior study: aligns both, shows the change map and lists the regions"
+ "O que mudou desde o exame anterior: alinha os dois, mostra o mapa de mudança e lista as regiões": "What changed since the prior study: aligns both, shows the change map and lists the regions",
+ "Mais tarde": "Later"
 }

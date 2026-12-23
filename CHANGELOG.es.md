@@ -3,6 +3,10 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.195 (en preparación)
+
+- **Inglés**: el botón de posponer (versión nueva, aviso de las IA, aviso de la compresión) decía “Then”; ahora dice “Later” (y “Más tarde” en español).
+
 ## 0.100.194 — ¿Qué cambió? y línea de tiempo del paciente
 
 - **¿Qué cambió? (flecha del botón Lesiones ▸ ¿Qué cambió?)**: en la serie del cuadro activo, Ipê encuentra el estudio anterior del paciente y la serie más parecida (avisa cuando el espesor, el plano, el campo o el equipo no coinciden), alinea los dos (rígido; **por partes** en columna y rodilla), iguala la intensidad y muestra el **mapa de cambio**: regiones que **aumentaron**, **disminuyeron** o son **nuevas**, por encima del ruido del propio par (con margen en los bordes, para los cortes gruesos de los estudios 2D). El cuadro queda actual × anterior registrado, desplazándose juntos; la SEG “Qué cambió” muestra las regiones en cualquier plano y la ventana lista cada una (doble clic lleva hasta ella). Todo queda guardado como hallazgos revisables.

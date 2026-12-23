@@ -99,7 +99,7 @@ def responder(win, info, erro, silencioso: bool) -> str:
                                  "quando terminar.")
         b_agora = caixa.addButton("Baixar", QMessageBox.AcceptRole)
     b_pular = caixa.addButton("Pular esta versão", QMessageBox.RejectRole)
-    caixa.addButton("Depois", QMessageBox.RejectRole)
+    caixa.addButton("Mais tarde", QMessageBox.RejectRole)   # 0.100.195: "Depois" é "Then" (coluna das regras de impressão)
     from ipe.core.i18n import tr
     nunca = QCheckBox(tr("Não me notificar mais"))                        # 0.100.121
     caixa.setCheckBox(nunca)
