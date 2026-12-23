@@ -175,3 +175,18 @@ def test_telas(env, tmp_path, monkeypatch):
         w._really_quit = True
         w.settings.set("ui.confirmar_sair", False)
         w.close()
+
+
+def test_menu_de_series_uma_coluna_com_data():
+    """0.100.195: a lista de séries do canto do quadro rola numa coluna só e tem a data de cada exame em destaque."""
+    from PySide6.QtWidgets import QApplication, QMenu, QStyle
+    from ipe.ui.viewer import viewer_tab as VT
+    QApplication.instance() or QApplication([])
+    m = QMenu()
+    VT._uma_coluna(m)
+    VT._cabecalho_do_exame(m, True, {"study_date": "20261223", "description": "RM CRANIO"}, True)
+    VT._cabecalho_do_exame(m, False, {"study_date": "20240206"}, True)
+    assert m.style().styleHint(QStyle.SH_Menu_Scrollable) == 1
+    textos = [a.text() for a in m.actions()]
+    assert textos == ["Exame atual · 23/12/2026 · RM CRANIO", "Exame anterior · 06/02/2024"]
+    assert not any(a.isEnabled() for a in m.actions())

@@ -18,7 +18,7 @@ from PySide6.QtGui import QAction, QBrush, QColor, QDrag, QFont, QIcon, QPixmap
 from PySide6.QtWidgets import (
     QDialog, QDialogButtonBox,
     QApplication, QComboBox, QGridLayout, QSplitter, QHBoxLayout, QLabel, QListWidget, QListWidgetItem,
-    QMenu, QMessageBox, QProgressDialog, QVBoxLayout, QWidget,
+    QMenu, QMessageBox, QProgressDialog, QProxyStyle, QStyle, QVBoxLayout, QWidget,
 )
 
 from ipe.db.repository import Repository, SeriesRow
@@ -137,6 +137,41 @@ def _image_series(rows: list) -> list:
     from ipe.printing.aw_film import is_print_series
     return [s for s in rows if (s.modality or "").upper() not in NON_IMAGE
             and not is_print_series(getattr(s, "description", ""))]
+
+
+class _MenuDeUmaColuna(QProxyStyle):
+    """Menu comprido rola (setas em cima e embaixo) em vez de virar várias colunas."""
+
+    def styleHint(self, hint, option=None, widget=None, returnData=None):  # noqa: N802
+        if hint == QStyle.SH_Menu_Scrollable:
+            return 1
+        return super().styleHint(hint, option, widget, returnData)
+
+
+def _uma_coluna(menu: QMenu) -> None:
+    estilo = _MenuDeUmaColuna(QApplication.style().name())
+    estilo.setParent(menu)                  # vive e morre com o menu
+    menu.setStyle(estilo)
+
+
+def _cabecalho_do_exame(menu: QMenu, atual: bool, info: dict, varios: bool) -> None:
+    """Linha de destaque antes das séries de um exame: “Exame atual · 23/12/2026 · RM CRÂNIO” (não clicável)."""
+    from PySide6.QtWidgets import QLabel, QWidgetAction
+    from ipe.core.i18n import tr
+    data = fmt_date(info.get("study_date", "")) or "—"
+    desc = (info.get("description") or "").strip()
+    quem = tr("Exame atual") if atual else tr("Exame anterior")   # "Anterior" sozinho é o anatômico
+    texto = f"{quem} · {data}" + (f" · {desc}" if desc else "")
+    rot = QLabel(texto)
+    cor = "#2f81f7" if atual else "#8b949e"
+    rot.setStyleSheet(f"QLabel {{ background: {cor}; color: white; font-weight: bold; padding: 4px 10px; "
+                      f"margin-top: {6 if varios else 0}px; }}")
+    wa = QWidgetAction(menu)
+    wa.setDefaultWidget(rot)
+    wa.setEnabled(False)
+    wa.setText(texto)
+    wa.setData("cabecalho_exame")
+    menu.addAction(wa)
 
 
 class ViewerTab(BarraMixin, MPRMixin, OdontoRegioesMixin, OdontoPlanejamentoMixin, OdontoMedidasMixin, OdontoBibliotecaMixin, OdontoMarMixin, FusaoMixin, MamografiaMixin, IAMixin, OncoMixin, QWidget):
@@ -1700,11 +1735,12 @@ class ViewerTab(BarraMixin, MPRMixin, OdontoRegioesMixin, OdontoPlanejamentoMixi
     def menu_de_series(self, vp: Viewport) -> QMenu:
         """Monta o menu de séries do canto do quadro (separado de quem exibe, para testar)."""
         menu = QMenu(self)
+        # 0.100.195 (pedido dele): uma coluna só, com rolagem (o Qt quebrava a lista comprida em várias colunas), e a
+        # data de cada exame em destaque antes das séries dele
+        _uma_coluna(menu)
         for st_uid in self.study_order:
-            if len(self.study_order) > 1:
-                info = self.study_infos.get(st_uid, {})
-                menu.addSection(("Atual " if st_uid == self.study_uid else "Anterior ")
-                                + fmt_date(info.get("study_date", "")))
+            _cabecalho_do_exame(menu, st_uid == self.study_uid, self.study_infos.get(st_uid, {}),
+                                len(self.study_order) > 1)
             if self._study_keys(st_uid):
                 a = QAction("★ Imagens-chave", menu)
                 a.triggered.connect(lambda _=False, u=st_uid: self.load_series_into(vp, f"key:{u}"))

@@ -6,6 +6,7 @@ El historial completo, con todas las versiones, está en portugués: [CHANGELOG.
 ## 0.100.195 (en preparación)
 
 - **Inglés**: el botón de posponer (versión nueva, aviso de las IA, aviso de la compresión) decía “Then”; ahora dice “Later” (y “Más tarde” en español).
+- **Lista de series de la esquina del cuadro**: una sola columna con desplazamiento (antes, con varios estudios abiertos, se dividía en varias columnas), y la **fecha de cada estudio destacada** antes de sus series (estudio actual en azul, anteriores en gris, con la descripción).
 
 ## 0.100.194 — ¿Qué cambió? y línea de tiempo del paciente
 

@@ -6,6 +6,7 @@ The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG
 ## 0.100.195 (in preparation)
 
 - **English**: the postpone button (new version, AI notice, compression notice) said “Then”; it now says “Later” (and “Más tarde” in Spanish).
+- **Series list in the viewport corner**: a single scrolling column (with several studies open it used to split into several columns), with **each study's date highlighted** before its series (current study in blue, priors in grey, with the description).
 
 ## 0.100.194 — What changed? and patient timeline
 

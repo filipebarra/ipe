@@ -6,6 +6,7 @@
 ## 0.100.195 (em preparo)
 
 - **Inglês**: o botão de adiar (versão nova, aviso das IAs, aviso da compressão) dizia “Then”; agora diz “Later” (e “Más tarde” em espanhol).
+- **Lista de séries do canto do quadro**: uma coluna só, com rolagem (antes, com vários exames abertos, virava várias colunas), e a **data de cada exame em destaque** antes das séries dele (exame atual em azul, anteriores em cinza, com a descrição).
 
 ## 0.100.194 — O que mudou? e linha do tempo do paciente
 
