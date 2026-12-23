@@ -6,6 +6,9 @@ The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG
 ## 0.100.195 (in preparation)
 
 - **English**: the postpone button (new version, AI notice, compression notice) said “Then”; it now says “Later” (and “Más tarde” in Spanish).
+- **AI findings**: an **AI** column (which AI each finding came from), a filter by AI besides the status, and a Refresh button. “What changed?” refreshes the window when it finishes.
+- **Delete this AI's results (in this study)…** in each AI's menu: removes its findings (including reviewed ones) and the series it saved (SEG, review images, tables, registered prior), after confirmation; the study's original series are not touched.
+- **Toolbar (»)**: on Windows, the arrow for the buttons that don't fit opened an empty window; it now opens a menu with each hidden button (and its options).
 - **Series list in the viewport corner**: a single scrolling column (with several studies open it used to split into several columns), with **each study's date highlighted** before its series (current study in blue, priors in grey, with the description).
 
 ## 0.100.194 — What changed? and patient timeline

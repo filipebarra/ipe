@@ -6,6 +6,9 @@ El historial completo, con todas las versiones, está en portugués: [CHANGELOG.
 ## 0.100.195 (en preparación)
 
 - **Inglés**: el botón de posponer (versión nueva, aviso de las IA, aviso de la compresión) decía “Then”; ahora dice “Later” (y “Más tarde” en español).
+- **Hallazgos de IA**: columna **IA** (de qué IA vino cada hallazgo), filtro por IA además del estado y botón Actualizar. “¿Qué cambió?” actualiza la ventana al terminar.
+- **Borrar los resultados de esta IA (en este estudio)…** en el menú de cada IA: quita sus hallazgos (también los revisados) y las series que guardó (SEG, revisión, tablas, anterior registrado), con confirmación; las series originales del estudio no se tocan.
+- **Barra (»)**: en Windows, la flecha de los botones que no caben abría una ventana vacía; ahora abre un menú con cada botón que sobró (y sus opciones).
 - **Lista de series de la esquina del cuadro**: una sola columna con desplazamiento (antes, con varios estudios abiertos, se dividía en varias columnas), y la **fecha de cada estudio destacada** antes de sus series (estudio actual en azul, anteriores en gris, con la descripción).
 
 ## 0.100.194 — ¿Qué cambió? y línea de tiempo del paciente

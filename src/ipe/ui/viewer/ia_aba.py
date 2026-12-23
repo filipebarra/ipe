@@ -381,6 +381,52 @@ class IAMixin:
                 vp = alvo
         return self.segmentar_orgaos(vp, simular=simular, tipo=tipo)
 
+    def apagar_resultados_ia(self, tipo: str, confirmar: bool = True) -> dict | None:
+        """0.100.195: apaga tudo o que uma IA gravou no exame (achados, também os revisados, e as séries dela)."""
+        from PySide6.QtWidgets import QMessageBox
+
+        from ipe.ai import apagar_ia as AP
+        from ipe.core.i18n import tr
+        storage = getattr(self, "storage_root", None)
+        uids = list(getattr(self, "study_order", None) or [self.study_uid])
+        uids = [self.study_uid] + [u for u in uids if u != self.study_uid]
+        uid = uids[0]
+        n, ss = AP.resumo(self.repo, uid, tipo)
+        if not n and not ss:
+            QMessageBox.information(self, tr("Apagar resultados desta IA"),
+                                    tr("Esta IA não tem resultados gravados neste exame."))
+            return None
+        if confirmar:
+            lista = "\n".join("• " + (se.description or "") for se in ss[:12])
+            r = QMessageBox.question(
+                self, tr("Apagar resultados desta IA"),
+                tr("Apagar {} achado(s) (também os confirmados e corrigidos) e {} série(s) desta IA neste exame?"
+                   ).format(n, len(ss)) + ("\n\n" + lista if lista else "")
+                + "\n\n" + tr("As séries originais do exame não são tocadas. Não dá para desfazer."),
+                QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+            if r != QMessageBox.Yes:
+                return None
+        if storage is None:
+            QMessageBox.information(self, tr("Apagar resultados desta IA"), tr("Este banco não aceita apagar daqui."))
+            return None
+        res = AP.apagar(self.repo, storage, uid, tipo)
+        try:
+            if hasattr(self, "recarregar_series"):
+                self.recarregar_series()
+            if hasattr(self, "_reload_overlays"):
+                self._reload_overlays()
+        except Exception:  # noqa: BLE001
+            log.debug("recarregar depois de apagar", exc_info=True)
+        self.achados_mudaram()
+        try:
+            from ipe.central.client_repo import upload_if_client
+            upload_if_client(self.repo, uid)
+        except Exception:  # noqa: BLE001
+            pass
+        self.status_message.emit(tr("Resultados apagados: {} achado(s) e {} série(s).").format(res["achados"],
+                                                                                            len(res["series"])))
+        return res
+
     def refazer_ia(self, tipo: str, simular: bool = False, descartar_revisados: bool | None = None):
         """0.100.88: refazer uma IA no exame, mesmo já tendo achados (o botão, com achados, só abre a revisão).
         Os sugeridos são trocados pelos novos; os já revisados (confirmados, corrigidos) ficam — a não ser que o

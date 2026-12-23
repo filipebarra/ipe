@@ -9875,7 +9875,17 @@
   "Qualidade do alinhamento {} ({} {}); {}; {} da região com sinal mudou; {} s.",
   "O que mudou desde o exame anterior: alinha os dois, mostra o mapa de mudança e lista as regiões",
   "Mais tarde",
-  "Exame anterior"
+  "Exame anterior",
+  "Todos os botões estão à vista",
+  "IA:",
+  "Apagar resultados desta IA (neste exame)…",
+  "Apagar resultados desta IA",
+  "Esta IA não tem resultados gravados neste exame.",
+  "Apagar {} achado(s) (também os confirmados e corrigidos) e {} série(s) desta IA neste exame?",
+  "As séries originais do exame não são tocadas. Não dá para desfazer.",
+  "Este banco não aceita apagar daqui.",
+  "Resultados apagados: {} achado(s) e {} série(s).",
+  "Apagar os resultados do “O que mudou?” (neste exame)…"
  ],
  "patterns": [
   "borda {} mm, centro {} mm (ponto marcado)",

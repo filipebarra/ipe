@@ -1258,6 +1258,16 @@ class Repository:
             s.commit()
             return ids
 
+    def apagar_achados(self, study_uid: str, ferramenta: str) -> int:
+        """0.100.195: apaga todos os achados de uma IA no exame (também os revisados) — "Apagar resultados desta IA"."""
+        with self.db.session() as s:
+            lista = list(s.scalars(select(AchadoIA).where(AchadoIA.study_uid == study_uid,
+                                                          AchadoIA.ferramenta == ferramenta)))
+            for a in lista:
+                s.delete(a)
+            s.commit()
+            return len(lista)
+
     def adicionar_achado(self, study_uid: str, ferramenta: str, item: dict, estado: str = "confirmado",
                          revisor: str = "") -> dict:
         """0.99.62: um achado feito à mão (nódulo segmentado por clique), sem tocar nos outros. O rótulo, sem

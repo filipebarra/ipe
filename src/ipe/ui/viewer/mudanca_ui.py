@@ -240,6 +240,8 @@ def executar(tab, perguntar=True, par: MU.Par | None = None, modo: str | None = 
             QMessageBox.warning(tab, tr("O que mudou?"), tr("Comparei, mas não consegui gravar as séries e os "
                                                            "achados; o registro do erro está no log."))
     _mostrar(tab, serie_a, gravados)
+    if hasattr(tab, "achados_mudaram"):
+        tab.achados_mudaram()
     try:
         from ipe.central.client_repo import upload_if_client
         upload_if_client(tab.repo, study_a)

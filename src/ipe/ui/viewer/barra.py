@@ -77,7 +77,58 @@ def _mostrar_botao_de_sobra(tb) -> None:
     from ipe.core.i18n import tr
     ext.setToolTip(tr("Mais ferramentas (as que não cabem na barra)"))
     ext.setStyleSheet("QToolButton{min-width:0px;padding:0px;margin:0px;background:#33363c;border-radius:3px}"
-                      "QToolButton:hover{background:#4a4e57}")
+                      "QToolButton:hover{background:#4a4e57}"
+                      "QToolButton::menu-indicator{image:none;width:0px}")
+    # 0.100.195: no Windows a janelinha do próprio Qt com os botões que sobram abria vazia (ele viu só a seta). No lugar
+    # dela, um menu comum com cada botão que não coube (e o menu dele, quando tem) — funciona igual nos três sistemas.
+    from PySide6.QtWidgets import QMenu
+    menu = QMenu(ext)
+    menu.aboutToShow.connect(lambda m=menu, t=tb: encher_menu_de_sobra(t, m))
+    ext.blockSignals(True)                     # o clique ligava a janelinha do Qt (conexão interna) por cima do menu
+    ext.setMenu(menu)
+    ext.setPopupMode(QToolButton.InstantPopup)
+
+
+def botoes_que_sobram(tb) -> list:
+    """Os botões da barra que deveriam aparecer mas não couberam (o Qt os esconde no fim da barra)."""
+    from PySide6.QtWidgets import QToolButton
+    out = []
+    for a in tb.actions():
+        if not a.isVisible() or a.isSeparator():
+            continue
+        w = tb.widgetForAction(a)
+        if isinstance(w, QToolButton) and w.objectName() != "qt_toolbar_ext_button" and not w.isVisible():
+            out.append(w)
+    return out
+
+
+def encher_menu_de_sobra(tb, menu) -> int:
+    from PySide6.QtWidgets import QMenu
+    from ipe.core.i18n import tr
+    menu.clear()
+    n = 0
+    for btn in botoes_que_sobram(tb):
+        acao = btn.defaultAction()
+        if acao is None:
+            continue
+        if btn.menu() is not None:
+            try:
+                btn.menu().aboutToShow.emit()      # menus que se enchem na hora (Anteriores, CAD/IA…)
+            except Exception:  # noqa: BLE001
+                pass
+            sub = QMenu(acao.iconText() or acao.text(), menu)
+            sub.setIcon(acao.icon())
+            sub.addAction(acao)
+            sub.addSeparator()
+            for x in btn.menu().actions():
+                sub.addAction(x)
+            menu.addMenu(sub)
+        else:
+            menu.addAction(acao)
+        n += 1
+    if not n:
+        menu.addAction(tr("Todos os botões estão à vista")).setEnabled(False)
+    return n
 
 
 class BarraMixin:
@@ -713,6 +764,13 @@ class BarraMixin:
         menu.addMenu(sub)
         self.__dict__.setdefault("_submenus_de_todas", []).append(sub)
 
+    def _acao_apagar_ia(self, menu: QMenu, tipo: str) -> QAction:
+        """0.100.195: "Apagar resultados desta IA" no menu de cada IA."""
+        a = QAction("Apagar resultados desta IA (neste exame)…", self)
+        a.triggered.connect(lambda _=False, tp=tipo: self.apagar_resultados_ia(tp))
+        menu.addAction(a)
+        return a
+
     def agrupar_ia(self, sim: bool) -> None:
         from ipe.ui.viewer import aplicacoes as AP
         self.settings.set(AP.CHAVE_IA_AGRUPADA, bool(sim))
@@ -1331,6 +1389,7 @@ class BarraMixin:
         tl = self._act("timeline.open", "Linha do tempo do paciente (números das IAs)", lambda: self.linha_do_tempo())
         tl.setIcon(icon("seguimento"))
         les_menu.addAction(tl)
+        self._acao_apagar_ia(les_menu, "mudanca").setText("Apagar os resultados do “O que mudou?” (neste exame)…")
         self._button(tb, self.lesions_action, les_menu)
         self.overlay_menu = self._menu()
         self.overlay_menu.aboutToShow.connect(lambda: self._fill_overlay_menu(self.overlay_menu))
@@ -1453,6 +1512,7 @@ class BarraMixin:
         a_ref_neuro = QAction("Refazer no exame (série preferida das Configurações)…", self)          # 0.100.90
         a_ref_neuro.triggered.connect(lambda: self.refazer_ia("neuro"))
         menu_idx.addAction(a_ref_neuro)
+        self._acao_apagar_ia(menu_idx, "neuro")
         menu_idx.aboutToShow.connect(lambda: a_nres.setEnabled(self.neuro_do_exame() is not None))
         a_sr = QAction("Criar T1 sintético de 1 mm desta série (IA, SynthSR)…", self)   # 0.100.23
         a_sr.triggered.connect(lambda: self.t1_sintetico(self.active))
@@ -1479,6 +1539,7 @@ class BarraMixin:
         a_ref_cef = QAction("Refazer no exame (série preferida das Configurações)…", self)          # 0.100.90
         a_ref_cef.triggered.connect(lambda: self.refazer_ia("cefalometria"))
         menu_cef.addAction(a_ref_cef)
+        self._acao_apagar_ia(menu_cef, "cefalometria")
         a_mao = QAction("Cefalometria à mão (roteiro)…", self)
         a_mao.triggered.connect(lambda: self.abrir_cefalometria(do_exame=False))
         menu_cef.addAction(a_mao)
@@ -1495,6 +1556,7 @@ class BarraMixin:
         a_ref_lin = QAction("Refazer no exame (série preferida das Configurações)…", self)          # 0.100.90
         a_ref_lin.triggered.connect(lambda: self.refazer_ia("linfonodos"))
         menu_lin.addAction(a_ref_lin)
+        self._acao_apagar_ia(menu_lin, "linfonodos")
         lin = self._act("linfonodos.auto", "Mapa dos níveis linfonodais (IA)",
                         lambda: self.linfonodos_automatico(self.active))
         lin.setIcon(icon("app_linfonodos"))
@@ -1511,6 +1573,7 @@ class BarraMixin:
         a_ref_nodulos = QAction("Refazer no exame (série preferida das Configurações)…", self)          # 0.100.88
         a_ref_nodulos.triggered.connect(lambda: self.refazer_ia("nodulos"))
         menu_nod.addAction(a_ref_nodulos)
+        self._acao_apagar_ia(menu_nod, "nodulos")
         nod = self._act("nodulos.auto", "Nódulos pulmonares (IA)", self.nodulos_botao)
         nod.setIcon(icon("app_nodulos"))
         nod.setIconText("Nódulos")
@@ -1527,6 +1590,7 @@ class BarraMixin:
         a_ref_composicao = QAction("Refazer no exame (série preferida das Configurações)…", self)          # 0.100.88
         a_ref_composicao.triggered.connect(lambda: self.refazer_ia("composicao"))
         menu_comp.addAction(a_ref_composicao)
+        self._acao_apagar_ia(menu_comp, "composicao")
         a_tab_comp = QAction("Composição corporal e osso: todos os exames, com a DMO…", self)          # 0.100.132
         a_tab_comp.triggered.connect(self.composicao_medidos)
         menu_comp.addAction(a_tab_comp)
@@ -1545,6 +1609,7 @@ class BarraMixin:
         a_ref_figado_rm = QAction("Refazer no exame (série preferida das Configurações)…", self)          # 0.100.88
         a_ref_figado_rm.triggered.connect(lambda: self.refazer_ia("figado_rm"))
         menu_fig.addAction(a_ref_figado_rm)
+        self._acao_apagar_ia(menu_fig, "figado_rm")
         a_tab_fig = QAction("Fígado na RM: todos os exames, com as confirmações…", self)          # 0.100.101
         a_tab_fig.triggered.connect(self.figados_medidos)
         menu_fig.addAction(a_tab_fig)
@@ -1585,6 +1650,7 @@ class BarraMixin:
             a_ref = QAction("Refazer no exame (série preferida das Configurações)…", self)          # 0.100.88
             a_ref.triggered.connect(lambda _=False, tp=tipo: self.refazer_ia(tp))
             menu_x.addAction(a_ref)
+            self._acao_apagar_ia(menu_x, tipo)
             a_r = QAction("Achados de IA (revisar, confirmar, descartar)…", self)
             a_r.triggered.connect(self.abrir_achados)
             menu_x.addAction(a_r)
@@ -1608,6 +1674,7 @@ class BarraMixin:
         a_ref_abd = QAction("Refazer no exame (série preferida das Configurações)…", self)          # 0.100.90
         a_ref_abd.triggered.connect(lambda: self.refazer_ia("abdome"))
         menu_abd.addAction(a_ref_abd)
+        self._acao_apagar_ia(menu_abd, "abdome")
         a_tar = QAction("Tarefas de IA (andamento e cancelar)…", self)
         a_tar.triggered.connect(self.abrir_tarefas_ia)
         menu_abd.addAction(a_tar)
@@ -1627,6 +1694,7 @@ class BarraMixin:
         a_vs_ref = QAction("Refazer no exame (série preferida das Configurações)…", self)
         a_vs_ref.triggered.connect(lambda: self.refazer_ia("vasos"))
         menu_vs.addAction(a_vs_ref)
+        self._acao_apagar_ia(menu_vs, "vasos")
         a_vs_ach = QAction("Achados de IA (revisar, confirmar, descartar)…", self)
         a_vs_ach.triggered.connect(self.abrir_achados)
         menu_vs.addAction(a_vs_ach)

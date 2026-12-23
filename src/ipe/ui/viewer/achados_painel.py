@@ -31,7 +31,7 @@ from ipe.core.i18n import tr
 
 log = logging.getLogger(__name__)
 
-COLUNAS = ["Achado", "Local", "Medidas", "Classificação", "Estado", "Revisão"]
+COLUNAS = ["IA", "Achado", "Local", "Medidas", "Classificação", "Estado", "Revisão"]   # 0.100.195: + IA
 
 
 def _usuario() -> str:
@@ -148,6 +148,14 @@ class AchadosPainel(QDialog):
             self.c_filtro.addItem(nome, e)
         self.c_filtro.currentIndexChanged.connect(self.recarregar)
         topo.addWidget(self.c_filtro)
+        topo.addWidget(QLabel("IA:"))                     # 0.100.195: filtrar pela IA de onde veio o achado
+        self.c_ia = QComboBox()
+        self.c_ia.addItem("Todas", "")
+        self.c_ia.currentIndexChanged.connect(self.recarregar)
+        topo.addWidget(self.c_ia)
+        b_atu = QPushButton("Atualizar")
+        b_atu.clicked.connect(self.recarregar)
+        topo.addWidget(b_atu)
         topo.addStretch(1)
         self.l_conta = QLabel("")
         topo.addWidget(self.l_conta)
@@ -212,7 +220,10 @@ class AchadosPainel(QDialog):
         self.todos = todos
         self._carregar_outros()
         filtro = self.c_filtro.currentData()
-        self.achados = [a for a in todos if not filtro or a["estado"] == filtro]
+        self._encher_ias(todos)
+        ia = self.c_ia.currentData()
+        self.achados = [a for a in todos if (not filtro or a["estado"] == filtro)
+                        and (not ia or a.get("ferramenta") == ia)]
         sel = self.atual()
         self.t.setRowCount(len(self.achados))
         for r, a in enumerate(self.achados):
@@ -229,14 +240,17 @@ class AchadosPainel(QDialog):
                 except Exception:  # noqa: BLE001
                     log.debug("classificação do achado", exc_info=True)
             from ipe.ai.texto_tabela import numeros            # 0.100.185: decimal do idioma ("10.4 %" em inglês)
-            cels = [f"{a['rotulo']} {tr(a['tipo'])}".strip(), tr(a.get("local", "")), numeros(medidas), tr(classe),
+            cels = [self.nome_da_ia(a.get("ferramenta", "")), f"{a['rotulo']} {tr(a['tipo'])}".strip(),
+                    tr(a.get("local", "")), numeros(medidas), tr(classe),
                     tr(AC.ESTADOS.get(a["estado"], a["estado"])), tr(AC.quem_e_quando(a))]
             for c, txt in enumerate(cels):
                 it = QTableWidgetItem(txt)
-                if c == 4:
+                if c == 5:
                     it.setForeground(QBrush(QColor(AC.CORES.get(a["estado"], "#ccc"))))
-                if c == 2:
+                if c == 3:
                     it.setToolTip(tr(AC.texto_dos_numeros(a)))
+                if c == 0:
+                    it.setToolTip(tr(self.nome_da_ia(a.get("ferramenta", ""), longo=True)))
                 self.t.setItem(r, c, it)
         self.t.resizeColumnsToContents()
         n = AC.contagem(todos)
@@ -247,6 +261,36 @@ class AchadosPainel(QDialog):
                 if a["id"] == sel["id"]:
                     self.t.selectRow(r)
         self._escolheu()
+
+    _TITULOS: dict | None = None
+
+    def nome_da_ia(self, ferramenta: str, longo: bool = False) -> str:
+        """O nome da IA de onde veio o achado: curto na coluna (até o primeiro parêntese ou travessão), inteiro na dica."""
+        if AchadosPainel._TITULOS is None:
+            try:
+                from ipe.ai.linha_do_tempo import titulos_de_fabrica
+                AchadosPainel._TITULOS = titulos_de_fabrica()
+            except Exception:  # noqa: BLE001
+                AchadosPainel._TITULOS = {}
+        t = AchadosPainel._TITULOS.get(ferramenta) or ferramenta or "IA"
+        if longo:
+            return t
+        import re as _re
+        return tr(_re.split(r" \(| — |: ", tr(t))[0])
+
+    def _encher_ias(self, todos: list) -> None:
+        atual = self.c_ia.currentData()
+        tipos = sorted({a.get("ferramenta", "") for a in todos if a.get("ferramenta")}, key=self.nome_da_ia)
+        if [self.c_ia.itemData(i) for i in range(1, self.c_ia.count())] == tipos:
+            return
+        self.c_ia.blockSignals(True)
+        self.c_ia.clear()
+        self.c_ia.addItem(tr("Todas"), "")
+        for f in tipos:
+            self.c_ia.addItem(self.nome_da_ia(f), f)
+        i = self.c_ia.findData(atual)
+        self.c_ia.setCurrentIndex(max(i, 0))
+        self.c_ia.blockSignals(False)
 
     # ------------------------------------------------------------ o mesmo nódulo em outro exame (0.99.62)
     def _carregar_outros(self) -> None:

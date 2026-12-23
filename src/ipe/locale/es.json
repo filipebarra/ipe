@@ -13167,5 +13167,15 @@
  "qualidade do alinhamento {}": "calidad de la alineación {}",
  "Qualidade do alinhamento {} ({} {}); {}; {} da região com sinal mudou; {} s.": "Calidad de la alineación {} ({} {}); {}; {} de la región con señal cambió; {} s.",
  "O que mudou desde o exame anterior: alinha os dois, mostra o mapa de mudança e lista as regiões": "Qué cambió desde el estudio anterior: alinea los dos, muestra el mapa de cambio y lista las regiones",
- "Mais tarde": "Más tarde"
+ "Mais tarde": "Más tarde",
+ "Todos os botões estão à vista": "Todos los botones están a la vista",
+ "IA:": "IA:",
+ "Apagar resultados desta IA (neste exame)…": "Borrar los resultados de esta IA (en este estudio)…",
+ "Apagar resultados desta IA": "Borrar los resultados de esta IA",
+ "Esta IA não tem resultados gravados neste exame.": "Esta IA no tiene resultados guardados en este estudio.",
+ "Apagar {} achado(s) (também os confirmados e corrigidos) e {} série(s) desta IA neste exame?": "¿Borrar {} hallazgo(s) (también los confirmados y corregidos) y {} serie(s) de esta IA en este estudio?",
+ "As séries originais do exame não são tocadas. Não dá para desfazer.": "Las series originales del estudio no se tocan. No se puede deshacer.",
+ "Este banco não aceita apagar daqui.": "Esta base no permite borrar desde aquí.",
+ "Resultados apagados: {} achado(s) e {} série(s).": "Resultados borrados: {} hallazgo(s) y {} serie(s).",
+ "Apagar os resultados do “O que mudou?” (neste exame)…": "Borrar los resultados de “¿Qué cambió?” (en este estudio)…"
 }

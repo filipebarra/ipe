@@ -6,6 +6,9 @@
 ## 0.100.195 (em preparo)
 
 - **Inglês**: o botão de adiar (versão nova, aviso das IAs, aviso da compressão) dizia “Then”; agora diz “Later” (e “Más tarde” em espanhol).
+- **Achados de IA**: coluna **IA** (de qual IA veio cada achado), filtro pela IA além do estado e botão Atualizar. O “O que mudou?” atualiza a janela ao terminar.
+- **Apagar resultados desta IA (neste exame)…** no menu de cada IA: tira os achados dela (também os revisados) e as séries que ela gravou (SEG, conferência, tabelas, anterior registrado), com confirmação; as séries originais do exame não são tocadas.
+- **Barra (»)**: no Windows, a seta dos botões que não cabem abria uma janela vazia; agora abre um menu com cada botão que sobrou (e as opções dele).
 - **Lista de séries do canto do quadro**: uma coluna só, com rolagem (antes, com vários exames abertos, virava várias colunas), e a **data de cada exame em destaque** antes das séries dele (exame atual em azul, anteriores em cinza, com a descrição).
 
 ## 0.100.194 — O que mudou? e linha do tempo do paciente

@@ -37,7 +37,8 @@ def test_botao_ia_junta_as_ias(env, tmp_path):
         sub = next(a.menu() for a in tab.ia_menu.actions() if a.text() == "Nódulos")
         itens = [a.text() for a in sub.actions()]
         assert itens == ["Procurar nódulos pulmonares nesta série (IA)…",          # os achados vão no fim da lista
-                         "Refazer no exame (série preferida das Configurações)…"]
+                         "Refazer no exame (série preferida das Configurações)…",
+                         "Apagar resultados desta IA (neste exame)…"]                  # 0.100.195
         # cada uma com o seu botão, como antes
         tab.agrupar_ia(False)
         app.processEvents()

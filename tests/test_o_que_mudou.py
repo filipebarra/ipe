@@ -190,3 +190,76 @@ def test_menu_de_series_uma_coluna_com_data():
     textos = [a.text() for a in m.actions()]
     assert textos == ["Exame atual · 23/12/2026 · RM CRANIO", "Exame anterior · 06/02/2024"]
     assert not any(a.isEnabled() for a in m.actions())
+
+
+def test_apagar_resultados_da_ia_e_coluna_ia_no_painel(env, tmp_path):
+    """0.100.195: coluna e filtro da IA nos achados; "Apagar resultados desta IA" leva achados e séries dela."""
+    from PySide6.QtWidgets import QApplication, QMessageBox
+    from ipe.ai import achados as AC
+    from ipe.ai import apagar_ia as AP
+    from ipe.core.config import Settings
+    from ipe.ui.main_window import MainWindow
+    from ipe.ui.viewer import achados_painel as PAI
+    QApplication.instance() or QApplication([])
+    paths, db, repo, ea, eb, sa, sb, p = _dois_exames(tmp_path, env)
+    par = MU.escolher_par(repo, ea, sa)
+    A, frames = MU.volume_da_serie(repo, sa)
+    B, _f = MU.volume_da_serie(repo, sb)
+    MU.gravar(MU.calcular(A, B, "rigido", tempo_max=60), A, frames, repo, db, paths.storage, ea, sa, par, "t")
+    repo.gravar_achados(ea, "flames", [{"rotulo": "SB", "tipo": "Lesões", "local": "encéfalo",
+                                         "numeros": {"n": AC.numero(3, "", "Lesões")}}])
+    n, ss = AP.resumo(repo, ea, "mudanca")
+    assert n >= 1 and len(ss) >= 2                                  # anterior registrado + SEG
+    w = MainWindow(paths, Settings(paths.settings_file), repo=repo, db=db)
+    try:
+        w.open_study(ea)
+        QApplication.processEvents()
+        tab = next(iter(w.all_viewer_tabs()))
+        pai = PAI.abrir(tab)
+        assert PAI.COLUNAS[0] == "IA"
+        ias = {pai.c_ia.itemData(i) for i in range(pai.c_ia.count())}
+        assert {"mudanca", "flames"} <= ias
+        pai.c_ia.setCurrentIndex(pai.c_ia.findData("flames"))
+        assert pai.t.rowCount() == 1 and "FLAIR" in pai.t.item(0, 0).toolTip()
+        res = tab.apagar_resultados_ia("mudanca", confirmar=False)
+        assert res["achados"] == n and len(res["series"]) == len(ss)
+        assert not repo.achados(ea, MU.FERRAMENTA) and repo.achados(ea, "flames")
+        descs = [s.description for s in repo.series_for_study(ea)]
+        assert MU.DESC_SEG not in descs and not any(MU.MARCA_ANTERIOR in d for d in descs) and "AX FLAIR" in descs
+        pai.c_ia.setCurrentIndex(0)
+        pai.recarregar()
+        assert pai.c_ia.findData("mudanca") < 0
+        assert any("Apagar resultados" in a.text() for a in tab.findChildren(type(tab.mudanca_action)))
+    finally:
+        w._really_quit = True
+        w.settings.set("ui.confirmar_sair", False)
+        w.close()
+
+
+def test_botao_de_sobra_mostra_os_que_nao_cabem():
+    """0.100.195: o » da barra abre um menu com os botões que não couberam (no Windows a janelinha do Qt vinha vazia)."""
+    from PySide6.QtGui import QAction
+    from PySide6.QtWidgets import QApplication, QMenu, QToolBar, QToolButton
+    from ipe.ui.viewer import barra as BA
+    QApplication.instance() or QApplication([])
+    tb = QToolBar()
+    for i in range(30):
+        b = QToolButton()
+        b.setDefaultAction(QAction(f"Botão {i}", tb))
+        if i == 29:
+            m = QMenu(b)
+            m.addAction("opção")
+            b.setMenu(m)
+        tb.addWidget(b)
+    tb.resize(300, 60)
+    tb.show()
+    QApplication.processEvents()
+    BA._mostrar_botao_de_sobra(tb)
+    menu = QMenu()
+    n = BA.encher_menu_de_sobra(tb, menu)
+    assert n > 0 and any(a.text() == "Botão 29" for a in menu.actions())
+    sub = next(a.menu() for a in menu.actions() if a.text() == "Botão 29")
+    assert [x.text() for x in sub.actions() if x.text()][:2] == ["Botão 29", "opção"]
+    ext = tb.findChild(QToolButton, "qt_toolbar_ext_button")
+    assert ext.menu() is not None
+    tb.close()

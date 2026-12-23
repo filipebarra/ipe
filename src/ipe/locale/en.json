@@ -13173,5 +13173,15 @@
  "qualidade do alinhamento {}": "alignment quality {}",
  "Qualidade do alinhamento {} ({} {}); {}; {} da região com sinal mudou; {} s.": "Alignment quality {} ({} {}); {}; {} of the region with signal changed; {} s.",
  "O que mudou desde o exame anterior: alinha os dois, mostra o mapa de mudança e lista as regiões": "What changed since the prior study: aligns both, shows the change map and lists the regions",
- "Mais tarde": "Later"
+ "Mais tarde": "Later",
+ "Todos os botões estão à vista": "All buttons are visible",
+ "IA:": "AI:",
+ "Apagar resultados desta IA (neste exame)…": "Delete this AI's results (in this study)…",
+ "Apagar resultados desta IA": "Delete this AI's results",
+ "Esta IA não tem resultados gravados neste exame.": "This AI has no saved results in this study.",
+ "Apagar {} achado(s) (também os confirmados e corrigidos) e {} série(s) desta IA neste exame?": "Delete {} finding(s) (including confirmed and corrected ones) and {} series from this AI in this study?",
+ "As séries originais do exame não são tocadas. Não dá para desfazer.": "The study's original series are not touched. This cannot be undone.",
+ "Este banco não aceita apagar daqui.": "This database does not allow deleting from here.",
+ "Resultados apagados: {} achado(s) e {} série(s).": "Results deleted: {} finding(s) and {} series.",
+ "Apagar os resultados do “O que mudou?” (neste exame)…": "Delete the “What changed?” results (in this study)…"
 }
