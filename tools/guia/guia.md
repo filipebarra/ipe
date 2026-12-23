@@ -2179,6 +2179,11 @@ Em **Configurações ▸ Sistema ▸ Desempenho** há dois controles, **Uso máx
 - **Memória**: se o Ipê inteiro (a janela + a IA) passar dessa parte da RAM, a IA é parada com a mensagem *Parei a IA: o Ipê passou do limite de memória…*, em vez de travar o computador. Nada é gravado no exame; feche exames abertos ou aumente o limite e peça de novo. O cache de imagens e o teto do volume de MPR, na mesma página, continuam valendo como antes.
 - Menos CPU deixa as IAs mais lentas. A mudança vale a partir da próxima IA, sem reiniciar o programa.
 
+### Seguimento: o que mudou e a linha do tempo (0.100.194)
+
+- **O que mudou?** (seta do botão **Lesões** no visualizador ▸ O que mudou?): deixe ativo o quadro com a série do exame atual. A janela sugere o exame anterior e a série mais parecida; confira os avisos (espessura, plano, campo, aparelho diferentes = o mapa pode mostrar diferença de aquisição). Na coluna e no joelho use o alinhamento **por partes**. O resultado: atual e anterior registrado lado a lado, rolando juntos, com as regiões em cor (vermelho aumentou, laranja nova, azul diminuiu) e a lista das regiões — duplo clique leva até cada uma. **Limiar (z)** menor deixa mais sensível. Funciona nos exames 2D (cortes grossos): tudo é feito na grade do exame atual.
+- **Linha do tempo do paciente** (seta do botão Lesões, ou botão direito no exame da lista): um gráfico por número de IA ao longo dos exames do paciente. Ponto vermelho = mudança a conferir; ponto vazio = não comparável (ex.: traçador do PET diferente). Clique no ponto para abrir o exame; **Exportar planilha…** grava em Excel.
+
 ### PET: traçadores, focos enormes e referências (0.100.193)
 
 - O **autoPET** só roda em PET de FDG; em PSMA, DOTA e outros, use a **Carga tumoral no PET**.

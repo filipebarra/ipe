@@ -3,6 +3,11 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.194 (em preparo)
+
+- **O que mudou? (seta do botão Lesões ▸ O que mudou?)**: na série do quadro ativo, o Ipê acha o exame anterior do paciente e a série mais parecida (avisa quando a espessura, o plano, o campo ou o aparelho não batem), alinha os dois (rígido; **por partes** na coluna e no joelho), iguala a intensidade e mostra o **mapa de mudança**: regiões que **aumentaram**, **diminuíram** ou são **novas**, acima do ruído do próprio par (com folga nas bordas, para os cortes grossos dos exames 2D). O quadro fica atual × anterior registrado, rolando juntos; a SEG “O que mudou” mostra as regiões em qualquer plano e a janela lista cada uma (duplo clique leva até ela). Tudo fica gravado como achados revisáveis.
+- **Linha do tempo do paciente (seta do botão Lesões, ou botão direito na lista de exames)**: os números das IAs de todos os exames do paciente num gráfico por biomarcador, com a variação, o que mudou de forma relevante (PET ±30%, contagem que sobe, volumes cerebrais ±5%/ano, o resto ±20%) e o que não se compara (traçador ou referência do PET diferentes). Clique num ponto abre o exame; exporta para Excel.
+
 ## 0.100.193 — IAs na GPU, PET mais seguro entre traçadores e ponto decimal
 
 - **As IAs na GPU**: com placa NVIDIA, o TotalSegmentator, o nnU-Net, o autoPET, o MedSAM2, o TotalSpineSeg e as IAs importadas rodam na GPU (de minutos para segundos). Configurações ▸ Sistema ▸ Desempenho ▸ **IAs na GPU** (Automático, GPU NVIDIA, GPU da Apple experimental, Só a CPU) mostra a placa encontrada. O instalador da segmentação instala o PyTorch com CUDA quando há placa; quem já instalou roda de novo para trocar só o PyTorch. Se a GPU falhar, a IA roda de novo na CPU e a versão do resultado avisa.

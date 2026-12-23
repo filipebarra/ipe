@@ -1966,6 +1966,11 @@ class Browser(QWidget):
         a.setEnabled(S.can("export"))
         a.triggered.connect(lambda _=False, rr=list(rows): self.exportar_resultados_ias(rr))
 
+        # ---- 0.100.194: linha do tempo do paciente (números das IAs de todos os exames dele)
+        if len(rows) == 1:
+            a = menu.addAction(_tr("Linha do tempo do paciente…"))
+            a.triggered.connect(lambda _=False, r=rows[0]: self.linha_do_tempo(r.study_uid))
+
         # ---- 0.100.108: link do exame (Ipê Web), só com um exame selecionado
         if len(rows) == 1:
             from ipe.core.i18n import tr
@@ -2042,6 +2047,17 @@ class Browser(QWidget):
         if motor is None:
             return []
         return motor.ferramentas_do_exame(study_uid)
+
+    def linha_do_tempo(self, study_uid: str):
+        """0.100.194: a linha do tempo do paciente; clique num ponto abre o exame."""
+        from ipe.ui import linha_do_tempo_dialog as LTD
+        titulos = {}
+        try:
+            titulos = {f["tipo"]: f.get("titulo") or f["tipo"] for f in self.ferramentas_ia(study_uid)}
+        except Exception:  # noqa: BLE001
+            log.debug("títulos das IAs", exc_info=True)
+        abrir = getattr(self.window(), "open_study", None)
+        return LTD.abrir(self, self.repo, study_uid, abrir, titulos)
 
     @property
     def motor_ia(self):

@@ -42,6 +42,25 @@ class OncoMixin:
             self._body.addWidget(self.lesion_panel)
         return getattr(self, "lesion_panel", None)
 
+    def o_que_mudou(self):
+        """0.100.194: mapa de mudança da série ativa contra o exame anterior (`ui/viewer/mudanca_ui.py`)."""
+        from ipe.ui.viewer import mudanca_ui as MUI
+        return MUI.executar(self)
+
+    def linha_do_tempo(self):
+        """0.100.194: os números das IAs de todos os exames do paciente; clique num ponto acrescenta o exame à aba."""
+        from ipe.ui import linha_do_tempo_dialog as LTD
+        titulos = {}
+        try:
+            auto = getattr(self.window(), "auto", None)
+            if auto is not None:
+                titulos = {f["tipo"]: f.get("titulo") or f["tipo"] for f in auto.ferramentas_do_exame(self.study_uid)}
+        except Exception:  # noqa: BLE001
+            pass
+        dlg = LTD.abrir(self, self.repo, self.study_uid, lambda uid: self.add_study(uid), titulos)
+        self._linha_do_tempo = dlg
+        return dlg
+
     def toggle_lesion_panel(self, on: bool) -> None:
         panel = self._lesion_panel(create=on)
         if panel is not None:

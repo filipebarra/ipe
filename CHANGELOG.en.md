@@ -3,6 +3,11 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.194 (in preparation)
+
+- **What changed? (Lesions button arrow ▸ What changed?)**: on the active series, Ipê finds the patient's prior study and the most similar series (warning when slice thickness, plane, field strength or scanner differ), aligns both (rigid; **piecewise** for spine and knee), matches intensity and shows the **change map**: regions that **increased**, **decreased** or are **new**, above the pair's own noise (with an allowance at edges, for the thick slices of 2D studies). The layout becomes current × registered prior, scrolling together; the “What changed” SEG shows the regions in any plane and the window lists each one (double-click goes to it). Everything is saved as reviewable findings.
+- **Patient timeline (Lesions button arrow, or right-click in the study list)**: the AI numbers of all the patient's studies in one chart per biomarker, with the change, what changed relevantly (PET ±30%, rising counts, brain volumes ±5%/year, others ±20%) and what is not comparable (different PET tracer or reference). Click a point to open the study; export to Excel.
+
 ## 0.100.193 — AIs on the GPU, safer PET across tracers and decimal point
 
 - **AIs on the GPU**: with an NVIDIA card, TotalSegmentator, nnU-Net, autoPET, MedSAM2, TotalSpineSeg and the imported AIs run on the GPU (from minutes to seconds). Settings ▸ System ▸ Performance ▸ **AIs on the GPU** (Automatic, NVIDIA GPU, experimental Apple GPU, CPU only) shows the card found. The segmentation installer installs PyTorch with CUDA when there is a card; if you installed before, run it again to replace only PyTorch. If the GPU fails, the AI runs again on the CPU and the result's version says so.

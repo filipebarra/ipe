@@ -447,6 +447,16 @@ def _draw(name: str, p: QPainter) -> None:  # noqa: C901 - um caso por ícone
         p.drawRect(QRectF(24, 6, 16, 8))
         p.setPen(_pen(GREEN, 4))
         p.drawPolyline(QPolygonF([P(20, 34), P(29, 43), P(45, 24)]))
+    elif name == "seguimento":      # 0.100.194: linha do tempo — eixo, linha subindo e o último ponto em vermelho
+        p.drawPolyline(QPolygonF([P(8, 8), P(8, 56), P(58, 56)]))
+        p.setPen(_pen(ACCENT, 4))
+        p.drawPolyline(QPolygonF([P(14, 44), P(26, 38), P(38, 42), P(50, 20)]))
+        p.setPen(Qt.NoPen)
+        p.setBrush(ACCENT)
+        for x, y in ((14, 44), (26, 38), (38, 42)):
+            p.drawEllipse(QRectF(x - 4, y - 4, 8, 8))
+        p.setBrush(QColor(230, 70, 70))
+        p.drawEllipse(QRectF(45, 15, 10, 10))
     elif name in _APPS_IA:          # aplicações da barra (0.99.78): um desenho por aplicação
         _draw_app(name, p)
     else:  # desconhecido: quadrado

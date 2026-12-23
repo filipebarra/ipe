@@ -2179,6 +2179,11 @@ Ipê's AIs (abdominal organs, spine levels, cephalometry, skull indices, lymph n
 - **Memory**: if all of Ipê (the window + the AI) goes over that share of RAM, the AI is stopped with the message *Stopped the AI: Ipê went over the memory limit…*, instead of freezing the computer. Nothing is saved to the study; close open studies or raise the limit and run it again. The image cache and the MPR volume ceiling, on the same page, work as before.
 - Less CPU makes the AI slower. The change applies from the next AI run, without restarting the program.
 
+### Follow-up: what changed and the timeline (0.100.194)
+
+- **What changed?** (arrow of the **Lesions** button in the viewer ▸ What changed?): make active the viewport with the current study's series. The window suggests the prior study and the most similar series; check the warnings (different thickness, plane, field strength or scanner = the map may show an acquisition difference). For spine and knee use **piecewise** alignment. The result: current and registered prior side by side, scrolling together, with the regions in colour (red increased, orange new, blue decreased) and the list of regions — double-click goes to each. A lower **Threshold (z)** makes it more sensitive. It works on 2D studies (thick slices): everything is done on the current study's grid.
+- **Patient timeline** (Lesions button arrow, or right-click on the study in the list): one chart per AI number across the patient's studies. Red point = change to check; hollow point = not comparable (e.g. different PET tracer). Click a point to open the study; **Export spreadsheet…** saves to Excel.
+
 ### PET: tracers, huge foci and references (0.100.193)
 
 - **autoPET** runs only on FDG PET; for PSMA, DOTA and others, use the **PET tumour burden**.

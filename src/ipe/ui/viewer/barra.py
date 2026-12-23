@@ -1319,6 +1319,18 @@ class BarraMixin:
         lk.triggered.connect(lambda: self._on_active(lambda v: self.choose_lesion_for(v, v.selected)
                                                      if v.selected is not None else None))
         les_menu.addAction(lk)
+        # 0.100.194 (Pixel Pandemonium): “O que mudou?” contra o anterior e a linha do tempo do paciente — no menu do
+        # botão Lesões (a barra tem limite de botões: ele pediu a barra enxuta)
+        les_menu.addSeparator()
+        self.mudanca_action = self._act("change.map", "O que mudou? (mapa contra o exame anterior)",
+                                        lambda: self.o_que_mudou())
+        self.mudanca_action.setIcon(icon("seguimento"))
+        self.mudanca_action.setToolTip("O que mudou desde o exame anterior: alinha os dois, mostra o mapa de "
+                                       "mudança e lista as regiões")
+        les_menu.addAction(self.mudanca_action)
+        tl = self._act("timeline.open", "Linha do tempo do paciente (números das IAs)", lambda: self.linha_do_tempo())
+        tl.setIcon(icon("seguimento"))
+        les_menu.addAction(tl)
         self._button(tb, self.lesions_action, les_menu)
         self.overlay_menu = self._menu()
         self.overlay_menu.aboutToShow.connect(lambda: self._fill_overlay_menu(self.overlay_menu))
