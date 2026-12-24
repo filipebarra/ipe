@@ -103,8 +103,21 @@ def responder(win, info, erro, silencioso: bool) -> str:
     from ipe.core.i18n import tr
     nunca = QCheckBox(tr("Não me notificar mais"))                        # 0.100.121
     caixa.setCheckBox(nunca)
+    apagar = None
+    if b_agora is not None:                    # 0.100.197: apagar as versões anteriores ao instalar a nova
+        from ipe.core import apagar_anteriores as AA
+        apagar = QCheckBox(tr("Apagar versões anteriores"))
+        apagar.setObjectName("ipe_apagar_anteriores")
+        apagar.setToolTip(tr("Ao instalar a versão nova, apaga os arquivos das versões de antes: a sobra delas na "
+                             "pasta do programa, outras cópias do Ipê nos lugares de sempre e os pacotes baixados. "
+                             "Banco, exames, configurações e IAs ficam."))
+        apagar.setChecked(bool(win.settings.get(AA.CHAVE, False)))
+        _por_antes_dos_botoes(caixa, apagar)
     caixa.exec()
     clicado = caixa.clickedButton()
+    if apagar is not None:
+        win.settings.set(AA.CHAVE, apagar.isChecked())
+        win.settings.save()
     if nunca.isChecked():
         win.settings.set(CHAVE_LIGADO, False)             # o mesmo de Ajuda ▸ Avisar quando sair versão nova
         win.settings.save()
@@ -117,10 +130,34 @@ def responder(win, info, erro, silencioso: bool) -> str:
         return "pulada"
     if b_agora is None or clicado is not b_agora:
         return "depois"
-    return baixar_e_instalar(win, pacote, modo)
+    return baixar_e_instalar(win, pacote, modo, apagar_anteriores=bool(apagar and apagar.isChecked()),
+                             versao=info.get("versao", ""))
 
 
-def baixar_e_instalar(win, pacote: dict, modo: str, baixar=None, rodar=None) -> str:
+def _por_antes_dos_botoes(caixa, widget) -> None:
+    """Uma linha a mais no QMessageBox, logo acima dos botões (ele só tem lugar para um checkbox)."""
+    from PySide6.QtWidgets import QDialogButtonBox, QGridLayout
+    grade = caixa.layout()
+    caixa_botoes = caixa.findChild(QDialogButtonBox)
+    if not isinstance(grade, QGridLayout) or caixa_botoes is None or grade.indexOf(caixa_botoes) < 0:
+        grade.addWidget(widget) if grade is not None else None
+        return
+    r, c, rs, cs = grade.getItemPosition(grade.indexOf(caixa_botoes))
+    cb = caixa.checkBox()
+    if cb is not None and grade.indexOf(cb) >= 0:
+        r1, c2, _rs, cs2 = grade.getItemPosition(grade.indexOf(cb))
+        if r1 + 1 < r and grade.itemAtPosition(r1 + 1, c2) is None:     # logo abaixo do outro checkbox
+            grade.addWidget(widget, r1 + 1, c2, 1, cs2)
+            return
+    else:
+        c2, cs2 = c, cs
+    grade.removeWidget(caixa_botoes)
+    grade.addWidget(widget, r, c2, 1, cs2)
+    grade.addWidget(caixa_botoes, r + 1, c, rs, cs)
+
+
+def baixar_e_instalar(win, pacote: dict, modo: str, baixar=None, rodar=None, apagar_anteriores: bool = False,
+                      versao: str = "") -> str:
     from ipe.central import atualizacoes as AT
     destino = win.paths.data / "Atualizacoes"
     prog = QProgressDialog("Baixando a versão nova…", "Cancelar", 0, 100, win)
@@ -142,9 +179,15 @@ def baixar_e_instalar(win, pacote: dict, modo: str, baixar=None, rodar=None) -> 
         return "erro"
     prog.close()
     GH.limpar_antigos(destino, manter=arq)
+    if apagar_anteriores:                      # o resto (cópias antigas, o pacote baixado) na abertura da nova
+        from ipe.core import apagar_anteriores as AA
+        AA.marcar_pendente(win.settings, versao or AT.versao_do_nome(pacote.get("nome", "")) or "0")
     if modo == "instalado":
         try:
-            (rodar or AT.rodar_instalador)(arq)
+            if rodar is not None:
+                rodar(arq)
+            else:
+                AT.rodar_instalador(arq, limpar=apagar_anteriores)
         except Exception as e:  # noqa: BLE001
             QMessageBox.warning(win, "Versão nova", f"Não deu para abrir o instalador: {e}\n\n{arq}")
             return "baixada"

@@ -178,6 +178,15 @@ def test_telas(env, tmp_path, monkeypatch):
         assert tab.botao_de_sobra.isVisible()
         m = QMenu()
         assert BA.encher_menu_de_sobra(tab.toolbar, m) > 0
+        # 0.100.197: com o » à vista a barra não fica espremida, e o tamanho dos ícones muda a altura dela
+        alturas = {}
+        for t in ("pequeno", "medio", "grande"):
+            tab.mudar_barra(tamanho=t)
+            for _ in range(3):
+                QApplication.processEvents()
+            assert tab.toolbar.height() >= tab.toolbar.sizeHint().height()
+            alturas[t] = tab.toolbar.height()
+        assert alturas["pequeno"] < alturas["medio"] < alturas["grande"]
         d = LTD.LinhaDoTempoDialog(repo, ea, None)
         assert d.linha.exames and isinstance(d, QDialog)
         d.close()

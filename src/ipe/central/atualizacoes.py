@@ -257,13 +257,15 @@ def instalador_do_windows(caminho: Path) -> bool:
     return Path(caminho).suffix.lower() == ".exe"
 
 
-def rodar_instalador(caminho: Path, popen=None) -> bool:
+def rodar_instalador(caminho: Path, popen=None, limpar: bool = False) -> bool:
     """Roda o instalador do Windows sem perguntas, desligado deste processo. Devolve se rodou (quem chama
     fecha o programa em seguida)."""
     if not instalador_do_windows(caminho):
         return False
     # 0.99.70: /REABRIR=1 = o instalador (0.99.70 em diante) abre o programa de novo no fim
     args = [str(caminho), "/SILENT", "/CLOSEAPPLICATIONS", "/NORESTART", "/REABRIR=1"]
+    if limpar:                                   # 0.100.197: "Apagar versões anteriores" (esvazia a pasta antes)
+        args.append("/LIMPAR=1")
     popen = popen or subprocess.Popen
     kw = {}
     if sys.platform == "win32":

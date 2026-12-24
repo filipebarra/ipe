@@ -484,10 +484,36 @@ def run_gui(external: dict | None = None, minimized: bool = False) -> int:
         instalacoes.marcar_aberto()
         from PySide6.QtCore import QTimer
         QTimer.singleShot(3000, lambda: _conferir_copia(win))
+        QTimer.singleShot(5000, lambda: _apagar_anteriores(win))
     if os.environ.get("IPE_DIAG_JANELA"):            # 0.100.27: roteiro automático na janela de verdade
         from ipe import diag
         diag.na_janela(win, app)
     return app.exec()
+
+
+def _apagar_anteriores(win) -> None:
+    """0.100.197: "Apagar versões anteriores" marcado no aviso de versão nova — na primeira abertura da nova, apaga
+    os pacotes baixados e as outras cópias do programa (num fio à parte: podem ser centenas de MB)."""
+    import threading
+
+    from ipe import __version__
+    from ipe.core import apagar_anteriores as AA
+    try:
+        if not AA.tirar_pendente(win.settings, __version__):
+            return
+    except Exception:  # noqa: BLE001
+        return
+    dados = win.paths.data
+
+    def trabalho():
+        try:
+            r = AA.limpar(dados)
+            if r:
+                log.info("versões anteriores: %d apagados (%.0f MB), %d ficaram", len(r["apagados"]), r["mb"],
+                         len(r["ficaram"]))
+        except Exception:  # noqa: BLE001
+            log.warning("apagar as versões anteriores", exc_info=True)
+    threading.Thread(target=trabalho, name="apagar-anteriores", daemon=True).start()
 
 
 def _conferir_copia(win) -> None:

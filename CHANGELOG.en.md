@@ -3,6 +3,11 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.197 (in preparation)
+
+- **Tiny toolbar icons on Windows** (0.100.196): when the » showed up (some button did not fit), it capped the toolbar at 25 px — the icons were very small and Small/Medium/Large changed nothing. The toolbar is back to the height of the chosen icons.
+- **Delete previous versions** (new checkbox in the new-version notice, remembered): when the new version is installed, deletes what earlier versions left in the program folder (on Windows the installer empties the folder before copying), other copies of Ipê in the usual places (`%LOCALAPPDATA%\Programs\Ipe` and `…\DicomViewer` on Windows; `Ipe.app`/`DicomViewer.app` in Applications on the Mac) and the downloaded packages. A folder is only deleted if it holds nothing but program files; database, studies, settings and AIs stay.
+
 ## 0.100.196 — Grouping the AIs again and the toolbar » on Windows
 
 - **Group the AIs under the AI button** again: with each AI on its own button, the AI button (where the option lived) disappeared and there was no way back. The option is now also in the **Applications** menu, in the toolbar right-click menu and in each AI's right-click menu.

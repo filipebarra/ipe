@@ -285,8 +285,25 @@ end;
 procedure CurStepChanged(CurStep: TSetupStep);
 var Pasta: String; Rc: Integer;
 begin
+  // 0.100.197: "Apagar versões anteriores" (aviso de versão nova, /LIMPAR=1): antes de copiar, tira os arquivos que
+  // sobraram das versões de antes na pasta do programa (_internal). Os modelos que pacotes antigos punham ali
+  // (_internal\modelos) ficam guardados ao lado e voltam no fim.
+  if (CurStep = ssInstall) and (ExpandConstant('{param:LIMPAR|0}') = '1') then
+  begin
+    if DirExists(ExpandConstant('{app}\_internal\modelos')) and not DirExists(ExpandConstant('{app}\_modelos_guardados')) then
+      RenameFile(ExpandConstant('{app}\_internal\modelos'), ExpandConstant('{app}\_modelos_guardados'));
+    DelTree(ExpandConstant('{app}\_internal'), True, True, True);
+    exit;
+  end;
   if CurStep <> ssPostInstall then
     exit;
+  if DirExists(ExpandConstant('{app}\_modelos_guardados')) then
+  begin
+    if not DirExists(ExpandConstant('{app}\_internal\modelos')) then
+      RenameFile(ExpandConstant('{app}\_modelos_guardados'), ExpandConstant('{app}\_internal\modelos'))
+    else
+      DelTree(ExpandConstant('{app}\_modelos_guardados'), True, True, True);
+  end;
   AvisarVisualCpp();
   Pasta := PaginaBanco.Values[0];
   if Pasta = '' then

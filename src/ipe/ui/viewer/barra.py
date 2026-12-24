@@ -143,7 +143,11 @@ class BarraMixin:
         from PySide6.QtCore import QEvent, QObject, QTimer
         from PySide6.QtWidgets import QHBoxLayout, QWidget
         from ipe.core.i18n import tr
+        from PySide6.QtWidgets import QSizePolicy
         caixa = QWidget()
+        # 0.100.197: sem isto a caixa ficava com ~25 px de altura (a barra pode encolher a 14 px quando tudo está
+        # escondido) e os ícones apareciam minúsculos, sem mudar com Pequeno/Médio/Grande. A altura é a da barra.
+        caixa.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
         hl = QHBoxLayout(caixa)
         hl.setContentsMargins(0, 0, 0, 0)
         hl.setSpacing(0)
@@ -153,6 +157,9 @@ class BarraMixin:
         b.setIcon(_icone_sobra())
         b.setIconSize(QSize(12, 22))
         b.setAutoRaise(True)
+        # com a altura fixa do QToolButton (~25 px), o » à vista limitava a linha inteira a 25 px: a barra ficava
+        # espremida e os ícones minúsculos (só no Windows, onde ele aparece). Ele acompanha a altura da barra.
+        b.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
         b.setToolTip(tr("Mais ferramentas (as que não cabem na barra)"))
         b.setStyleSheet("QToolButton{padding:0px 2px;margin:0px;background:#33363c;border-radius:3px}"
                         "QToolButton:hover{background:#4a4e57}QToolButton::menu-indicator{image:none;width:0px}")
