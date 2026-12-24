@@ -187,6 +187,13 @@ def test_telas(env, tmp_path, monkeypatch):
             assert tab.toolbar.height() >= tab.toolbar.sizeHint().height()
             alturas[t] = tab.toolbar.height()
         assert alturas["pequeno"] < alturas["medio"] < alturas["grande"]
+        # botões que entram depois (protocolo de RM mama, PET…) ficam do tamanho escolhido
+        tab.mudar_barra(tamanho="grande")
+        tab.update_modality_buttons()
+        tab._aplicar_barra_do_usuario()
+        lados = {b.iconSize().width() for _i, _n, _a, b, _t, _o in tab._itens_barra if b is not None}
+        assert lados == {36}
+        tab.mudar_barra(tamanho="medio")
         d = LTD.LinhaDoTempoDialog(repo, ea, None)
         assert d.linha.exames and isinstance(d, QDialog)
         d.close()

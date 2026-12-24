@@ -646,10 +646,14 @@ class BarraMixin:
                 acao.setVisible(False)
         tb = getattr(self, "toolbar", None)
         lado = self.TAMANHOS_DA_BARRA[self.tamanho_da_barra()]
-        if tb is not None and tb.iconSize().width() != lado:
-            tb.setIconSize(QSize(lado, lado))
+        if tb is not None:
+            if tb.iconSize().width() != lado:
+                tb.setIconSize(QSize(lado, lado))
+            # 0.100.197: sempre, não só quando o tamanho muda — os botões que um protocolo (RM mama, PET…) põe na
+            # barra depois nasciam com 26 px e ficavam de outro tamanho que os demais
             for _i, _n, _a, btn, _t, _o in getattr(self, "_itens_barra", []):
-                btn.setIconSize(QSize(lado, lado))
+                if btn is not None and btn.iconSize().width() != lado:
+                    btn.setIconSize(QSize(lado, lado))
         if tb is not None:
             tb.setMinimumHeight(14)               # tudo escondido: ainda dá para clicar com o direito
 

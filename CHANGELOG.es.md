@@ -5,7 +5,7 @@ El historial completo, con todas las versiones, está en portugués: [CHANGELOG.
 
 ## 0.100.197 (en preparación)
 
-- **Iconos de la barra diminutos en Windows y en el Mac** (0.100.196): cuando aparecía el » (algún botón no cabía), limitaba la altura de la barra a 25 px — los iconos quedaban muy pequeños y Pequeño/Mediano/Grande no cambiaba nada. La barra vuelve a la altura de los iconos elegidos.
+- **Iconos de la barra diminutos en Windows y en el Mac** (0.100.196): cuando aparecía el » (algún botón no cabía), limitaba la altura de la barra a 25 px — los iconos quedaban muy pequeños y Pequeño/Mediano/Grande no cambiaba nada (pasaba al abrir un protocolo como RM de mama o PET, que añade botones a la barra). La barra vuelve a la altura de los iconos elegidos, y los botones que añade el protocolo quedan del mismo tamaño que los demás.
 - **Borrar versiones anteriores** (casilla nueva en el aviso de versión nueva, se recuerda): al instalar la nueva, borra lo que dejaron las versiones anteriores en la carpeta del programa (en Windows el instalador vacía la carpeta antes de copiar), otras copias de Ipê en los lugares habituales (`%LOCALAPPDATA%\Programs\Ipe` y `…\DicomViewer` en Windows; `Ipe.app`/`DicomViewer.app` en Aplicaciones en el Mac) y los paquetes descargados. Una carpeta solo se borra si tiene únicamente archivos del programa; la base de datos, los estudios, la configuración y las IA se quedan.
 
 ## 0.100.196 — Juntar las IA de nuevo y el » de la barra en Windows
