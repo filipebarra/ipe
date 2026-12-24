@@ -3,7 +3,7 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
-## 0.100.196 (em preparo)
+## 0.100.196 — Juntar as IAs de volta e o » da barra no Windows
 
 - **Juntar as IAs no botão IA** de volta: com cada IA no seu botão, o botão IA (onde ficava a opção) sumia e não havia como voltar. Agora a opção fica também no menu **Aplicações**, no botão direito da barra e no botão direito de cada IA.
 - **» da barra no Windows** (de novo): o botão de sobra do próprio Qt continuava sem abrir. Agora o » é um botão do Ipê, à direita da barra (fora dela), que aparece quando algum botão não cabe e abre o menu com os que sobraram.

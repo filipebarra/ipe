@@ -3,7 +3,7 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
-## 0.100.196 (in preparation)
+## 0.100.196 — Grouping the AIs again and the toolbar » on Windows
 
 - **Group the AIs under the AI button** again: with each AI on its own button, the AI button (where the option lived) disappeared and there was no way back. The option is now also in the **Applications** menu, in the toolbar right-click menu and in each AI's right-click menu.
 - **Toolbar » on Windows** (again): Qt's own overflow button still did not open. The » is now an Ipê button to the right of the toolbar (outside it), shown when a button doesn't fit, opening the menu with the hidden ones.
