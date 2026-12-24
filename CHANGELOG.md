@@ -3,7 +3,7 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
-## 0.100.197 (em preparo)
+## 0.100.197 — O que mudou? em lote, ícones da barra e apagar versões anteriores
 
 - **O que mudou? em lote** (menu Lesões, ou o botão **Em lote…** na janela do “O que mudou?”): a janela lista os exames do paciente com as séries de cada um para marcar (marcar uma marca sozinha a mais parecida nos outros exames). Cada série marcada é comparada com a mais parecida marcada no exame marcado logo antes (1º × 2º, 2º × 3º…), e opcionalmente também com o exame mais antigo. Roda tudo de uma vez e mostra uma tabela com o resumo de cada par; duplo clique abre o par lado a lado.
 - **O que mudou?** com mais de uma série no mesmo exame: comparar uma segunda série apagava o mapa e os achados da primeira. Agora cada série tem o seu mapa (“O que mudou · Ipê · AX FLAIR”) e os seus achados.

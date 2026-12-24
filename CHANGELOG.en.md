@@ -3,7 +3,7 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
-## 0.100.197 (in preparation)
+## 0.100.197 — What changed? in batch, toolbar icons and deleting previous versions
 
 - **What changed? batch** (Lesions menu, or the **Batch…** button in the “What changed?” window): the window lists the patient's studies with their series to tick (ticking one ticks the most similar one in the other studies). Each ticked series is compared with the most similar ticked series of the ticked study just before it (1st × 2nd, 2nd × 3rd…), and optionally also with the oldest study. Everything runs at once and a table shows the summary of each pair; double-click opens the pair side by side.
 - **What changed?** with more than one series of the same study: comparing a second series deleted the map and findings of the first. Now each series has its own map (“O que mudou · Ipê · AX FLAIR”) and its own findings.
