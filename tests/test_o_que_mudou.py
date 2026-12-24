@@ -85,7 +85,7 @@ def test_par_gravar_e_linha_do_tempo(env, tmp_path):
     g = MU.gravar(res, A, frames, repo, db, paths.storage, ea, sa, par, "teste")
     descs = {s.series_uid: s.description for s in repo.series_for_study(ea)}
     assert MU.MARCA_ANTERIOR in descs[g["anterior"]]
-    assert g["seg"] and descs[g["seg"][0]] == MU.DESC_SEG
+    assert g["seg"] and descs[g["seg"][0]] == MU.desc_do_mapa(repo, sa) == f"{MU.DESC_SEG} · AX FLAIR"
     ds = pydicom.dcmread(repo.instances_for_series(g["anterior"])[0]["path"], stop_before_pixels=True)
     da = pydicom.dcmread(repo.instances_for_series(sa)[0]["path"], stop_before_pixels=True)
     assert ds.FrameOfReferenceUID == da.FrameOfReferenceUID and ds.StudyInstanceUID == ea
@@ -95,7 +95,7 @@ def test_par_gravar_e_linha_do_tempo(env, tmp_path):
     # rodar de novo troca (não duplica) a série e a SEG
     g2 = MU.gravar(res, A, frames, repo, db, paths.storage, ea, sa, par, "teste")
     descs2 = [s.description for s in repo.series_for_study(ea)]
-    assert descs2.count(MU.DESC_SEG) == 1 and sum(MU.MARCA_ANTERIOR in d for d in descs2) == 1
+    assert descs2.count(MU.desc_do_mapa(repo, sa)) == 1 and sum(MU.MARCA_ANTERIOR in d for d in descs2) == 1
     assert g2["anterior"] != g["anterior"]
     lin = LT.coletar(repo, ea)
     assert [e["uid"] for e in lin.exames] == [eb, ea]
@@ -289,3 +289,98 @@ def test_botao_de_sobra_mostra_os_que_nao_cabem():
     ext = tb.findChild(QToolButton, "qt_toolbar_ext_button")
     assert ext.menu() is not None
     tb.close()
+
+
+# ------------------------------------------------------------------ em lote (0.100.197)
+def _tres_exames(tmp_path, env):
+    from ipe.importer.scanner import Importer
+    paths, db, repo = env
+    A, B, _p = _par()
+    ex = {d: generate_uid() for d in ("20260731", "20250115", "20240110")}
+    flair, t1 = {}, {}
+    for i, (d, st) in enumerate(ex.items()):
+        flair[d] = _serie(tmp_path / f"f{i}", A if i == 0 else B, st, generate_uid(), "AX FLAIR", d)
+        t1[d] = _serie(tmp_path / f"t{i}", _cabeca(20, 4.0), st, generate_uid(), "SAG T1 SPIN ECO", d)
+    Importer(db, paths.storage).import_paths(sorted(tmp_path.iterdir()))
+    return paths, db, repo, ex, flair, t1
+
+
+def test_tarefas_em_lote_consecutivos_e_basal(env, tmp_path):
+    paths, db, repo, ex, flair, t1 = _tres_exames(tmp_path, env)
+    marc = {ex[d]: [flair[d], t1[d]] for d in ex}
+    tarefas, sem = MU.tarefas_em_lote(repo, marc)
+    pares = {(t.par.serie_a, t.par.serie_b) for t in tarefas}
+    assert pares == {(flair["20260731"], flair["20250115"]), (t1["20260731"], t1["20250115"]),
+                     (flair["20250115"], flair["20240110"]), (t1["20250115"], t1["20240110"])} and not sem
+    assert all(t.study_a == ex[t.data_a] for t in tarefas)
+    tarefas_b, _ = MU.tarefas_em_lote(repo, marc, basal=True)
+    assert len(tarefas_b) == 6 and (flair["20260731"], flair["20240110"]) in {(t.par.serie_a, t.par.serie_b)
+                                                                            for t in tarefas_b}
+    # só o FLAIR no exame do meio: o T1 do mais novo fica sem par (não pula para o mais antigo)
+    tarefas_c, sem_c = MU.tarefas_em_lote(repo, {ex["20260731"]: [flair["20260731"], t1["20260731"]],
+                                                 ex["20250115"]: [flair["20250115"]]})
+    assert len(tarefas_c) == 1 and [s for s, _m in sem_c] == [t1["20260731"]]
+    assert MU.tarefas_em_lote(repo, {ex["20260731"]: [flair["20260731"]]})[0] == []
+
+
+def test_duas_series_no_mesmo_exame_nao_se_apagam(env, tmp_path):
+    paths, db, repo, ex, flair, t1 = _tres_exames(tmp_path, env)
+    ea, eb = ex["20260731"], ex["20250115"]
+    tarefas, _ = MU.tarefas_em_lote(repo, {ea: [flair["20260731"], t1["20260731"]], eb: [flair["20250115"],
+                                                                                       t1["20250115"]]})
+    for t in tarefas:
+        A, fa = MU.volume_da_serie(repo, t.par.serie_a)
+        B, _fb = MU.volume_da_serie(repo, t.par.serie_b)
+        res = MU.calcular(A, B, "rigido", tempo_max=30)
+        MU.gravar(res, A, fa, repo, db, paths.storage, ea, t.par.serie_a, t.par, "teste")
+    descs = [s.description for s in repo.series_for_study(ea)]
+    assert sum(MU.MARCA_ANTERIOR in d for d in descs) == 2
+    resumos = [a for a in repo.achados(ea, MU.FERRAMENTA) if a["rotulo"] == "R"]
+    assert {a["series_uid"] for a in resumos} == {flair["20260731"], t1["20260731"]}
+    assert any("AX FLAIR" in a["tipo"] for a in resumos)
+    from ipe.ai import apagar_ia
+    assert len([s for s in apagar_ia.series(repo, ea, "mudanca")]) >= 2
+
+
+def test_janela_do_lote_marca_parecidas_e_roda(env, tmp_path, monkeypatch):
+    from PySide6.QtCore import Qt, Signal
+    from PySide6.QtWidgets import QApplication, QWidget
+
+    from ipe.ui.viewer import mudanca_lote_ui as ML
+    from ipe.ui.viewer import mudanca_ui as MUI
+    QApplication.instance() or QApplication([])
+    paths, db, repo, ex, flair, t1 = _tres_exames(tmp_path, env)
+    d = ML.LoteDialog(repo, ex["20260731"], flair["20260731"])
+    marc = d.marcadas()
+    assert marc == {ex[k]: [flair[k]] for k in ex}             # a do quadro ativo e as parecidas nos outros
+    assert d.pares.count() == 2 and d.ok.isEnabled()
+    d.k_parecidas.setChecked(False)
+    d._item_da_serie(t1["20250115"]).setCheckState(0, Qt.Checked)
+    assert d.marcadas()[ex["20250115"]] == [flair["20250115"], t1["20250115"]]
+    assert ex["20260731"] in d.marcadas() and t1["20260731"] not in d.marcadas()[ex["20260731"]]
+    d.desmarcar_tudo()
+    assert d.marcadas() == {} and not d.ok.isEnabled()
+
+    class Aba(QWidget):
+        status_message = Signal(str)
+
+        def __init__(self):
+            super().__init__()
+            self.repo, self.active, self.mudou = repo, None, 0
+
+        def achados_mudaram(self):
+            self.mudou += 1
+    tab = Aba()
+    feitos = []
+    monkeypatch.setattr(MUI, "_calcular_par", lambda tab, serie, par, *a: (None, None, "res-" + serie))
+    monkeypatch.setattr(MUI, "_gravar_par", lambda tab, res, A, f, st, serie, par: feitos.append((st, serie))
+                        or {"anterior": "x"})
+    monkeypatch.setattr(MU, "contagem", lambda r: {"nova": (1, 0.1), "aumentou": (0, 0), "diminuiu": (0, 0)})
+    monkeypatch.setattr(MU, "frase", lambda r, data: "mudou")
+    tarefas, _ = MU.tarefas_em_lote(repo, {ex[k]: [flair[k], t1[k]] for k in ex})
+    linhas = ML.executar_lote(tab, tarefas, {})
+    assert len(linhas) == 4 and len(feitos) == 4 and tab.mudou == 1
+    assert {st for st, _s in feitos} == {ex["20260731"], ex["20250115"]}
+    dlg = tab._mudanca_lote_dialogo
+    assert dlg.tabela.rowCount() == 4 and dlg.tabela.item(0, 3).text() == "1"
+    dlg.close()

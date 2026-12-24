@@ -5,6 +5,8 @@
 
 ## 0.100.197 (em preparo)
 
+- **O que mudou? em lote** (menu Lesões, ou o botão **Em lote…** na janela do “O que mudou?”): a janela lista os exames do paciente com as séries de cada um para marcar (marcar uma marca sozinha a mais parecida nos outros exames). Cada série marcada é comparada com a mais parecida marcada no exame marcado logo antes (1º × 2º, 2º × 3º…), e opcionalmente também com o exame mais antigo. Roda tudo de uma vez e mostra uma tabela com o resumo de cada par; duplo clique abre o par lado a lado.
+- **O que mudou?** com mais de uma série no mesmo exame: comparar uma segunda série apagava o mapa e os achados da primeira. Agora cada série tem o seu mapa (“O que mudou · Ipê · AX FLAIR”) e os seus achados.
 - **Ícones da barra minúsculos no Windows e no Mac** (0.100.196): quando o » aparecia (algum botão não cabia), ele limitava a altura da barra a 25 px — os ícones ficavam muito pequenos e Pequeno/Médio/Grande não mudava nada (acontecia ao abrir um protocolo como RM mama ou PET, que põe mais botões na barra). A barra volta à altura dos ícones escolhidos, e os botões que o protocolo acrescenta ficam do mesmo tamanho que os outros.
 - **Apagar versões anteriores** (novo checkbox no aviso de versão nova, fica lembrado): ao instalar a nova, apaga a sobra das versões de antes na pasta do programa (no Windows, o instalador esvazia a pasta antes de copiar), outras cópias do Ipê nos lugares de sempre (`%LOCALAPPDATA%\Programs\Ipe` e `…\DicomViewer` no Windows; `Ipe.app`/`DicomViewer.app` em Aplicativos no Mac) e os pacotes baixados. Uma pasta só é apagada se tiver apenas arquivos do programa; banco, exames, configurações e IAs ficam.
 

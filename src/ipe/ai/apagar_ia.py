@@ -46,7 +46,7 @@ def descricoes(tipo: str) -> tuple[set, tuple]:
     if tipo == "coluna":
         exatas.add(getattr(mod, "MARCA", ""))
     if tipo == "mudanca":
-        trechos = (" · " + mod.MARCA_ANTERIOR + " ",)
+        trechos = (" · " + mod.MARCA_ANTERIOR + " ", mod.DESC_SEG + " · ")    # 0.100.197: um mapa por série
     titulo = getattr(mod, "TITULO", "")
     if titulo:
         try:

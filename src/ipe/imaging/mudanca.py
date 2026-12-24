@@ -454,7 +454,8 @@ def frase(res: Resultado, data_b: str) -> str:
     return f"Desde {quando}: " + "; ".join(partes) + "."
 
 
-def itens_para_o_banco(res: Resultado, par: Par, serie_a: str, versao: str, intervalo_dias: int | None) -> list[dict]:
+def itens_para_o_banco(res: Resultado, par: Par, serie_a: str, versao: str, intervalo_dias: int | None,
+                       desc_a: str = "") -> list[dict]:
     from ipe.ai import achados as AC
     c = contagem(res)
     nums = {"novas": AC.numero(c["nova"][0], "", "Regiões novas"),
@@ -472,6 +473,8 @@ def itens_para_o_banco(res: Resultado, par: Par, serie_a: str, versao: str, inte
                      + list(par.avisos) + list(res.avisos))
     base = {"series_uid": serie_a, "modelo": "Ipê O que mudou", "versao": versao, "elegibilidade": eleg}
     itens = [dict(base, rotulo="R", tipo="O que mudou (resumo)", local=frase(res, par.data_b), numeros=nums)]
+    if desc_a:
+        itens[0]["tipo"] = f"O que mudou (resumo) · {desc_a}"
     for i, rg in enumerate(res.regioes[:MAX_REGIOES], start=1):
         itens.append(dict(base, rotulo=f"M{i}", tipo=f"Região: {NOMES[rg['tipo']].lower()}",
                           local=f"{rg['lugar']} · corte {rg['corte']}", posicao=rg["posicao"],
@@ -508,8 +511,9 @@ def gravar(res: Resultado, A, frames_a, repo, db, storage_root, study_a: str, se
     from ipe.importer.scanner import Importer
     storage_root = Path(storage_root)
     desc_ant = f"{par.desc_b[:30]} · {MARCA_ANTERIOR} {_data(par.data_b)}"[:64]
+    desc_seg = desc_do_mapa(repo, serie_a)
     for se in repo.series_for_study(study_a):
-        if (se.description or "") in (desc_ant, DESC_SEG):
+        if (se.description or "") in (desc_ant, desc_seg):
             try:
                 repo.delete_series(se.series_uid, storage_root)
             except Exception:  # noqa: BLE001
@@ -525,7 +529,7 @@ def gravar(res: Resultado, A, frames_a, repo, db, storage_root, study_a: str, se
     novas = []
     if segs:
         ds = build_seg(A, segs, A.source_path or origem_a, frames=frames_a, series_number=SERIE_SEG,
-                       description=DESC_SEG, algoritmo=("AUTOMATIC", "Ipe O que mudou"))
+                       description=desc_seg, algoritmo=("AUTOMATIC", "Ipe O que mudou"))
         tmp = Path(tempfile.mkdtemp(prefix="ipe_mudanca_"))
         try:
             ds.save_as(tmp / "seg.dcm", enforce_file_format=True)
@@ -534,9 +538,17 @@ def gravar(res: Resultado, A, frames_a, repo, db, storage_root, study_a: str, se
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
     info = repo.study_info(study_a) or {}
-    itens = itens_para_o_banco(res, par, serie_a, versao, intervalo(info.get("study_date"), par.data_b))
-    ids = repo.gravar_achados(study_a, FERRAMENTA, itens)
+    itens = itens_para_o_banco(res, par, serie_a, versao, intervalo(info.get("study_date"), par.data_b),
+                               ((repo.series_meta(serie_a) or {}).get("description") or "").strip())
+    ids = repo.gravar_achados(study_a, FERRAMENTA, itens, series_uid=serie_a)
     return {"anterior": uid_ant, "seg": novas, "achados": ids}
+
+
+def desc_do_mapa(repo, serie_a: str) -> str:
+    """Nome da SEG do mapa, uma por série comparada (0.100.197: antes era uma só por exame, e comparar uma segunda
+    série apagava o mapa da primeira)."""
+    d = ((repo.series_meta(serie_a) or {}).get("description") or "").strip()
+    return f"{DESC_SEG} · {d}"[:64] if d else DESC_SEG
 
 
 def volume_da_serie(repo, serie_uid: str, cache=None):
@@ -545,3 +557,107 @@ def volume_da_serie(repo, serie_uid: str, cache=None):
     from ipe.imaging.volume import build_volume
     frames = build_frames(repo.instances_for_series(serie_uid), serie_uid)
     return build_volume(frames, cache or FrameCache(512)), frames
+
+
+# ------------------------------------------------------------------ em lote (0.100.197)
+# Pedido dele: "escolher várias sequências — abre uma aba onde seleciono sequências do 1º, 2º, 3º estudos e tudo é
+# comparado". Cada série marcada num exame é comparada com a série marcada mais parecida do exame marcado logo
+# antes dele (1º × 2º, 2º × 3º…); com `basal`, também com a do exame mais antigo marcado.
+@dataclass
+class Tarefa:
+    study_a: str
+    data_a: str
+    par: Par
+
+
+def series_do_exame(repo, study_uid: str) -> list:
+    """As séries que dá para comparar (sem as que o próprio “O que mudou?” e as IAs gravam)."""
+    out = []
+    for se in repo.series_for_study(study_uid):
+        d = se.description or ""
+        if MARCA_ANTERIOR in d or d.startswith(DESC_SEG) or str(getattr(se, "modality", "") or "") in ("SEG", "SR",
+                                                                                                         "PR", "KO"):
+            continue
+        out.append(se)
+    return out
+
+
+def exames_do_paciente(repo, study_uid: str) -> list[tuple[str, str]]:
+    """[(study_uid, data)] deste exame e dos outros do paciente com a mesma modalidade, do mais recente ao mais
+    antigo (inclui os mais novos que este)."""
+    info = repo.study_info(study_uid) or {}
+    mods = set(str(info.get("modalities") or "").replace("\\", "/").split("/")) - {""}
+    out = [(study_uid, str(info.get("study_date") or ""))]
+    for r in repo.other_studies_same_patient(study_uid):
+        if mods and not (set(str(r.modalities or "").replace("\\", "/").split("/")) & mods):
+            continue
+        out.append((r.study_uid, str(r.study_date or "")))
+    return sorted(out, key=lambda x: x[1], reverse=True)
+
+
+def mesma_sequencia(a: dict, b: dict, sozinhas: bool = False) -> tuple[float, list[str]] | None:
+    """(pontos, avisos) se A e B parecem a mesma sequência — no lote pede ao menos uma palavra da descrição em
+    comum (o mesmo plano sozinho juntava T1 com FLAIR), a não ser que cada exame tenha só uma série marcada."""
+    pts, avisos = semelhanca(a, b)
+    if pts < 1.0:
+        return None
+    if not sozinhas and not (_palavras(a.get("descricao", "")) & _palavras(b.get("descricao", ""))):
+        return None
+    return pts, avisos
+
+
+def _casar_exames(repo, series_a: list[str], series_b: list[str], cache: dict) -> dict[str, tuple]:
+    """{serie_a: (pts, serie_b, avisos)} — cada série de B entra num par só, as mais parecidas primeiro."""
+    def par_(uid):
+        if uid not in cache:
+            cache[uid] = parametros(repo, uid)
+        return cache[uid]
+    sozinhas = len(series_a) == 1 and len(series_b) == 1
+    cand = []
+    for a in series_a:
+        for b in series_b:
+            m = mesma_sequencia(par_(a), par_(b), sozinhas)
+            if m is not None:
+                cand.append((m[0], a, b, m[1]))
+    out, usadas = {}, set()
+    for pts, a, b, av in sorted(cand, key=lambda x: -x[0]):
+        if a in out or b in usadas:
+            continue
+        out[a] = (pts, b, av)
+        usadas.add(b)
+    return out
+
+
+def tarefas_em_lote(repo, marcadas: dict[str, list[str]], datas: dict[str, str] | None = None,
+                    basal: bool = False) -> tuple[list[Tarefa], list[tuple[str, str]]]:
+    """(tarefas, sem_par[(serie, motivo)]) a partir das séries marcadas por exame."""
+    datas = dict(datas or {})
+    for st in marcadas:
+        if st not in datas:
+            datas[st] = str((repo.study_info(st) or {}).get("study_date") or "")
+    exames = sorted([st for st, ss in marcadas.items() if ss], key=lambda st: datas.get(st, ""), reverse=True)
+    tarefas: list[Tarefa] = []
+    sem_par: list[tuple[str, str]] = []
+    if len(exames) < 2:
+        return tarefas, [(s, "marque séries em pelo menos dois exames") for st in exames for s in marcadas[st]]
+    mais_antigo = exames[-1]
+    cache: dict = {}
+    for i, st in enumerate(exames[:-1]):
+        alvos = [exames[i + 1]]
+        if basal and mais_antigo not in alvos:
+            alvos.append(mais_antigo)
+        casados = {sb: _casar_exames(repo, list(marcadas[st]), list(marcadas[sb]), cache) for sb in alvos}
+        for serie_a in marcadas[st]:
+            achou = False
+            for sb in alvos:
+                m = casados[sb].get(serie_a)
+                if m is None:
+                    continue
+                pts, serie_b, avisos = m
+                meta = repo.series_meta(serie_b) or {}
+                tarefas.append(Tarefa(st, datas.get(st, ""), Par(serie_a, serie_b, sb, datas.get(sb, ""),
+                                                                 meta.get("description") or "", pts, list(avisos))))
+                achou = True
+            if not achou:
+                sem_par.append((serie_a, "nenhuma série parecida marcada no exame anterior"))
+    return tarefas, sem_par

@@ -72,6 +72,10 @@ class EscolhaDialog(QDialog):
         bb.accepted.connect(self.accept)
         bb.rejected.connect(self.reject)
         self.ok = bb.button(QDialogButtonBox.Ok)
+        self.em_lote = False
+        b_lote = bb.addButton(tr("Em lote…"), QDialogButtonBox.ActionRole)      # 0.100.197
+        b_lote.setToolTip(tr("Várias séries de vários exames de uma vez"))
+        b_lote.clicked.connect(self._lote)
         lay.addWidget(bb)
         self.c_serie.currentIndexChanged.connect(self._avisos)
         par = MU.escolher_par(repo, study_a, serie_a)
@@ -80,6 +84,10 @@ class EscolhaDialog(QDialog):
             if i >= 0:
                 self.c_exame.setCurrentIndex(i)
         self._series()
+
+    def _lote(self) -> None:
+        self.em_lote = True
+        self.reject()
 
     def _series(self, *_a) -> None:
         self.c_serie.blockSignals(True)
@@ -191,6 +199,9 @@ def executar(tab, perguntar=True, par: MU.Par | None = None, modo: str | None = 
     if perguntar:
         dlg = EscolhaDialog(tab.repo, study_a, serie_a, tab)
         if dlg.exec() != QDialog.Accepted:
+            if dlg.em_lote:
+                from ipe.ui.viewer import mudanca_lote_ui as ML
+                return ML.executar_lote(tab)
             return None
         par = dlg.par()
         modo, limiar, min_ml = dlg.c_modo.currentData(), dlg.s_lim.value(), dlg.s_min.value()
@@ -212,13 +223,7 @@ def executar(tab, perguntar=True, par: MU.Par | None = None, modo: str | None = 
         QApplication.processEvents()
         return not prog.wasCanceled()
     try:
-        A, frames_a = MU.volume_da_serie(tab.repo, serie_a, getattr(tab, "cache", None))
-        B, _fb = MU.volume_da_serie(tab.repo, par.serie_b, getattr(tab, "cache", None))
-        from ipe.imaging import registro_rigido as RR
-        sa, sb = tab.repo.series_meta(serie_a) or {}, tab.repo.series_meta(par.serie_b) or {}
-        metrica = RR.metrica_para(sa.get("modality", ""), sb.get("modality", ""), sa.get("description", ""),
-                                  sb.get("description", ""))
-        res = MU.calcular(A, B, modo, limiar or MU.LIMIAR_Z, min_ml or MU.MIN_ML, metrica, progresso=andar)
+        A, frames_a, res = _calcular_par(tab, serie_a, par, modo, limiar, min_ml, andar)
     except InterruptedError:
         prog.close()
         tab.status_message.emit(tr("Comparação interrompida."))
@@ -229,16 +234,13 @@ def executar(tab, perguntar=True, par: MU.Par | None = None, modo: str | None = 
         QMessageBox.warning(tab, tr("O que mudou?"), tr("Não consegui comparar: {}").format(tr(str(e))))
         return None
     prog.close()
-    gravados = {}
-    db, storage = getattr(tab.repo, "db", None), getattr(tab, "storage_root", None)
-    if db is not None and storage is not None:
-        try:
-            from ipe import __version__
-            gravados = MU.gravar(res, A, frames_a, tab.repo, db, storage, study_a, serie_a, par, __version__)
-        except Exception:  # noqa: BLE001
-            log.exception("gravar o O que mudou?")
-            QMessageBox.warning(tab, tr("O que mudou?"), tr("Comparei, mas não consegui gravar as séries e os "
-                                                           "achados; o registro do erro está no log."))
+    try:
+        gravados = _gravar_par(tab, res, A, frames_a, study_a, serie_a, par)
+    except Exception:  # noqa: BLE001
+        log.exception("gravar o O que mudou?")
+        gravados = {}
+        QMessageBox.warning(tab, tr("O que mudou?"), tr("Comparei, mas não consegui gravar as séries e os "
+                                                       "achados; o registro do erro está no log."))
     _mostrar(tab, serie_a, gravados)
     if hasattr(tab, "achados_mudaram"):
         tab.achados_mudaram()
@@ -253,6 +255,26 @@ def executar(tab, perguntar=True, par: MU.Par | None = None, modo: str | None = 
     tab._mudanca_dialogo = dlg
     tab.status_message.emit(tr(MU.frase(res, par.data_b)))
     return res, gravados
+
+
+def _calcular_par(tab, serie_a: str, par: MU.Par, modo, limiar, min_ml, progresso):
+    A, frames_a = MU.volume_da_serie(tab.repo, serie_a, getattr(tab, "cache", None))
+    B, _fb = MU.volume_da_serie(tab.repo, par.serie_b, getattr(tab, "cache", None))
+    from ipe.imaging import registro_rigido as RR
+    sa, sb = tab.repo.series_meta(serie_a) or {}, tab.repo.series_meta(par.serie_b) or {}
+    metrica = RR.metrica_para(sa.get("modality", ""), sb.get("modality", ""), sa.get("description", ""),
+                              sb.get("description", ""))
+    res = MU.calcular(A, B, modo or MU.modo_sugerido(f"{sa.get('description') or ''} {par.desc_b}"),
+                      limiar or MU.LIMIAR_Z, min_ml or MU.MIN_ML, metrica, progresso=progresso)
+    return A, frames_a, res
+
+
+def _gravar_par(tab, res, A, frames_a, study_a: str, serie_a: str, par: MU.Par) -> dict:
+    db, storage = getattr(tab.repo, "db", None), getattr(tab, "storage_root", None)
+    if db is None or storage is None:
+        return {}
+    from ipe import __version__
+    return MU.gravar(res, A, frames_a, tab.repo, db, storage, study_a, serie_a, par, __version__)
 
 
 def _mostrar(tab, serie_a: str, gravados: dict) -> None:

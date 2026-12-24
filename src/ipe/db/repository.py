@@ -1234,14 +1234,17 @@ class Repository:
         from ipe.exporter import achados_ia as AI
         return AI.importar_itens(self.db, itens)
 
-    def gravar_achados(self, study_uid: str, ferramenta: str, itens: list[dict]) -> list[int]:
+    def gravar_achados(self, study_uid: str, ferramenta: str, itens: list[dict],
+                       series_uid: str | None = None) -> list[int]:
         """Troca os achados **ainda sugeridos** desta ferramenta pelos novos (uma rodada nova da IA).
-        Os já revisados (confirmados, corrigidos, descartados) ficam: são decisão do médico."""
+        Os já revisados (confirmados, corrigidos, descartados) ficam: são decisão do médico.
+        Com ``series_uid`` (0.100.197, “O que mudou?” em lote) só troca os daquela série — os das outras ficam."""
         import json
         with self.db.session() as s:
-            for a in s.scalars(select(AchadoIA).where(AchadoIA.study_uid == study_uid,
-                                                      AchadoIA.ferramenta == ferramenta,
-                                                      AchadoIA.estado == "sugerido")):
+            cond = [AchadoIA.study_uid == study_uid, AchadoIA.ferramenta == ferramenta, AchadoIA.estado == "sugerido"]
+            if series_uid:
+                cond.append(AchadoIA.series_uid == series_uid)
+            for a in s.scalars(select(AchadoIA).where(*cond)):
                 s.delete(a)
             ids = []
             for it in itens:

@@ -1457,6 +1457,12 @@ class BarraMixin:
         self.mudanca_action.setToolTip("O que mudou desde o exame anterior: alinha os dois, mostra o mapa de "
                                        "mudança e lista as regiões")
         les_menu.addAction(self.mudanca_action)
+        lote = self._act("change.map.batch", "O que mudou? em lote (várias séries e exames)…",
+                         lambda: self.o_que_mudou_lote())
+        lote.setIcon(icon("seguimento"))
+        lote.setToolTip("Marque séries de vários exames do paciente; cada uma é comparada com a mais parecida do "
+                        "exame anterior, tudo de uma vez")
+        les_menu.addAction(lote)
         tl = self._act("timeline.open", "Linha do tempo do paciente (números das IAs)", lambda: self.linha_do_tempo())
         tl.setIcon(icon("seguimento"))
         les_menu.addAction(tl)

@@ -47,6 +47,11 @@ class OncoMixin:
         from ipe.ui.viewer import mudanca_ui as MUI
         return MUI.executar(self)
 
+    def o_que_mudou_lote(self):
+        """0.100.197: várias séries de vários exames de uma vez (`ui/viewer/mudanca_lote_ui.py`)."""
+        from ipe.ui.viewer import mudanca_lote_ui as ML
+        return ML.executar_lote(self)
+
     def linha_do_tempo(self):
         """0.100.194: os números das IAs de todos os exames do paciente; clique num ponto acrescenta o exame à aba."""
         from ipe.ui import linha_do_tempo_dialog as LTD

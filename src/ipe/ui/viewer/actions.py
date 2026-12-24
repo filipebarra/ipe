@@ -181,6 +181,7 @@ CATALOGO: list[tuple[str, str, str]] = [
     ("view.strip", "Tira de séries (miniaturas)", "Sincronização"),
     ("study.priors", "Adicionar exame anterior", "Estudos"),
     ("change.map", "O que mudou? (mapa contra o exame anterior)", "Estudos"),
+    ("change.map.batch", "O que mudou? em lote (várias séries e exames)…", "Estudos"),
     ("timeline.open", "Linha do tempo do paciente (números das IAs)", "Estudos"),
     ("study.revisado", "Exame: marcar como revisado (ou voltar ao automático)", "Estudos"),
     ("view.anonymize", "Ocultar dados do paciente", "Imagem"),
