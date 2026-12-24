@@ -5,7 +5,7 @@
 
 ## 0.100.197 (em preparo)
 
-- **Ícones da barra minúsculos no Windows** (0.100.196): quando o » aparecia (algum botão não cabia), ele limitava a altura da barra a 25 px — os ícones ficavam muito pequenos e Pequeno/Médio/Grande não mudava nada. A barra volta à altura dos ícones escolhidos.
+- **Ícones da barra minúsculos no Windows e no Mac** (0.100.196): quando o » aparecia (algum botão não cabia), ele limitava a altura da barra a 25 px — os ícones ficavam muito pequenos e Pequeno/Médio/Grande não mudava nada. A barra volta à altura dos ícones escolhidos.
 - **Apagar versões anteriores** (novo checkbox no aviso de versão nova, fica lembrado): ao instalar a nova, apaga a sobra das versões de antes na pasta do programa (no Windows, o instalador esvazia a pasta antes de copiar), outras cópias do Ipê nos lugares de sempre (`%LOCALAPPDATA%\Programs\Ipe` e `…\DicomViewer` no Windows; `Ipe.app`/`DicomViewer.app` em Aplicativos no Mac) e os pacotes baixados. Uma pasta só é apagada se tiver apenas arquivos do programa; banco, exames, configurações e IAs ficam.
 
 ## 0.100.196 — Juntar as IAs de volta e o » da barra no Windows

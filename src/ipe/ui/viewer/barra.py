@@ -158,7 +158,7 @@ class BarraMixin:
         b.setIconSize(QSize(12, 22))
         b.setAutoRaise(True)
         # com a altura fixa do QToolButton (~25 px), o » à vista limitava a linha inteira a 25 px: a barra ficava
-        # espremida e os ícones minúsculos (só no Windows, onde ele aparece). Ele acompanha a altura da barra.
+        # espremida e os ícones minúsculos (Windows e Mac, sempre que ele aparece). Ele acompanha a altura da barra.
         b.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
         b.setToolTip(tr("Mais ferramentas (as que não cabem na barra)"))
         b.setStyleSheet("QToolButton{padding:0px 2px;margin:0px;background:#33363c;border-radius:3px}"
