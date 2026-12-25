@@ -9916,7 +9916,9 @@
   "Marque séries de vários exames do paciente; cada uma é comparada com a mais parecida do exame anterior, tudo de uma vez",
   "O que mudou (resumo) · {}",
   "marque séries em pelo menos dois exames",
-  "nenhuma série parecida marcada no exame anterior"
+  "nenhuma série parecida marcada no exame anterior",
+  "Relatar um problema",
+  "Não é aqui que se escreve o laudo do exame."
  ],
  "patterns": [
   "borda {} mm, centro {} mm (ponto marcado)",

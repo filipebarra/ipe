@@ -3,6 +3,10 @@
 *El programa se llamó **DicomViewer** hasta la versión 0.99.10. [Volver al README](README.es.md).
 El historial completo, con todas las versiones, está en portugués: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.198 (en preparación)
+
+- Botón rojo de la esquina: **Informar un problema** (en inglés era solo “Report” y un usuario pensó que era el informe del estudio). La ventana también avisa que ahí no se escribe el informe del estudio.
+
 ## 0.100.197 — ¿Qué cambió? en lote, iconos de la barra y borrar versiones anteriores
 
 - **¿Qué cambió? en lote** (menú Lesiones, o el botón **En lote…** en la ventana de “¿Qué cambió?”): la ventana lista los estudios del paciente con sus series para marcar (marcar una marca sola la más parecida en los otros estudios). Cada serie marcada se compara con la más parecida marcada en el estudio marcado justo antes (1.º × 2.º, 2.º × 3.º…) y, opcionalmente, también con el estudio más antiguo. Todo se ejecuta de una vez y una tabla muestra el resumen de cada par; doble clic abre el par lado a lado.

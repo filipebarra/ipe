@@ -13208,5 +13208,7 @@
  "Marque séries de vários exames do paciente; cada uma é comparada com a mais parecida do exame anterior, tudo de uma vez": "Marque series de varios estudios del paciente; cada una se compara con la más parecida del estudio anterior, todo de una vez",
  "O que mudou (resumo) · {}": "Qué cambió (resumen) · {}",
  "marque séries em pelo menos dois exames": "marque series en al menos dos estudios",
- "nenhuma série parecida marcada no exame anterior": "ninguna serie parecida marcada en el estudio anterior"
+ "nenhuma série parecida marcada no exame anterior": "ninguna serie parecida marcada en el estudio anterior",
+ "Relatar um problema": "Informar un problema",
+ "Não é aqui que se escreve o laudo do exame.": "Aquí no se escribe el informe del estudio."
 }

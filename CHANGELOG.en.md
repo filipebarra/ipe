@@ -3,6 +3,10 @@
 *The program was called **DicomViewer** up to version 0.99.10. [Back to the README](README.md).
 The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG.md).*
 
+## 0.100.198 (in preparation)
+
+- Red corner button: **Report a problem** (in English it was just “Report”, and a user took it for the study report). The window also says this is not where the study report is written.
+
 ## 0.100.197 — What changed? in batch, toolbar icons and deleting previous versions
 
 - **What changed? batch** (Lesions menu, or the **Batch…** button in the “What changed?” window): the window lists the patient's studies with their series to tick (ticking one ticks the most similar one in the other studies). Each ticked series is compared with the most similar ticked series of the ticked study just before it (1st × 2nd, 2nd × 3rd…), and optionally also with the oldest study. Everything runs at once and a table shows the summary of each pair; double-click opens the pair side by side.

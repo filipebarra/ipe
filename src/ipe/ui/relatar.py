@@ -30,8 +30,9 @@ class RelatarDialog(QDialog):
         self.setWindowTitle(tr("Relatar um problema ou uma sugestão"))
         self.resize(640, 560)
         lay = QVBoxLayout(self)
+        # 0.100.198: um usuário achou que "Report" era o laudo do exame e mandou um laudo pelo formulário
         topo = QLabel(tr("Conte o que aconteceu (ou o que gostaria que o Ipê fizesse). O relato vai para quem "
-                         "desenvolve o programa."))
+                         "desenvolve o programa.") + "\n" + tr("Não é aqui que se escreve o laudo do exame."))
         topo.setWordWrap(True)
         lay.addWidget(topo)
         form = QFormLayout()
@@ -177,7 +178,8 @@ class RelatarDialog(QDialog):
 def botao_vermelho(janela, abrir) -> QToolButton:
     """O botão vermelho no canto direito da barra de menu da janela; `abrir()` mostra a janela de relato."""
     b = QToolButton(janela)
-    b.setText(tr("Relatar"))
+    # 0.100.198: "Report" sozinho, em inglês, parecia o laudo do exame (um usuário mandou um laudo pelo formulário)
+    b.setText(tr("Relatar um problema"))
     b.setToolTip(tr("Relatar um problema ou uma sugestão"))
     b.setStyleSheet(ESTILO_BOTAO)
     b.setCursor(Qt.PointingHandCursor)

@@ -3,6 +3,10 @@
 *O programa se chamou **DicomViewer** até a versão 0.99.10. [Voltar ao README](README.pt-BR.md) ·
 [English](CHANGELOG.en.md) · [Español](CHANGELOG.es.md)*
 
+## 0.100.198 (em preparo)
+
+- Botão vermelho do canto: **Relatar um problema** (em inglês era só “Report” e um usuário achou que era o laudo do exame). A janela também avisa que não é ali que se escreve o laudo.
+
 ## 0.100.197 — O que mudou? em lote, ícones da barra e apagar versões anteriores
 
 - **O que mudou? em lote** (menu Lesões, ou o botão **Em lote…** na janela do “O que mudou?”): a janela lista os exames do paciente com as séries de cada um para marcar (marcar uma marca sozinha a mais parecida nos outros exames). Cada série marcada é comparada com a mais parecida marcada no exame marcado logo antes (1º × 2º, 2º × 3º…), e opcionalmente também com o exame mais antigo. Roda tudo de uma vez e mostra uma tabela com o resumo de cada par; duplo clique abre o par lado a lado.

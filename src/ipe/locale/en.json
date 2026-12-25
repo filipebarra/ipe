@@ -13214,5 +13214,7 @@
  "Marque séries de vários exames do paciente; cada uma é comparada com a mais parecida do exame anterior, tudo de uma vez": "Tick series of several studies of the patient; each one is compared with the most similar one of the previous study, all at once",
  "O que mudou (resumo) · {}": "What changed (summary) · {}",
  "marque séries em pelo menos dois exames": "tick series in at least two studies",
- "nenhuma série parecida marcada no exame anterior": "no similar series ticked in the previous study"
+ "nenhuma série parecida marcada no exame anterior": "no similar series ticked in the previous study",
+ "Relatar um problema": "Report a problem",
+ "Não é aqui que se escreve o laudo do exame.": "This is not where the study report is written."
 }
