@@ -6,6 +6,10 @@ The full history, with every version, is in Portuguese: [CHANGELOG.md](CHANGELOG
 ## 0.100.198 (in preparation)
 
 - Red corner button: **Report a problem** (in English it was just “Report”, and a user took it for the study report). The window also says this is not where the study report is written.
+- **Enhanced CT/MR with wrong intensities**: the intensity adjustment (Rescale) stored only in the file's shared functional group was ignored — in an Enhanced CT the images showed 1024 HU too high, the file's own window fell outside the image and measurements were wrong. It is now read from the frame, the shared group or the top of the file, in that order (also in flow and in the AIs).
+- **Enhanced MR with several phases or dynamics in one file**: each frame's position and time are now read when the series is built (before, only for MPR). The series is in the right order, the phases show up, and the volume of a phase uses that phase — before it mixed them, and "first phase used" could take the last one. Tomosynthesis keeps the file order.
+- **Interface watchdog**: if the window freezes for more than 3 seconds, Ipê writes to the log (and to `travamentos.log`) where each part of the program was, and for how long it froze. It goes along with **Report a problem** — a "it froze" now says where it froze.
+- **Compatibility battery** (for developers): the tests open and draw more than 120 public DICOM files from several vendors and formats (JPEG Lossless, JPEG-LS, JPEG 2000, RLE, big endian, Deflate, Enhanced CT/MR, RT Dose, multiframe…) and import them all into the database at every version. `tools/compat/rodar.py` shows the result as a table and accepts a folder of anonymized studies from other machines.
 
 ## 0.100.197 — What changed? in batch, toolbar icons and deleting previous versions
 

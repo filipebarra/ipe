@@ -124,6 +124,10 @@ def ler_log(pasta_logs: Path, maximo: int = MAX_LOG) -> str:
     texto = texto[-maximo:]
     if "\n" in texto[:200]:
         texto = texto[texto.index("\n") + 1:]               # começa numa linha inteira
+    from ipe.core import vigia                               # 0.100.198: onde a interface travou, se travou
+    trav = vigia.ultimos(pasta, maximo // 4)
+    if trav:
+        texto = texto[-(maximo - len(trav) - 40):] + "\n----- travamentos (vigia) -----\n" + trav
     return limpar_log(texto)
 
 

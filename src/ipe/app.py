@@ -485,6 +485,11 @@ def run_gui(external: dict | None = None, minimized: bool = False) -> int:
         from PySide6.QtCore import QTimer
         QTimer.singleShot(3000, lambda: _conferir_copia(win))
         QTimer.singleShot(5000, lambda: _apagar_anteriores(win))
+        try:                                         # 0.100.198: grava onde a interface parou, se parar
+            from ipe.core import vigia
+            vigia.ligar(win.paths.logs, win)
+        except Exception:  # noqa: BLE001
+            log.warning("vigia da interface", exc_info=True)
     if os.environ.get("IPE_DIAG_JANELA"):            # 0.100.27: roteiro automático na janela de verdade
         from ipe import diag
         diag.na_janela(win, app)

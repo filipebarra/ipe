@@ -77,6 +77,11 @@ def build_volume(frames: list[Frame], cache: FrameCache,
     """Monta o volume a partir dos quadros já ordenados geometricamente.
     `progress(feitos, total)` pode devolver False para cancelar.
     `phase`: em série 4D (cardíaca, cine), qual fase usar em cada posição."""
+    if any(f.position is None or f.orientation is None for f in frames):
+        # 0.100.189: Enhanced MR/CT (Philips Ingenia) — a posição de cada corte está dentro do arquivo.
+        # 0.100.198: antes de procurar as fases (sem a posição, as fases de um arquivo só não apareciam)
+        from ipe.imaging.series import com_geometria_dos_quadros
+        frames = com_geometria_dos_quadros(frames)
     if phase:
         from ipe.imaging.cardiac import detect as _detect_4d
         info = _detect_4d(frames)
@@ -84,10 +89,6 @@ def build_volume(frames: list[Frame], cache: FrameCache,
             frames = info.phase_frames(frames, phase)
     if len(frames) < 3:
         raise VolumeError("MPR precisa de pelo menos 3 imagens na série.")
-    if any(f.position is None or f.orientation is None for f in frames):
-        # 0.100.189: Enhanced MR/CT (Philips Ingenia) — a posição de cada corte está dentro do arquivo
-        from ipe.imaging.series import com_geometria_dos_quadros
-        frames = com_geometria_dos_quadros(frames)
     if any(f.position is None or f.orientation is None for f in frames):
         raise VolumeError("A série não tem informação de posição (ImagePositionPatient).")
     ori = frames[0].orientation

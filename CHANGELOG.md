@@ -6,6 +6,10 @@
 ## 0.100.198 (em preparo)
 
 - Botão vermelho do canto: **Relatar um problema** (em inglês era só “Report” e um usuário achou que era o laudo do exame). A janela também avisa que não é ali que se escreve o laudo.
+- **Enhanced CT/MR com a intensidade errada**: o ajuste de intensidade (Rescale) gravado só no grupo compartilhado do arquivo era ignorado — num Enhanced CT, as imagens apareciam com 1024 HU a mais, a janela do próprio arquivo caía fora da imagem e as medidas saíam erradas. Agora é lido do quadro, do grupo compartilhado ou do topo do arquivo, nessa ordem (também no fluxo e nas IAs).
+- **Enhanced MR com várias fases ou dinâmicas num arquivo só**: a posição e o tempo de cada quadro passam a ser lidos já ao montar a série (antes, só no MPR). A série fica na ordem certa, as fases aparecem, e o volume de uma fase usa aquela fase — antes misturava, e o "usada a primeira fase" podia pegar a última. A tomossíntese continua na ordem do arquivo.
+- **Vigia da interface**: se a janela ficar parada mais de 3 segundos, o Ipê grava no registro (e em `travamentos.log`) onde cada parte do programa estava, e quanto tempo ficou parada. Vai junto no **Relatar um problema** — um "travou" passa a dizer onde travou.
+- **Bateria de compatibilidade** (para quem desenvolve): os testes abrem e desenham mais de 120 arquivos DICOM públicos de vários fabricantes e formatos (JPEG Lossless, JPEG-LS, JPEG 2000, RLE, big endian, Deflate, Enhanced CT/MR, RT Dose, multiframe…) e importam todos para o banco a cada versão. `tools/compat/rodar.py` mostra o resultado em tabela e aceita uma pasta com exames anonimizados de outros aparelhos.
 
 ## 0.100.197 — O que mudou? em lote, ícones da barra e apagar versões anteriores
 

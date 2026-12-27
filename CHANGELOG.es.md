@@ -6,6 +6,10 @@ El historial completo, con todas las versiones, está en portugués: [CHANGELOG.
 ## 0.100.198 (en preparación)
 
 - Botón rojo de la esquina: **Informar un problema** (en inglés era solo “Report” y un usuario pensó que era el informe del estudio). La ventana también avisa que ahí no se escribe el informe del estudio.
+- **Enhanced CT/MR con la intensidad equivocada**: el ajuste de intensidad (Rescale) guardado solo en el grupo compartido del archivo se ignoraba — en un Enhanced CT las imágenes aparecían con 1024 HU de más, la ventana del propio archivo quedaba fuera de la imagen y las medidas salían mal. Ahora se lee del cuadro, del grupo compartido o de la cabecera del archivo, en ese orden (también en flujo y en las IA).
+- **Enhanced MR con varias fases o dinámicas en un solo archivo**: la posición y el tiempo de cada cuadro se leen ya al montar la serie (antes, solo en el MPR). La serie queda en el orden correcto, las fases aparecen y el volumen de una fase usa esa fase — antes las mezclaba, y "usada la primera fase" podía tomar la última. La tomosíntesis sigue en el orden del archivo.
+- **Vigía de la interfaz**: si la ventana se queda parada más de 3 segundos, Ipê guarda en el registro (y en `travamentos.log`) dónde estaba cada parte del programa y cuánto tiempo estuvo parada. Va junto con **Informar un problema** — un "se colgó" ahora dice dónde se colgó.
+- **Batería de compatibilidad** (para quien desarrolla): las pruebas abren y dibujan más de 120 archivos DICOM públicos de varios fabricantes y formatos (JPEG Lossless, JPEG-LS, JPEG 2000, RLE, big endian, Deflate, Enhanced CT/MR, RT Dose, multiframe…) e importan todos a la base de datos en cada versión. `tools/compat/rodar.py` muestra el resultado en tabla y acepta una carpeta con estudios anonimizados de otros equipos.
 
 ## 0.100.197 — ¿Qué cambió? en lote, iconos de la barra y borrar versiones anteriores
 

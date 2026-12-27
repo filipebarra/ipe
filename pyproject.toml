@@ -34,7 +34,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0"]
+dev = ["pytest>=8.0", "pydicom-data"]   # pydicom-data: bateria de compatibilidade (tests/test_compatibilidade.py)
 # A rede de densidade (ai/densidade_nyu.py) roda em CPU com o onnxruntime. É opcional de
 # propósito: sem ele, a tela diz que a rede não rodou e os outros métodos continuam valendo.
 ia = ["onnxruntime>=1.17"]

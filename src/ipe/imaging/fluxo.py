@@ -84,8 +84,8 @@ def faixa_do_pixel(ds) -> tuple[float, float]:
     bits = int(ds.get("BitsStored", 12) or 12)
     sinal = int(ds.get("PixelRepresentation", 0) or 0) == 1
     lo_raw, hi_raw = (-(2 ** (bits - 1)), 2 ** (bits - 1) - 1) if sinal else (0, 2 ** bits - 1)
-    s = float(ds.get("RescaleSlope", 1) or 1)
-    b = float(ds.get("RescaleIntercept", 0) or 0)
+    from ipe.imaging.series import rescale_do_quadro
+    s, b = rescale_do_quadro(ds, 0)                      # 0.100.198: também no Enhanced MR (grupos funcionais)
     a, c = lo_raw * s + b, hi_raw * s + b
     return (min(a, c), max(a, c))
 

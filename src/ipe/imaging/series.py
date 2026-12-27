@@ -107,6 +107,10 @@ def build_frames(instances: list[dict], series_uid: str = "") -> list[Frame]:
                                 inst.get("acquisition_time", ""),
                                 series_uid=series_uid or inst.get("series_uid", ""),
                                 n_frames=n if inst.get("frames") else 0))
+    if any(f.position is None and f.n_frames > 1 for f in frames):
+        # 0.100.198: Enhanced MR/CT/PET — a posição e o tempo de cada quadro estão dentro do arquivo; lidos já aqui
+        # (e não só no MPR), a série fica na ordem certa e as fases de uma dinâmica num arquivo só aparecem
+        return com_geometria_dos_quadros(frames, so_enhanced=True)
     return sort_frames(frames)
 
 
@@ -255,16 +259,7 @@ def read_frame(frame: Frame, paralelo: bool = False) -> FrameImage:
         return FrameImage(np.ascontiguousarray(rgb), True, None, sp, fonte, photometric, header, regs)
 
     px = arr.astype(np.float32)
-    slope = _first(ds.get("RescaleSlope")) or 1.0
-    intercept = _first(ds.get("RescaleIntercept")) or 0.0
-    # Enhanced multiframe guarda rescale por quadro
-    if n_frames > 1 and "PerFrameFunctionalGroupsSequence" in ds:
-        try:
-            fg = ds.PerFrameFunctionalGroupsSequence[frame.frame_index]
-            pvt = fg.PixelValueTransformationSequence[0]
-            slope, intercept = float(pvt.RescaleSlope), float(pvt.RescaleIntercept)
-        except (AttributeError, IndexError, KeyError):
-            pass
+    slope, intercept = rescale_do_quadro(ds, frame.frame_index)
     if slope != 1.0 or intercept != 0.0:
         px = px * slope + intercept
 
@@ -277,6 +272,21 @@ def read_frame(frame: Frame, paralelo: bool = False) -> FrameImage:
     sp, fonte, regs = _escala(ds)
     return FrameImage(px, False, window, sp, fonte, photometric, header, regs,
                       janelas_do_arquivo(ds, frame.frame_index))
+
+
+def rescale_do_quadro(ds, frame_index: int = 0) -> tuple[float, float]:
+    """(RescaleSlope, RescaleIntercept) de um quadro. Enhanced CT/MR guardam na Pixel Value Transformation do quadro
+    ou — 0.100.198 — na **compartilhada** (Shared Functional Groups), que antes era ignorada: um Enhanced CT com o
+    intercepto −1024 só ali aparecia com 1024 HU a mais e a janela do arquivo fora da imagem."""
+    for caminho in (lambda: ds.PerFrameFunctionalGroupsSequence[frame_index].PixelValueTransformationSequence[0],
+                    lambda: ds.SharedFunctionalGroupsSequence[0].PixelValueTransformationSequence[0]):
+        try:
+            pvt = caminho()
+            if "RescaleSlope" in pvt or "RescaleIntercept" in pvt:
+                return float(pvt.get("RescaleSlope", 1) or 1), float(pvt.get("RescaleIntercept", 0) or 0)
+        except (AttributeError, IndexError, KeyError, TypeError, ValueError):
+            pass
+    return float(_first(ds.get("RescaleSlope")) or 1.0), float(_first(ds.get("RescaleIntercept")) or 0.0)
 
 
 def _lut_window(item) -> tuple[float, float] | None:
@@ -618,15 +628,47 @@ def _spacing(ds) -> tuple[tuple[float, float] | None, str]:
     return None, ""
 
 
-def geometria_por_quadro(path: str) -> list[tuple[np.ndarray | None, np.ndarray | None]]:
-    """0.100.189: posição e orientação de cada quadro de um multiframe "enhanced" (Enhanced MR/CT, como a Philips
-    Ingenia grava): ficam na Per-Frame Functional Groups (Plane Position/Orientation), e não no topo do arquivo — sem
-    isso o volume dizia "A série não tem informação de posição". A orientação pode estar no grupo compartilhado."""
+# 0.100.198: classes "Enhanced"/"Legacy Converted", em que a posição, a orientação e o tempo de cada quadro ficam nos
+# grupos funcionais. A tomossíntese (BTO) fica de fora de propósito: a ordem dela é a do arquivo.
+CLASSES_ENHANCED = {
+    "1.2.840.10008.5.1.4.1.1.4.1",      # Enhanced MR
+    "1.2.840.10008.5.1.4.1.1.4.3",      # Enhanced MR Color
+    "1.2.840.10008.5.1.4.1.1.4.4",      # Legacy Converted Enhanced MR
+    "1.2.840.10008.5.1.4.1.1.2.1",      # Enhanced CT
+    "1.2.840.10008.5.1.4.1.1.2.2",      # Legacy Converted Enhanced CT
+    "1.2.840.10008.5.1.4.1.1.130",      # Enhanced PET
+    "1.2.840.10008.5.1.4.1.1.128.1",    # Legacy Converted Enhanced PET
+}
+_GRUPOS: dict[tuple, tuple] = {}
+
+
+def grupos_por_quadro(path: str, so_enhanced: bool = False) -> list[tuple]:
+    """[(posição, orientação, tempo)] de cada quadro de um multiframe "enhanced" — Plane Position/Orientation e
+    Frame Content (FrameAcquisitionDateTime, ou TemporalPositionIndex) da Per-Frame Functional Groups; a orientação
+    pode estar no grupo compartilhado. `so_enhanced`: [] se a classe não for uma das CLASSES_ENHANCED."""
+    import os
+    try:
+        chave = (path, os.path.getmtime(path), so_enhanced)
+    except OSError:
+        chave = None
+    if chave is not None and chave in _GRUPOS:
+        return list(_GRUPOS[chave])
     try:
         ds = pydicom.dcmread(path, stop_before_pixels=True, force=True)
     except Exception:  # noqa: BLE001
         return []
+    if so_enhanced and str(ds.get("SOPClassUID", "")) not in CLASSES_ENHANCED:
+        out: list[tuple] = []
+    else:
+        out = _ler_grupos(ds)
+    if chave is not None:
+        if len(_GRUPOS) > 500:
+            _GRUPOS.clear()
+        _GRUPOS[chave] = tuple(out)
+    return out
 
+
+def _ler_grupos(ds) -> list[tuple]:
     def _vetor(v, n):
         try:
             a = np.array([float(x) for x in v], dtype=float)
@@ -640,6 +682,19 @@ def geometria_por_quadro(path: str) -> list[tuple[np.ndarray | None, np.ndarray 
         except (AttributeError, IndexError, KeyError, TypeError):
             return None
 
+    def _tempo(grupo) -> str:
+        try:
+            fc = grupo.FrameContentSequence[0]
+        except (AttributeError, IndexError, KeyError, TypeError):
+            return ""
+        t = str(fc.get("FrameAcquisitionDateTime", "") or "").strip()
+        if t:
+            return t
+        try:
+            return f"{int(fc.TemporalPositionIndex):08d}"
+        except (AttributeError, KeyError, TypeError, ValueError):
+            return ""
+
     shared = (ds.get("SharedFunctionalGroupsSequence") or [None])[0]
     ori_comum = (_do_grupo(shared, "PlaneOrientationSequence", "ImageOrientationPatient", 6)
                  if shared is not None else None)
@@ -649,29 +704,40 @@ def geometria_por_quadro(path: str) -> list[tuple[np.ndarray | None, np.ndarray 
     for fg in ds.get("PerFrameFunctionalGroupsSequence") or []:
         pos = _do_grupo(fg, "PlanePositionSequence", "ImagePositionPatient", 3)
         ori = _do_grupo(fg, "PlaneOrientationSequence", "ImageOrientationPatient", 6)
-        out.append((pos, ori if ori is not None else ori_comum))
+        out.append((pos, ori if ori is not None else ori_comum, _tempo(fg)))
     return out
 
 
-def com_geometria_dos_quadros(frames: list[Frame]) -> list[Frame]:
+def geometria_por_quadro(path: str) -> list[tuple[np.ndarray | None, np.ndarray | None]]:
+    """0.100.189: posição e orientação de cada quadro de um multiframe "enhanced" (Enhanced MR/CT, como a Philips
+    Ingenia grava): ficam na Per-Frame Functional Groups (Plane Position/Orientation), e não no topo do arquivo — sem
+    isso o volume dizia "A série não tem informação de posição". A orientação pode estar no grupo compartilhado."""
+    return [(pos, ori) for pos, ori, _t in grupos_por_quadro(path)]
+
+
+def com_geometria_dos_quadros(frames: list[Frame], so_enhanced: bool = False) -> list[Frame]:
     """Completa posição/orientação dos quadros de multiframes enhanced que vieram do banco sem elas, e reordena
-    pela geometria. Quadros que já tinham posição ficam como estão."""
+    pela geometria. Quadros que já tinham posição ficam como estão. 0.100.198: também o tempo de cada quadro
+    (Frame Content) — várias fases ou dinâmicas no mesmo arquivo se separam por ele, e não pela ordem do arquivo."""
     from dataclasses import replace
     if all(f.position is not None and f.orientation is not None for f in frames):
         return frames
     geo: dict[str, list] = {}
     novos = []
+    mudou = False
     for f in frames:
         if (f.position is None or f.orientation is None) and not f.is_virtual:
             if f.path not in geo:
-                geo[f.path] = geometria_por_quadro(f.path)
+                geo[f.path] = grupos_por_quadro(f.path, so_enhanced)
             g = geo[f.path]
             if 0 <= f.frame_index < len(g):
-                pos, ori = g[f.frame_index]
+                pos, ori, tempo = g[f.frame_index]
                 f = replace(f, position=pos if f.position is None else f.position,
-                            orientation=ori if f.orientation is None else f.orientation)
+                            orientation=ori if f.orientation is None else f.orientation,
+                            acquisition_time=tempo or f.acquisition_time)
+                mudou = True
         novos.append(f)
-    return sort_frames(novos)
+    return sort_frames(novos) if mudou else frames
 
 
 class FrameCache:

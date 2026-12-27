@@ -159,7 +159,9 @@ def _cinza(ds) -> np.ndarray:
     arr = ds.pixel_array.astype(np.float32)
     if arr.ndim == 3 and arr.shape[-1] in (3, 4):                    # já é colorida
         return np.clip(arr[..., :3], 0, 255).astype(np.uint8)
-    arr = arr * float(ds.get("RescaleSlope", 1) or 1) + float(ds.get("RescaleIntercept", 0) or 0)
+    from ipe.imaging.series import rescale_do_quadro
+    sl, ic = rescale_do_quadro(ds, 0)
+    arr = arr * sl + ic
     j = _janela(ds)
     if j is None and str(ds.get("Modality", "")).upper() == "CT":
         j = (40.0, 400.0)
