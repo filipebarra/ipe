@@ -25,6 +25,27 @@ log = logging.getLogger(__name__)
 STATUS_TEXT = {"waiting": "Na fila", "running": "Em andamento", "done": "Concluído",
                "error": "Erro", "cancelled": "Cancelado"}
 _ids = itertools.count(1)
+ESPERAS = (2.0, 5.0)        # 0.100.198: novas tentativas depois de uma falha de rede (segundos)
+
+
+def com_tentativas(fazer, cancel: threading.Event | None = None, oque: str = "", esperas=None):
+    """Roda `fazer()`; se der DicomError (rede caiu, PACS sem responder), espera e tenta de novo — até len(esperas)
+    vezes. Não repete o que foi cancelado nem o erro de configuração (destino desconhecido do C-MOVE)."""
+    esperas = ESPERAS if esperas is None else esperas
+    for i in range(len(esperas) + 1):
+        try:
+            return fazer()
+        except DicomError as e:
+            texto = str(e)
+            if (cancel is not None and cancel.is_set()) or i >= len(esperas) or "Cancelado" in texto \
+                    or "não conhece o destino" in texto:
+                raise
+            log.warning("%s falhou (%s); nova tentativa em %.0f s", oque or "transferência", e, esperas[i])
+            if cancel is not None:
+                if cancel.wait(esperas[i]):
+                    raise
+            else:
+                time.sleep(esperas[i])
 
 
 @dataclass
@@ -61,6 +82,14 @@ class Job:
     apagar_apos_copia: bool = False     # 0.100.110: no servidor: apagar quando o cliente avisar que copiou
     servidor_id: int = 0                # 0.100.110: no cliente: o número do download lá no servidor
     sem_regras: bool = False            # 0.100.115: lote "só baixar": as regras da chegada não rodam neste download
+    #: 0.100.198: séries que não vieram inteiras (uid → motivo). O download termina "Concluído", mas incompleto:
+    #: a lista diz o que falta e o botão "Baixar o que faltou" pede só isso.
+    faltando: dict = field(default_factory=dict)
+    ja_completas: int = 0               # 0.100.198: séries que já estavam inteiras no banco e não vieram de novo
+
+    @property
+    def incompleto(self) -> bool:
+        return bool(self.faltando)
 
     @property
     def active(self) -> bool:
@@ -606,17 +635,71 @@ class NetworkService(QObject):
             def prog(done: int, _total: int, msg: str, base=base) -> None:
                 progress(base + done, total, msg)
             try:
-                n += baixar([uid_s], prog)
+                n += com_tentativas(lambda: baixar([uid_s], prog), job.cancel,
+                                    f"série {s.get('series_number', '')} de {job.label}")
             except DicomError as e:
                 if job.cancel.is_set():
                     raise
                 log.warning("Série %s falhou (%s); segue para a próxima", uid_s, e)
                 job.message = f"Série {s.get('series_number', '')} falhou: {e}"
+                job.faltando[uid_s] = f"{s.get('series_number', '')} {s.get('description', '')}".strip() + f": {e}"
             feitos += int(s.get("num_images") or 0) or 1
             job.done_series.add(uid_s)
             job.current_series = ""
             self.job_changed.emit(job)
         return n
+
+    def _contagem_local(self, series_uid: str) -> int:
+        try:
+            return len(self.repo.instances_for_series(series_uid))
+        except Exception:  # noqa: BLE001
+            return 0
+
+    def _so_o_que_falta(self, job: Job, plano: list[dict]) -> list[dict]:
+        """Tira do plano as séries que já estão inteiras no banco (o PACS diz quantas imagens tem cada uma)."""
+        falta = []
+        for s in plano:
+            esperado = int(s.get("num_images") or 0)
+            if esperado and self._contagem_local(s["series_uid"]) >= esperado:
+                job.ja_completas += 1
+                job.done_series.add(s["series_uid"])
+                continue
+            falta.append(s)
+        if job.ja_completas:
+            log.info("%s: %d série(s) já estavam inteiras no banco", job.label, job.ja_completas)
+        return falta
+
+    def _conferir_chegada(self, job: Job, plano: list[dict]) -> None:
+        """Depois do download: cada série tem as imagens que o PACS disse que tinha? (no C-MOVE, "enviei" não é
+        "chegou")."""
+        for s in plano:
+            uid = s["series_uid"]
+            if uid in job.skip or uid in job.faltando:
+                continue
+            esperado = int(s.get("num_images") or 0)
+            if not esperado:
+                continue
+            chegou = self._contagem_local(uid)
+            if chegou < esperado:
+                job.faltando[uid] = (f"{s.get('series_number', '')} {s.get('description', '')}".strip()
+                                     + f": chegaram {chegou} de {esperado} imagens")
+
+    @staticmethod
+    def _mensagem_do_download(job: Job, n: int) -> str:
+        msg = f"{n} imagens baixadas"
+        if job.ja_completas:
+            msg += f"; {job.ja_completas} série(s) já estavam completas"
+        if job.faltando:
+            msg = (f"Incompleto: faltam {len(job.faltando)} série(s) — " + "; ".join(list(job.faltando.values())[:3])
+                   + (" …" if len(job.faltando) > 3 else "") + f" ({msg})")
+        return msg
+
+    def baixar_o_que_faltou(self, job: Job) -> Job | None:
+        """Novo download só das séries que não vieram inteiras."""
+        if job.kind != "retrieve" or not job.faltando:
+            return None
+        return self.retrieve(job.node, job.identity, job.study_uids[0], job.label, list(job.faltando),
+                             para_cliente=job.para_cliente)
 
     def skip_series(self, job: Job, series_uid: str) -> bool:
         """Não baixar esta série. Só vale para as que ainda não vieram."""
@@ -692,12 +775,16 @@ class NetworkService(QObject):
 
                 plano = self._series_plan(job, t)
                 if plano:
-                    n = self._retrieve_by_series(job, plano, baixar, progress)
+                    # 0.100.198: retoma em vez de recomeçar — série que já está inteira no banco não vem de novo
+                    plano = self._so_o_que_falta(job, plano)
+                    n = self._retrieve_by_series(job, plano, baixar, progress) if plano else 0
                 else:
-                    n = baixar(job.series_uids, progress)
+                    n = com_tentativas(lambda: baixar(job.series_uids, progress), job.cancel, job.label)
                 self.sink.flush(120)
+                if plano:
+                    self._conferir_chegada(job, plano)
                 self._audit_identity("download", job.node, job.identity, f"{job.label} ({n} imagens)")
-                return f"{n} imagens baixadas"
+                return self._mensagem_do_download(job, n)
             if job.sop_uids:
                 quero = set(job.sop_uids)
                 files = [i["path"] for uid in job.study_uids for se in (job.series_uids or [])

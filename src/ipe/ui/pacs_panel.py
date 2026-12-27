@@ -142,9 +142,16 @@ class PacsPanel(QWidget):
         b_cancel.clicked.connect(self._cancel_selected)
         b_clear = QPushButton("Limpar concluídas")
         b_clear.clicked.connect(self._clear_finished)
+        # 0.100.198: download que terminou com séries faltando (laranja) — pede só o que faltou
+        self.b_faltou = QPushButton("Baixar o que faltou")
+        self.b_faltou.setToolTip("Baixa de novo só as séries que não vieram inteiras nos downloads selecionados "
+                                 "(os em laranja)")
+        self.b_faltou.clicked.connect(self._baixar_o_que_faltou)
+        self.b_faltou.setEnabled(False)
         jb = QHBoxLayout()
         jb.addWidget(QLabel("<b>Transferências</b>"))
         jb.addStretch(1)
+        jb.addWidget(self.b_faltou)
         jb.addWidget(b_cancel)
         jb.addWidget(b_clear)
 
@@ -168,6 +175,7 @@ class PacsPanel(QWidget):
         root.addWidget(split, 1)
 
         net.job_changed.connect(self._job_changed)
+        self.jobs.itemSelectionChanged.connect(self._habilitar_faltou)
         self.refresh_nodes()
 
     # ------------------------------------------------------------ nós
@@ -624,8 +632,12 @@ class PacsPanel(QWidget):
             bar.setFormat(tr(job.message) if job.status == "running" and job.message else
                           ("%p%" if job.total else ""))
         color = {"error": QColor(255, 120, 120), "done": QColor(120, 220, 120)}.get(job.status)
+        if job.status == "done" and getattr(job, "incompleto", False):
+            color = QColor(255, 170, 60)                 # 0.100.198: terminou, mas faltam séries
+            it.setToolTip(2, tr("Faltou:") + "\n" + "\n".join(tr(m) for m in job.faltando.values()))
         if color:
             it.setForeground(2, QBrush(color))
+        self._habilitar_faltou()
         # atualiza a coluna "No computador" quando o download termina
         if job.kind == "retrieve" and job.status == "done":
             self._mark_local(job.study_uids[0])
@@ -646,6 +658,19 @@ class PacsPanel(QWidget):
                 it.setText(10, "✓ " + tr("sim") if not r["num_images"] or n >= r["num_images"]
                            else tr("parcial ({})").format(n))
                 it.setForeground(10, QBrush(QColor(120, 220, 120)))
+
+    def _jobs_selecionados(self) -> list:
+        ids = {it.data(0, Qt.UserRole) for it in self.jobs.selectedItems()}
+        return [j for j in self.net.jobs if j.id in ids]
+
+    def _habilitar_faltou(self) -> None:
+        self.b_faltou.setEnabled(any(j.kind == "retrieve" and not j.active and getattr(j, "incompleto", False)
+                                     for j in self._jobs_selecionados()))
+
+    def _baixar_o_que_faltou(self) -> None:
+        for j in self._jobs_selecionados():
+            if j.kind == "retrieve" and not j.active and getattr(j, "incompleto", False):
+                self.net.baixar_o_que_faltou(j)
 
     def _cancel_selected(self) -> None:
         ids = {it.data(0, Qt.UserRole) for it in self.jobs.selectedItems()}

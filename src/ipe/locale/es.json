@@ -13210,5 +13210,11 @@
  "marque séries em pelo menos dois exames": "marque series en al menos dos estudios",
  "nenhuma série parecida marcada no exame anterior": "ninguna serie parecida marcada en el estudio anterior",
  "Relatar um problema": "Informar un problema",
- "Não é aqui que se escreve o laudo do exame.": "Aquí no se escribe el informe del estudio."
+ "Não é aqui que se escreve o laudo do exame.": "Aquí no se escribe el informe del estudio.",
+ "Baixar o que faltou": "Descargar lo que faltó",
+ "Baixa de novo só as séries que não vieram inteiras nos downloads selecionados (os em laranja)": "Vuelve a descargar solo las series que no llegaron completas en las descargas seleccionadas (las naranjas)",
+ "Faltou:": "Faltó:",
+ "Incompleto: faltam {} série(s) — {} ({})": "Incompleto: faltan {} serie(s) — {} ({})",
+ "{} imagens baixadas; {} série(s) já estavam completas": "{} imágenes descargadas; {} serie(s) ya estaban completas",
+ "{}: chegaram {} de {} imagens": "{}: llegaron {} de {} imágenes"
 }

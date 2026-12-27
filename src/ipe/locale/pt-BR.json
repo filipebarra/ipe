@@ -9918,7 +9918,13 @@
   "marque séries em pelo menos dois exames",
   "nenhuma série parecida marcada no exame anterior",
   "Relatar um problema",
-  "Não é aqui que se escreve o laudo do exame."
+  "Não é aqui que se escreve o laudo do exame.",
+  "Baixar o que faltou",
+  "Baixa de novo só as séries que não vieram inteiras nos downloads selecionados (os em laranja)",
+  "Faltou:",
+  "Incompleto: faltam {} série(s) — {} ({})",
+  "{} imagens baixadas; {} série(s) já estavam completas",
+  "{}: chegaram {} de {} imagens"
  ],
  "patterns": [
   "borda {} mm, centro {} mm (ponto marcado)",

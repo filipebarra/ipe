@@ -13216,5 +13216,11 @@
  "marque séries em pelo menos dois exames": "tick series in at least two studies",
  "nenhuma série parecida marcada no exame anterior": "no similar series ticked in the previous study",
  "Relatar um problema": "Report a problem",
- "Não é aqui que se escreve o laudo do exame.": "This is not where the study report is written."
+ "Não é aqui que se escreve o laudo do exame.": "This is not where the study report is written.",
+ "Baixar o que faltou": "Download what is missing",
+ "Baixa de novo só as séries que não vieram inteiras nos downloads selecionados (os em laranja)": "Downloads again only the series that did not arrive complete in the selected downloads (the orange ones)",
+ "Faltou:": "Missing:",
+ "Incompleto: faltam {} série(s) — {} ({})": "Incomplete: {} series missing — {} ({})",
+ "{} imagens baixadas; {} série(s) já estavam completas": "{} images downloaded; {} series were already complete",
+ "{}: chegaram {} de {} imagens": "{}: {} of {} images arrived"
 }

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 import threading
+import time
 from collections import defaultdict
 from dataclasses import dataclass
 from typing import Callable
@@ -25,6 +26,9 @@ from ipe.network.contexts import ALL_TS, STORAGE_CLASSES, UNCOMPRESSED
 log = logging.getLogger(__name__)
 
 Progress = Callable[[int, int, str], None]      # feitos, total, mensagem
+
+
+MAX_RECONEXOES = 3       # 0.100.198: envio que perde a conexão no meio
 
 
 class DicomError(Exception):
@@ -245,25 +249,47 @@ class DicomClient:
         ae.requested_contexts = contexts
         assoc = self._associate(ae, t)
         sent = failed = 0
+        reconexoes = 0
+
+        def enviar_um(assoc, p):
+            ds = pydicom.dcmread(p)
+            try:
+                return assoc.send_c_store(ds)
+            except ValueError:
+                # 0.100.0: o destino não aceitou a sintaxe do arquivo (HTJ2K do cache do cliente, JPEG-LS):
+                # vai descomprimido, que todo nó aceita
+                ds.decompress()
+                return assoc.send_c_store(ds)
         try:
             for i, (p, _cls, _ts) in enumerate(heads, 1):
                 if cancel is not None and cancel.is_set():
                     raise DicomError("Cancelado")
-                try:
-                    ds = pydicom.dcmread(p)
+                st = None
+                for _tentativa in range(2):
+                    # 0.100.198: a conexão caiu no meio do envio — reconecta (até MAX_RECONEXOES vezes) e reenvia esta
+                    # imagem, em vez de dar todas as que faltam como falha
+                    if not assoc.is_established:
+                        if reconexoes >= MAX_RECONEXOES:
+                            break
+                        reconexoes += 1
+                        log.warning("Envio para %s: conexão caiu; reconectando (%d)", t.name, reconexoes)
+                        time.sleep(min(2.0 * reconexoes, 6.0))
+                        try:
+                            assoc = self._associate(ae, t)
+                        except Exception as e:  # noqa: BLE001
+                            log.warning("Reconectar a %s: %s", t.name, e)
+                            continue
                     try:
-                        st = assoc.send_c_store(ds)
-                    except ValueError:
-                        # 0.100.0: o destino não aceitou a sintaxe do arquivo (HTJ2K do cache do cliente, JPEG-LS):
-                        # vai descomprimido, que todo nó aceita
-                        ds.decompress()
-                        st = assoc.send_c_store(ds)
+                        st = enviar_um(assoc, p)
+                    except Exception as e:  # noqa: BLE001
+                        log.warning("Falha ao enviar %s: %s", p, e)
+                        st = None
                     if st and st.Status in (0x0000, 0xB000, 0xB007, 0xB006):
                         sent += 1
-                    else:
-                        failed += 1
-                except Exception as e:  # noqa: BLE001
-                    log.warning("Falha ao enviar %s: %s", p, e)
+                        break
+                    if assoc.is_established:            # o destino respondeu e recusou: não adianta repetir
+                        break
+                if not (st and st.Status in (0x0000, 0xB000, 0xB007, 0xB006)):
                     failed += 1
                 if progress:
                     progress(i, len(heads), f"{i} de {len(heads)} imagens")
