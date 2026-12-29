@@ -16,6 +16,11 @@ on:
         description: "Também o Mac Intel (além do chip Apple)"
         type: boolean
         default: false
+      mac_arm:
+        description: "Máquina do GitHub para o chip Apple (se a macos-15 ficar na fila, tente outra)"
+        type: choice
+        options: [macos-15, macos-14, macos-26]
+        default: macos-15
 
 permissions:
   contents: read
@@ -26,7 +31,7 @@ jobs:
       fail-fast: false
       matrix:
         arq: [arm64, x86_64]
-    runs-on: ${{ matrix.arq == 'arm64' && 'macos-15' || 'macos-15-intel' }}
+    runs-on: ${{ matrix.arq == 'arm64' && (inputs.mac_arm || 'macos-15') || 'macos-15-intel' }}
     env:
       QT_QPA_PLATFORM: offscreen
       TEM_APPLE: ${{ secrets.APPLE_CERT_P12 != '' }}
