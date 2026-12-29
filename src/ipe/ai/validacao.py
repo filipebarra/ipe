@@ -15,6 +15,7 @@ NAO_VALIDADAS = frozenset({
     "medsam2",                  # segmentação pela caixa
     "cefalometria",
     "elastografia",             # rigidez do fígado na elastografia por RM
+    "posicionamento",           # 0.100.198: posicionamento da mamografia (detecção clássica)
 })
 
 AVISO = "Ainda não validada."

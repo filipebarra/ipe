@@ -1,0 +1,525 @@
+"""Qualidade do posicionamento na mamografia (0.100.198, fase 1 do plano "plano-posicionamento-mamografia").
+
+Pedido dele (29/12/2026): avaliar o posicionamento em MLO e CC, em 2D e tomossíntese, com cada critério medido e a
+nota PGMI derivada com a regra à mostra; painel por técnico depois; **não vai ao laudo**.
+
+Fase 1 — **detecção clássica** (sem modelo treinado; decisão dele, 29/12/2026: os modelos abertos não publicam os
+pesos). Tudo em numpy, numa cópia reduzida da imagem (~`ALTURA` pixels), com a parede torácica virada para a esquerda:
+
+- **contorno da mama**: em cada linha, a faixa de tecido que começa na parede torácica (limiar de Otsu); letreiros e
+  marcadores ficam de fora porque não encostam na parede; o comprimento da faixa é suavizado (mediana);
+- **peitoral (MLO)**: a reta que vai da borda de cima (x = a) à borda da parede (y = b) e melhor separa o triângulo
+  claro do peitoral da faixa logo depois dele (busca em grade, depois refinada);
+- **mamilo**: na CC, o ponto mais anterior do contorno; na MLO, o ponto do contorno mais distante da reta do peitoral;
+- **PNL**: na MLO, do mamilo perpendicular ao peitoral; na CC, do mamilo até a borda da parede (horizontal).
+
+Critérios (provisórios até a validação com os exames dele; cada um diz a regra):
+- MLO: **peitoral até a altura da PNL** (maior), **tecido cortado embaixo** (maior), **ângulo do peitoral** 20–35°
+  (aceitável 15–45°; menor), **possível mama caída** (menor). Largura do peitoral na axila: só informada.
+- CC: **regra dos 10 mm** — PNL da CC ≥ PNL da MLO do mesmo lado − 10 mm (maior); **tecido cortado** em cima/embaixo
+  (medial/lateral; maior).
+- Nota por imagem: nenhuma falha → P; uma menor → G; uma maior ou duas menores → M; duas maiores ou mais → I. O exame
+  fica com a pior das imagens.
+
+Os pontos ficam guardados em pixels da imagem original; corrigi-los (arrastar na janela) refaz as medidas sem detectar
+de novo (`refazer`). A medida fica em `revisao_ia` (módulo "posicionamento"), como a densidade e a calcificação.
+"""
+from __future__ import annotations
+
+import json
+import logging
+import math
+
+import numpy as np
+
+log = logging.getLogger(__name__)
+
+MODULO = "posicionamento"
+VERSAO = 1
+ALTURA = 512                     # altura da cópia reduzida em que se detecta
+PGMI = ("P", "G", "M", "I")
+NOMES_PGMI = {"P": "Perfeita", "G": "Boa", "M": "Moderada", "I": "Inadequada"}
+REGRA_PGMI = ("Nota: nenhuma falha → P; uma falha menor → G; uma falha maior ou duas menores → M; "
+              "duas maiores ou mais → I. O exame fica com a pior imagem.")
+ANGULO_BOM = (20.0, 35.0)
+ANGULO_ACEITAVEL = (15.0, 45.0)
+TOLERANCIA_10MM = 10.0
+CORTE_FRACAO = 0.20              # o contorno encostando na borda numa faixa > 20% da profundidade da mama = cortado
+CAIDA_MM = 20.0                  # o ponto mais anterior > 20 mm abaixo do mamilo = possível mama caída
+
+
+# ------------------------------------------------------------------ preparo
+def _otsu(a8: np.ndarray) -> float:
+    h = np.bincount(a8.ravel(), minlength=256).astype(np.float64)
+    p = h / max(h.sum(), 1)
+    w = np.cumsum(p)
+    mu = np.cumsum(p * np.arange(256))
+    mt = mu[-1]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        s = (mt * w - mu) ** 2 / (w * (1 - w))
+    s[~np.isfinite(s)] = 0
+    return float(np.argmax(s))
+
+
+def _caixa(a: np.ndarray, r: int) -> np.ndarray:
+    """Média em janela (2r+1)² — integral, sem scipy."""
+    if r <= 0:
+        return a.astype(np.float32)
+    p = np.pad(a.astype(np.float64), r, mode="edge")
+    c = p.cumsum(0).cumsum(1)
+    c = np.pad(c, ((1, 0), (1, 0)))
+    k = 2 * r + 1
+    s = c[k:, k:] - c[:-k, k:] - c[k:, :-k] + c[:-k, :-k]
+    return (s / (k * k)).astype(np.float32)
+
+
+def _mediana1d(v: np.ndarray, r: int) -> np.ndarray:
+    if r <= 0 or v.size < 3:
+        return v
+    p = np.pad(v, r, mode="edge")
+    janelas = np.lib.stride_tricks.sliding_window_view(p, 2 * r + 1)
+    return np.median(janelas, axis=1)
+
+
+def preparar(img8: np.ndarray, parede: str = "") -> dict:
+    """Reduz, põe a parede à esquerda e acha o contorno. {"peq", "k", "inverteu", "faixa"(comprimento por linha)}."""
+    from ipe.imaging.mammo import chest_wall_side
+    k = max(1, int(math.ceil(img8.shape[0] / ALTURA)))
+    peq = img8[::k, ::k].astype(np.float32)
+    parede = parede or chest_wall_side(img8) or "left"
+    inverteu = parede == "right"
+    if inverteu:
+        peq = peq[:, ::-1]
+    suave = _caixa(peq, 1)
+    t = _otsu(np.clip(suave, 0, 255).astype(np.uint8))
+    tecido = suave > max(t * 0.6, 8.0)          # 0.6 × Otsu: pega a gordura da borda (a pele fica mais escura)
+    faixa = np.zeros(peq.shape[0], np.float32)
+    for y in range(peq.shape[0]):
+        lin = tecido[y]
+        if not lin[:3].any():
+            continue
+        fora = np.nonzero(~lin)[0]
+        faixa[y] = fora[0] if fora.size else lin.size
+    faixa = _mediana1d(faixa, max(2, peq.shape[0] // 100)).astype(np.float32)
+    return {"peq": peq, "suave": suave, "k": k, "inverteu": inverteu, "faixa": faixa,
+            "forma": tuple(int(x) for x in img8.shape)}
+
+
+# ------------------------------------------------------------------ detecção
+def achar_peitoral(p: dict) -> dict | None:
+    """Reta do peitoral na MLO, em pixels da cópia reduzida (parede à esquerda): {"a": x no topo, "b": y na parede,
+    "contraste"}. None se não houver um triângulo claro convincente."""
+    img, faixa = p["suave"], p["faixa"]
+    h, w = img.shape
+    linhas_com_mama = np.nonzero(faixa > 0)[0]
+    if linhas_com_mama.size < h * 0.3:
+        return None
+    topo = int(linhas_com_mama[0])
+    larg_topo = float(np.max(faixa[topo:topo + max(3, h // 20)])) if faixa[topo:].size else 0
+    if larg_topo < 5:
+        return None
+    yy, xx = np.mgrid[0:h, 0:w]
+    dentro_mama = xx < faixa[:, None]
+
+    def nota(a, b):
+        # lado da reta: x/a + (y - topo)/b < 1 é o triângulo do peitoral
+        f = xx / a + (yy - topo) / b
+        tri = (f < 1.0) & dentro_mama & (yy >= topo)
+        banda = (f >= 1.0) & (f < 1.35) & dentro_mama & (yy >= topo)
+        if tri.sum() < 30 or banda.sum() < 30:
+            return -1e9
+        return float(img[tri].mean() - img[banda].mean())
+
+    melhor = (-1e9, None, None)
+    for a in np.linspace(larg_topo * 0.12, larg_topo * 0.95, 18):
+        for b in np.linspace((h - topo) * 0.12, (h - topo) * 0.98, 22):
+            s = nota(a, b)
+            if s > melhor[0]:
+                melhor = (s, a, b)
+    s, a, b = melhor
+    if a is None:
+        return None
+    for passo in (0.06, 0.025):                       # refina em volta do melhor
+        for da in (-2, -1, 0, 1, 2):
+            for db in (-2, -1, 0, 1, 2):
+                a2, b2 = a * (1 + da * passo), b * (1 + db * passo)
+                s2 = nota(a2, b2)
+                if s2 > s:
+                    s, a, b = s2, a2, b2
+    if s < 6.0:                                       # menos de ~6 níveis de cinza de diferença: não é peitoral
+        return None
+    return {"a": float(a), "b": float(b), "topo": float(topo), "contraste": float(s)}
+
+
+def achar_mamilo(p: dict, peitoral: dict | None = None) -> tuple[float, float] | None:
+    """(x, y) do mamilo na cópia reduzida (parede à esquerda)."""
+    faixa = p["faixa"]
+    ys = np.nonzero(faixa > 0)[0]
+    if ys.size < 10:
+        return None
+    if peitoral is None:
+        m = float(faixa.max())
+        perto = ys[faixa[ys] >= m - max(1.0, 0.01 * m)]
+        y = float(np.median(perto))
+        return float(faixa[int(round(y))]), y
+    a, b, topo = peitoral["a"], peitoral["b"], peitoral["topo"]
+    # distância de (faixa(y), y) à reta x/a + (y-topo)/b = 1
+    n = math.hypot(1 / a, 1 / b)
+    d = (faixa[ys] / a + (ys - topo) / b - 1) / n
+    i = int(np.argmax(d))
+    melhor = d[i]
+    perto = ys[d >= melhor - max(1.0, 0.01 * melhor)]
+    y = float(np.median(perto))
+    return float(faixa[int(round(y))]), y
+
+
+def _corte(p: dict, view: str) -> dict:
+    """Tecido cortado: o contorno encostando na borda de cima/de baixo numa faixa grande."""
+    faixa = p["faixa"]
+    ys = np.nonzero(faixa > 0)[0]
+    if ys.size == 0:
+        return {}
+    prof = float(faixa.max())
+    h = faixa.size
+    out = {}
+    cima = float(faixa[0]) / prof if prof else 0
+    baixo = float(faixa[h - 1]) / prof if prof else 0
+    if view == "CC":
+        out["cima"], out["baixo"] = cima, baixo
+    else:                                             # MLO: em cima é a axila (encostar é normal)
+        out["baixo"] = baixo
+    return out
+
+
+# ------------------------------------------------------------------ medidas
+def _para_original(p: dict, x: float, y: float) -> list[float]:
+    k = p["k"]
+    if p["inverteu"]:
+        x = (p["peq"].shape[1] - 1) - x
+    return [float(x * k), float(y * k)]
+
+
+def _para_peq(p: dict, x: float, y: float) -> tuple[float, float]:
+    k = p["k"]
+    x, y = x / k, y / k
+    if p["inverteu"]:
+        x = (p["peq"].shape[1] - 1) - x
+    return x, y
+
+
+def detectar(img8: np.ndarray, view: str, parede: str = "") -> dict:
+    """Pontos e contorno de uma imagem. Pontos em pixels da imagem original."""
+    p = preparar(img8, parede)
+    out = {"inverteu": p["inverteu"], "k": p["k"], "corte": _corte(p, view)}
+    pe = achar_peitoral(p) if view == "MLO" else None
+    mam = achar_mamilo(p, pe)
+    if mam:
+        out["mamilo"] = _para_original(p, *mam)
+    if pe:
+        out["peitoral"] = _para_original(p, pe["a"], pe["topo"]) + _para_original(p, 0.0, pe["topo"] + pe["b"])
+        out["contraste_peitoral"] = round(pe["contraste"], 1)
+    # ponto mais anterior (para a mama caída)
+    faixa = p["faixa"]
+    if faixa.max() > 0:
+        ya = float(np.median(np.nonzero(faixa >= faixa.max() - 1)[0]))
+        out["anterior"] = _para_original(p, float(faixa.max()), ya)
+    out["parede"] = "right" if p["inverteu"] else "left"
+    return out
+
+
+def medir_pontos(det: dict, view: str, passo_mm: tuple[float, float]) -> dict:
+    """Medidas a partir dos pontos (detectados ou corrigidos à mão). passo_mm = (linha, coluna) em mm por pixel."""
+    sy, sx = float(passo_mm[0]), float(passo_mm[1])
+    m: dict = {}
+    mam = det.get("mamilo")
+    if not mam:
+        return m
+    nx, ny = mam[0] * sx, mam[1] * sy
+    if view == "MLO" and det.get("peitoral"):
+        x1, y1, x2, y2 = det["peitoral"]
+        ax, ay, bx, by = x1 * sx, y1 * sy, x2 * sx, y2 * sy
+        dx, dy = bx - ax, by - ay
+        L2 = dx * dx + dy * dy
+        if L2 > 0:
+            t = ((nx - ax) * dx + (ny - ay) * dy) / L2
+            fx, fy = ax + t * dx, ay + t * dy
+            m["pnl_mm"] = round(math.hypot(nx - fx, ny - fy), 1)
+            m["pe_pnl"] = [fx / sx, fy / sy]
+            m["t_pnl"] = round(t, 3)                  # 0 = topo do peitoral, 1 = onde ele termina
+            m["peitoral_ate_pnl"] = bool(t <= 1.0)
+            m["angulo_peitoral"] = round(math.degrees(math.atan2(abs(dx), abs(dy))), 1)
+            m["largura_peitoral_mm"] = round(abs(dx), 1)
+            m["comprimento_peitoral_mm"] = round(math.sqrt(L2), 1)
+    elif view == "CC":
+        parede_x = 0.0 if det.get("parede", "left") == "left" else None
+        if parede_x is None:
+            forma = det.get("forma") or [0, 0]
+            parede_x = (forma[1] - 1) * sx
+        m["pnl_mm"] = round(abs(nx - parede_x), 1)
+        m["pe_pnl"] = [parede_x / sx, ny / sy]
+    ant = det.get("anterior")
+    if view == "MLO" and ant:
+        m["anterior_abaixo_mm"] = round((ant[1] - mam[1]) * sy, 1)
+    return m
+
+
+def criterios(view: str, m: dict, det: dict, pnl_mlo: float | None = None) -> list[dict]:
+    """Lista de critérios: {"id", "nome", "ok" (True/False/None = não medido), "valor", "regra", "gravidade"}."""
+    c: list[dict] = []
+    corte = det.get("corte") or {}
+    if view == "MLO":
+        if "peitoral_ate_pnl" in m:
+            c.append({"id": "peitoral_pnl", "nome": "Peitoral até a altura da PNL", "gravidade": "maior",
+                      "ok": m["peitoral_ate_pnl"],
+                      "valor": "sim" if m["peitoral_ate_pnl"] else f"termina {abs(m['t_pnl'] - 1) * m.get('comprimento_peitoral_mm', 0):.0f} mm antes",
+                      "regra": "a borda do peitoral desce até a PNL ou abaixo"})
+            ang = m["angulo_peitoral"]
+            c.append({"id": "angulo", "nome": "Ângulo do peitoral", "gravidade": "menor",
+                      "ok": ANGULO_ACEITAVEL[0] <= ang <= ANGULO_ACEITAVEL[1], "valor": f"{ang:.0f}°",
+                      "regra": f"{ANGULO_BOM[0]:.0f}–{ANGULO_BOM[1]:.0f}° com a vertical (aceitável "
+                               f"{ANGULO_ACEITAVEL[0]:.0f}–{ANGULO_ACEITAVEL[1]:.0f}°)"})
+        else:
+            c.append({"id": "peitoral_pnl", "nome": "Peitoral até a altura da PNL", "gravidade": "maior", "ok": None,
+                      "valor": "peitoral não encontrado", "regra": "a borda do peitoral desce até a PNL ou abaixo"})
+        if "baixo" in corte:
+            c.append({"id": "corte_baixo", "nome": "Tecido cortado embaixo", "gravidade": "maior",
+                      "ok": corte["baixo"] <= CORTE_FRACAO, "valor": f"{corte['baixo'] * 100:.0f}% da profundidade",
+                      "regra": f"a mama não encosta na borda de baixo (até {CORTE_FRACAO * 100:.0f}%)"})
+        if "anterior_abaixo_mm" in m:
+            v = m["anterior_abaixo_mm"]
+            c.append({"id": "caida", "nome": "Possível mama caída", "gravidade": "menor", "ok": v <= CAIDA_MM,
+                      "valor": f"{v:.0f} mm", "regra": f"o ponto mais anterior até {CAIDA_MM:.0f} mm abaixo do mamilo"})
+    else:
+        if pnl_mlo is not None and "pnl_mm" in m:
+            dif = m["pnl_mm"] - pnl_mlo
+            c.append({"id": "regra_10mm", "nome": "Regra dos 10 mm", "gravidade": "maior",
+                      "ok": dif >= -TOLERANCIA_10MM, "valor": f"CC {m['pnl_mm']:.0f} mm × MLO {pnl_mlo:.0f} mm",
+                      "regra": "PNL da CC ≥ PNL da MLO − 10 mm"})
+        else:
+            c.append({"id": "regra_10mm", "nome": "Regra dos 10 mm", "gravidade": "maior", "ok": None,
+                      "valor": "sem a MLO do mesmo lado", "regra": "PNL da CC ≥ PNL da MLO − 10 mm"})
+        for borda, nome in (("cima", "Tecido cortado na borda de cima"), ("baixo", "Tecido cortado na borda de baixo")):
+            if borda in corte:
+                c.append({"id": f"corte_{borda}", "nome": nome, "gravidade": "maior",
+                          "ok": corte[borda] <= CORTE_FRACAO, "valor": f"{corte[borda] * 100:.0f}% da profundidade",
+                          "regra": f"a mama não encosta na borda (até {CORTE_FRACAO * 100:.0f}%)"})
+    if "mamilo" not in det:
+        c.insert(0, {"id": "mamilo", "nome": "Mamilo", "gravidade": "maior", "ok": None, "valor": "não encontrado",
+                     "regra": "o mamilo precisa ser achado para medir a PNL"})
+    return c
+
+
+def nota_pgmi(crit: list[dict]) -> str:
+    maiores = sum(1 for c in crit if c["ok"] is False and c["gravidade"] == "maior")
+    menores = sum(1 for c in crit if c["ok"] is False and c["gravidade"] == "menor")
+    if maiores >= 2:
+        return "I"
+    if maiores == 1 or menores >= 2:
+        return "M"
+    if menores == 1:
+        return "G"
+    return "P"
+
+
+def pior(notas) -> str:
+    notas = [n for n in notas if n in PGMI]
+    return max(notas, key=PGMI.index) if notas else ""
+
+
+def avaliar(imagens: list[dict]) -> dict:
+    """Junta as imagens do exame: medidas, critérios (a regra dos 10 mm cruza CC e MLO do mesmo lado) e as notas."""
+    for im in imagens:
+        im["medidas"] = medir_pontos(im.get("det") or {}, im["incidencia"], im["passo_mm"])
+    pnl_mlo = {im["lado"]: im["medidas"].get("pnl_mm") for im in imagens if im["incidencia"] == "MLO"}
+    for im in imagens:
+        im["criterios"] = criterios(im["incidencia"], im["medidas"], im.get("det") or {},
+                                    pnl_mlo.get(im["lado"]) if im["incidencia"] == "CC" else None)
+        im["pgmi"] = nota_pgmi(im["criterios"]) if im.get("det", {}).get("mamilo") else ""
+    falhas: dict[str, int] = {}
+    for im in imagens:
+        for c in im["criterios"]:
+            if c["ok"] is False:
+                falhas[c["nome"]] = falhas.get(c["nome"], 0) + 1
+    return {"pgmi": pior(im["pgmi"] for im in imagens), "falhas": falhas, "regra": REGRA_PGMI}
+
+
+# ------------------------------------------------------------------ exame
+def _passo(ds) -> tuple[float, float]:
+    for kw in ("ImagerPixelSpacing", "PixelSpacing"):
+        v = getattr(ds, kw, None)
+        try:
+            if v and len(v) >= 2 and float(v[0]) > 0:
+                return float(v[0]), float(v[1])
+        except (TypeError, ValueError):
+            pass
+    return 0.1, 0.1
+
+
+def _oito_bits_tomo(ds) -> np.ndarray:
+    """Tomossíntese sem 2D sintetizada: projeção de máxima intensidade de alguns cortes do terço central."""
+    from pydicom.pixels import pixel_array
+
+    from ipe.ai import calc_vascular as C
+    n = int(getattr(ds, "NumberOfFrames", 1) or 1)
+    idx = sorted({int(round(n * f)) for f in np.linspace(0.35, 0.65, 5)} & set(range(n)))
+    pilha = None
+    for i in idx:
+        q = pixel_array(ds, index=i).astype(np.float32)
+        pilha = q if pilha is None else np.maximum(pilha, q)
+    if pilha is None:
+        raise ValueError("tomossíntese sem quadros")
+
+    class _D:                                        # o oito_bits espera um ds com pixel_array 2D
+        pass
+    d = _D()
+    d.__dict__.update({k: getattr(ds, k) for k in ("PhotometricInterpretation", "WindowCenter", "WindowWidth",
+                                                   "VOILUTFunction", "RescaleSlope", "RescaleIntercept")
+                       if hasattr(ds, k)})
+    d.pixel_array = pilha
+    try:
+        return C.oito_bits(d)
+    except Exception:  # noqa: BLE001 - sem janela no arquivo: estica
+        lo, hi = np.percentile(pilha, (1, 99.5))
+        return np.clip((pilha - lo) * (255.0 / max(hi - lo, 1)), 0, 255).astype(np.uint8)
+
+
+def imagens_do_exame(repo, study_uid: str) -> list[dict]:
+    """As MLO e CC do exame (sem as complementares, a compressão localizada e a ampliação). 2D adquirida; sem ela, a 2D
+    sintetizada; sem as duas, a tomossíntese (projeção dos cortes centrais)."""
+    import pydicom
+
+    from ipe.ai import calc_vascular as C
+    from ipe.imaging import densidade_revisao as R
+    lista = [dict(x, tipo="sintetica" if x["sintetica"] else "2D")
+             for x in C.imagens_do_exame(repo, study_uid)
+             if x["incidencia"] in ("CC", "MLO") and not x["extra"]]
+    tem = {x["chave"] for x in lista}
+    for f in repo.files_for_study(study_uid):
+        if not f:
+            continue
+        try:
+            ds = pydicom.dcmread(str(f), stop_before_pixels=True, force=True)
+        except Exception:  # noqa: BLE001
+            continue
+        if str(getattr(ds, "Modality", "") or "").upper() != "MG":
+            continue
+        try:
+            n = int(getattr(ds, "NumberOfFrames", 1) or 1)
+        except (TypeError, ValueError):
+            n = 1
+        if not R.eh_tomo(ds, n):
+            continue
+        lado, inc = R._lado(ds), C._incidencia_livre(ds)
+        if not lado or inc not in ("CC", "MLO") or f"{lado}-{inc}" in tem:
+            continue
+        tem.add(f"{lado}-{inc}")
+        lista.append({"caminho": str(f), "sop": str(getattr(ds, "SOPInstanceUID", "") or ""), "chave": f"{lado}-{inc}",
+                      "lado": lado, "incidencia": inc, "extra": False, "sintetica": False, "tipo": "tomo",
+                      "modificadores": [], "serie": str(getattr(ds, "SeriesDescription", "") or "").strip(),
+                      "aparelho": " ".join(x for x in (str(getattr(ds, "Manufacturer", "") or "").strip(),
+                                                       str(getattr(ds, "ManufacturerModelName", "") or "").strip())
+                                           if x)})
+    ordem = ("R-CC", "L-CC", "R-MLO", "L-MLO")
+    # a última de cada incidência (a repetida substitui a primeira) — mas todas ficam, a nota é da última
+    lista.sort(key=lambda x: (ordem.index(x["chave"]) if x["chave"] in ordem else 9))
+    return lista
+
+
+def medir_imagem(ds, view: str, tipo: str = "2D") -> dict:
+    from ipe.ai import calc_vascular as C
+    img8 = _oito_bits_tomo(ds) if tipo == "tomo" else C.oito_bits(ds)
+    det = detectar(img8, view)
+    det["forma"] = [int(img8.shape[0]), int(img8.shape[1])]
+    return det
+
+
+def medir_exame(repo, study_uid: str, stop=None) -> dict:
+    import pydicom
+    imagens = []
+    tecnicos, aparelhos = set(), set()
+    for x in imagens_do_exame(repo, study_uid):
+        if stop is not None and stop():
+            break
+        try:
+            ds = pydicom.dcmread(x["caminho"], force=True)
+            det = medir_imagem(ds, x["incidencia"], x["tipo"])
+            erro = ""
+        except Exception as e:  # noqa: BLE001
+            log.warning("posicionamento: %s", x.get("chave"), exc_info=True)
+            ds, det, erro = None, {}, str(e)
+        tec = str(getattr(ds, "OperatorsName", "") or "").strip() if ds is not None else ""
+        if tec:
+            tecnicos.add(tec)
+        if x.get("aparelho"):
+            aparelhos.add(x["aparelho"])
+        imagens.append({"chave": x["chave"], "lado": x["lado"], "incidencia": x["incidencia"], "sop": x["sop"],
+                        "tipo": x["tipo"], "serie": x.get("serie", ""), "aparelho": x.get("aparelho", ""),
+                        "tecnico": tec, "passo_mm": list(_passo(ds)) if ds is not None else [0.1, 0.1],
+                        "det": det, "erro": erro})
+    resumo = avaliar(imagens)
+    return {"versao": VERSAO, "imagens": imagens, "tecnicos": sorted(tecnicos), "aparelhos": sorted(aparelhos),
+            **resumo}
+
+
+def refazer(medida: dict) -> dict:
+    """Depois de corrigir pontos à mão: refaz medidas, critérios e notas."""
+    medida = dict(medida)
+    medida.update(avaliar(medida["imagens"]))
+    return medida
+
+
+def mover_ponto(medida: dict, sop: str, chave: str, ponto: str, xy) -> dict:
+    """Corrige um ponto ("mamilo", "peitoral_topo", "peitoral_base") de uma imagem e refaz tudo."""
+    for im in medida["imagens"]:
+        if (sop and im.get("sop") == sop) or (not sop and im["chave"] == chave):
+            det = im.setdefault("det", {})
+            if ponto == "mamilo":
+                det["mamilo"] = [float(xy[0]), float(xy[1])]
+            elif ponto in ("peitoral_topo", "peitoral_base"):
+                pe = list(det.get("peitoral") or [xy[0], xy[1], xy[0], xy[1]])
+                if ponto == "peitoral_topo":
+                    pe[0], pe[1] = float(xy[0]), float(xy[1])
+                else:
+                    pe[2], pe[3] = float(xy[0]), float(xy[1])
+                det["peitoral"] = pe
+            det.setdefault("corrigidos", [])
+            if ponto not in det["corrigidos"]:
+                det["corrigidos"].append(ponto)
+    return refazer(medida)
+
+
+# ------------------------------------------------------------------ guardar
+def guardada(repo, study_uid: str) -> dict | None:
+    try:
+        r = repo.revisao_ia(study_uid, MODULO)
+    except Exception:  # noqa: BLE001
+        log.debug("posicionamento guardado", exc_info=True)
+        return None
+    if not r or not r.get("dados"):
+        return None
+    try:
+        d = json.loads(r["dados"])
+    except ValueError:
+        return None
+    d["estado"] = r.get("estado") or "auto"
+    if r.get("usuario"):
+        d["revisor"] = r["usuario"]
+    return d
+
+
+def guardar(repo, study_uid: str, medida: dict, estado: str = "auto", usuario: str = "") -> None:
+    """estado: "auto" (como a detecção deixou), "aceito" (conferido sem mudar) ou "editado" (pontos corrigidos)."""
+    d = {k: v for k, v in medida.items() if k not in ("estado", "revisor")}
+    repo.salvar_revisao_ia(study_uid, MODULO, estado, estado == "editado", usuario,
+                           json.dumps(d, ensure_ascii=False, default=str))
+
+
+def resumo_curto(m: dict) -> str:
+    if not m or not m.get("imagens"):
+        return "sem imagens MLO/CC"
+    n = m.get("pgmi") or "?"
+    falhas = m.get("falhas") or {}
+    txt = f"PGMI {n} ({NOMES_PGMI.get(n, '?')})"
+    if falhas:
+        txt += " — " + "; ".join(f"{k} ({v})" for k, v in sorted(falhas.items(), key=lambda kv: -kv[1])[:3])
+    return txt

@@ -599,6 +599,11 @@ class MamografiaMixin:
         from ipe.ui import calc_vascular_exame
         return calc_vascular_exame.abrir(self)
 
+    def posicionamento_do_exame(self):
+        """0.100.198: qualidade do posicionamento (PNL, peitoral, regra dos 10 mm, PGMI) — corrigir e conferir."""
+        from ipe.ui import posicionamento_exame
+        return posicionamento_exame.abrir(self)
+
     def calc_vascular_em_segundo_plano(self) -> None:
         vp = self.active
         uid = (vp.study_uid if vp is not None and getattr(vp, "study_uid", "") else "") or self.study_uid

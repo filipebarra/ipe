@@ -254,6 +254,11 @@ APLICACOES: dict[str, Aplicacao] = {a.id: a for a in (
     Aplicacao("calc_vascular", "Calcificações vasculares", frozenset({"MG"}),
               descricao="Calcificações vasculares da mama (rede SCU-Net): marca nas quatro incidências, sugere o grau "
                         "e o médico confirma; guarda e manda ao laudo"),
+    # 0.100.198: qualidade do posicionamento (PNL, peitoral, regra dos 10 mm, PGMI) — controle de qualidade, sem laudo
+    Aplicacao("posicionamento", "Posicionamento", frozenset({"MG"}),
+              descricao="Qualidade do posicionamento na MLO e na CC (2D e tomossíntese): peitoral, mamilo, PNL, regra "
+                        "dos 10 mm, tecido cortado e nota PGMI com a regra; corrigir os pontos e conferir. Não vai "
+                        "ao laudo"),
     # 0.100.183: ideias do Inobitec
     Aplicacao("emenda", "Emendar", frozenset({"CR", "DX", "MR", "CT"}),
               ((frozenset({"coluna", "membros"}), frozenset()),),

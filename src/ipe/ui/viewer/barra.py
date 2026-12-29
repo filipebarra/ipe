@@ -1851,6 +1851,11 @@ class BarraMixin:
         cv.setIcon(icon("app_calc_vascular"))
         cv.setIconText("Vasos")
         self._button(tb, cv, menu_cv, app="calc_vascular")
+        # 0.100.198: posicionamento da mamografia (controle de qualidade; não vai ao laudo)
+        pos = self._act("posicionamento.medir", "Posicionamento: medir e conferir", self.posicionamento_do_exame)
+        pos.setIcon(icon("app_posicionamento"))
+        pos.setIconText("Posição")
+        self._button(tb, pos, None, app="posicionamento")
         self._montar_bloco_de_aplicacoes(tb)
         self._button(tb, self._plain("Mais", "more", "Mais opções"), more, instant=True)
 

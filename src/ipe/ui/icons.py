@@ -468,7 +468,7 @@ _APPS_IA = {"app_nodulos": True, "app_enfisema": True, "app_composicao": True, "
             "app_orgaos": True, "app_genant": True, "app_linfonodos": True, "app_cefalometria": True,
             "app_indices": True, "app_difusao": False, "app_figado_lesoes": True,
             "app_autopet": True, "app_brats": True, "app_flames": True, "app_medula": True, "app_carga_pet": True, "app_calcio": True, "app_aorta": True,
-            "app_densidade": True, "app_calc_vascular": True}
+            "app_densidade": True, "app_calc_vascular": True, "app_posicionamento": True}
 
 
 def _pulmoes(p: QPainter) -> None:
@@ -772,6 +772,20 @@ def _draw_app(name: str, p: QPainter) -> None:  # noqa: C901 - um caso por aplic
         trecho2.moveTo(40, 38)
         trecho2.cubicTo(45, 30, 48, 24, 51, 20)
         p.drawPath(trecho2)
+    elif name == "app_posicionamento":  # 0.100.198: contorno da mama (MLO), o peitoral e a PNL
+        p.setPen(_pen(FG, 3))
+        mama = QPainterPath()
+        mama.moveTo(10, 6)
+        mama.cubicTo(52, 14, 60, 44, 10, 58)
+        p.drawPath(mama)
+        p.drawLine(P(10, 6), P(10, 58))
+        p.setPen(_pen(ACCENT, 3.5))
+        p.drawLine(P(26, 8), P(10, 44))            # peitoral
+        p.setPen(_pen(ACCENT, 2.5, Qt.DashLine))
+        p.drawLine(P(46, 36), P(19, 24))           # PNL até o peitoral
+        p.setPen(Qt.NoPen)
+        p.setBrush(ACCENT)
+        p.drawEllipse(QRectF(43, 33, 7, 7))        # mamilo
     elif name == "app_difusao":         # três setas saindo de um ponto
         p.setPen(_pen(ACCENT, 4))
         cx, cy = 22.0, 40.0
