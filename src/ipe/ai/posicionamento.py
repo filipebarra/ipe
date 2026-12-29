@@ -47,6 +47,22 @@ TOLERANCIA_10MM = 10.0
 CORTE_FRACAO = 0.20              # o contorno encostando na borda numa faixa > 20% da profundidade da mama = cortado
 CAIDA_MM = 20.0                  # o ponto mais anterior > 20 mm abaixo do mamilo = possível mama caída
 
+#: fase 2 (0.100.198): critérios que o médico marca olhando (sim/não). Sem resposta, "a marcar" — não conta na nota.
+#: As marcações dele são também o rótulo para treinar os classificadores da fase 4.
+VISUAIS = (
+    {"id": "sulco", "nome": "Sulco inframamário visível e aberto", "incidencias": ("MLO",), "gravidade": "menor"},
+    {"id": "peitoral_formato", "nome": "Peitoral largo e convexo", "incidencias": ("MLO",), "gravidade": "menor"},
+    {"id": "mamilo_perfil", "nome": "Mamilo de perfil", "incidencias": ("MLO", "CC"), "gravidade": "menor"},
+    {"id": "dobras", "nome": "Sem dobras de pele", "incidencias": ("MLO", "CC"), "gravidade": "menor"},
+    {"id": "movimento", "nome": "Sem borramento por movimento", "incidencias": ("MLO", "CC"), "gravidade": "maior"},
+)
+GEOMETRICOS = ("peitoral_pnl", "angulo", "corte_baixo", "caida", "regra_10mm", "corte_cima")
+PONTOS = ("mamilo", "peitoral_topo", "peitoral_base")
+
+
+def visuais_da(incidencia: str) -> list[dict]:
+    return [v for v in VISUAIS if incidencia in v["incidencias"]]
+
 
 # ------------------------------------------------------------------ preparo
 def _otsu(a8: np.ndarray) -> float:
@@ -263,7 +279,7 @@ def medir_pontos(det: dict, view: str, passo_mm: tuple[float, float]) -> dict:
     return m
 
 
-def criterios(view: str, m: dict, det: dict, pnl_mlo: float | None = None) -> list[dict]:
+def criterios(view: str, m: dict, det: dict, pnl_mlo: float | None = None, visuais: dict | None = None) -> list[dict]:
     """Lista de critérios: {"id", "nome", "ok" (True/False/None = não medido), "valor", "regra", "gravidade"}."""
     c: list[dict] = []
     corte = det.get("corte") or {}
@@ -306,6 +322,13 @@ def criterios(view: str, m: dict, det: dict, pnl_mlo: float | None = None) -> li
     if "mamilo" not in det:
         c.insert(0, {"id": "mamilo", "nome": "Mamilo", "gravidade": "maior", "ok": None, "valor": "não encontrado",
                      "regra": "o mamilo precisa ser achado para medir a PNL"})
+    visuais = visuais or {}
+    for v in visuais_da(view):
+        r = visuais.get(v["id"])
+        c.append({"id": v["id"], "nome": v["nome"], "gravidade": v["gravidade"], "visual": True,
+                  "ok": r if isinstance(r, bool) else None,
+                  "valor": {True: "sim", False: "não"}.get(r, "a marcar") if isinstance(r, bool) else "a marcar",
+                  "regra": "marcado pelo médico, olhando a imagem"})
     return c
 
 
@@ -368,7 +391,8 @@ def avaliar(imagens: list[dict], escolhidas: dict | None = None, excluidas=None)
     pnl_mlo = {im["lado"]: im["medidas"].get("pnl_mm") for im in vale if im["incidencia"] == "MLO"}
     for im in imagens:
         im["criterios"] = criterios(im["incidencia"], im["medidas"], im.get("det") or {},
-                                    pnl_mlo.get(im["lado"]) if im["incidencia"] == "CC" else None)
+                                    pnl_mlo.get(im["lado"]) if im["incidencia"] == "CC" else None,
+                                    im.get("visuais"))
         im["pgmi"] = nota_pgmi(im["criterios"]) if im.get("det", {}).get("mamilo") else ""
     falhas: dict[str, int] = {}
     for im in vale:
@@ -491,7 +515,7 @@ def medir_exame(repo, study_uid: str, stop=None) -> dict:
         imagens.append({"chave": x["chave"], "lado": x["lado"], "incidencia": x["incidencia"], "sop": x["sop"],
                         "tipo": x["tipo"], "serie": x.get("serie", ""), "aparelho": x.get("aparelho", ""),
                         "tecnico": tec, "passo_mm": list(_passo(ds)) if ds is not None else [0.1, 0.1],
-                        "det": det, "erro": erro})
+                        "det": det, "det_auto": json.loads(json.dumps(det)), "erro": erro})
     resumo = avaliar(imagens)
     return {"versao": VERSAO, "imagens": imagens, "tecnicos": sorted(tecnicos), "aparelhos": sorted(aparelhos),
             **resumo}
@@ -576,3 +600,186 @@ def resumo_curto(m: dict) -> str:
     if falhas:
         txt += " — " + "; ".join(f"{k} ({v})" for k, v in sorted(falhas.items(), key=lambda kv: -kv[1])[:3])
     return txt
+
+
+# ------------------------------------------------------------------ fase 2: validação (0.100.198)
+def marcar_visual(medida: dict, sop: str, criterio: str, valor) -> dict:
+    """A resposta do médico a um critério visual (True = atende, False = não atende, None = a marcar)."""
+    for im in medida.get("imagens") or []:
+        if im.get("sop") == sop:
+            v = dict(im.get("visuais") or {})
+            if valor is None:
+                v.pop(criterio, None)
+            else:
+                v[criterio] = bool(valor)
+            im["visuais"] = v
+    return refazer(medida)
+
+
+def automatica(medida: dict) -> dict:
+    """O que o Ipê diria sozinho: os pontos como a detecção achou, sem os critérios visuais. {"pgmi", "criterios":
+    {sop: {id: ok}}} — para comparar com a avaliação do médico. Imagem sem os pontos originais guardados (medida de
+    antes da fase 2, já corrigida) fica de fora."""
+    import copy
+    ims = []
+    for im in medida.get("imagens") or []:
+        det_auto = im.get("det_auto")
+        if det_auto is None:
+            if (im.get("det") or {}).get("corrigidos"):
+                continue
+            det_auto = im.get("det") or {}
+        x = copy.deepcopy({k: v for k, v in im.items() if k not in ("visuais",)})
+        x["det"] = copy.deepcopy(det_auto)
+        ims.append(x)
+    r = avaliar(ims, medida.get("escolhidas"), medida.get("excluidas"))
+    crit = {im.get("sop", ""): {c["id"]: c["ok"] for c in im["criterios"] if not c.get("visual")}
+            for im in ims if not im.get("excluida")}
+    return {"pgmi": r["pgmi"], "criterios": crit}
+
+
+def _ponto(det: dict, qual: str):
+    if qual == "mamilo":
+        return det.get("mamilo")
+    pe = det.get("peitoral")
+    if not pe:
+        return None
+    return pe[:2] if qual == "peitoral_topo" else pe[2:]
+
+
+def erros_dos_pontos(medida: dict) -> dict:
+    """{sop: {ponto: mm}}: quanto o médico moveu cada ponto da detecção (0 = aceitou). Só imagens na análise e com os
+    pontos originais guardados."""
+    out = {}
+    for im in medida.get("imagens") or []:
+        if im.get("excluida") or im.get("det_auto") is None:
+            continue
+        px, py = (im.get("passo_mm") or [0.1, 0.1])[:2]
+        e = {}
+        for q in PONTOS:
+            a, b = _ponto(im["det_auto"], q), _ponto(im.get("det") or {}, q)
+            if a is not None and b is not None:
+                e[q] = round(math.hypot((b[0] - a[0]) * px, (b[1] - a[1]) * py), 1)
+        if e:
+            out[im.get("sop", "")] = e
+    return out
+
+
+def para_conferir(medida: dict, nota_medico: str) -> dict:
+    """A medida pronta para guardar como conferida: a nota do médico, o que o Ipê diria sozinho e os erros dos pontos."""
+    import time
+    m = refazer(medida)
+    m["nota_medico"] = nota_medico if nota_medico in PGMI else m.get("pgmi", "")
+    auto = automatica(m)
+    m["pgmi_auto"] = auto["pgmi"]
+    m["criterios_auto"] = auto["criterios"]
+    m["erros_pontos"] = erros_dos_pontos(m)
+    m["conferido_em"] = time.strftime("%Y-%m-%d %H:%M")
+    return m
+
+
+def _kappa(pares: list[tuple], cats, ponderado: bool = False) -> float | None:
+    n = len(pares)
+    if not n:
+        return None
+    cats = list(cats)
+    idx = {c: i for i, c in enumerate(cats)}
+    k = len(cats)
+    mat = np.zeros((k, k))
+    for a, b in pares:
+        mat[idx[a], idx[b]] += 1
+    mat /= n
+    w = np.ones((k, k)) - np.eye(k)
+    if ponderado and k > 1:
+        i, j = np.mgrid[0:k, 0:k]
+        w = ((i - j) / (k - 1)) ** 2
+    esp = np.outer(mat.sum(1), mat.sum(0))
+    d = float((w * esp).sum())
+    return round(1 - float((w * mat).sum()) / d, 3) if d > 0 else 1.0
+
+
+def _resumo(v: list[float]) -> dict:
+    if not v:
+        return {"n": 0}
+    a = np.asarray(v, float)
+    return {"n": len(v), "media": round(float(a.mean()), 1), "mediana": round(float(np.median(a)), 1),
+            "p90": round(float(np.percentile(a, 90)), 1), "ate_5mm": round(float((a <= 5).mean()), 3)}
+
+
+def validacao(conferidas: list[dict]) -> dict:
+    """Concordância do Ipê com o médico, das medidas conferidas (`dados` da revisão, estado ≠ auto). Só números:
+    PGMI do exame (κ simples e ponderado), cada critério geométrico por imagem (κ), erro dos pontos em mm (também por
+    aparelho e por tipo 2D/tomo) e quantas imagens já têm os critérios visuais marcados."""
+    pares_pgmi, crit, pontos = [], {}, {q: [] for q in PONTOS}
+    por_grupo: dict[str, list] = {}
+    visuais = {v["id"]: {"sim": 0, "nao": 0} for v in VISUAIS}
+    for m in conferidas:
+        if m.get("pgmi_auto") in PGMI and m.get("nota_medico") in PGMI:
+            pares_pgmi.append((m["pgmi_auto"], m["nota_medico"]))
+        auto = m.get("criterios_auto") or {}
+        erros = m.get("erros_pontos") or {}
+        for im in m.get("imagens") or []:
+            if im.get("excluida"):
+                continue
+            sop = im.get("sop", "")
+            fim = {c["id"]: c["ok"] for c in im.get("criterios") or []}
+            for cid, ok in (auto.get(sop) or {}).items():
+                if cid in GEOMETRICOS and isinstance(ok, bool) and isinstance(fim.get(cid), bool):
+                    crit.setdefault(cid, []).append((ok, fim[cid]))
+            for q, mm in (erros.get(sop) or {}).items():
+                pontos.setdefault(q, []).append(mm)
+                if q == "mamilo":
+                    g = f"{im.get('aparelho') or '?'} · {im.get('tipo') or '2D'}"
+                    por_grupo.setdefault(g, []).append(mm)
+            for vid, r in (im.get("visuais") or {}).items():
+                if vid in visuais and isinstance(r, bool):
+                    visuais[vid]["sim" if r else "nao"] += 1
+    nomes = {}
+    for txt in ("peitoral_pnl:Peitoral até a altura da PNL", "angulo:Ângulo do peitoral",
+                "corte_baixo:Tecido cortado embaixo", "caida:Possível mama caída", "regra_10mm:Regra dos 10 mm",
+                "corte_cima:Tecido cortado na borda de cima"):
+        k, n = txt.split(":", 1)
+        nomes[k] = n
+    return {
+        "exames": len(conferidas),
+        "pgmi": {"n": len(pares_pgmi),
+                 "concordancia": round(sum(a == b for a, b in pares_pgmi) / len(pares_pgmi), 3) if pares_pgmi else None,
+                 "kappa": _kappa(pares_pgmi, PGMI), "kappa_ponderado": _kappa(pares_pgmi, PGMI, True)},
+        "criterios": [{"id": k, "nome": nomes.get(k, k), "n": len(v),
+                       "concordancia": round(sum(a == b for a, b in v) / len(v), 3), "kappa": _kappa(v, (True, False))}
+                      for k, v in crit.items()],
+        "pontos": {q: _resumo(v) for q, v in pontos.items()},
+        "mamilo_por_grupo": {g: _resumo(v) for g, v in sorted(por_grupo.items())},
+        "visuais": [{"id": v["id"], "nome": v["nome"], **visuais[v["id"]]} for v in VISUAIS],
+    }
+
+
+def texto_da_validacao(v: dict, tr=lambda s: s) -> str:
+    """Uma linha para a janela."""
+    if not v or not v.get("exames"):
+        return tr("Validação: nenhum exame conferido ainda.")
+    p = v["pgmi"]
+    partes = [tr("Validação: {} exames conferidos").format(v["exames"])]
+    if p.get("n"):
+        partes.append(tr("PGMI: concordância {}%, κ {} (ponderado {})").format(
+            round(100 * p["concordancia"]), p["kappa"], p["kappa_ponderado"]))
+    mam = (v.get("pontos") or {}).get("mamilo") or {}
+    if mam.get("n"):
+        partes.append(tr("mamilo: erro mediano {} mm").format(mam["mediana"]))
+    pe = (v.get("pontos") or {}).get("peitoral_base") or {}
+    if pe.get("n"):
+        partes.append(tr("base do peitoral: {} mm").format(pe["mediana"]))
+    return " · ".join(partes)
+
+
+def item_do_achado(medida: dict) -> dict:
+    """O achado "Posicionamento" para o painel de achados — **não vai ao laudo** (ver `ai/achados.NAO_VAO_AO_LAUDO`)."""
+    nota = medida.get("nota_medico") or medida.get("pgmi") or "?"
+    falhas = medida.get("falhas") or {}
+    nums = {"PGMI": nota}
+    for im in medida.get("imagens") or []:
+        if not im.get("excluida") and (medida.get("escolhidas") or {}).get(im["chave"]) == im.get("sop"):
+            if "pnl_mm" in (im.get("medidas") or {}):
+                nums[f"PNL {im['chave']} (mm)"] = round(im["medidas"]["pnl_mm"], 1)
+    return {"rotulo": f"PGMI {nota}", "tipo": "Posicionamento", "local": ", ".join(medida.get("tecnicos") or []),
+            "numeros": nums, "modelo": "Detecção clássica", "versao": str(VERSAO),
+            "nota": "; ".join(f"{k} ({n})" for k, n in falhas.items()) or "sem falhas"}

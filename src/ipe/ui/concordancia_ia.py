@@ -31,6 +31,8 @@ COLUNAS = ["IA", "Modelo", "Exames", "Achados", "Não revisados", "Confirmados",
 def nome_da_ferramenta(chave: str) -> str:
     """O nome que a IA tem na tela (NOME_CADIA ou TITULO do módulo); senão, a chave."""
     from ipe.ai import ferramentas as F
+    if chave == "posicionamento":
+        return "Posicionamento da mamografia"
     mod = F.GENERICAS.get(chave)
     if mod:
         try:

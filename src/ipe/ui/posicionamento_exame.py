@@ -129,6 +129,8 @@ def texto_criterios(im: dict) -> tuple[str, str]:
     import html
     linhas, regras = [], []
     for c in im.get("criterios") or []:
+        if c.get("visual"):
+            continue
         sinal = {True: "<span style='color:#2e9d4f'>✓</span>", False: "<span style='color:#d84343'>✗</span>",
                  None: "<span style='color:gray'>–</span>"}[c["ok"]]
         grav = "" if c["gravidade"] == "maior" else " <span style='color:gray'>(" + tr("menor") + ")</span>"
@@ -142,6 +144,7 @@ class Quadro(QWidget):
     trocar = Signal(str, int)                      # incidência, passo (◀ −1, ▶ +1)
     ampliar = Signal(str)                          # incidência (duplo clique)
     incluir = Signal(str, bool)                    # incidência, entra na análise
+    visual = Signal(str, str, object)              # incidência, critério visual, True/False/None
 
     def __init__(self, chave: str, parent=None) -> None:
         super().__init__(parent)
@@ -185,6 +188,33 @@ class Quadro(QWidget):
         self.crit.setTextFormat(Qt.RichText)
         self.crit.setWordWrap(True)
         lay.addWidget(self.crit)
+        # fase 2: os critérios visuais, sim/não (sem resposta = a marcar, não conta na nota)
+        self.caixa_visuais = QWidget()
+        self.grade_visuais = QGridLayout(self.caixa_visuais)
+        self.grade_visuais.setContentsMargins(0, 2, 0, 0)
+        self.grade_visuais.setVerticalSpacing(1)
+        self.botoes_visuais: dict[str, tuple] = {}
+        cab = QLabel(tr("Critérios visuais (você marca; sem resposta não conta na nota)"))
+        cab.setStyleSheet("color:gray")
+        self.grade_visuais.addWidget(cab, 0, 0, 1, 3)
+        from PySide6.QtWidgets import QToolButton
+        for n, v in enumerate(P.visuais_da(chave.split("-")[-1]), start=1):
+            nome = QLabel(tr(v["nome"]) + ("" if v["gravidade"] == "maior" else
+                                          " <span style='color:gray'>(" + tr("menor") + ")</span>"))
+            nome.setTextFormat(Qt.RichText)
+            sim, nao = QToolButton(), QToolButton()
+            sim.setText(tr("Sim"))
+            nao.setText(tr("Não"))
+            for b, val in ((sim, True), (nao, False)):
+                b.setCheckable(True)
+                b.setAutoRaise(True)
+                b.clicked.connect(lambda marcado, vid=v["id"], val=val: self._responder(vid, val, marcado))
+            self.grade_visuais.addWidget(nome, n, 0)
+            self.grade_visuais.addWidget(sim, n, 1)
+            self.grade_visuais.addWidget(nao, n, 2)
+            self.botoes_visuais[v["id"]] = (sim, nao)
+        self.grade_visuais.setColumnStretch(0, 1)
+        lay.addWidget(self.caixa_visuais)
         from PySide6.QtCore import QTimer
         self._espera = QTimer(self)                 # o clique só corrige se não vier o segundo (duplo clique)
         self._espera.setSingleShot(True)
@@ -198,6 +228,7 @@ class Quadro(QWidget):
         self.bt_prox.setVisible(varias)
         self.lb_qual.setText(tr("imagem {} de {} · avaliada").format(n, total) if varias else "")
         self.cb_incluir.setVisible(im is not None)
+        self._mostrar_visuais(im)
         if im is None:
             self.imagem.setPixmap(QPixmap())
             self.imagem.setText(tr("sem esta incidência"))
@@ -230,6 +261,20 @@ class Quadro(QWidget):
             html = tr("Não consegui medir: {}").format(im["erro"])
         self.crit.setText(html)
         self.crit.setToolTip(regras)
+
+    def _responder(self, vid: str, val: bool, marcado: bool) -> None:
+        if self.im is not None:
+            self.visual.emit(self.chave, vid, val if marcado else None)
+
+    def _mostrar_visuais(self, im: dict | None) -> None:
+        self.caixa_visuais.setVisible(im is not None)
+        resp = (im or {}).get("visuais") or {}
+        cor = {True: "background:#2e9d4f; color:white", False: "background:#d84343; color:white"}
+        for vid, (sim, nao) in self.botoes_visuais.items():
+            r = resp.get(vid)
+            for b, val in ((sim, True), (nao, False)):
+                b.setChecked(r is val)
+                b.setStyleSheet(cor[val] if r is val else "")
 
     def _clique(self, ev) -> None:
         if self.im is None or self.img8 is None or ev.button() != Qt.LeftButton:
@@ -294,7 +339,12 @@ class PosicionamentoJanela(QDialog):
         corrigir.addStretch(1)
         lay.addLayout(corrigir)
 
-        grade = QGridLayout()
+        from PySide6.QtWidgets import QScrollArea
+        rolagem = QScrollArea()
+        rolagem.setWidgetResizable(True)
+        miolo = QWidget()
+        grade = QGridLayout(miolo)
+        rolagem.setWidget(miolo)
         self.quadros: dict[str, Quadro] = {}
         for n, k in enumerate(ORDEM):
             q = Quadro(k, self)
@@ -302,9 +352,24 @@ class PosicionamentoJanela(QDialog):
             q.trocar.connect(self._trocar)
             q.ampliar.connect(self._ampliar)
             q.incluir.connect(self._incluir)
+            q.visual.connect(self._visual)
             grade.addWidget(q, n // 2, n % 2)
             self.quadros[k] = q
-        lay.addLayout(grade, 1)
+        lay.addWidget(rolagem, 1)
+
+        nota = QHBoxLayout()
+        nota.addWidget(QLabel("<b>" + tr("Sua nota PGMI do exame") + "</b>"))
+        self.grupo_nota = QButtonGroup(self)
+        self.radios_nota: dict[str, QRadioButton] = {}
+        for k in P.PGMI:
+            rb = QRadioButton(f"{k} — {tr(P.NOMES_PGMI[k])}")
+            rb.clicked.connect(lambda _=False: setattr(self, "_nota_escolhida", True))
+            self.grupo_nota.addButton(rb)
+            nota.addWidget(rb)
+            self.radios_nota[k] = rb
+        nota.addStretch(1)
+        lay.addLayout(nota)
+        self._nota_escolhida = False
 
         self.lb_regra = QLabel("")
         self.lb_regra.setWordWrap(True)
@@ -313,6 +378,16 @@ class PosicionamentoJanela(QDialog):
         self.lb_estado = QLabel("")
         self.lb_estado.setStyleSheet("color:gray")
         lay.addWidget(self.lb_estado)
+        val = QHBoxLayout()
+        self.lb_validacao = QLabel("")
+        self.lb_validacao.setWordWrap(True)
+        val.addWidget(self.lb_validacao, 1)
+        self.bt_validacao = QPushButton(tr("Validação…"))
+        self.bt_validacao.setToolTip(tr("Concordância do Ipê com as suas conferências: nota PGMI, cada critério e "
+                                        "o erro dos pontos"))
+        self.bt_validacao.clicked.connect(self.ver_validacao)
+        val.addWidget(self.bt_validacao)
+        lay.addLayout(val)
 
         botoes = QHBoxLayout()
         self.bt_medir = QPushButton(tr("Medir de novo"))
@@ -328,7 +403,9 @@ class PosicionamentoJanela(QDialog):
         botoes.addWidget(self.bt_ok)
         botoes.addWidget(fechar)
         lay.addLayout(botoes)
-        self.resize(860, 980)
+        self.resize(900, 1060)
+        self.validacao: dict = {}
+        self._atualizar_validacao()
 
         self.medida = P.guardada(self.repo, self.uid)
         if self.medida is None or self.medida.get("versao") != P.VERSAO:
@@ -373,6 +450,32 @@ class PosicionamentoJanela(QDialog):
         if estado:
             self.medida["estado"] = estado
         self.mostrar()
+
+    def _visual(self, chave: str, vid: str, valor) -> None:
+        im = self._imagem(chave)
+        if not self.medida or im is None:
+            return
+        estado = self.medida.get("estado")
+        self.medida = P.marcar_visual(self.medida, im.get("sop", ""), vid, valor)
+        if estado:
+            self.medida["estado"] = estado
+        self.mostrar()
+
+    def nota_medico(self) -> str:
+        return next((k for k, rb in self.radios_nota.items() if rb.isChecked()), "")
+
+    def _atualizar_validacao(self) -> None:
+        try:
+            self.validacao = (self.repo.concordancia_ia() or {}).get("posicionamento") or {}
+        except Exception:  # noqa: BLE001
+            log.debug("validação do posicionamento", exc_info=True)
+            self.validacao = {}
+        self.lb_validacao.setText(P.texto_da_validacao(self.validacao, tr))
+
+    def ver_validacao(self) -> None:
+        from PySide6.QtWidgets import QMessageBox
+        self._atualizar_validacao()
+        QMessageBox.information(self, tr("Validação do posicionamento"), texto_validacao(self.validacao))
 
     def _incluir(self, chave: str, sim: bool) -> None:
         im = self._imagem(chave)
@@ -450,6 +553,12 @@ class PosicionamentoJanela(QDialog):
             except RuntimeError:
                 pass
         nota = m.get("pgmi") or ""
+        if m.get("nota_medico") and not self._nota_escolhida and m.get("estado") in ("aceito", "editado"):
+            marcar = m["nota_medico"]
+        else:
+            marcar = self.nota_medico() if self._nota_escolhida else nota
+        for k, rb in self.radios_nota.items():
+            rb.setChecked(k == marcar)
         cor = CORES_PGMI.get(nota, "gray")
         partes = [f"<b>{tr('Exame')}:</b> <b style='color:{cor}'>{nota or '?'}</b>"
                   + (f" ({tr(P.NOMES_PGMI[nota])})" if nota in P.NOMES_PGMI else "")]
@@ -487,24 +596,84 @@ class PosicionamentoJanela(QDialog):
                     pass
 
     def conferir(self) -> bool:
+        """Guarda a avaliação do médico (pontos, critérios visuais, a nota dele, o que o Ipê diria sozinho, o erro dos
+        pontos), põe o achado no painel (não vai ao laudo) e refaz a tela inteira — antes era preciso fechar e abrir."""
         if not self.medida:
             return False
-        corrigido = any((i.get("det") or {}).get("corrigidos") for i in self.medida.get("imagens", []))
-        estado = "editado" if corrigido else "aceito"
+        m = P.para_conferir(self.medida, self.nota_medico())
+        corrigido = any((i.get("det") or {}).get("corrigidos") for i in m.get("imagens", []))
+        mudou_nota = m.get("nota_medico") != m.get("pgmi")
+        estado = "editado" if (corrigido or mudou_nota) else "aceito"
         try:
-            P.guardar(self.repo, self.uid, self.medida, estado, self.usuario)
+            P.guardar(self.repo, self.uid, m, estado, self.usuario)
         except Exception as e:  # noqa: BLE001
             self.lb_estado.setText(tr("Não gravei: {}").format(e))
             return False
-        self.medida = P.guardada(self.repo, self.uid) or self.medida
-        self.mostrar()
+        try:                                                  # o achado no painel de achados (controle de qualidade)
+            for a in self.repo.achados(self.uid, P.MODULO) or []:     # o anterior volta a sugerido e é trocado
+                if a.get("estado") != "sugerido":
+                    self.repo.revisar_achado(a["id"], "sugerido")
+            for i in self.repo.gravar_achados(self.uid, P.MODULO, [P.item_do_achado(m)]) or []:
+                self.repo.revisar_achado(i, "confirmado", self.usuario)
+            refresh = getattr(self.tab, "refresh_achados", None)
+            if callable(refresh):
+                refresh()
+        except Exception:  # noqa: BLE001
+            log.debug("posicionamento: achado", exc_info=True)
+        self.recarregar()
         return True
+
+    def recarregar(self) -> None:
+        """Lê de novo o que está guardado e os arquivos do exame e redesenha tudo (quadros e imagens grandes)."""
+        self.medida = P.guardada(self.repo, self.uid) or self.medida
+        self._nota_escolhida = False
+        try:
+            self.caminhos = {x["sop"]: x["caminho"] for x in P.imagens_do_exame(self.repo, self.uid)}
+        except Exception:  # noqa: BLE001
+            log.debug("posicionamento: arquivos do exame", exc_info=True)
+        for q in self.quadros.values():
+            q.img8, q._sop_img8 = None, ""
+        self.mostrar()
+        self._atualizar_validacao()
 
     def closeEvent(self, event) -> None:  # noqa: D102, N802
         if self.medidor is not None and self.medidor.isRunning():
             self.medidor.stop.set()
             self.medidor.wait(5000)
         super().closeEvent(event)
+
+
+def texto_validacao(v: dict) -> str:
+    """O detalhe da validação, em texto (para a caixa "Validação…")."""
+    if not v or not v.get("exames"):
+        return tr("Nenhum exame conferido ainda. Cada \"Conferido\" entra aqui.")
+    linhas = [P.texto_da_validacao(v, tr), ""]
+    p = v.get("pgmi") or {}
+    if p.get("n"):
+        linhas.append(tr("Nota PGMI do exame (Ipê sozinho × você): {} exames, concordância {}%, κ {}, "
+                         "κ ponderado {}").format(p["n"], round(100 * p["concordancia"]), p["kappa"],
+                                                  p["kappa_ponderado"]))
+    if v.get("criterios"):
+        linhas.append("")
+        linhas.append(tr("Critérios, por imagem (Ipê sozinho × depois das suas correções):"))
+        for c in v["criterios"]:
+            linhas.append(f"  • {tr(c['nome'])}: n {c['n']}, {round(100 * c['concordancia'])}%, κ {c['kappa']}")
+    linhas.append("")
+    linhas.append(tr("Quanto você moveu os pontos (0 = aceitou):"))
+    nomes = {"mamilo": "Mamilo", "peitoral_topo": "Peitoral — topo", "peitoral_base": "Peitoral — base"}
+    for q, r in (v.get("pontos") or {}).items():
+        if r.get("n"):
+            linhas.append("  • " + tr("{}: n {}, mediana {} mm, média {} mm, p90 {} mm, até 5 mm em {}%").format(
+                tr(nomes.get(q, q)), r["n"], r["mediana"], r["media"], r["p90"], round(100 * r["ate_5mm"])))
+    if v.get("mamilo_por_grupo"):
+        linhas.append(tr("Mamilo por aparelho e tipo:"))
+        for g, r in v["mamilo_por_grupo"].items():
+            linhas.append(f"  • {g}: n {r['n']}, " + tr("mediana {} mm").format(r["mediana"]))
+    linhas.append("")
+    linhas.append(tr("Critérios visuais marcados (para treinar os classificadores da fase 4):"))
+    for x in v.get("visuais") or []:
+        linhas.append(f"  • {tr(x['nome'])}: " + tr("{} sim, {} não").format(x["sim"], x["nao"]))
+    return "\n".join(linhas)
 
 
 def abrir(tab, parent=None):

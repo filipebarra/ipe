@@ -1207,6 +1207,8 @@ def texto_dos_achados(repo, study: str) -> str:
         por.setdefault(a.get("ferramenta", ""), []).append(a)
     partes = []
     for ferr, lista in por.items():
+        if ferr in AC.NAO_VAO_AO_LAUDO:
+            continue
         try:
             mod = FE.modulo(ferr)
         except Exception:  # noqa: BLE001

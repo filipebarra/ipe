@@ -277,7 +277,7 @@ def test_excluir_imagem_da_analise():
                 "det": {"mamilo": [1, 1]}, "criterios": crit}
     import unittest.mock as um
     ims = [im("R-CC", True), im("R-MLO", False)]
-    with um.patch.object(P, "criterios", lambda view, m, det, pnl=None: [
+    with um.patch.object(P, "criterios", lambda view, m, det, pnl=None, vis=None: [
             {"id": "x", "nome": "Critério", "ok": view == "CC", "valor": "", "regra": "", "gravidade": "maior"}]):
         m = {"imagens": ims}
         m = P.refazer(m)
@@ -287,3 +287,74 @@ def test_excluir_imagem_da_analise():
         assert next(i for i in m["imagens"] if i["sop"] == "R-MLO")["excluida"] is True
         m = P.excluir(m, "R-MLO", False)
         assert m["excluidas"] == [] and m["pgmi"] == "M"
+
+
+def test_fase2_visuais_nota_validacao_achado(env, tmp_path):
+    """Fase 2: critérios visuais (sim/não) entram na nota; a nota do médico × a do Ipê sozinho; o erro dos pontos;
+    a validação na concordância das IAs; o achado no painel, fora do laudo; Conferido refaz a tela."""
+    from PySide6.QtWidgets import QApplication
+    QApplication.instance() or QApplication([])
+    from ipe.ai import achados as AC
+    from ipe.importer.scanner import Importer
+    paths, db, repo = env
+    pasta = tmp_path / "mg"
+    pasta.mkdir()
+    estudo = _exame(pasta)
+    Importer(db, paths.storage).import_paths([pasta])
+    m = P.medir_exame(repo, estudo)
+    assert all(i.get("det_auto") == i["det"] for i in m["imagens"])
+    mlo = P.avaliada(m, "R-MLO")
+    assert any(c.get("visual") and c["ok"] is None for c in mlo["criterios"])
+    antes = m["pgmi"]
+    m = P.marcar_visual(m, mlo["sop"], "movimento", False)            # borramento: falha maior
+    assert P.PGMI.index(m["pgmi"]) >= P.PGMI.index(antes) and m["falhas"].get("Sem borramento por movimento") == 1
+    m = P.marcar_visual(m, mlo["sop"], "movimento", None)
+    assert m["pgmi"] == antes
+    x1, y1, x2, y2 = mlo["det"]["peitoral"]
+    m = P.mover_ponto(m, mlo["sop"], "", "mamilo", (mlo["det"]["mamilo"][0] - 30, mlo["det"]["mamilo"][1]))
+    c = P.para_conferir(m, "I")
+    assert c["nota_medico"] == "I" and c["pgmi_auto"] == antes
+    assert c["erros_pontos"][mlo["sop"]]["mamilo"] == 3.0 and c["erros_pontos"][mlo["sop"]]["peitoral_base"] == 0
+    v = P.validacao([c])
+    assert v["exames"] == 1 and v["pgmi"]["n"] == 1 and v["pontos"]["mamilo"]["n"] == 4
+    assert "Validação: 1" in P.texto_da_validacao(v)
+
+    from ipe.ui import posicionamento_exame as J
+
+    class Aba:
+        pass
+    aba = Aba()
+    aba.repo, aba.study_uid, aba.active = repo, estudo, None
+    P.guardar(repo, estudo, P.medir_exame(repo, estudo))
+    d = J.PosicionamentoJanela(aba)
+    try:
+        q = d.quadros["R-MLO"]
+        assert set(q.botoes_visuais) == {"sulco", "peitoral_formato", "mamilo_perfil", "dobras", "movimento"}
+        assert set(d.quadros["R-CC"].botoes_visuais) == {"mamilo_perfil", "dobras", "movimento"}
+        assert d.nota_medico() == d.medida["pgmi"]
+        sim, nao = q.botoes_visuais["sulco"]
+        nao.click()
+        assert P.avaliada(d.medida, "R-MLO")["visuais"] == {"sulco": False} and nao.isChecked()
+        nao.click()                                                      # desmarca: volta a "a marcar"
+        assert P.avaliada(d.medida, "R-MLO")["visuais"] == {}
+        sim.click()
+        d.radios_nota["I"].click()
+        assert d.conferir()
+        g = P.guardada(repo, estudo)
+        assert g["estado"] == "editado" and g["nota_medico"] == "I" and g["pgmi_auto"] in P.PGMI
+        assert d.radios_nota["I"].isChecked() and "Conferido" in d.lb_estado.text()
+        assert "Validação: 1" in d.lb_validacao.text()
+        ach = repo.achados(estudo, P.MODULO)
+        assert len(ach) == 1 and ach[0]["estado"] == "confirmado" and ach[0]["rotulo"] == "PGMI I"
+        assert AC.texto_do_laudo(ach) == ""                              # não vai ao laudo
+        assert d.conferir() and len(repo.achados(estudo, P.MODULO)) == 1  # conferir de novo não duplica
+        conc = repo.concordancia_ia()
+        assert any(c["modulo"] == "posicionamento" for c in conc["classificacoes"])
+        assert conc["posicionamento"]["exames"] == 1
+        assert "Mamilo" in J.texto_validacao(conc["posicionamento"])
+        import os
+        if os.environ.get("IPE_FOTO_POS2"):
+            d.show()
+            d.grab().save(os.environ["IPE_FOTO_POS2"])
+    finally:
+        d.close()

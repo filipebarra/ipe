@@ -331,7 +331,8 @@ def _registro(ex: "_Exame", caso: str, obj, mf, auto: bool, destino: str, res: "
 
 #: classificações de exame revisadas: módulo -> (nome, chave da sugestão da IA, chave do valor do médico)
 CLASSIFICACOES = {"densidade": ("Densidade mamária", "nyu", "categoria"),
-                  "calc_vascular": ("Calcificação vascular", "sugestao", "grau")}
+                  "calc_vascular": ("Calcificação vascular", "sugestao", "grau"),
+                  "posicionamento": ("Posicionamento (PGMI)", "pgmi_auto", "nota_medico")}
 
 
 def _ler_exame(repo, study_uid: str, opcoes: Opcoes, res: Resultado) -> _Exame:

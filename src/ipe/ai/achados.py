@@ -22,6 +22,8 @@ ESTADOS = {"sugerido": "Sugerido", "confirmado": "Confirmado", "corrigido": "Cor
            "descartado": "Descartado"}
 CORES = {"sugerido": "#e3b341", "confirmado": "#3fb950", "corrigido": "#58a6ff", "descartado": "#8b949e"}
 VALEM = ("confirmado", "corrigido")
+#: 0.100.198: achados de controle de qualidade — aparecem no painel, mas nunca no texto do laudo
+NAO_VAO_AO_LAUDO = frozenset({"posicionamento"})
 
 
 def numero(v, u: str, n: str) -> dict:
@@ -111,7 +113,7 @@ def contagem(achados: list[dict]) -> dict:
 
 def texto_do_laudo(achados: list[dict], frase=None) -> str:
     """Só o confirmado e o corrigido. `frase(achado) -> str` é a da ferramenta (uma linha por achado)."""
-    valem = [a for a in achados if a.get("estado") in VALEM]
+    valem = [a for a in achados if a.get("estado") in VALEM and a.get("ferramenta") not in NAO_VAO_AO_LAUDO]
     if not valem:
         return ""
     linhas = [(frase(a) if frase else f"{a.get('tipo', 'Achado')} {resumo_curto(a)}") for a in valem]

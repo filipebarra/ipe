@@ -548,6 +548,8 @@ class AchadosPainel(QDialog):
         for a in self.todos:
             por_ferramenta.setdefault(a["ferramenta"], []).append(a)
         for ferr, lista in por_ferramenta.items():
+            if ferr in AC.NAO_VAO_AO_LAUDO:             # 0.100.198: controle de qualidade (posicionamento)
+                continue
             mod = _modulo(ferr)
             fr = getattr(mod, "frase", None)
             if ferr == "nodulos" and fr is not None:

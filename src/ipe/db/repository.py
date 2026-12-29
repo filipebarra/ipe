@@ -1415,7 +1415,17 @@ class Repository:
             kappa = round((po - pe) / (1 - pe), 4) if pe < 1 else 1.0
             classes.append({"modulo": mod, "nome": nome, "n": n, "concordancia": round(po, 4), "kappa": kappa,
                             "categorias": cats, "matriz": mat})
-        return {"achados": achados, "classificacoes": classes, "desde": desde, "ate": ate}
+        pos = []
+        for m, estado, dados, quando in revs:            # 0.100.198: posicionamento — pontos e critérios também
+            if m != "posicionamento" or (estado or "auto") == "auto" or not no_periodo(quando):
+                continue
+            try:
+                pos.append(json.loads(dados or "{}"))
+            except ValueError:
+                continue
+        from ipe.ai import posicionamento as PO
+        return {"achados": achados, "classificacoes": classes, "desde": desde, "ate": ate,
+                "posicionamento": PO.validacao(pos)}
 
     def revisoes_ia_do_paciente(self, study_uid: str, modulo: str) -> list[dict]:
         """As conferências deste módulo nos **outros** exames do mesmo paciente (0.99.23: a numeração da
