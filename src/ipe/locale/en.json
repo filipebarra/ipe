@@ -13284,5 +13284,21 @@
  "Clique na imagem": "Click on the image",
  "A imagem inteira na tela (ou duplo clique)": "The whole image on screen (or double-click)",
  "Zoom {}% · janela: centro {}, largura {}": "Zoom {}% · window: center {}, width {}",
- "Mover imagem": "Pan"
+ "Mover imagem": "Pan",
+ "Voltar às 4 imagens": "Back to the 4 images",
+ "Fecha a imagem grande e volta à janela com as quatro incidências": "Closes the large image and returns to the window with the four views",
+ "Clique (ou arraste) onde está o mamilo": "Click (or drag) where the nipple is",
+ "Clique (ou arraste) no topo da borda do peitoral": "Click (or drag) at the top of the pectoral edge",
+ "Clique (ou arraste) na base da borda do peitoral": "Click (or drag) at the bottom of the pectoral edge",
+ "Acrescentar": "Add",
+ "Clique no início e depois no fim da calcificação (uma linha verde)": "Click at the start and then at the end of the calcification (a green line)",
+ "Clique numa calcificação para apagá-la inteira": "Click on a calcification to delete all of it",
+ "Arraste sobre a marcação para apagar só um pedaço (corrigir o traçado)": "Drag over the marking to erase just a piece (fix the outline)",
+ "Agora clique no fim da calcificação.": "Now click at the end of the calcification.",
+ "Nenhuma marcação perto do clique.": "No marking near the click.",
+ "Nesta imagem: {} mm² (estimado depois da edição)": "In this image: {} mm² (estimated after editing)",
+ "marcações editadas à mão": "markings edited by hand",
+ "Entra na análise": "Included in the analysis",
+ "Desmarque para tirar esta imagem da nota do exame e do relatório de posicionamento das técnicas. Ela continua medida e à mostra.": "Uncheck to remove this image from the study grade and from the technologists' positioning report. It stays measured and on screen.",
+ "fora da análise": "excluded from the analysis"
 }

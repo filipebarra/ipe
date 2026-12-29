@@ -166,7 +166,31 @@ def test_janela(env, tmp_path, monkeypatch):
     assert g is not None and g.visor.marcas is not None and hasattr(g, "cb_marcas")
     assert J.camada_da_mascara(q.atual()) is not None
     g.grab()
-    g.close()
+    # editar: acrescentar (início e fim), apagar inteira, borracha, desfazer — refaz o exame e guarda
+    ed = g.editor
+    antes = d.medida["vistas"]["R-CC"]["area_mm2"]
+    assert {"acrescentar", "apagar", "borracha"} <= set(g.botoes)
+    ed.mouse("acrescentar", "aperta", 150.0, 60.0)
+    assert ed.inicio == (150.0, 60.0)
+    ed.mouse("acrescentar", "aperta", 150.0, 260.0)                       # 40 mm a 0,2 mm/pixel
+    v = next(x for x in d.medida["imagens"] if x["chave"] == "R-CC")
+    assert v["editada"] and v["area_mm2"] > antes + 30
+    g2 = C.guardada(repo, "7.7")
+    assert g2.get("editada") and next(x for x in g2["imagens"] if x["chave"] == "R-CC").get("mascara_manual")
+    assert "editadas" in d.lb_estado.text() and d.medida["por_mama"]["R"] == v["area_mm2"]
+    ed.mouse("apagar", "aperta", 151.0, 160.0)                            # apaga a linha acrescentada
+    v = next(x for x in d.medida["imagens"] if x["chave"] == "R-CC")
+    assert abs(v["area_mm2"] - antes) < 3
+    ed.mouse("apagar", "aperta", 32.0, 150.0)                             # a da rede (colunas 30–34)
+    assert next(x for x in d.medida["imagens"] if x["chave"] == "R-CC")["area_mm2"] < 1
+    ed.desfazer()
+    assert abs(next(x for x in d.medida["imagens"] if x["chave"] == "R-CC")["area_mm2"] - antes) < 3
+    ed.mouse("borracha", "aperta", 32.0, 120.0)
+    ed.mouse("borracha", "arrasta", 32.0, 180.0)
+    ed.mouse("borracha", "solta", 32.0, 180.0)
+    assert next(x for x in d.medida["imagens"] if x["chave"] == "R-CC")["area_mm2"] < antes
+    g.grab()
+    g.voltar()
     d.radios["acentuada"].setChecked(True)
     assert d.confirmar(True)
     assert C.guardada(repo, "7.7")["grau"] == "acentuada" and textos == ["Calcificações vasculares acentuadas."]

@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import base64
 import logging
+import math
 import zlib
 from pathlib import Path
 
@@ -448,17 +449,29 @@ def medir_exame(repo, study_uid: str, dados=None, stop=None, cortes=CORTES) -> d
             continue
         v.update({k: x[k] for k in ("sop", "chave", "lado", "incidencia", "extra", "modificadores", "serie")})
         out["imagens"].append(v)
+    return resumir(out, cortes)
+
+
+def resumir(out: dict, cortes=None) -> dict:
+    """Junta as imagens medidas: a vista de cada incidência, a área por mama, a sugestão e as escalas. Também depois
+    de editar as marcações à mão (0.100.198)."""
+    cortes = tuple(cortes or out.get("cortes") or CORTES)
+    out["vistas"] = {}
     # a de cada incidência que entra na tela de resumo: a de maior área (campo inteiro antes)
     for v in out["imagens"]:
         atual = out["vistas"].get(v["chave"])
         if atual is None or (atual["extra"], -atual["area_mm2"]) > (v["extra"], -v["area_mm2"]):
             out["vistas"][v["chave"]] = v
     protese = any(v.get("protese") for v in out["imagens"])
-    if protese:
-        out["avisos"].append("Prótese: a borda da prótese engana a rede; o que cai nela e em volta fica fora da conta, "
-                             "mas confira nas imagens. Sem sugestão de grau.")
-    if any(v["extra"] for v in out["imagens"]):
-        out["avisos"].append("Compressão localizada e ampliação aparecem, mas não entram na área da mama.")
+    aviso_prot = ("Prótese: a borda da prótese engana a rede; o que cai nela e em volta fica fora da conta, "
+                  "mas confira nas imagens. Sem sugestão de grau.")
+    aviso_extra = "Compressão localizada e ampliação aparecem, mas não entram na área da mama."
+    avisos = out.setdefault("avisos", [])
+    if protese and aviso_prot not in avisos:
+        avisos.append(aviso_prot)
+    if any(v["extra"] for v in out["imagens"]) and aviso_extra not in avisos:
+        avisos.append(aviso_extra)
+    out["por_mama"] = {}
     for lado in ("R", "L"):
         areas = [v["area_mm2"] for v in out["imagens"] if v["lado"] == lado and not v["extra"]]
         if not areas:
@@ -470,6 +483,105 @@ def medir_exame(repo, study_uid: str, dados=None, stop=None, cortes=CORTES) -> d
         out["sugestao"] = None if protese else grau_pela_area(out["area_mm2"], cortes)
     out["escalas"] = escalas(out)
     return out
+
+
+# ------------------------------------------------------------------ editar à mão (0.100.198)
+#: o que se acrescenta à mão: uma linha do início ao fim da calcificação, com esta largura
+LARGURA_MANUAL_MM = 1.0
+
+
+def mascaras_da_vista(v: dict) -> tuple[np.ndarray, np.ndarray]:
+    """(o que a rede marcou, o que o médico acrescentou), em 1/ESCALA. Numa vista nunca editada, a da rede é a
+    máscara guardada e a manual está vazia."""
+    forma = tuple(v.get("forma") or (1, 1))
+    ia = descompactar(v["mascara_ia"] if v.get("mascara_ia") else v["mascara"], forma) if (
+        v.get("mascara_ia") or v.get("mascara")) else np.zeros(forma, bool)
+    manual = descompactar(v["mascara_manual"], forma) if v.get("mascara_manual") else np.zeros(forma, bool)
+    return ia.copy(), manual.copy()
+
+
+def editar_vista(v: dict, ia: np.ndarray, manual: np.ndarray) -> dict:
+    """Refaz as medidas de uma imagem depois da edição. A máscara guardada é reduzida (1/ESCALA): a parte da rede
+    usa a proporção entre os pixels de verdade e os reduzidos da medida automática; a parte manual vale o comprimento
+    da linha × LARGURA_MANUAL_MM. As áreas depois da edição são estimadas."""
+    from ipe.ai import calc_vascular_escalas as E
+    passo = float(v.get("passo_mm") or 0.1)
+    if "fator_cheio" not in v:
+        antes, _m = mascaras_da_vista(v)
+        n = int(antes.sum())
+        v["fator_cheio"] = (float(v.get("pixels") or 0) / (n * ESCALA * ESCALA)) if n and v.get("pixels") else 0.3
+        v["area_auto_mm2"] = v.get("area_mm2")
+    f = float(v["fator_cheio"])
+    ia = ia & ~manual
+    um = np.ones((ESCALA, ESCALA), np.uint8)
+    cheia_ia = np.kron(ia.astype(np.uint8), um).astype(bool)
+    longos_ia, _l = pedacos(cheia_ia, passo)
+    px_mm = ESCALA * passo                              # um pixel reduzido ao longo da linha
+    manual_mm2 = float(manual.sum()) * px_mm * LARGURA_MANUAL_MM
+    uniao = ia | manual
+    cheia = np.kron(uniao.astype(np.uint8), um).astype(bool)
+    _longos, lista = pedacos(cheia, passo)
+    for x in lista:
+        x["area_mm2"] = round(x["area_mm2"] * f, 2)
+    total = float(cheia_ia.sum()) * passo * passo * f + manual_mm2
+    area = (float(longos_ia.sum()) * passo * passo * f if _l else float(cheia_ia.sum()) * passo * passo * f) \
+        + manual_mm2
+    prof = (v.get("tracado") or {}).get("profundidade_mm") or 0.0
+    try:
+        tr_ = E.caracteristicas(cheia, None, passo)
+        tr_["profundidade_mm"] = prof
+        v["tracado"] = tr_
+    except Exception:  # noqa: BLE001
+        log.warning("calcificação vascular: escalas depois da edição", exc_info=True)
+    v.update({"area_mm2": round(area, 2), "area_total_mm2": round(total, 2), "pedacos": lista,
+              "mascara": compactar(uniao), "mascara_ia": compactar(ia), "mascara_manual": compactar(manual),
+              "forma": list(uniao.shape), "editada": True})
+    return v
+
+
+def acrescentar(manual: np.ndarray, x1: float, y1: float, x2: float, y2: float) -> np.ndarray:
+    """Uma linha (pixels da imagem) na máscara manual reduzida."""
+    import cv2
+    m = manual.astype(np.uint8)
+    cv2.line(m, (int(round(x1 / ESCALA)), int(round(y1 / ESCALA))), (int(round(x2 / ESCALA)), int(round(y2 / ESCALA))),
+             1, 1)
+    return m.astype(bool)
+
+
+def apagar_em(ia: np.ndarray, manual: np.ndarray, x: float, y: float, passo: float,
+              raio_mm: float = 3.0) -> tuple[np.ndarray, np.ndarray, bool]:
+    """Apaga a calcificação inteira (o pedaço ligado) mais perto do clique, até `raio_mm`."""
+    import cv2
+    uniao = (ia | manual).astype(np.uint8)
+    if not uniao.any():
+        return ia, manual, False
+    cx, cy = x / ESCALA, y / ESCALA
+    ys, xs = np.nonzero(uniao)
+    d2 = (xs - cx) ** 2 + (ys - cy) ** 2
+    i = int(np.argmin(d2))
+    if math.sqrt(float(d2[i])) * ESCALA * passo > raio_mm:
+        return ia, manual, False
+    _n, lab = cv2.connectedComponents(uniao, connectivity=8)
+    fora = lab == lab[ys[i], xs[i]]
+    return ia & ~fora, manual & ~fora, True
+
+
+def borracha(ia: np.ndarray, manual: np.ndarray, x: float, y: float, passo: float,
+             raio_mm: float = 1.5) -> tuple[np.ndarray, np.ndarray]:
+    """Apaga um disco em volta do ponto (pixels da imagem)."""
+    h, w = ia.shape
+    r = max(1.0, raio_mm / (ESCALA * passo))
+    cx, cy = x / ESCALA, y / ESCALA
+    y0, y1 = max(0, int(cy - r - 1)), min(h, int(cy + r + 2))
+    x0, x1 = max(0, int(cx - r - 1)), min(w, int(cx + r + 2))
+    if y0 >= y1 or x0 >= x1:
+        return ia, manual
+    yy, xx = np.mgrid[y0:y1, x0:x1]
+    disco = (xx - cx) ** 2 + (yy - cy) ** 2 <= r * r
+    ia, manual = ia.copy(), manual.copy()
+    ia[y0:y1, x0:x1] &= ~disco
+    manual[y0:y1, x0:x1] &= ~disco
+    return ia, manual
 
 
 def escalas(m: dict) -> dict | None:

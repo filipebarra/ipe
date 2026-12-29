@@ -354,12 +354,15 @@ def avaliada(medida: dict, chave: str) -> dict | None:
     return next((im for im in ims if im.get("sop") == sop), ims[-1])
 
 
-def avaliar(imagens: list[dict], escolhidas: dict | None = None) -> dict:
+def avaliar(imagens: list[dict], escolhidas: dict | None = None, excluidas=None) -> dict:
     """Junta as imagens do exame: medidas, critérios (a regra dos 10 mm cruza CC e MLO do mesmo lado) e as notas.
     Todas as imagens são medidas (trocar a escolhida é imediato); a nota do exame, as falhas e a MLO da regra dos 10 mm
     vêm só das escolhidas, uma por incidência."""
     escolhidas = escolhidas_padrao(imagens, escolhidas)
-    vale = [im for im in imagens if escolhidas.get(im["chave"]) == im.get("sop", "")]
+    fora = set(excluidas or [])
+    for im in imagens:
+        im["excluida"] = im.get("sop", "") in fora
+    vale = [im for im in imagens if escolhidas.get(im["chave"]) == im.get("sop", "") and not im["excluida"]]
     for im in imagens:
         im["medidas"] = medir_pontos(im.get("det") or {}, im["incidencia"], im["passo_mm"])
     pnl_mlo = {im["lado"]: im["medidas"].get("pnl_mm") for im in vale if im["incidencia"] == "MLO"}
@@ -373,7 +376,7 @@ def avaliar(imagens: list[dict], escolhidas: dict | None = None) -> dict:
             if c["ok"] is False:
                 falhas[c["nome"]] = falhas.get(c["nome"], 0) + 1
     return {"pgmi": pior(im["pgmi"] for im in vale), "falhas": falhas, "regra": REGRA_PGMI,
-            "escolhidas": escolhidas}
+            "escolhidas": escolhidas, "excluidas": sorted(fora & {im.get("sop", "") for im in imagens})}
 
 
 # ------------------------------------------------------------------ exame
@@ -497,8 +500,18 @@ def medir_exame(repo, study_uid: str, stop=None) -> dict:
 def refazer(medida: dict) -> dict:
     """Depois de corrigir pontos à mão: refaz medidas, critérios e notas."""
     medida = dict(medida)
-    medida.update(avaliar(medida["imagens"], medida.get("escolhidas")))
+    medida.update(avaliar(medida["imagens"], medida.get("escolhidas"), medida.get("excluidas")))
     return medida
+
+
+def excluir(medida: dict, sop: str, sim: bool = True) -> dict:
+    """Tira (ou põe de volta) uma imagem da análise: fora da nota do exame, das falhas e do relatório das técnicas
+    (0.100.198). A imagem continua medida e à mostra."""
+    medida = dict(medida)
+    fora = set(medida.get("excluidas") or [])
+    (fora.add if sim else fora.discard)(sop)
+    medida["excluidas"] = sorted(fora)
+    return refazer(medida)
 
 
 def escolher(medida: dict, chave: str, sop: str) -> dict:

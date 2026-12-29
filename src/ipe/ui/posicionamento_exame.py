@@ -141,6 +141,7 @@ class Quadro(QWidget):
     clicado = Signal(str, float, float)            # sop, x, y (pixels da imagem original)
     trocar = Signal(str, int)                      # incidência, passo (◀ −1, ▶ +1)
     ampliar = Signal(str)                          # incidência (duplo clique)
+    incluir = Signal(str, bool)                    # incidência, entra na análise
 
     def __init__(self, chave: str, parent=None) -> None:
         super().__init__(parent)
@@ -174,6 +175,12 @@ class Quadro(QWidget):
         self.imagem.mousePressEvent = self._clique
         self.imagem.mouseDoubleClickEvent = self._duplo
         lay.addWidget(self.imagem, 1)
+        from PySide6.QtWidgets import QCheckBox
+        self.cb_incluir = QCheckBox(tr("Entra na análise"))
+        self.cb_incluir.setToolTip(tr("Desmarque para tirar esta imagem da nota do exame e do relatório de "
+                                      "posicionamento das técnicas. Ela continua medida e à mostra."))
+        self.cb_incluir.toggled.connect(lambda sim: self.im is not None and self.incluir.emit(self.chave, sim))
+        lay.addWidget(self.cb_incluir)
         self.crit = QLabel("")
         self.crit.setTextFormat(Qt.RichText)
         self.crit.setWordWrap(True)
@@ -190,16 +197,21 @@ class Quadro(QWidget):
         self.bt_ant.setVisible(varias)
         self.bt_prox.setVisible(varias)
         self.lb_qual.setText(tr("imagem {} de {} · avaliada").format(n, total) if varias else "")
+        self.cb_incluir.setVisible(im is not None)
         if im is None:
             self.imagem.setPixmap(QPixmap())
             self.imagem.setText(tr("sem esta incidência"))
             self.crit.setText("")
             return
+        self.cb_incluir.blockSignals(True)
+        self.cb_incluir.setChecked(not im.get("excluida"))
+        self.cb_incluir.blockSignals(False)
         nota = im.get("pgmi") or ""
         cor = CORES_PGMI.get(nota, "gray")
         tipo = tr(TIPOS.get(im.get("tipo", "2D"), im.get("tipo", "")))
+        fora = (" · <span style='color:#d84343'>" + tr("fora da análise") + "</span>") if im.get("excluida") else ""
         self.titulo.setText(f"<b>{tr(ROTULO.get(self.chave, self.chave))}</b> · {tipo} · "
-                            f"<b style='color:{cor}'>{nota or '?'}</b>")
+                            f"<b style='color:{cor}'>{nota or '?'}</b>{fora}")
         try:
             if self.img8 is None or self._sop_img8 != im.get("sop", ""):
                 self.img8 = None
@@ -289,6 +301,7 @@ class PosicionamentoJanela(QDialog):
             q.clicado.connect(self._corrigir)
             q.trocar.connect(self._trocar)
             q.ampliar.connect(self._ampliar)
+            q.incluir.connect(self._incluir)
             grade.addWidget(q, n // 2, n % 2)
             self.quadros[k] = q
         lay.addLayout(grade, 1)
@@ -361,6 +374,16 @@ class PosicionamentoJanela(QDialog):
             self.medida["estado"] = estado
         self.mostrar()
 
+    def _incluir(self, chave: str, sim: bool) -> None:
+        im = self._imagem(chave)
+        if not self.medida or im is None:
+            return
+        estado = self.medida.get("estado")
+        self.medida = P.excluir(self.medida, im.get("sop", ""), not sim)
+        if estado:
+            self.medida["estado"] = estado
+        self.mostrar()
+
     def _ampliar(self, chave: str) -> None:
         im = self._imagem(chave)
         if im is None:
@@ -379,13 +402,33 @@ class PosicionamentoJanela(QDialog):
             if x is not None:
                 marcas(p, x, px, d.visor.w, d.visor.h)
 
-        def corrigir(x, y) -> None:
-            self._corrigir(sop, x, y)
-        nomes = {k: tr(rb.text()) for k, rb in self.pontos.items()}
+        def mouse(ferramenta, tipo, x, y) -> None:
+            if ferramenta not in ("mamilo", "peitoral_topo", "peitoral_base") or tipo == "passa":
+                return
+            if tipo in ("aperta", "arrasta"):
+                self._corrigir(sop, x, y, ferramenta, redesenhar=False)
+            if tipo == "solta":
+                self.mostrar()
+                resumo()
+
+        def resumo() -> None:
+            x = atual()
+            if x is None or d is None:
+                return
+            sinais = {True: "✓", False: "✗", None: "–"}
+            d.avisar(f"PGMI {x.get('pgmi') or '?'} — " + "; ".join(
+                f"{sinais[c['ok']]} {tr(c['nome'])}: {tr(c['valor'])}" for c in x.get("criterios") or []))
+        d = None
+        ferramentas = [("mamilo", "Mamilo", "Clique (ou arraste) onde está o mamilo"),
+                       ("peitoral_topo", "Peitoral — topo", "Clique (ou arraste) no topo da borda do peitoral"),
+                       ("peitoral_base", "Peitoral — base", "Clique (ou arraste) na base da borda do peitoral")]
+        if im.get("incidencia") == "CC":
+            ferramentas = ferramentas[:1]
         d = A.abrir(self, caminho, im.get("tipo", "2D"),
-                    f"{tr(ROTULO.get(chave, chave))} — {tr('Posicionamento da mamografia')}", pintar, corrigir,
-                    tr("Corrige o ponto marcado na janela do posicionamento ({})").format(" / ".join(nomes.values())))
+                    f"{tr(ROTULO.get(chave, chave))} — {tr('Posicionamento da mamografia')}", pintar, ferramentas,
+                    mouse)
         if d is not None:
+            resumo()
             self.ampliadas[sop] = d
             d.destroyed.connect(lambda *_: self.ampliadas.pop(sop, None))
 
@@ -428,13 +471,20 @@ class PosicionamentoJanela(QDialog):
     def ponto(self) -> str:
         return next((k for k, rb in self.pontos.items() if rb.isChecked()), "mamilo")
 
-    def _corrigir(self, sop: str, x: float, y: float) -> None:
+    def _corrigir(self, sop: str, x: float, y: float, ponto: str = "", redesenhar: bool = True) -> None:
         if not self.medida:
             return
         chave = sop if sop in ORDEM else ""
-        self.medida = P.mover_ponto(self.medida, "" if chave else sop, chave, self.ponto(), (x, y))
+        self.medida = P.mover_ponto(self.medida, "" if chave else sop, chave, ponto or self.ponto(), (x, y))
         self.medida["estado"] = "editado"
-        self.mostrar()
+        if redesenhar:
+            self.mostrar()
+        else:
+            for d in list(self.ampliadas.values()):
+                try:
+                    d.atualizar()
+                except RuntimeError:
+                    pass
 
     def conferir(self) -> bool:
         if not self.medida:

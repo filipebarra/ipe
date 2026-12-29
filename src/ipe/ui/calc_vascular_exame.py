@@ -89,29 +89,135 @@ def rotulo(chave: str) -> str:
     return f"{inc} {tr(LADO.get(lado, lado))}"
 
 
+def _borda(m):
+    dentro = m.copy()
+    dentro[1:, :] &= m[:-1, :]
+    dentro[:-1, :] &= m[1:, :]
+    dentro[:, 1:] &= m[:, :-1]
+    dentro[:, :-1] &= m[:, 1:]
+    return m & ~dentro
+
+
+def camada(ia, manual=None):
+    """O que a rede marcou (vermelho) e o que foi acrescentado à mão (verde), em 1/ESCALA, numa QImage
+    transparente para desenhar por cima. None se não há nada."""
+    import numpy as np
+    if manual is None:
+        manual = np.zeros_like(ia)
+    if not (ia.any() or manual.any()):
+        return None
+    rgba = np.zeros(ia.shape + (4,), np.uint8)
+    rgba[ia] = (255, 60, 60, 70)
+    rgba[_borda(ia)] = (255, 40, 40, 255)
+    rgba[manual] = (40, 230, 90, 255)
+    h, w = ia.shape
+    return QImage(rgba.tobytes(), w, h, 4 * w, QImage.Format_RGBA8888).copy()
+
+
 def camada_da_mascara(vista: dict):
-    """O contorno da máscara (em 1/ESCALA da imagem) numa QImage transparente, para desenhar por cima."""
     if not (vista.get("mascara") and vista.get("forma")):
         return None
     try:
-        import numpy as np
-        m = C.descompactar(vista["mascara"], tuple(vista["forma"])).astype(bool)
-        if not m.any():
-            return None
-        dentro = m.copy()
-        dentro[1:, :] &= m[:-1, :]
-        dentro[:-1, :] &= m[1:, :]
-        dentro[:, 1:] &= m[:, :-1]
-        dentro[:, :-1] &= m[:, 1:]
-        borda = m & ~dentro
-        rgba = np.zeros(m.shape + (4,), np.uint8)
-        rgba[m] = (255, 60, 60, 70)
-        rgba[borda] = (255, 40, 40, 255)
-        h, w = m.shape
-        return QImage(rgba.tobytes(), w, h, 4 * w, QImage.Format_RGBA8888).copy()
+        ia, manual = C.mascaras_da_vista(vista)
+        return camada(ia & ~manual, manual)
     except Exception:  # noqa: BLE001
         log.debug("camada da calcificação vascular", exc_info=True)
         return None
+
+
+class EditorVasos:
+    """Editar as marcações de uma imagem na imagem grande: acrescentar (clique no início e no fim de cada
+    calcificação), apagar uma inteira (clique nela), borracha (arrastar), desfazer. Cada mudança refaz a área, a
+    sugestão e as escalas do exame e guarda."""
+
+    FERRAMENTAS = [
+        ("acrescentar", "Acrescentar", "Clique no início e depois no fim da calcificação (uma linha verde)"),
+        ("apagar", "Apagar", "Clique numa calcificação para apagá-la inteira"),
+        ("borracha", "Borracha", "Arraste sobre a marcação para apagar só um pedaço (corrigir o traçado)"),
+    ]
+
+    def __init__(self, janela, v: dict) -> None:
+        self.janela, self.id = janela, v.get("sop") or v["chave"]
+        self.passo = float(v.get("passo_mm") or 0.1)
+        self.ia, self.manual = C.mascaras_da_vista(v)
+        self.ia &= ~self.manual
+        self.pilha: list = []
+        self.inicio: tuple | None = None
+        self.cursor: tuple | None = None
+        self.ferramenta = ""
+        self.dialogo = None
+        self._camada = camada(self.ia, self.manual)
+
+    def pintar(self, p, px) -> None:
+        from PySide6.QtCore import QPointF
+
+        from ipe.ui.imagem_ampliada import caneta
+        if self._camada is not None:
+            p.drawImage(QRectF(0, 0, self._camada.width() * C.ESCALA, self._camada.height() * C.ESCALA),
+                        self._camada)
+        if self.inicio is not None:
+            p.setPen(caneta("#28e65a", 2, px))
+            p.drawEllipse(QPointF(*self.inicio), 4 * px, 4 * px)
+            if self.cursor is not None and self.ferramenta == "acrescentar":
+                p.drawLine(QPointF(*self.inicio), QPointF(*self.cursor))
+        if self.cursor is not None and self.ferramenta == "borracha":
+            p.setPen(caneta("#ffffff", 1, px))
+            r = 1.5 / self.passo
+            p.drawEllipse(QPointF(*self.cursor), r, r)
+
+    def _guardar_desfazer(self) -> None:
+        self.pilha.append((self.ia.copy(), self.manual.copy()))
+        del self.pilha[:-30]
+
+    def mouse(self, ferramenta: str, tipo: str, x: float, y: float) -> None:
+        self.ferramenta = ferramenta
+        self.cursor = (x, y)
+        if ferramenta != "acrescentar":
+            self.inicio = None
+        if ferramenta == "acrescentar" and tipo == "aperta":
+            if self.inicio is None:
+                self.inicio = (x, y)
+                self._avisar(tr("Agora clique no fim da calcificação."))
+            else:
+                self._guardar_desfazer()
+                self.manual = C.acrescentar(self.manual, *self.inicio, x, y)
+                self.inicio = None
+                self.aplicar()
+        elif ferramenta == "apagar" and tipo == "aperta":
+            ia, manual, ok = C.apagar_em(self.ia, self.manual, x, y, self.passo)
+            if ok:
+                self._guardar_desfazer()
+                self.ia, self.manual = ia, manual
+                self.aplicar()
+            else:
+                self._avisar(tr("Nenhuma marcação perto do clique."))
+        elif ferramenta == "borracha":
+            if tipo == "aperta":
+                self._guardar_desfazer()
+            if tipo in ("aperta", "arrasta"):
+                self.ia, self.manual = C.borracha(self.ia, self.manual, x, y, self.passo)
+                self._camada = camada(self.ia, self.manual)
+            elif tipo == "solta":
+                self.aplicar()
+
+    def desfazer(self) -> None:
+        if not self.pilha:
+            return
+        self.ia, self.manual = self.pilha.pop()
+        self.inicio = None
+        self.aplicar()
+
+    def aplicar(self) -> None:
+        self._camada = camada(self.ia, self.manual)
+        v = self.janela.editar(self.id, self.ia, self.manual)
+        if v is not None:
+            self._avisar(tr("Nesta imagem: {} mm² (estimado depois da edição)").format(f"{v['area_mm2']:.0f}"))
+        if self.dialogo is not None:
+            self.dialogo.atualizar()
+
+    def _avisar(self, texto: str) -> None:
+        if self.dialogo is not None:
+            self.dialogo.avisar(texto)
 
 
 class QuadroIncidencia(QWidget):
@@ -160,20 +266,31 @@ class QuadroIncidencia(QWidget):
         return self.imagens[self.i] if self.imagens else None
 
     def ampliar(self):
-        """A imagem da tela, grande, com o contorno do que a rede achou por cima (0.100.198)."""
+        """A imagem da tela, grande, com o que a rede achou por cima; na janela do exame, editável (0.100.198)."""
         v = self.atual()
         if v is None or not v.get("caminho"):
             return None
+        janela = getattr(self, "janela", None)
+        if janela is not None:
+            return janela.ampliar(self.chave, v)
         from ipe.ui import imagem_ampliada as A
         camada = camada_da_mascara(v)
-        titulo = rotulo(self.chave) + " — " + tr("Calcificação vascular da mama")
 
         def pintar(p, px) -> None:
             if camada is not None:
                 p.drawImage(QRectF(0, 0, camada.width() * C.ESCALA, camada.height() * C.ESCALA), camada)
-        d = A.abrir(self, v["caminho"], v.get("tipo", "2D"), titulo, pintar if camada is not None else None)
+        d = A.abrir(self, v["caminho"], v.get("tipo", "2D"), rotulo(self.chave) + " — " + tr(
+            "Calcificação vascular da mama"), pintar if camada is not None else None)
         self._ampliada = d
         return d
+
+    def trocar_imagem(self, v_nova: dict) -> None:
+        """Depois de editar: a imagem com as medidas novas (mesmo arquivo)."""
+        for i, v in enumerate(self.imagens):
+            if (v.get("sop") or v["chave"]) == (v_nova.get("sop") or v_nova["chave"]):
+                self.imagens[i] = dict(v_nova, caminho=v.get("caminho"))
+                self._cache.pop(i, None)
+        self.mostrar()
 
     def mostrar(self) -> None:
         varias = len(self.imagens) > 1
@@ -318,6 +435,11 @@ class CalcVascularJanela(QDialog):
         apar = m.get("aparelho", "")
         self.lb_estado.setText(tr("Medido em {}").format(m.get("quando", "")) + (f" — {apar}" if apar else ""))
         self._previas(m)
+        self._textos(m)
+
+    def _textos(self, m: dict) -> None:
+        if m.get("editada"):
+            self.lb_estado.setText(self.lb_estado.text().split(" · ")[0] + " · " + tr("marcações editadas à mão"))
         if m.get("aviso"):
             self.lb_rede.setText(f"<b>{tr('Rede (SCU-Net)')}:</b> — {tr(m['aviso'])}")
         else:
@@ -379,11 +501,55 @@ class CalcVascularJanela(QDialog):
             sop = (vistas.get(k) or {}).get("sop")
             inicio = next((i for i, v in enumerate(da) if sop and v.get("sop") == sop), 0)
             q = QuadroIncidencia(k, da, inicio, self)
+            q.janela = self
             self.grade.addWidget(q, n // 2, n % 2)
             self.quadros[k] = q
 
     def grau(self) -> str:
         return next((g for g, rb in self.radios.items() if rb.isChecked()), "")
+
+    # ------------------------------------------------------------- imagem grande e edição (0.100.198)
+    def ampliar(self, chave: str, v: dict):
+        from PySide6.QtWidgets import QPushButton as _B
+
+        from ipe.ui import imagem_ampliada as A
+        ed = EditorVasos(self, v)
+        d = A.abrir(self, v["caminho"], v.get("tipo", "2D"),
+                    rotulo(chave) + " — " + tr("Calcificação vascular da mama"), ed.pintar, EditorVasos.FERRAMENTAS,
+                    ed.mouse)
+        if d is None:
+            return None
+        ed.dialogo = d
+        bt = _B(tr("Desfazer"))
+        bt.setShortcut("Ctrl+Z")
+        bt.clicked.connect(ed.desfazer)
+        d.acrescentar(bt)
+        d.editor = ed
+        self._ampliada = d
+        return d
+
+    def editar(self, ident: str, ia, manual) -> dict | None:
+        """Refaz a imagem editada, o exame (área, sugestão, escalas) e guarda; atualiza a tela sem reler as imagens."""
+        m = self.medida
+        if not m:
+            return None
+        imagens = m.get("imagens") or []
+        v = next((x for x in imagens if (x.get("sop") or x["chave"]) == ident), None)
+        if v is None:
+            return None
+        C.editar_vista(v, ia, manual)
+        C.resumir(m)
+        m["editada"] = True
+        try:
+            C.guardar_medida(self.repo, self.uid, m)
+        except Exception as e:  # noqa: BLE001
+            log.info("calcificação vascular: não guardei a edição: %s", e)
+            self.lb_confirmado.setText(tr("Não gravei: {}").format(e))
+        q = self.quadros.get(v["chave"])
+        if q is not None:
+            q.trocar_imagem(v)
+        self._textos(m)
+        return v
 
     def confirmar(self, laudo: bool) -> bool:
         g = self.grau()

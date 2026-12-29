@@ -91,10 +91,10 @@ def na_janela(a: np.ndarray, centro: float, largura: float) -> np.ndarray:
 class VisorImagem(QWidget):
     """Mostra um array 0–1 com zoom, mover, janela, lupa e (opcional) marcar um ponto."""
 
-    marcado = Signal(float, float)          # x, y nos pixels da imagem
+    evento = Signal(str, str, float, float)   # ferramenta da janela que chamou, "aperta"/"arrasta"/"solta"/"passa", x, y
     mudou = Signal()                        # zoom ou janela: para a legenda
 
-    FERRAMENTAS = ("zoom", "mover", "janela", "lupa", "marcar")
+    PROPRIAS = ("zoom", "mover", "janela", "lupa")
 
     def __init__(self, dados: np.ndarray, marcas: Callable | None = None, parent=None) -> None:
         super().__init__(parent)
@@ -212,10 +212,12 @@ class VisorImagem(QWidget):
     def mousePressEvent(self, ev) -> None:  # noqa: D102, N802
         pos = ev.position()
         f = self._ferramenta_do_botao(ev.button())
-        if f == "marcar":
+        if f not in self.PROPRIAS:
             q = self.para_imagem(pos)
+            self._arrasto = (f, pos, QPointF(self.meio), self.zoom, self.centro_j, self.largura_j)
             if 0 <= q.x() < self.w and 0 <= q.y() < self.h:
-                self.marcado.emit(float(q.x()), float(q.y()))
+                self.evento.emit(f, "aperta", float(q.x()), float(q.y()))
+            self.update()
             return
         if f == "lupa":
             self._lupa = pos
@@ -224,12 +226,20 @@ class VisorImagem(QWidget):
         self._arrasto = (f, pos, QPointF(self.meio), self.zoom, self.centro_j, self.largura_j)
 
     def mouseMoveEvent(self, ev) -> None:  # noqa: D102, N802
+        pos = ev.position()
         if self._arrasto is None:
+            if self.ferramenta not in self.PROPRIAS:
+                q = self.para_imagem(pos)
+                self.evento.emit(self.ferramenta, "passa", float(q.x()), float(q.y()))
+                self.update()
             return
         f, p0, meio0, zoom0, c0, l0 = self._arrasto
-        pos = ev.position()
         d = pos - p0
-        if f == "mover":
+        if f not in self.PROPRIAS:
+            q = self.para_imagem(pos)
+            self.evento.emit(f, "arrasta", float(q.x()), float(q.y()))
+            self.update()
+        elif f == "mover":
             self.meio = meio0 - d / self.zoom
             self.update()
         elif f == "zoom":
@@ -245,6 +255,10 @@ class VisorImagem(QWidget):
             self.update()
 
     def mouseReleaseEvent(self, ev) -> None:  # noqa: D102, N802
+        if self._arrasto is not None and self._arrasto[0] not in self.PROPRIAS:
+            q = self.para_imagem(ev.position())
+            self.evento.emit(self._arrasto[0], "solta", float(q.x()), float(q.y()))
+            self.update()
         if self._arrasto is not None and self._arrasto[0] == "janela" and self._reduzida is not None:
             self._refazer_imagem()
         self._arrasto = None
@@ -254,8 +268,10 @@ class VisorImagem(QWidget):
             self.update()
 
     def mouseDoubleClickEvent(self, ev) -> None:  # noqa: D102, N802
-        if self.ferramenta != "marcar":
+        if self.ferramenta in self.PROPRIAS:
             self.ajustar()
+        else:                                   # nas ferramentas da janela, o 2º clique é um clique
+            self.mousePressEvent(ev)
 
     def wheelEvent(self, ev) -> None:  # noqa: D102, N802
         dy = ev.angleDelta().y()
@@ -278,16 +294,24 @@ class VisorImagem(QWidget):
 # ------------------------------------------------------------------ a janela
 class ImagemAmpliada(QDialog):
     """`marcas(painter, px)` desenha por cima, nas coordenadas da imagem (px = pixels da imagem por pixel da tela,
-    para tamanhos de traço e de letra). `ao_marcar(x, y)` liga a ferramenta "Corrigir"."""
+    para tamanhos de traço e de letra). `ferramentas` = [(chave, nome, dica), ...] da janela que chamou (corrigir
+    pontos, editar marcações); `ao_mouse(ferramenta, "aperta"/"arrasta"/"solta"/"passa", x, y)` recebe o mouse
+    delas, em pixels da imagem."""
 
     def __init__(self, dados: np.ndarray, titulo: str = "", marcas: Callable | None = None,
-                 ao_marcar: Callable | None = None, dica_marcar: str = "", parent=None) -> None:
+                 ferramentas: list | None = None, ao_mouse: Callable | None = None, parent=None) -> None:
         super().__init__(parent)
         self.setWindowTitle(titulo or tr("Imagem"))
         self.setAttribute(Qt.WA_DeleteOnClose)
+        self.aviso = ""
         self.visor = VisorImagem(dados, marcas, self)
         lay = QVBoxLayout(self)
         barra = QHBoxLayout()
+        voltar = QPushButton("⊞ " + tr("Voltar às 4 imagens"))
+        voltar.setToolTip(tr("Fecha a imagem grande e volta à janela com as quatro incidências"))
+        voltar.clicked.connect(self.voltar)
+        barra.addWidget(voltar)
+        barra.addSpacing(12)
         self.grupo = QButtonGroup(self)
         self.botoes: dict[str, QToolButton] = {}
         nomes = [("mover", "Mover imagem", "Arrastar com o botão esquerdo (também com o botão do meio, em qualquer ferramenta)"),
@@ -295,9 +319,9 @@ class ImagemAmpliada(QDialog):
                  ("janela", "Janela", "Arrastar: para os lados muda a largura, para cima e para baixo o centro "
                                       "(também com o botão direito, em qualquer ferramenta)"),
                  ("lupa", "Lupa", "Segure o botão esquerdo sobre a região")]
-        if ao_marcar is not None:
-            nomes.append(("marcar", "Corrigir", dica_marcar or "Clique na imagem"))
-        for chave, nome, dica in nomes:
+        for n, (chave, nome, dica) in enumerate(nomes + list(ferramentas or [])):
+            if n == len(nomes):
+                barra.addSpacing(12)
             b = QToolButton()
             b.setText(tr(nome))
             b.setToolTip(tr(dica))
@@ -307,6 +331,7 @@ class ImagemAmpliada(QDialog):
             barra.addWidget(b)
             b.toggled.connect(lambda sim, k=chave: sim and self.usar(k))
             self.botoes[chave] = b
+        self.barra = barra
         barra.addSpacing(12)
         ajustar = QPushButton(tr("Ajustar"))
         ajustar.setToolTip(tr("A imagem inteira na tela (ou duplo clique)"))
@@ -320,26 +345,41 @@ class ImagemAmpliada(QDialog):
             self.cb_marcas.setChecked(True)
             self.cb_marcas.toggled.connect(self._marcas)
             barra.addWidget(self.cb_marcas)
+        self._fim_da_barra = barra.count()
         barra.addStretch(1)
         lay.addLayout(barra)
         lay.addWidget(self.visor, 1)
         self.legenda = QLabel("")
         self.legenda.setStyleSheet("color:gray")
+        self.legenda.setWordWrap(True)
         lay.addWidget(self.legenda)
-        if ao_marcar is not None:
-            self.visor.marcado.connect(lambda x, y: (ao_marcar(x, y), self.visor.update()))
+        if ao_mouse is not None:
+            self.visor.evento.connect(ao_mouse)
         self.visor.mudou.connect(self._legenda)
         self.botoes["mover"].setChecked(True)
         tela = (self.screen() or QApplication.primaryScreen()).availableGeometry()
         self.resize(int(tela.width() * 0.6), int(tela.height() * 0.9))
         self.visor.setFocus()
 
+    def acrescentar(self, w: QWidget) -> None:
+        """Um botão da janela que chamou (desfazer…), antes do espaço do fim."""
+        self.barra.insertWidget(self._fim_da_barra, w)
+        self._fim_da_barra += 1
+
+    def voltar(self) -> None:
+        pai = self.parent()
+        self.close()
+        if pai is not None:
+            pai.raise_()
+            pai.activateWindow()
+
     def usar(self, ferramenta: str) -> None:
         self.visor.ferramenta = ferramenta
         cursor = {"mover": Qt.OpenHandCursor, "zoom": Qt.SizeVerCursor, "janela": Qt.SizeAllCursor,
-                  "lupa": Qt.CrossCursor, "marcar": Qt.CrossCursor}.get(ferramenta, Qt.ArrowCursor)
+                  "lupa": Qt.CrossCursor}.get(ferramenta, Qt.CrossCursor)
         self.visor.setCursor(QCursor(cursor))
         self.botoes[ferramenta].setChecked(True)
+        self._legenda()
 
     def _marcas(self, sim: bool) -> None:
         self.visor.com_marcas = sim
@@ -347,17 +387,25 @@ class ImagemAmpliada(QDialog):
 
     def _legenda(self) -> None:
         v = self.visor
-        self.legenda.setText(tr("Zoom {}% · janela: centro {}, largura {}").format(
-            round(v.zoom * 100), f"{v.centro_j:.2f}", f"{v.largura_j:.2f}")
-            + " · " + tr("rodinha: zoom · botão do meio: mover · botão direito: janela · duplo clique: ajustar"))
+        b = self.botoes.get(v.ferramenta)
+        dica = b.toolTip() if b is not None and v.ferramenta not in VisorImagem.PROPRIAS else ""
+        self.legenda.setText(" · ".join(x for x in (
+            self.aviso, dica,
+            tr("Zoom {}% · janela: centro {}, largura {}").format(
+                round(v.zoom * 100), f"{v.centro_j:.2f}", f"{v.largura_j:.2f}"),
+            tr("rodinha: zoom · botão do meio: mover · botão direito: janela · duplo clique: ajustar")) if x))
+
+    def avisar(self, texto: str) -> None:
+        self.aviso = texto
+        self._legenda()
 
     def atualizar(self) -> None:
         self.visor.update()
 
 
 def abrir(parent, caminho: str, tipo: str = "2D", titulo: str = "", marcas: Callable | None = None,
-          ao_marcar: Callable | None = None, dica_marcar: str = "", dados: np.ndarray | None = None):
-    """Lê o arquivo e abre a janela (não modal). Devolve a janela, ou None com o erro já mostrado no log."""
+          ferramentas: list | None = None, ao_mouse: Callable | None = None, dados: np.ndarray | None = None):
+    """Lê o arquivo e abre a janela (não modal). Devolve a janela, ou None com o erro já no log."""
     QApplication.setOverrideCursor(Qt.WaitCursor)
     try:
         if dados is None:
@@ -367,7 +415,7 @@ def abrir(parent, caminho: str, tipo: str = "2D", titulo: str = "", marcas: Call
         return None
     finally:
         QApplication.restoreOverrideCursor()
-    d = ImagemAmpliada(dados, titulo, marcas, ao_marcar, dica_marcar, parent)
+    d = ImagemAmpliada(dados, titulo, marcas, ferramentas, ao_mouse, parent)
     d.show()
     return d
 

@@ -194,15 +194,25 @@ def test_repetida_escolher_e_ampliar(env, tmp_path):
         assert d.medida["escolhidas"]["R-MLO"] == ims[1]["sop"] and q.im["sop"] == ims[1]["sop"]
         assert d.medida["pgmi"] == boa
         assert d.conferir() and P.guardada(repo, estudo)["escolhidas"]["R-MLO"] == ims[1]["sop"]
+        q.cb_incluir.setChecked(False)                     # fora da análise
+        assert d.medida["excluidas"] == [ims[1]["sop"]] and "fora da análise" in q.titulo.text()
+        q.cb_incluir.setChecked(True)
+        assert d.medida["excluidas"] == []
         # duplo clique → imagem grande; corrigir lá muda a medida
         d._ampliar("R-MLO")
         g = d.ampliadas[ims[1]["sop"]]
-        assert "marcar" in g.botoes and g.visor.w == 950 and g.visor.h == 1200
-        g.usar("marcar")
-        g.visor.marcado.emit(400.0, 500.0)
+        assert {"mamilo", "peitoral_topo", "peitoral_base"} <= set(g.botoes) and g.visor.w == 950
+        g.usar("mamilo")                       # 0.100.198: marca tudo na imagem grande, sem voltar ao 2×2
+        g.visor.evento.emit("mamilo", "aperta", 400.0, 500.0)
+        g.visor.evento.emit("mamilo", "solta", 400.0, 500.0)
         assert P.avaliada(d.medida, "R-MLO")["det"]["mamilo"] == [400.0, 500.0]
+        g.usar("peitoral_base")
+        g.visor.evento.emit("peitoral_base", "aperta", 100.0, 900.0)
+        g.visor.evento.emit("peitoral_base", "arrasta", 110.0, 950.0)
+        g.visor.evento.emit("peitoral_base", "solta", 110.0, 950.0)
+        assert P.avaliada(d.medida, "R-MLO")["det"]["peitoral"][2:] == [110.0, 950.0]
         g.grab()
-        g.close()
+        g.voltar()
     finally:
         d.close()
 
@@ -215,7 +225,9 @@ def test_visor_zoom_mover_janela_lupa():
     from ipe.ui import imagem_ampliada as A
     dados = np.tile(np.linspace(0, 1, 400, dtype=np.float32), (300, 1))
     pintou = []
-    d = A.ImagemAmpliada(dados, "t", lambda p, px: pintou.append(px), lambda x, y: None)
+    eventos = []
+    d = A.ImagemAmpliada(dados, "t", lambda p, px: pintou.append(px), [("marcar", "Marcar", "")],
+                         lambda f, t, x, y: eventos.append((f, t, x, y)))
     try:
         d.resize(800, 700)
         d.show()
@@ -244,13 +256,34 @@ def test_visor_zoom_mover_janela_lupa():
         v.grab()
         QTest.mouseRelease(v, Qt.LeftButton, Qt.NoModifier, QPoint(300, 300))
         assert v._lupa is None and pintou
-        marcados = []
-        v.marcado.connect(lambda x, y: marcados.append((x, y)))
         d.usar("marcar")
         c = QPoint(v.width() // 2, v.height() // 2)
         QTest.mouseClick(v, Qt.LeftButton, Qt.NoModifier, c)
-        x, y = marcados[-1]
-        assert abs(x - v.meio.x()) < 1 and abs(y - v.meio.y()) < 1
+        f, t, x, y = next(e for e in eventos if e[1] == "aperta")
+        assert f == "marcar" and abs(x - v.meio.x()) < 1 and abs(y - v.meio.y()) < 1
+        assert any(e[1] == "solta" for e in eventos)
         assert A.na_janela(np.array([0.0, 0.5, 1.0], np.float32), 0.5, 0.5).tolist() == [0, 127, 255]
     finally:
         d.close()
+
+
+def test_excluir_imagem_da_analise():
+    """0.100.198: uma imagem fora da análise sai da nota do exame e das falhas (relatório das técnicas), mas segue
+    medida; pôr de volta restaura."""
+    def im(chave, ok):
+        lado, inc = chave.split("-")
+        crit = [{"id": "x", "nome": "Critério", "ok": ok, "valor": "", "regra": "", "gravidade": "maior"}]
+        return {"chave": chave, "lado": lado, "incidencia": inc, "sop": chave, "passo_mm": [0.1, 0.1],
+                "det": {"mamilo": [1, 1]}, "criterios": crit}
+    import unittest.mock as um
+    ims = [im("R-CC", True), im("R-MLO", False)]
+    with um.patch.object(P, "criterios", lambda view, m, det, pnl=None: [
+            {"id": "x", "nome": "Critério", "ok": view == "CC", "valor": "", "regra": "", "gravidade": "maior"}]):
+        m = {"imagens": ims}
+        m = P.refazer(m)
+        assert m["pgmi"] == "M" and m["falhas"] == {"Critério": 1}
+        m = P.excluir(m, "R-MLO")
+        assert m["excluidas"] == ["R-MLO"] and m["pgmi"] == "P" and m["falhas"] == {}
+        assert next(i for i in m["imagens"] if i["sop"] == "R-MLO")["excluida"] is True
+        m = P.excluir(m, "R-MLO", False)
+        assert m["excluidas"] == [] and m["pgmi"] == "M"
