@@ -244,6 +244,12 @@ def test_janela_do_exame(env, tmp_path, monkeypatch):
     assert "C — heterogeneamente densa" in d.lb_rede.text() and "<b>70%</b>" in d.lb_probs.text()
     assert not hasattr(d, "lb_area") and not hasattr(d, "bt_mascara")   # 0.100.48: só a rede
     assert d.categoria() == "c"                                      # de saída, a da rede
+    d._previas.wait(60000)                                           # 0.100.198: as quatro incidências, pequenas
+    app.processEvents()
+    assert set(d.caminhos) == set(J.ORDEM_VISTAS) and not d.previas["L-MLO"].pixmap().isNull()
+    g = d.ampliar("R-CC")
+    assert g is not None and g.visor.marcas is None and "marcar" not in g.botoes
+    g.close()
     d.radios["d"].setChecked(True)
     assert d.confirmar(True)
     assert R.guardada(repo, "7.7")["categoria"] == "d"

@@ -71,6 +71,40 @@ def imagem_8bits(caminho: str, tipo: str):
     return P._oito_bits_tomo(ds) if tipo == "tomo" else C.oito_bits(ds)
 
 
+def marcas(p: QPainter, im: dict, px: float, w: int, h: int) -> None:
+    """O que a detecção achou, com o painter nas coordenadas da imagem original (w × h); px = pixels da imagem por
+    pixel da tela (traços e letras do mesmo tamanho em qualquer zoom). Serve à prévia e à imagem ampliada."""
+    from PySide6.QtGui import QFont
+
+    from ipe.ui.imagem_ampliada import caneta
+    det, med = im.get("det") or {}, im.get("medidas") or {}
+    if det.get("peitoral"):
+        x1, y1, x2, y2 = det["peitoral"]
+        p.setPen(caneta("#ffd400", 2, px))
+        p.drawLine(QPointF(x1, y1), QPointF(x2, y2))
+        for (x, y) in ((x1, y1), (x2, y2)):
+            p.drawEllipse(QPointF(x, y), 4 * px, 4 * px)
+    if det.get("mamilo") and med.get("pe_pnl"):
+        (nx, ny), (fx, fy) = det["mamilo"], med["pe_pnl"]
+        p.setPen(caneta("#00e5ff", 2, px))
+        p.drawLine(QPointF(nx, ny), QPointF(fx, fy))
+        if "pnl_mm" in med:
+            f = QFont(p.font())
+            f.setPointSizeF(max(0.5, 10 * px))
+            p.setFont(f)
+            p.drawText(QPointF((nx + fx) / 2 + 4 * px, (ny + fy) / 2 - 4 * px), f"PNL {med['pnl_mm']:.0f} mm")
+    if det.get("mamilo"):
+        nx, ny = det["mamilo"]
+        p.setPen(caneta("#ff40ff", 2.5, px))
+        p.drawEllipse(QPointF(nx, ny), 6 * px, 6 * px)
+    corte = det.get("corte") or {}
+    p.setPen(caneta("#ff3030", 4, px))
+    if corte.get("cima", 0) > P.CORTE_FRACAO:
+        p.drawLine(QPointF(0, 2 * px), QPointF(w, 2 * px))
+    if corte.get("baixo", 0) > P.CORTE_FRACAO:
+        p.drawLine(QPointF(0, h - 2 * px), QPointF(w, h - 2 * px))
+
+
 def desenhar(img8, im: dict, largura: int = LARGURA, altura: int = ALTURA) -> tuple[QPixmap, float]:
     """A imagem reduzida (inteira dentro de largura × altura) com as marcas; devolve também a escala (pixels da
     prévia por pixel da imagem)."""
@@ -82,36 +116,10 @@ def desenhar(img8, im: dict, largura: int = LARGURA, altura: int = ALTURA) -> tu
     h, w = peq.shape
     qi = QImage(peq.tobytes(), w, h, w, QImage.Format_Grayscale8).convertToFormat(QImage.Format_RGB32)
     s = 1.0 / k
-    det, med = im.get("det") or {}, im.get("medidas") or {}
     p = QPainter(qi)
     p.setRenderHint(QPainter.Antialiasing)
-
-    def caneta(cor, larg=2):
-        pe = QPen(QColor(cor))
-        pe.setWidthF(larg)
-        return pe
-    if det.get("peitoral"):
-        x1, y1, x2, y2 = det["peitoral"]
-        p.setPen(caneta("#ffd400"))
-        p.drawLine(QPointF(x1 * s, y1 * s), QPointF(x2 * s, y2 * s))
-        for (x, y) in ((x1, y1), (x2, y2)):
-            p.drawEllipse(QPointF(x * s, y * s), 4, 4)
-    if det.get("mamilo") and med.get("pe_pnl"):
-        (nx, ny), (fx, fy) = det["mamilo"], med["pe_pnl"]
-        p.setPen(caneta("#00e5ff"))
-        p.drawLine(QPointF(nx * s, ny * s), QPointF(fx * s, fy * s))
-        if "pnl_mm" in med:
-            p.drawText(QPointF((nx + fx) / 2 * s + 4, (ny + fy) / 2 * s - 4), f"PNL {med['pnl_mm']:.0f} mm")
-    if det.get("mamilo"):
-        nx, ny = det["mamilo"]
-        p.setPen(caneta("#ff40ff", 2.5))
-        p.drawEllipse(QPointF(nx * s, ny * s), 6, 6)
-    corte = det.get("corte") or {}
-    p.setPen(caneta("#ff3030", 4))
-    if corte.get("cima", 0) > P.CORTE_FRACAO:
-        p.drawLine(QPointF(0, 1), QPointF(w, 1))
-    if corte.get("baixo", 0) > P.CORTE_FRACAO:
-        p.drawLine(QPointF(0, h - 2), QPointF(w, h - 2))
+    p.scale(s, s)
+    marcas(p, im, k, img8.shape[1], img8.shape[0])
     p.end()
     return QPixmap.fromImage(qi), s
 
@@ -131,29 +139,57 @@ def texto_criterios(im: dict) -> tuple[str, str]:
 
 class Quadro(QWidget):
     clicado = Signal(str, float, float)            # sop, x, y (pixels da imagem original)
+    trocar = Signal(str, int)                      # incidência, passo (◀ −1, ▶ +1)
+    ampliar = Signal(str)                          # incidência (duplo clique)
 
     def __init__(self, chave: str, parent=None) -> None:
         super().__init__(parent)
         self.chave, self.im, self.img8, self.escala = chave, None, None, 1.0
+        self._sop_img8 = ""
         lay = QVBoxLayout(self)
         lay.setContentsMargins(2, 2, 2, 2)
+        topo = QHBoxLayout()
         self.titulo = QLabel(tr(ROTULO.get(chave, chave)))
         self.titulo.setTextFormat(Qt.RichText)
-        lay.addWidget(self.titulo)
+        topo.addWidget(self.titulo, 1)
+        self.bt_ant = QPushButton("◀")
+        self.bt_prox = QPushButton("▶")
+        for b, passo in ((self.bt_ant, -1), (self.bt_prox, 1)):
+            b.setFixedWidth(28)
+            b.setToolTip(tr("Outra imagem desta incidência (a técnica repetiu): a que está na tela é a avaliada"))
+            b.clicked.connect(lambda _=False, k=passo: self.trocar.emit(self.chave, k))
+        self.lb_qual = QLabel("")
+        self.lb_qual.setStyleSheet("color:#e0a000")
+        topo.addWidget(self.bt_ant)
+        topo.addWidget(self.lb_qual)
+        topo.addWidget(self.bt_prox)
+        lay.addLayout(topo)
         self.imagem = QLabel()
         self.imagem.setAlignment(Qt.AlignLeft | Qt.AlignTop)
         self.imagem.setMinimumSize(200, 240)
         self.imagem.setStyleSheet("background:black; color:gray")
         self.imagem.setCursor(Qt.CrossCursor)
+        self.imagem.setToolTip(tr("Clique: corrige o ponto escolhido em cima · duplo clique: abre a imagem grande "
+                                  "(zoom, mover, janela e lupa)"))
         self.imagem.mousePressEvent = self._clique
+        self.imagem.mouseDoubleClickEvent = self._duplo
         lay.addWidget(self.imagem, 1)
         self.crit = QLabel("")
         self.crit.setTextFormat(Qt.RichText)
         self.crit.setWordWrap(True)
         lay.addWidget(self.crit)
+        from PySide6.QtCore import QTimer
+        self._espera = QTimer(self)                 # o clique só corrige se não vier o segundo (duplo clique)
+        self._espera.setSingleShot(True)
+        self._espera.timeout.connect(self._clique_simples)
+        self._pendente: tuple | None = None
 
-    def mostrar(self, im: dict | None, caminho: str | None) -> None:
+    def mostrar(self, im: dict | None, caminho: str | None, n: int = 1, total: int = 1) -> None:
         self.im = im
+        varias = total > 1
+        self.bt_ant.setVisible(varias)
+        self.bt_prox.setVisible(varias)
+        self.lb_qual.setText(tr("imagem {} de {} · avaliada").format(n, total) if varias else "")
         if im is None:
             self.imagem.setPixmap(QPixmap())
             self.imagem.setText(tr("sem esta incidência"))
@@ -165,14 +201,17 @@ class Quadro(QWidget):
         self.titulo.setText(f"<b>{tr(ROTULO.get(self.chave, self.chave))}</b> · {tipo} · "
                             f"<b style='color:{cor}'>{nota or '?'}</b>")
         try:
-            if self.img8 is None:
+            if self.img8 is None or self._sop_img8 != im.get("sop", ""):
+                self.img8 = None
                 if not caminho:
                     raise FileNotFoundError(tr("imagem não encontrada"))
                 self.img8 = imagem_8bits(caminho, im.get("tipo", "2D"))
+                self._sop_img8 = im.get("sop", "")
             pm, self.escala = desenhar(self.img8, im)
             self.imagem.setPixmap(pm)
         except Exception as e:  # noqa: BLE001
             log.debug("prévia do posicionamento", exc_info=True)
+            self.imagem.setPixmap(QPixmap())
             self.imagem.setText(str(e))
         html, regras = texto_criterios(im)
         if im.get("erro"):
@@ -181,11 +220,25 @@ class Quadro(QWidget):
         self.crit.setToolTip(regras)
 
     def _clique(self, ev) -> None:
-        if self.im is None or self.img8 is None:
+        if self.im is None or self.img8 is None or ev.button() != Qt.LeftButton:
             return
         pos = ev.position() if hasattr(ev, "position") else ev.pos()
-        x, y = pos.x() / self.escala, pos.y() / self.escala
+        self._pendente = (pos.x() / self.escala, pos.y() / self.escala)
+        from PySide6.QtWidgets import QApplication
+        self._espera.start(QApplication.doubleClickInterval())
+
+    def _clique_simples(self) -> None:
+        if self._pendente is None or self.im is None:
+            return
+        x, y = self._pendente
+        self._pendente = None
         self.clicado.emit(self.im.get("sop") or self.chave, float(x), float(y))
+
+    def _duplo(self, ev) -> None:
+        self._espera.stop()
+        self._pendente = None
+        if self.im is not None:
+            self.ampliar.emit(self.chave)
 
 
 class PosicionamentoJanela(QDialog):
@@ -200,6 +253,7 @@ class PosicionamentoJanela(QDialog):
         self.medida: dict | None = None
         self.medidor: Medidor | None = None
         self.caminhos: dict[str, str] = {}
+        self.ampliadas: dict[str, object] = {}
 
         lay = QVBoxLayout(self)
         from ipe.ai import validacao as VAL
@@ -233,6 +287,8 @@ class PosicionamentoJanela(QDialog):
         for n, k in enumerate(ORDEM):
             q = Quadro(k, self)
             q.clicado.connect(self._corrigir)
+            q.trocar.connect(self._trocar)
+            q.ampliar.connect(self._ampliar)
             grade.addWidget(q, n // 2, n % 2)
             self.quadros[k] = q
         lay.addLayout(grade, 1)
@@ -286,13 +342,52 @@ class PosicionamentoJanela(QDialog):
             self.lb_estado.setText(tr("Não consegui medir: {}").format(erro))
             return
         self.medida = m
-        for q in self.quadros.values():
-            q.img8 = None
         self.mostrar()
 
     def _imagem(self, chave: str) -> dict | None:
-        ims = [i for i in (self.medida or {}).get("imagens", []) if i["chave"] == chave]
-        return ims[-1] if ims else None                  # a última da incidência (a repetida)
+        return P.avaliada(self.medida or {}, chave)
+
+    def _trocar(self, chave: str, passo: int) -> None:
+        if not self.medida:
+            return
+        ims = P.da_incidencia(self.medida.get("imagens") or [], chave)
+        atual = self._imagem(chave)
+        if len(ims) < 2 or atual is None:
+            return
+        i = next((n for n, im in enumerate(ims) if im is atual), len(ims) - 1)
+        estado = self.medida.get("estado")
+        self.medida = P.escolher(self.medida, chave, ims[(i + passo) % len(ims)].get("sop", ""))
+        if estado:
+            self.medida["estado"] = estado
+        self.mostrar()
+
+    def _ampliar(self, chave: str) -> None:
+        im = self._imagem(chave)
+        if im is None:
+            return
+        caminho = self.caminhos.get(im.get("sop", ""))
+        if not caminho:
+            return
+        sop = im.get("sop", "")
+        from ipe.ui import imagem_ampliada as A
+
+        def atual() -> dict | None:
+            return next((x for x in (self.medida or {}).get("imagens", []) if x.get("sop") == sop), None)
+
+        def pintar(p, px) -> None:
+            x = atual()
+            if x is not None:
+                marcas(p, x, px, d.visor.w, d.visor.h)
+
+        def corrigir(x, y) -> None:
+            self._corrigir(sop, x, y)
+        nomes = {k: tr(rb.text()) for k, rb in self.pontos.items()}
+        d = A.abrir(self, caminho, im.get("tipo", "2D"),
+                    f"{tr(ROTULO.get(chave, chave))} — {tr('Posicionamento da mamografia')}", pintar, corrigir,
+                    tr("Corrige o ponto marcado na janela do posicionamento ({})").format(" / ".join(nomes.values())))
+        if d is not None:
+            self.ampliadas[sop] = d
+            d.destroyed.connect(lambda *_: self.ampliadas.pop(sop, None))
 
     def mostrar(self) -> None:
         m = self.medida or {}
@@ -303,7 +398,14 @@ class PosicionamentoJanela(QDialog):
                 self.caminhos = {}
         for k, q in self.quadros.items():
             im = self._imagem(k)
-            q.mostrar(im, self.caminhos.get((im or {}).get("sop", "")))
+            ims = P.da_incidencia(m.get("imagens") or [], k)
+            n = next((i + 1 for i, x in enumerate(ims) if x is im), 1)
+            q.mostrar(im, self.caminhos.get((im or {}).get("sop", "")), n, len(ims))
+        for d in list(self.ampliadas.values()):
+            try:
+                d.atualizar()
+            except RuntimeError:
+                pass
         nota = m.get("pgmi") or ""
         cor = CORES_PGMI.get(nota, "gray")
         partes = [f"<b>{tr('Exame')}:</b> <b style='color:{cor}'>{nota or '?'}</b>"

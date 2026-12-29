@@ -326,21 +326,54 @@ def pior(notas) -> str:
     return max(notas, key=PGMI.index) if notas else ""
 
 
-def avaliar(imagens: list[dict]) -> dict:
-    """Junta as imagens do exame: medidas, critérios (a regra dos 10 mm cruza CC e MLO do mesmo lado) e as notas."""
+def escolhidas_padrao(imagens: list[dict], antes: dict | None = None) -> dict:
+    """{incidência: SOP da imagem avaliada}. Com mais de uma imagem na incidência (a técnica repetiu), o médico escolhe
+    qual vale (0.100.198); sem escolha, a última — normalmente a repetição boa. Uma escolha que não existe mais (o exame
+    mudou) volta para a última."""
+    antes = antes or {}
+    out: dict[str, str] = {}
+    for im in imagens:
+        out[im["chave"]] = im.get("sop", "")
+    sops = {(im["chave"], im.get("sop", "")) for im in imagens}
+    for k, sop in antes.items():
+        if (k, sop) in sops:
+            out[k] = sop
+    return out
+
+
+def da_incidencia(imagens: list[dict], chave: str) -> list[dict]:
+    return [im for im in imagens if im["chave"] == chave]
+
+
+def avaliada(medida: dict, chave: str) -> dict | None:
+    """A imagem da incidência que entra na nota do exame."""
+    ims = da_incidencia(medida.get("imagens") or [], chave)
+    if not ims:
+        return None
+    sop = (medida.get("escolhidas") or {}).get(chave)
+    return next((im for im in ims if im.get("sop") == sop), ims[-1])
+
+
+def avaliar(imagens: list[dict], escolhidas: dict | None = None) -> dict:
+    """Junta as imagens do exame: medidas, critérios (a regra dos 10 mm cruza CC e MLO do mesmo lado) e as notas.
+    Todas as imagens são medidas (trocar a escolhida é imediato); a nota do exame, as falhas e a MLO da regra dos 10 mm
+    vêm só das escolhidas, uma por incidência."""
+    escolhidas = escolhidas_padrao(imagens, escolhidas)
+    vale = [im for im in imagens if escolhidas.get(im["chave"]) == im.get("sop", "")]
     for im in imagens:
         im["medidas"] = medir_pontos(im.get("det") or {}, im["incidencia"], im["passo_mm"])
-    pnl_mlo = {im["lado"]: im["medidas"].get("pnl_mm") for im in imagens if im["incidencia"] == "MLO"}
+    pnl_mlo = {im["lado"]: im["medidas"].get("pnl_mm") for im in vale if im["incidencia"] == "MLO"}
     for im in imagens:
         im["criterios"] = criterios(im["incidencia"], im["medidas"], im.get("det") or {},
                                     pnl_mlo.get(im["lado"]) if im["incidencia"] == "CC" else None)
         im["pgmi"] = nota_pgmi(im["criterios"]) if im.get("det", {}).get("mamilo") else ""
     falhas: dict[str, int] = {}
-    for im in imagens:
+    for im in vale:
         for c in im["criterios"]:
             if c["ok"] is False:
                 falhas[c["nome"]] = falhas.get(c["nome"], 0) + 1
-    return {"pgmi": pior(im["pgmi"] for im in imagens), "falhas": falhas, "regra": REGRA_PGMI}
+    return {"pgmi": pior(im["pgmi"] for im in vale), "falhas": falhas, "regra": REGRA_PGMI,
+            "escolhidas": escolhidas}
 
 
 # ------------------------------------------------------------------ exame
@@ -464,8 +497,15 @@ def medir_exame(repo, study_uid: str, stop=None) -> dict:
 def refazer(medida: dict) -> dict:
     """Depois de corrigir pontos à mão: refaz medidas, critérios e notas."""
     medida = dict(medida)
-    medida.update(avaliar(medida["imagens"]))
+    medida.update(avaliar(medida["imagens"], medida.get("escolhidas")))
     return medida
+
+
+def escolher(medida: dict, chave: str, sop: str) -> dict:
+    """O médico escolhe qual imagem da incidência é avaliada; refaz a regra dos 10 mm e as notas."""
+    medida = dict(medida)
+    medida["escolhidas"] = dict(medida.get("escolhidas") or {}, **{chave: sop})
+    return refazer(medida)
 
 
 def mover_ponto(medida: dict, sop: str, chave: str, ponto: str, xy) -> dict:

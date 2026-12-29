@@ -14,7 +14,7 @@ from __future__ import annotations
 import logging
 import threading
 
-from PySide6.QtCore import Qt, QThread, Signal
+from PySide6.QtCore import QRectF, Qt, QThread, Signal
 from PySide6.QtGui import QImage, QPixmap
 from PySide6.QtWidgets import (
     QButtonGroup,
@@ -89,6 +89,31 @@ def rotulo(chave: str) -> str:
     return f"{inc} {tr(LADO.get(lado, lado))}"
 
 
+def camada_da_mascara(vista: dict):
+    """O contorno da máscara (em 1/ESCALA da imagem) numa QImage transparente, para desenhar por cima."""
+    if not (vista.get("mascara") and vista.get("forma")):
+        return None
+    try:
+        import numpy as np
+        m = C.descompactar(vista["mascara"], tuple(vista["forma"])).astype(bool)
+        if not m.any():
+            return None
+        dentro = m.copy()
+        dentro[1:, :] &= m[:-1, :]
+        dentro[:-1, :] &= m[1:, :]
+        dentro[:, 1:] &= m[:, :-1]
+        dentro[:, :-1] &= m[:, 1:]
+        borda = m & ~dentro
+        rgba = np.zeros(m.shape + (4,), np.uint8)
+        rgba[m] = (255, 60, 60, 70)
+        rgba[borda] = (255, 40, 40, 255)
+        h, w = m.shape
+        return QImage(rgba.tobytes(), w, h, 4 * w, QImage.Format_RGBA8888).copy()
+    except Exception:  # noqa: BLE001
+        log.debug("camada da calcificação vascular", exc_info=True)
+        return None
+
+
 class QuadroIncidencia(QWidget):
     """As imagens de uma incidência (repetição, compressão localizada, ampliação…), uma de cada vez: ◀ ▶ ou a
     rodinha do mouse sobre a imagem."""
@@ -103,6 +128,8 @@ class QuadroIncidencia(QWidget):
         self.imagem.setAlignment(Qt.AlignCenter)
         self.imagem.setMinimumSize(200, 240)
         self.imagem.setStyleSheet("background:black; color:gray")
+        self.imagem.setToolTip(tr("Duplo clique: abre a imagem grande (zoom, mover, janela e lupa)"))
+        self.imagem.mouseDoubleClickEvent = lambda ev: self.ampliar()
         lay.addWidget(self.imagem, 1)
         linha = QHBoxLayout()
         self.bt_ant = QPushButton("◀")
@@ -131,6 +158,22 @@ class QuadroIncidencia(QWidget):
 
     def atual(self) -> dict | None:
         return self.imagens[self.i] if self.imagens else None
+
+    def ampliar(self):
+        """A imagem da tela, grande, com o contorno do que a rede achou por cima (0.100.198)."""
+        v = self.atual()
+        if v is None or not v.get("caminho"):
+            return None
+        from ipe.ui import imagem_ampliada as A
+        camada = camada_da_mascara(v)
+        titulo = rotulo(self.chave) + " — " + tr("Calcificação vascular da mama")
+
+        def pintar(p, px) -> None:
+            if camada is not None:
+                p.drawImage(QRectF(0, 0, camada.width() * C.ESCALA, camada.height() * C.ESCALA), camada)
+        d = A.abrir(self, v["caminho"], v.get("tipo", "2D"), titulo, pintar if camada is not None else None)
+        self._ampliada = d
+        return d
 
     def mostrar(self) -> None:
         varias = len(self.imagens) > 1

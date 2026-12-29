@@ -16,6 +16,7 @@ import logging
 import threading
 
 from PySide6.QtCore import Qt, QThread, Signal
+from PySide6.QtGui import QImage, QPixmap
 from PySide6.QtWidgets import (
     QButtonGroup, QDialog, QFrame, QHBoxLayout, QLabel, QProgressBar, QPushButton, QRadioButton, QVBoxLayout,
 )
@@ -24,6 +25,50 @@ from ipe.core.i18n import tr
 from ipe.imaging import densidade_revisao as R
 
 log = logging.getLogger(__name__)
+
+
+ORDEM_VISTAS = ("R-CC", "L-CC", "R-MLO", "L-MLO")
+ROTULO_VISTA = {"R-CC": "CC direita", "L-CC": "CC esquerda", "R-MLO": "MLO direita", "L-MLO": "MLO esquerda"}
+PREVIA = (150, 180)
+
+
+class Previas(QThread):
+    """As quatro incidências que a densidade usa, pequenas, para a janela (0.100.198: duplo clique abre grande)."""
+    pronta = Signal(str, object, str)          # chave, array 8 bits reduzido, caminho
+
+    def __init__(self, repo, study_uid: str, parent=None) -> None:
+        super().__init__(parent)
+        self.repo, self.uid = repo, study_uid
+        self.parar = False
+
+    def run(self) -> None:  # noqa: D102
+        import math
+
+        import pydicom
+
+        from ipe.ai import calc_vascular as C
+        try:
+            if hasattr(self.repo, "is_cached") and not self.repo.is_cached(self.uid):
+                return
+            arquivos = [f for f in self.repo.files_for_study(self.uid) if f]
+            vistas, _, _ = R.escolher_vistas([R.cabecalho(f) for f in arquivos])
+        except Exception:  # noqa: BLE001
+            log.debug("prévias da densidade", exc_info=True)
+            return
+        for k in ORDEM_VISTAS:
+            if self.parar or k not in vistas:
+                continue
+            try:
+                ds = pydicom.dcmread(vistas[k], force=True)
+                if int(getattr(ds, "NumberOfFrames", 1) or 1) > 1:
+                    from ipe.ai import posicionamento as P
+                    img = P._oito_bits_tomo(ds)
+                else:
+                    img = C.oito_bits(ds)
+                f = max(1, math.ceil(img.shape[1] / PREVIA[0]), math.ceil(img.shape[0] / PREVIA[1]))
+                self.pronta.emit(k, img[::f, ::f].copy(), vistas[k])
+            except Exception:  # noqa: BLE001
+                log.debug("prévia da densidade %s", k, exc_info=True)
 
 
 class Medidor(QThread):
@@ -108,6 +153,32 @@ class DensidadeExameJanela(QDialog):
         self.lb_avisos.setStyleSheet("color:#b8860b")
         lay.addWidget(self.lb_avisos)
 
+        # as incidências: duplo clique abre a imagem grande (zoom, mover, janela, lupa)
+        linha = QHBoxLayout()
+        self.previas: dict[str, QLabel] = {}
+        self.caminhos: dict[str, str] = {}
+        for k in ORDEM_VISTAS:
+            col = QVBoxLayout()
+            lb = QLabel(tr("carregando…"))
+            lb.setAlignment(Qt.AlignCenter)
+            lb.setFixedSize(*PREVIA)
+            lb.setStyleSheet("background:black; color:gray")
+            lb.setToolTip(tr("Duplo clique: abre a imagem grande (zoom, mover, janela e lupa)"))
+            lb.mouseDoubleClickEvent = lambda ev, kk=k: self.ampliar(kk)
+            col.addWidget(lb)
+            nome = QLabel(tr(ROTULO_VISTA[k]))
+            nome.setAlignment(Qt.AlignCenter)
+            nome.setStyleSheet("color:gray")
+            col.addWidget(nome)
+            linha.addLayout(col)
+            self.previas[k] = lb
+        linha.addStretch(1)
+        lay.addLayout(linha)
+        self._previas = Previas(self.repo, self.uid, self)
+        self._previas.pronta.connect(self._previa)
+        self._previas.finished.connect(self._previas_fim)
+        self._previas.start()
+
         # a categoria do médico
         lay.addWidget(QLabel("<b>" + tr("Sua categoria") + "</b>"))
         self.grupo = QButtonGroup(self)
@@ -138,13 +209,38 @@ class DensidadeExameJanela(QDialog):
         botoes.addWidget(self.bt_laudo)
         botoes.addWidget(fechar)
         lay.addLayout(botoes)
-        self.resize(620, 470)
+        self.resize(680, 700)
 
         self.medida = R.guardada(self.repo, self.uid)
         if self.medida is None:
             self.medir()
         else:
             self.mostrar()
+
+    # ------------------------------------------------------------- imagens
+    def _previa(self, chave: str, img, caminho: str) -> None:
+        lb = self.previas.get(chave)
+        if lb is None:
+            return
+        import numpy as np
+        a = np.ascontiguousarray(img)
+        h, w = a.shape
+        lb.setPixmap(QPixmap.fromImage(QImage(a.tobytes(), w, h, w, QImage.Format_Grayscale8).copy()))
+        self.caminhos[chave] = caminho
+
+    def _previas_fim(self) -> None:
+        for k, lb in self.previas.items():
+            if k not in self.caminhos:
+                lb.setText(tr("sem esta incidência"))
+
+    def ampliar(self, chave: str):
+        caminho = self.caminhos.get(chave)
+        if not caminho:
+            return None
+        from ipe.ui import imagem_ampliada as A
+        d = A.abrir(self, caminho, "2D", f"{tr(ROTULO_VISTA[chave])} — {tr('Densidade mamária do exame')}")
+        self._ampliada = d
+        return d
 
     # ------------------------------------------------------------- medir
     def medir(self) -> None:
@@ -222,6 +318,9 @@ class DensidadeExameJanela(QDialog):
         return True
 
     def closeEvent(self, event) -> None:  # noqa: D102, N802
+        if self._previas.isRunning():
+            self._previas.parar = True
+            self._previas.wait(3000)
         if self.medidor is not None and self.medidor.isRunning():
             self.medidor.stop.set()
             self.medidor.wait(3000)

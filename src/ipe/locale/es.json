@@ -13261,5 +13261,22 @@
  "a mama não encosta na borda (até {}%)": "la mama no toca el borde (hasta {}%)",
  "o mamilo precisa ser achado para medir a PNL": "el pezón debe encontrarse para medir la PNL",
  "tomossíntese sem quadros": "tomosíntesis sin cuadros",
- "PNL {} mm": "PNL {} mm"
+ "PNL {} mm": "PNL {} mm",
+ "Marcas da IA": "Marcas de la IA",
+ "carregando…": "cargando…",
+ "imagem {} de {} · avaliada": "imagen {} de {} · evaluada",
+ "Calcificação vascular da mama": "Calcificación vascular mamaria",
+ "rodinha: zoom · botão do meio: mover · botão direito: janela · duplo clique: ajustar": "rueda: zoom · botón central: mover · botón derecho: ventana · doble clic: ajustar",
+ "Outra imagem desta incidência (a técnica repetiu): a que está na tela é a avaliada": "Otra imagen de esta proyección (la técnica repitió): la que está en pantalla es la evaluada",
+ "Clique: corrige o ponto escolhido em cima · duplo clique: abre a imagem grande (zoom, mover, janela e lupa)": "Clic: corrige el punto elegido arriba · doble clic: abre la imagen grande (zoom, mover, ventana y lupa)",
+ "Corrige o ponto marcado na janela do posicionamento ({})": "Corrige el punto marcado en la ventana de posicionamiento ({})",
+ "Duplo clique: abre a imagem grande (zoom, mover, janela e lupa)": "Doble clic: abre la imagen grande (zoom, mover, ventana y lupa)",
+ "Arrastar com o botão esquerdo (também com o botão do meio, em qualquer ferramenta)": "Arrastrar con el botón izquierdo (también con el botón central, en cualquier herramienta)",
+ "Arrastar para cima e para baixo (também com a rodinha; +, − e 0 no teclado)": "Arrastrar hacia arriba y abajo (también con la rueda; +, − y 0 en el teclado)",
+ "Arrastar: para os lados muda a largura, para cima e para baixo o centro (também com o botão direito, em qualquer ferramenta)": "Arrastrar: hacia los lados cambia el ancho, arriba y abajo el centro (también con el botón derecho, en cualquier herramienta)",
+ "Segure o botão esquerdo sobre a região": "Mantenga el botón izquierdo sobre la región",
+ "Clique na imagem": "Haga clic en la imagen",
+ "A imagem inteira na tela (ou duplo clique)": "La imagen entera en pantalla (o doble clic)",
+ "Zoom {}% · janela: centro {}, largura {}": "Zoom {}% · ventana: centro {}, ancho {}",
+ "Mover imagem": "Desplazar"
 }

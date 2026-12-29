@@ -162,6 +162,11 @@ def test_janela(env, tmp_path, monkeypatch):
     assert "mama direita 32 mm²" in d.lb_rede.text()
     q = d.quadros["R-CC"]
     assert not q.imagem.pixmap().isNull() and "32 mm²" in q.legenda.text() and not q.bt_prox.isVisible()
+    g = q.ampliar()                                    # 0.100.198: duplo clique → imagem grande, com o contorno
+    assert g is not None and g.visor.marcas is not None and hasattr(g, "cb_marcas")
+    assert J.camada_da_mascara(q.atual()) is not None
+    g.grab()
+    g.close()
     d.radios["acentuada"].setChecked(True)
     assert d.confirmar(True)
     assert C.guardada(repo, "7.7")["grau"] == "acentuada" and textos == ["Calcificações vasculares acentuadas."]

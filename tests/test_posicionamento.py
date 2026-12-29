@@ -146,3 +146,111 @@ def test_aplicacao_e_aviso():
     from ipe.ui.viewer.aplicacoes import APLICACOES
     assert "MG" in APLICACOES["posicionamento"].modalidades
     assert validacao.nao_validada("posicionamento")
+
+
+def test_repetida_escolher_e_ampliar(env, tmp_path):
+    """A técnica repetiu a MLO direita (a segunda com o peitoral curto): o médico escolhe qual imagem vale; a nota do
+    exame e a regra dos 10 mm seguem a escolhida. Duplo clique abre a imagem grande, onde também se corrige."""
+    from PySide6.QtWidgets import QApplication
+    QApplication.instance() or QApplication([])
+    from ipe.importer.scanner import Importer
+    paths, db, repo = env
+    pasta = tmp_path / "mg"
+    pasta.mkdir()
+    estudo = _exame(pasta)
+    img, _ = fantoma("MLO", lado="R", b=1500, h=1200, w=950, a=210, prof=650)
+    _dicom(pasta, "RMLO2.dcm", img, "MLO", "R", estudo)
+    Importer(db, paths.storage).import_paths([pasta])
+    m = P.medir_exame(repo, estudo)
+    ims = P.da_incidencia(m["imagens"], "R-MLO")
+    assert len(ims) == 2 and m["escolhidas"]["R-MLO"] == ims[-1]["sop"]
+    assert P.avaliada(m, "R-MLO") is ims[-1]
+    # estraga a 1ª (peitoral curto) e escolhe ela: a nota do exame piora; volta para a 2ª: melhora
+    x1, y1, x2, y2 = ims[0]["det"]["peitoral"]
+    m = P.mover_ponto(m, ims[0]["sop"], "", "peitoral_base", (x1 + 0.3 * (x2 - x1), y1 + 0.3 * (y2 - y1)))
+    boa = m["pgmi"]
+    m1 = P.escolher(m, "R-MLO", ims[0]["sop"])
+    assert m1["escolhidas"]["R-MLO"] == ims[0]["sop"]
+    assert P.PGMI.index(m1["pgmi"]) > P.PGMI.index(boa)
+    assert m1["falhas"].get("Peitoral até a altura da PNL") == 1
+    m2 = P.escolher(m1, "R-MLO", ims[1]["sop"])
+    assert m2["pgmi"] == boa
+    # escolha que não existe mais volta para a última
+    assert P.escolhidas_padrao(m["imagens"], {"R-MLO": "x"})["R-MLO"] == ims[-1]["sop"]
+    P.guardar(repo, estudo, m1)
+
+    from ipe.ui import posicionamento_exame as J
+
+    class Aba:
+        pass
+    aba = Aba()
+    aba.repo, aba.study_uid, aba.active = repo, estudo, None
+    d = J.PosicionamentoJanela(aba)
+    try:
+        q = d.quadros["R-MLO"]
+        assert q.bt_prox.isVisibleTo(d) and "1" in q.lb_qual.text() and q.im["sop"] == ims[0]["sop"]
+        assert not d.quadros["L-MLO"].bt_prox.isVisibleTo(d)
+        d._trocar("R-MLO", 1)
+        assert d.medida["escolhidas"]["R-MLO"] == ims[1]["sop"] and q.im["sop"] == ims[1]["sop"]
+        assert d.medida["pgmi"] == boa
+        assert d.conferir() and P.guardada(repo, estudo)["escolhidas"]["R-MLO"] == ims[1]["sop"]
+        # duplo clique → imagem grande; corrigir lá muda a medida
+        d._ampliar("R-MLO")
+        g = d.ampliadas[ims[1]["sop"]]
+        assert "marcar" in g.botoes and g.visor.w == 950 and g.visor.h == 1200
+        g.usar("marcar")
+        g.visor.marcado.emit(400.0, 500.0)
+        assert P.avaliada(d.medida, "R-MLO")["det"]["mamilo"] == [400.0, 500.0]
+        g.grab()
+        g.close()
+    finally:
+        d.close()
+
+
+def test_visor_zoom_mover_janela_lupa():
+    from PySide6.QtCore import QPoint, QPointF, Qt
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QApplication
+    QApplication.instance() or QApplication([])
+    from ipe.ui import imagem_ampliada as A
+    dados = np.tile(np.linspace(0, 1, 400, dtype=np.float32), (300, 1))
+    pintou = []
+    d = A.ImagemAmpliada(dados, "t", lambda p, px: pintou.append(px), lambda x, y: None)
+    try:
+        d.resize(800, 700)
+        d.show()
+        v = d.visor
+        v.ajustar()
+        z0 = v.zoom
+        v.zoom_em(2.0, QPointF(v.width() / 2, v.height() / 2))
+        assert abs(v.zoom - 2 * z0) < 1e-6
+        meio = QPointF(v.meio)
+        d.usar("mover")
+        QTest.mouseMove(v, QPoint(200, 200))
+        QTest.mousePress(v, Qt.LeftButton, Qt.NoModifier, QPoint(200, 200))
+        QTest.mouseMove(v, QPoint(260, 200))
+        QTest.mouseRelease(v, Qt.LeftButton, Qt.NoModifier, QPoint(260, 200))
+        assert v.meio.x() < meio.x()
+        d.usar("janela")
+        QTest.mousePress(v, Qt.LeftButton, Qt.NoModifier, QPoint(200, 200))
+        QTest.mouseMove(v, QPoint(100, 250))
+        QTest.mouseRelease(v, Qt.LeftButton, Qt.NoModifier, QPoint(100, 250))
+        assert v.largura_j < 1.0 and v.centro_j < 0.5
+        v.janela_original()
+        assert (v.centro_j, v.largura_j) == (0.5, 1.0)
+        d.usar("lupa")
+        QTest.mousePress(v, Qt.LeftButton, Qt.NoModifier, QPoint(300, 300))
+        assert v._lupa is not None
+        v.grab()
+        QTest.mouseRelease(v, Qt.LeftButton, Qt.NoModifier, QPoint(300, 300))
+        assert v._lupa is None and pintou
+        marcados = []
+        v.marcado.connect(lambda x, y: marcados.append((x, y)))
+        d.usar("marcar")
+        c = QPoint(v.width() // 2, v.height() // 2)
+        QTest.mouseClick(v, Qt.LeftButton, Qt.NoModifier, c)
+        x, y = marcados[-1]
+        assert abs(x - v.meio.x()) < 1 and abs(y - v.meio.y()) < 1
+        assert A.na_janela(np.array([0.0, 0.5, 1.0], np.float32), 0.5, 0.5).tolist() == [0, 127, 255]
+    finally:
+        d.close()
