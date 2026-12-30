@@ -19,7 +19,7 @@ on:
       mac_arm:
         description: "Máquina do GitHub para o chip Apple (se a macos-15 ficar na fila, tente outra)"
         type: choice
-        options: [macos-15, macos-14, macos-26]
+        options: [macos-15, macos-26]
         default: macos-15
 
 permissions:
