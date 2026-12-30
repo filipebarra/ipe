@@ -23,30 +23,47 @@ def nos_escolhidos(repo, ids) -> list[dict]:
         return []
 
 
-def enviar(net, repo, study_uid: str, series_uids, ids, rotulo: str, ferramenta: str | None = None) -> int:
+def enviar(net, repo, study_uid: str, series_uids, ids, rotulo: str, ferramenta: str | None = None,
+           ao_enfileirar=None) -> int:
     """Põe na fila um envio por destino. Devolve quantos destinos receberam o pedido.
 
     0.100.124: vale também o que se escolheu em Configurações ▸ CAD/IA ▸ "O que as IAs gravam e enviam": os
     destinos de todas as IAs entram junto com os da ferramenta, só vão as séries das classes marcadas (SEG,
     tabelas, overlay colorido) e, com o overlay ligado, a série colorida é criada antes (em segundo plano).
-    `ferramenta` ("abdome", "coluna", "figado"…): a escolha dela, em Configurações ▸ CAD/IA, vale por cima da global."""
+    `ferramenta` ("abdome", "coluna", "figado"…): a escolha dela, em Configurações ▸ CAD/IA, vale por cima da global.
+
+    0.100.198: `ao_enfileirar(jobs, n_destinos)` é chamado **sempre**, uma vez, com os trabalhos de envio que de fato
+    entraram na fila (lista vazia quando nada foi: sem séries, filtro que tirou todas, sem destino, erro) e quantos
+    destinos eram esperados. A rota de IAs só apaga o exame com a entrega confirmada de cada um."""
     from ipe.ai import saidas_ia as SI
+
+    def avisar(jobs, n) -> None:
+        if ao_enfileirar is not None:
+            try:
+                ao_enfileirar(list(jobs), n)
+            except Exception:  # noqa: BLE001
+                log.exception("rota de IAs: aviso do envio")
     series_uids = [u for u in (series_uids or []) if u]
     if net is None or not series_uids:
+        avisar([], 0)
         return 0
     ctx = SI.contexto()
     settings = ctx.get("settings")
     nos = nos_escolhidos(repo, SI.ids_de_destino(settings, ids, ferramenta))
 
     def mandar(lista) -> None:
-        lista = SI.filtrar(repo, settings, lista, ferramenta)
-        if not lista:
-            return
-        for no in nos:
-            try:
-                net.send(no, None, [study_uid], f"{rotulo} → {no.get('name', '')}", series_uids=lista)
-            except Exception:  # noqa: BLE001
-                log.exception("enviar %s para %s", rotulo, no.get("name"))
+        jobs = []
+        try:
+            lista = SI.filtrar(repo, settings, lista, ferramenta)
+            for no in (nos if lista else []):
+                try:
+                    job = net.send(no, None, [study_uid], f"{rotulo} → {no.get('name', '')}", series_uids=lista)
+                    if job is not None:
+                        jobs.append(job)
+                except Exception:  # noqa: BLE001
+                    log.exception("enviar %s para %s", rotulo, no.get("name"))
+        finally:
+            avisar(jobs, len(nos))
 
     if settings is not None and SI.efetivo(settings, "overlay", ferramenta) and ctx.get("db") is not None:
         def trabalho():

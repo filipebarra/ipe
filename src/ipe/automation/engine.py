@@ -196,8 +196,7 @@ class AutomationEngine(QObject):
             if not out:
                 TA.REGISTRO.mudar(tid, TA.VAZIO, mensagem="nada para gravar")
                 return
-            n = MS.enviar(self.net, repo, settings, study_uid, out)
-            self.vigiar_rota(study_uid, n)
+            n = MS.enviar(self.net, repo, settings, study_uid, out, ao_enfileirar=self.vigiar_rota(study_uid))
             TA.REGISTRO.mudar(tid, TA.PRONTO, mensagem="SR gravado" + (f" e enviado a {n} destino(s)" if n else ""))
             self.changed.emit()
 
@@ -304,23 +303,44 @@ class AutomationEngine(QObject):
 
     # ------------------------------------------------------------ chegada de exames
     # ------------------------------------------------------------ 0.100.198: rota de IAs
-    def vigiar_rota(self, study_uid: str, n_destinos: int) -> None:
-        """Uma IA automática mandou o resultado a `n_destinos`: com "apagar depois do envio" ligado, o exame passa a
-        ser vigiado e sai do banco quando tudo terminou bem (ver `conferir_rota`)."""
+    def vigiar_rota(self, study_uid: str):
+        """Antes de uma IA automática mandar o resultado: com "apagar depois do envio" ligado, devolve o aviso que o
+        envio chama com os trabalhos que de fato entraram na fila (`destinos.enviar(ao_enfileirar=…)`); desligado,
+        None. O exame só sai do banco com **confirmação positiva de cada destino esperado** (`conferir_rota`)."""
         from ipe.ai import saidas_ia as SI
-        if not n_destinos or not study_uid or SI.apagar_apos_envio(self.settings) == SI.MANTER:
-            return
-        r = self._rota.setdefault(study_uid, {"falhou": "", "ultimo": time.monotonic()})
+        if not study_uid or SI.apagar_apos_envio(self.settings) == SI.MANTER:
+            return None
+        r = self._rota.setdefault(study_uid, {"falhou": "", "ultimo": time.monotonic(), "pendentes": 0,
+                                              "esperados": set(), "ok": set()})
+        r["pendentes"] += 1
         r["ultimo"] = time.monotonic()
+
+        def enfileirados(jobs, n_destinos: int) -> None:
+            r["pendentes"] = max(0, r["pendentes"] - 1)
+            r["ultimo"] = time.monotonic()
+            if not jobs:
+                r["falhou"] = r["falhou"] or "nada foi enviado (sem séries depois do filtro, ou sem destino)"
+            elif len(jobs) < n_destinos:
+                r["falhou"] = r["falhou"] or f"{n_destinos - len(jobs)} destino(s) não entraram na fila"
+            for j in jobs:
+                r["esperados"].add(j.id)
+                if getattr(j, "status", "") in ("done", "error", "cancelled"):
+                    self._rota_envio_terminou(j)
+        return enfileirados
 
     def _rota_envio_terminou(self, job) -> None:
         for uid in job.study_uids or []:
             r = self._rota.get(uid)
-            if r is None:
+            if r is None or job.id not in r["esperados"]:
                 continue
             r["ultimo"] = time.monotonic()
-            if job.status != "done":
+            a_enviar, enviadas = int(getattr(job, "a_enviar", 0) or 0), int(getattr(job, "enviadas", 0) or 0)
+            if job.status == "done" and a_enviar > 0 and enviadas == a_enviar:
+                r["ok"].add(job.id)
+            elif job.status != "done":
                 r["falhou"] = r["falhou"] or (job.message or job.status)
+            else:
+                r["falhou"] = r["falhou"] or f"entrega não confirmada ({enviadas} de {a_enviar} arquivos)"
 
     def _pendente_na_rota(self, uid: str) -> str:
         """Por que ainda não dá para apagar ("" = pode)."""
@@ -358,11 +378,13 @@ class AutomationEngine(QObject):
             except Exception:  # noqa: BLE001
                 pass
             nome = f"{info.get('patient_name', '')} {info.get('description', '')}".strip() or uid
-            if r["falhou"]:
+            if r["falhou"] and not r["pendentes"]:
                 del self._rota[uid]
                 self.repo.add_job_run("rota_ia", "Rota de IAs", "error", 0,
                                       f"{nome}: não apaguei — envio com erro ({r['falhou']})", None, datetime.now())
                 continue
+            if r["falhou"] or r["pendentes"] or not r["esperados"] or r["ok"] != r["esperados"]:
+                continue                     # falta confirmar a entrega em algum destino
             if self._pendente_na_rota(uid):
                 continue
             del self._rota[uid]
@@ -538,9 +560,9 @@ class AutomationEngine(QObject):
             if out and out.get("corrigidas"):
                 self.implante_corrigido.emit(study_uid)
                 from ipe.automation import destinos as DEST
-                self.vigiar_rota(study_uid, DEST.enviar(
-                    self.net, self.repo, study_uid, out.get("series"),
-                    IMP.config(self.settings, IMP.CHAVE_DESTINOS), f"Sem implante: {nome}", "implante"))
+                DEST.enviar(self.net, self.repo, study_uid, out.get("series"),
+                            IMP.config(self.settings, IMP.CHAVE_DESTINOS), f"Sem implante: {nome}", "implante",
+                            ao_enfileirar=self.vigiar_rota(study_uid))
             self.changed.emit()
 
         self.net.run_async(trabalho, pronto)
@@ -684,9 +706,9 @@ class AutomationEngine(QObject):
                                           f"{nome}: {DCE.resumo(out)}", None, inicio)
                 if out.get("geradas"):
                     from ipe.automation import destinos as DEST
-                    self.vigiar_rota(study_uid, DEST.enviar(
-                        self.net, self.repo, study_uid, out.get("series"),
-                        DCE.config(settings, DCE.CHAVE_DESTINOS), f"Dinâmica alinhada: {nome}", "dce"))
+                    DEST.enviar(self.net, self.repo, study_uid, out.get("series"),
+                                DCE.config(settings, DCE.CHAVE_DESTINOS), f"Dinâmica alinhada: {nome}", "dce",
+                                ao_enfileirar=self.vigiar_rota(study_uid))
             self.changed.emit()
 
         self.net.run_async(trabalho, pronto)
@@ -1227,8 +1249,8 @@ class AutomationEngine(QObject):
                 self.repo.add_job_run("segmentacao", titulo, "ok", n_itens, f"{nome}: {resumo}", None, inicio)
                 TA.REGISTRO.mudar(tid, TA.PRONTO, etapa="", mensagem=resumo)
                 from ipe.automation import destinos as DEST
-                self.vigiar_rota(study_uid, DEST.enviar(self.net, self.repo, study_uid, saida.get("series"), destinos,
-                                                        f"{titulo}: {nome}", tipo))
+                DEST.enviar(self.net, self.repo, study_uid, saida.get("series"), destinos, f"{titulo}: {nome}", tipo,
+                            ao_enfileirar=self.vigiar_rota(study_uid))
                 self.segmentacao_pronta.emit(study_uid, saida)
             except Exception as e:  # noqa: BLE001
                 if t.cancelado:

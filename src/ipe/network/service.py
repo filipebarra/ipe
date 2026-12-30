@@ -81,6 +81,10 @@ class Job:
     transito: bool = False              # 0.100.110: no servidor: download de passagem (sem regras de chegada)
     apagar_apos_copia: bool = False     # 0.100.110: no servidor: apagar quando o cliente avisar que copiou
     servidor_id: int = 0                # 0.100.110: no cliente: o número do download lá no servidor
+    #: 0.100.198: envio — quantos arquivos havia para mandar e quantos o destino aceitou (a rota de IAs só apaga
+    #: com entrega confirmada: a_enviar > 0 e enviadas == a_enviar)
+    a_enviar: int = 0
+    enviadas: int = 0
     sem_regras: bool = False            # 0.100.115: lote "só baixar": as regras da chegada não rodam neste download
     #: 0.100.198: séries que não vieram inteiras (uid → motivo). O download termina "Concluído", mas incompleto:
     #: a lista diz o que falta e o botão "Baixar o que faltou" pede só isso.
@@ -791,7 +795,9 @@ class NetworkService(QObject):
                          for i in self.repo.instances_for_series(se) if i.get("sop_uid") in quero and i.get("path")]
             else:
                 files = [f for uid in job.study_uids for f in self._arquivos_para_enviar(uid, job.series_uids)]
+            job.a_enviar = len(files)
             sent, failed = cli.store(t, files, progress, job.cancel)
+            job.enviadas = int(sent or 0)
             self._audit_identity("envio", job.node, job.identity, f"{job.label} ({sent} imagens)")
             if failed:
                 raise DicomError(f"{sent} enviadas, {failed} com falha")

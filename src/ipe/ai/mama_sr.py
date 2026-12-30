@@ -97,9 +97,11 @@ def gravar_sem_conferir(repo, db, storage_root, study_uid: str) -> dict | None:
     return out
 
 
-def enviar(net, repo, settings, study_uid: str, out: dict | None) -> int:
+def enviar(net, repo, settings, study_uid: str, out: dict | None, ao_enfileirar=None) -> int:
     """Manda o SR, as imagens marcadas e o resumo para os nós de Preferências ▸ CAD/IA (0.100.78)."""
     if not out or not out.get("series"):
+        if ao_enfileirar is not None:
+            ao_enfileirar([], 0)
         return 0
     from ipe.automation import destinos as DEST
     from ipe.automation import mama_auto as MA
@@ -109,7 +111,8 @@ def enviar(net, repo, settings, study_uid: str, out: dict | None) -> int:
     except Exception:  # noqa: BLE001
         pass
     nome = f"{info.get('patient_name', '')} {info.get('description', '')}".strip()
-    return DEST.enviar(net, repo, study_uid, out["series"], MA.destinos(settings), f"Densidade e calcificações: {nome}", "mama")
+    return DEST.enviar(net, repo, study_uid, out["series"], MA.destinos(settings), f"Densidade e calcificações: {nome}", "mama",
+                      ao_enfileirar=ao_enfileirar)
 
 
 def depois_de_confirmar(repo, db, storage_root, study_uid: str, quem: str = "",

@@ -144,9 +144,9 @@ class CadIaTab(QWidget):
         self.c_out_apagar.setCurrentIndex(max(0, self.c_out_apagar.findData(SI.apagar_apos_envio(settings))))
         self.c_out_apagar.setToolTip(
             "Para usar o Ipê como rota de IAs: recebe o exame, roda as IAs automáticas, devolve o resultado ao PACS "
-            "e não guarda o exame. Só apaga quando todos os envios terminaram sem erro, nenhuma IA está rodando ou "
-            "na fila para o exame, não chegam imagens dele há 2 minutos e ele não está aberto. Exame com cadeado, "
-            "com envio com erro ou sem resultado enviado fica. A lixeira segue o prazo de Automação ▸ Limpeza; "
+            "e não guarda o exame. Só apaga com a entrega confirmada por cada destino esperado (todos os arquivos "
+            "aceitos), nenhuma IA rodando ou na fila para o exame, nenhuma imagem dele chegando há 2 minutos e o "
+            "exame fechado. Exame com cadeado, com envio com erro ou incompleto, ou sem resultado enviado fica. A lixeira segue o prazo de Automação ▸ Limpeza; "
             "apagar definitivamente não tem volta. As IAs rodadas à mão não apagam nada.")
         ha.addWidget(self.c_out_apagar, 1)
         gl.addLayout(ha)

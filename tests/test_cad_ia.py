@@ -299,12 +299,25 @@ def test_layout_lista_a_esquerda_configuracoes_a_direita(env):
 
 
 # ------------------------------------------------------------------ 0.100.198: rota de IAs
-@pytest.mark.parametrize("modo", ["lixeira", "definitivo"])
-def test_rota_de_ias_apaga_depois_do_envio(env, tmp_path, monkeypatch, modo):
-    """Com "apagar depois do envio": o exame sai do banco só quando os envios terminaram bem, nenhuma IA está ativa,
-    não chegam imagens, não está aberto e passou a espera. Envio com erro ou cadeado: fica."""
-    from types import SimpleNamespace
+class _RedeRota(_Rede):
+    """Rede falsa que devolve um trabalho de envio por destino, como a de verdade."""
 
+    def __init__(self):
+        super().__init__()
+        self.jobs = []
+        self._n = 900
+
+    def send(self, node, identity, study_uids, label, series_uids=None):
+        from types import SimpleNamespace
+        super().send(node, identity, study_uids, label, series_uids)
+        self._n += 1
+        j = SimpleNamespace(id=self._n, kind="send", study_uids=list(study_uids), status="queued", message="",
+                            active=True, a_enviar=0, enviadas=0, node=node)
+        self.jobs.append(j)
+        return j
+
+
+def _rota(env, tmp_path, monkeypatch, modo="definitivo", nos=1):
     from PySide6.QtWidgets import QApplication
 
     from ipe.ai import saidas_ia as SI
@@ -312,71 +325,121 @@ def test_rota_de_ias_apaga_depois_do_envio(env, tmp_path, monkeypatch, modo):
     QApplication.instance() or QApplication([])
     paths, db, repo = env
     uid, _s = _exame_ct(env, tmp_path)
-    no = _no(repo)
+    ids = [_no(repo, f"PACS-{k}") for k in range(nos)]
     st = _settings(paths)
     st.set(TS.CHAVE_AUTO, True)
-    st.set(TS.CHAVE_DESTINOS, [no])
+    st.set(TS.CHAVE_DESTINOS, ids)
     st.set(TS.CHAVE_COUINAUD, False)
     st.set(SI.CHAVE_APAGAR, modo)
-    rede = _Rede()
-    rede.jobs = []
+    rede = _RedeRota()
     abertos = set()
     eng = E.AutomationEngine(repo, db, rede, st, paths, open_uids=lambda: abertos)
     eng._seg_simular = True
-    assert eng.segmentar_orgaos(uid) and rede.envios and uid in eng._rota
     relogio = [1000.0]
     monkeypatch.setattr(E.time, "monotonic", lambda: relogio[0])
-    eng._rota[uid]["ultimo"] = 1000.0
-    job = SimpleNamespace(id=901, kind="send", study_uids=[uid], status="running", message="", active=True)
-    rede.jobs.append(job)
-    relogio[0] += 500
-    assert eng.conferir_rota() == 0 and repo.study_info(uid)          # envio em andamento
-    job.status, job.active = "done", False
+    return E, eng, rede, repo, uid, relogio, abertos, paths
+
+
+def _terminar(eng, job, status="done", a_enviar=10, enviadas=10, msg=""):
+    job.status, job.active, job.a_enviar, job.enviadas, job.message = status, False, a_enviar, enviadas, msg
     eng.on_job_finished(job)
-    assert eng.conferir_rota() == 0 and repo.study_info(uid)          # espera de 2 minutos depois do envio
+
+
+@pytest.mark.parametrize("modo", ["lixeira", "definitivo"])
+def test_rota_de_ias_apaga_so_com_entrega_confirmada(env, tmp_path, monkeypatch, modo):
+    """Sai do banco só com cada destino esperado confirmando a entrega (arquivos enviados = arquivos a enviar), sem
+    IA ativa, sem imagem chegando, fechado e depois da espera."""
+    E, eng, rede, repo, uid, relogio, abertos, paths = _rota(env, tmp_path, monkeypatch, modo, nos=2)
+    assert eng.segmentar_orgaos(uid) and len(rede.jobs) == 2
+    r = eng._rota[uid]
+    assert r["esperados"] == {j.id for j in rede.jobs} and not r["pendentes"]
+    relogio[0] += 500
+    assert eng.conferir_rota() == 0 and repo.study_info(uid)              # nenhum confirmou
+    _terminar(eng, rede.jobs[0])
+    relogio[0] += 500
+    assert eng.conferir_rota() == 0 and repo.study_info(uid)              # falta o segundo destino
+    _terminar(eng, rede.jobs[1])
+    assert eng.conferir_rota() == 0 and repo.study_info(uid)              # espera depois do último envio
     relogio[0] += E.ESPERA_ROTA + 1
     abertos.add(uid)
-    assert eng.conferir_rota() == 0 and repo.study_info(uid)          # aberto na tela
+    assert eng.conferir_rota() == 0 and repo.study_info(uid)              # aberto na tela
     abertos.clear()
     assert eng.conferir_rota() == 1 and repo.study_info(uid) is None and uid not in eng._rota
-    runs = [r for r in repo.job_runs() if r["kind"] == "rota_ia"]
-    assert runs and runs[0]["status"] == "ok"
-    lixo = list((paths.data / "Lixeira").rglob("manifest.json"))
-    assert bool(lixo) == (modo == "lixeira")
+    assert [r for r in repo.job_runs() if r["kind"] == "rota_ia"][0]["status"] == "ok"
+    assert bool(list((paths.data / "Lixeira").rglob("manifest.json"))) == (modo == "lixeira")
+
+
+def test_rota_de_ias_filtro_sem_series_nao_apaga(env, tmp_path, monkeypatch):
+    """O caso da revisão: o filtro tira todas as séries, nada entra na fila — o exame não pode sair do banco."""
+    from ipe.ai import saidas_ia as SI
+    monkeypatch.setattr(SI, "filtrar", lambda repo, settings, lista, ferramenta=None: [])
+    E, eng, rede, repo, uid, relogio, abertos, _p = _rota(env, tmp_path, monkeypatch)
+    assert eng.segmentar_orgaos(uid) and rede.jobs == []
+    relogio[0] += 10 * E.ESPERA_ROTA
+    assert eng.conferir_rota() == 0 and repo.study_info(uid) and uid not in eng._rota
+    assert any("nada foi enviado" in r["message"] for r in repo.job_runs() if r["kind"] == "rota_ia")
+
+
+def test_rota_de_ias_sem_destino_ou_entrega_parcial_nao_apaga(env, tmp_path, monkeypatch):
+    E, eng, rede, repo, uid, relogio, abertos, _p = _rota(env, tmp_path, monkeypatch, nos=0)
+    assert eng.segmentar_orgaos(uid) and rede.jobs == []                  # sem destino: nada enviado
+    relogio[0] += 10 * E.ESPERA_ROTA
+    assert eng.conferir_rota() == 0 and repo.study_info(uid)
+    # "Concluído" com 0 arquivos, ou só parte deles: não é entrega confirmada
+    for a_enviar, enviadas in ((0, 0), (10, 7)):
+        cb = eng.vigiar_rota(uid)
+        j = rede.send({"name": "X"}, None, [uid], "t", ["s"])
+        cb([j], 1)
+        _terminar(eng, j, a_enviar=a_enviar, enviadas=enviadas)
+        relogio[0] += 10 * E.ESPERA_ROTA
+        assert eng.conferir_rota() == 0 and repo.study_info(uid)
+    assert any("entrega não confirmada" in r["message"] for r in repo.job_runs() if r["kind"] == "rota_ia")
 
 
 def test_rota_de_ias_nao_apaga_com_erro_cadeado_ou_desligada(env, tmp_path, monkeypatch):
-    from types import SimpleNamespace
-
-    from PySide6.QtWidgets import QApplication
-
     from ipe.ai import saidas_ia as SI
-    from ipe.automation import engine as E
-    QApplication.instance() or QApplication([])
-    paths, db, repo = env
-    uid, _s = _exame_ct(env, tmp_path)
-    no = _no(repo)
-    st = _settings(paths)
-    st.set(TS.CHAVE_AUTO, True)
-    st.set(TS.CHAVE_DESTINOS, [no])
-    st.set(TS.CHAVE_COUINAUD, False)
-    assert SI.apagar_apos_envio(st) == SI.MANTER                       # padrão: mantém
-    rede = _Rede()
-    rede.jobs = []
-    eng = E.AutomationEngine(repo, db, rede, st, paths)
-    eng._seg_simular = True
-    assert eng.segmentar_orgaos(uid) and uid not in eng._rota
-    st.set(SI.CHAVE_APAGAR, SI.DEFINITIVO)
-    eng.vigiar_rota(uid, 1)
-    relogio = [5000.0]
-    monkeypatch.setattr(E.time, "monotonic", lambda: relogio[0])
-    eng.on_job_finished(SimpleNamespace(id=902, kind="send", study_uids=[uid], status="error", message="recusado",
-                                        active=False))
-    relogio[0] += 1000
+    E, eng, rede, repo, uid, relogio, abertos, _p = _rota(env, tmp_path, monkeypatch, modo=SI.MANTER)
+    assert eng.segmentar_orgaos(uid) and uid not in eng._rota and eng.vigiar_rota(uid) is None   # padrão: mantém
+    for j in rede.jobs:                                                   # o envio da segmentação já terminou
+        j.active = False
+    eng.settings.set(SI.CHAVE_APAGAR, SI.DEFINITIVO)
+    cb = eng.vigiar_rota(uid)
+    j1, j2 = rede.send({"name": "A"}, None, [uid], "a", ["s"]), rede.send({"name": "B"}, None, [uid], "b", ["s"])
+    cb([j1, j2], 2)
+    _terminar(eng, j1)
+    _terminar(eng, j2, status="error", a_enviar=10, enviadas=3, msg="recusado")
+    relogio[0] += 10 * E.ESPERA_ROTA
     assert eng.conferir_rota() == 0 and repo.study_info(uid)
-    assert any("envio com erro" in r["message"] for r in repo.job_runs() if r["kind"] == "rota_ia")
-    eng.vigiar_rota(uid, 1)
+    assert any("recusado" in r["message"] for r in repo.job_runs() if r["kind"] == "rota_ia")
+    cb = eng.vigiar_rota(uid)                                             # um destino não entrou na fila
+    j3 = rede.send({"name": "A"}, None, [uid], "a", ["s"])
+    cb([j3], 2)
+    _terminar(eng, j3)
+    relogio[0] += 10 * E.ESPERA_ROTA
+    assert eng.conferir_rota() == 0 and repo.study_info(uid)
+    cb = eng.vigiar_rota(uid)                                             # tudo certo, mas com cadeado
+    j4 = rede.send({"name": "A"}, None, [uid], "a", ["s"])
+    cb([j4], 1)
+    _terminar(eng, j4)
     repo.set_locked(uid, True)
-    relogio[0] += 1000
-    assert eng.conferir_rota() == 0 and repo.study_info(uid)           # cadeado
+    relogio[0] += 10 * E.ESPERA_ROTA
+    assert eng.conferir_rota() == 0 and repo.study_info(uid)
     assert any("cadeado" in r["message"] for r in repo.job_runs() if r["kind"] == "rota_ia")
+
+
+def test_destinos_avisa_o_que_entrou_na_fila(env, tmp_path, monkeypatch):
+    """`destinos.enviar` sempre avisa, com os trabalhos que de fato entraram na fila."""
+    from ipe.ai import saidas_ia as SI
+    from ipe.automation import destinos as DEST
+    paths, db, repo = env
+    a, b = _no(repo, "A"), _no(repo, "B")
+    rede = _RedeRota()
+    avisos = []
+    monkeypatch.setattr(SI, "contexto", lambda: {"settings": None})
+    monkeypatch.setattr(SI, "ids_de_destino", lambda st, ids, f=None: ids)
+    monkeypatch.setattr(SI, "filtrar", lambda repo, st, lista, f=None: lista)
+    DEST.enviar(rede, repo, "1.2", ["s1"], [a, b], "t", ao_enfileirar=lambda js, n: avisos.append((len(js), n)))
+    DEST.enviar(rede, repo, "1.2", [], [a, b], "t", ao_enfileirar=lambda js, n: avisos.append((len(js), n)))
+    monkeypatch.setattr(SI, "filtrar", lambda repo, st, lista, f=None: [])
+    DEST.enviar(rede, repo, "1.2", ["s1"], [a, b], "t", ao_enfileirar=lambda js, n: avisos.append((len(js), n)))
+    assert avisos == [(2, 2), (0, 0), (0, 2)]
