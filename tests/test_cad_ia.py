@@ -296,3 +296,87 @@ def test_layout_lista_a_esquerda_configuracoes_a_direita(env):
     assert h.e_p_nome.text() == h.protos[1]["name"]
     h.c_p_ativo.setChecked(False)
     assert h.protos[1]["enabled"] is False and h.l_protos.item(1).text().endswith("desligado")
+
+
+# ------------------------------------------------------------------ 0.100.198: rota de IAs
+@pytest.mark.parametrize("modo", ["lixeira", "definitivo"])
+def test_rota_de_ias_apaga_depois_do_envio(env, tmp_path, monkeypatch, modo):
+    """Com "apagar depois do envio": o exame sai do banco só quando os envios terminaram bem, nenhuma IA está ativa,
+    não chegam imagens, não está aberto e passou a espera. Envio com erro ou cadeado: fica."""
+    from types import SimpleNamespace
+
+    from PySide6.QtWidgets import QApplication
+
+    from ipe.ai import saidas_ia as SI
+    from ipe.automation import engine as E
+    QApplication.instance() or QApplication([])
+    paths, db, repo = env
+    uid, _s = _exame_ct(env, tmp_path)
+    no = _no(repo)
+    st = _settings(paths)
+    st.set(TS.CHAVE_AUTO, True)
+    st.set(TS.CHAVE_DESTINOS, [no])
+    st.set(TS.CHAVE_COUINAUD, False)
+    st.set(SI.CHAVE_APAGAR, modo)
+    rede = _Rede()
+    rede.jobs = []
+    abertos = set()
+    eng = E.AutomationEngine(repo, db, rede, st, paths, open_uids=lambda: abertos)
+    eng._seg_simular = True
+    assert eng.segmentar_orgaos(uid) and rede.envios and uid in eng._rota
+    relogio = [1000.0]
+    monkeypatch.setattr(E.time, "monotonic", lambda: relogio[0])
+    eng._rota[uid]["ultimo"] = 1000.0
+    job = SimpleNamespace(id=901, kind="send", study_uids=[uid], status="running", message="", active=True)
+    rede.jobs.append(job)
+    relogio[0] += 500
+    assert eng.conferir_rota() == 0 and repo.study_info(uid)          # envio em andamento
+    job.status, job.active = "done", False
+    eng.on_job_finished(job)
+    assert eng.conferir_rota() == 0 and repo.study_info(uid)          # espera de 2 minutos depois do envio
+    relogio[0] += E.ESPERA_ROTA + 1
+    abertos.add(uid)
+    assert eng.conferir_rota() == 0 and repo.study_info(uid)          # aberto na tela
+    abertos.clear()
+    assert eng.conferir_rota() == 1 and repo.study_info(uid) is None and uid not in eng._rota
+    runs = [r for r in repo.job_runs() if r["kind"] == "rota_ia"]
+    assert runs and runs[0]["status"] == "ok"
+    lixo = list((paths.data / "Lixeira").rglob("manifest.json"))
+    assert bool(lixo) == (modo == "lixeira")
+
+
+def test_rota_de_ias_nao_apaga_com_erro_cadeado_ou_desligada(env, tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from PySide6.QtWidgets import QApplication
+
+    from ipe.ai import saidas_ia as SI
+    from ipe.automation import engine as E
+    QApplication.instance() or QApplication([])
+    paths, db, repo = env
+    uid, _s = _exame_ct(env, tmp_path)
+    no = _no(repo)
+    st = _settings(paths)
+    st.set(TS.CHAVE_AUTO, True)
+    st.set(TS.CHAVE_DESTINOS, [no])
+    st.set(TS.CHAVE_COUINAUD, False)
+    assert SI.apagar_apos_envio(st) == SI.MANTER                       # padrão: mantém
+    rede = _Rede()
+    rede.jobs = []
+    eng = E.AutomationEngine(repo, db, rede, st, paths)
+    eng._seg_simular = True
+    assert eng.segmentar_orgaos(uid) and uid not in eng._rota
+    st.set(SI.CHAVE_APAGAR, SI.DEFINITIVO)
+    eng.vigiar_rota(uid, 1)
+    relogio = [5000.0]
+    monkeypatch.setattr(E.time, "monotonic", lambda: relogio[0])
+    eng.on_job_finished(SimpleNamespace(id=902, kind="send", study_uids=[uid], status="error", message="recusado",
+                                        active=False))
+    relogio[0] += 1000
+    assert eng.conferir_rota() == 0 and repo.study_info(uid)
+    assert any("envio com erro" in r["message"] for r in repo.job_runs() if r["kind"] == "rota_ia")
+    eng.vigiar_rota(uid, 1)
+    repo.set_locked(uid, True)
+    relogio[0] += 1000
+    assert eng.conferir_rota() == 0 and repo.study_info(uid)           # cadeado
+    assert any("cadeado" in r["message"] for r in repo.job_runs() if r["kind"] == "rota_ia")

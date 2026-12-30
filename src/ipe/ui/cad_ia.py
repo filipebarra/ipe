@@ -134,6 +134,22 @@ class CadIaTab(QWidget):
         gl.addWidget(QLabel("Enviar também ao(s) destino(s) — vale para todas as IAs, além dos de cada ferramenta:"))
         self.l_out_dest = _lista_de_nos(self.repo, SI.destinos(settings))
         gl.addWidget(self.l_out_dest)
+        # 0.100.198: rota de IAs — receber, processar, devolver ao PACS e não guardar o exame
+        ha = QHBoxLayout()
+        ha.addWidget(QLabel("Depois que o resultado chegou aos destinos (IAs automáticas):"))
+        self.c_out_apagar = QComboBox()
+        for rot, val in (("Manter o exame no banco", SI.MANTER), ("Mandar o exame para a lixeira", SI.LIXEIRA),
+                         ("Apagar o exame definitivamente", SI.DEFINITIVO)):
+            self.c_out_apagar.addItem(rot, val)
+        self.c_out_apagar.setCurrentIndex(max(0, self.c_out_apagar.findData(SI.apagar_apos_envio(settings))))
+        self.c_out_apagar.setToolTip(
+            "Para usar o Ipê como rota de IAs: recebe o exame, roda as IAs automáticas, devolve o resultado ao PACS "
+            "e não guarda o exame. Só apaga quando todos os envios terminaram sem erro, nenhuma IA está rodando ou "
+            "na fila para o exame, não chegam imagens dele há 2 minutos e ele não está aberto. Exame com cadeado, "
+            "com envio com erro ou sem resultado enviado fica. A lixeira segue o prazo de Automação ▸ Limpeza; "
+            "apagar definitivamente não tem volta. As IAs rodadas à mão não apagam nada.")
+        ha.addWidget(self.c_out_apagar, 1)
+        gl.addLayout(ha)
         lay.addWidget(gs)
 
         esq = QWidget()
@@ -783,6 +799,7 @@ class CadIaTab(QWidget):
         s.set(SI.CHAVE_TABELAS, self.c_out_tab.isChecked())
         s.set(SI.CHAVE_OVERLAY, self.c_out_ovl.isChecked())
         s.set(SI.CHAVE_DESTINOS, _marcados(self.l_out_dest))
+        s.set(SI.CHAVE_APAGAR, self.c_out_apagar.currentData() or SI.MANTER)
         s.set(TS.CHAVE_AUTO, self.c_seg_auto.isChecked())
         s.set(TS.CHAVE_EXAME_CONTEM, self.e_seg_exame.text().strip())
         s.set(TS.CHAVE_MODALIDADES, [m for m, c in (("CT", self.c_seg_ct), ("MR", self.c_seg_mr)) if c.isChecked()])

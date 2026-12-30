@@ -25,6 +25,7 @@ from ipe.automation.rules import (
 
 log = logging.getLogger(__name__)
 QUIET_SECONDS = 15          # exame "terminou de chegar" depois deste tempo sem imagens novas
+ESPERA_ROTA = 120           # 0.100.198: rota de IAs — segundos de calma (sem envio, IA ou imagem) antes de apagar
 
 
 
@@ -66,6 +67,8 @@ class AutomationEngine(QObject):
         from ipe.ai import saidas_ia as SI
         SI.registrar(self.settings, self.db, self.storage)      # 0.100.124: série colorida e destinos de todas as IAs
         self._arriving: dict[str, float] = {}         # estudo -> última imagem recebida
+        self._ultima_imagem: dict[str, float] = {}    # 0.100.198: estudo -> última imagem (novo ou não)
+        self._rota: dict[str, dict] = {}              # 0.100.198: estudos a apagar depois que o resultado foi enviado
         self._recent_prefetch: dict[str, float] = {}  # estudo -> quando buscou anteriores
         self._job_tags: dict[int, dict] = {}          # tarefa de download -> o que fazer ao terminar
         self._implante_rodando: set[str] = set()      # exames com a correção do implante em curso
@@ -194,6 +197,7 @@ class AutomationEngine(QObject):
                 TA.REGISTRO.mudar(tid, TA.VAZIO, mensagem="nada para gravar")
                 return
             n = MS.enviar(self.net, repo, settings, study_uid, out)
+            self.vigiar_rota(study_uid, n)
             TA.REGISTRO.mudar(tid, TA.PRONTO, mensagem="SR gravado" + (f" e enviado a {n} destino(s)" if n else ""))
             self.changed.emit()
 
@@ -237,6 +241,7 @@ class AutomationEngine(QObject):
         for r in self.repo.rules("gestao"):
             if r["active"] and r["next_run"] is not None and r["next_run"] <= now:
                 self.rodar_gestao(r, now)
+        self.conferir_rota()
         # exames que terminaram de chegar
         t = time.monotonic()
         for uid, last in list(self._arriving.items()):
@@ -298,14 +303,109 @@ class AutomationEngine(QObject):
         self.net.search(nodes, ident, filters, done)
 
     # ------------------------------------------------------------ chegada de exames
+    # ------------------------------------------------------------ 0.100.198: rota de IAs
+    def vigiar_rota(self, study_uid: str, n_destinos: int) -> None:
+        """Uma IA automática mandou o resultado a `n_destinos`: com "apagar depois do envio" ligado, o exame passa a
+        ser vigiado e sai do banco quando tudo terminou bem (ver `conferir_rota`)."""
+        from ipe.ai import saidas_ia as SI
+        if not n_destinos or not study_uid or SI.apagar_apos_envio(self.settings) == SI.MANTER:
+            return
+        r = self._rota.setdefault(study_uid, {"falhou": "", "ultimo": time.monotonic()})
+        r["ultimo"] = time.monotonic()
+
+    def _rota_envio_terminou(self, job) -> None:
+        for uid in job.study_uids or []:
+            r = self._rota.get(uid)
+            if r is None:
+                continue
+            r["ultimo"] = time.monotonic()
+            if job.status != "done":
+                r["falhou"] = r["falhou"] or (job.message or job.status)
+
+    def _pendente_na_rota(self, uid: str) -> str:
+        """Por que ainda não dá para apagar ("" = pode)."""
+        from ipe.ai import tarefas as TA
+        if any(j.active and j.kind == "send" and uid in (j.study_uids or []) for j in list(self.net.jobs)):
+            return "envio em andamento"
+        if TA.REGISTRO.ativas(uid):
+            return "IA rodando ou na fila"
+        agora = time.monotonic()
+        if uid in self._arriving or agora - self._ultima_imagem.get(uid, 0.0) < ESPERA_ROTA:
+            return "imagens chegando"
+        if agora - self._rota[uid]["ultimo"] < ESPERA_ROTA:
+            return "esperando"
+        try:
+            if uid in (self.open_uids() or set()):
+                return "aberto"
+        except Exception:  # noqa: BLE001
+            pass
+        return ""
+
+    def conferir_rota(self) -> int:
+        """Apaga (ou manda para a lixeira) os exames vigiados cujo resultado já chegou a todos os destinos sem erro.
+        Devolve quantos saíram."""
+        from ipe.ai import saidas_ia as SI
+        modo = SI.apagar_apos_envio(self.settings)
+        if modo == SI.MANTER:
+            self._rota.clear()
+            return 0
+        n = 0
+        for uid in list(self._rota):
+            r = self._rota[uid]
+            info = {}
+            try:
+                info = self.repo.study_info(uid) or {}
+            except Exception:  # noqa: BLE001
+                pass
+            nome = f"{info.get('patient_name', '')} {info.get('description', '')}".strip() or uid
+            if r["falhou"]:
+                del self._rota[uid]
+                self.repo.add_job_run("rota_ia", "Rota de IAs", "error", 0,
+                                      f"{nome}: não apaguei — envio com erro ({r['falhou']})", None, datetime.now())
+                continue
+            if self._pendente_na_rota(uid):
+                continue
+            del self._rota[uid]
+            inicio = datetime.now()
+            motivo = "rota de IAs: resultado enviado aos destinos"
+            try:
+                if not info:
+                    continue
+                trava = getattr(self.repo, "study_locked", None)
+                if callable(trava) and trava(uid):
+                    raise PermissionError("exame com cadeado")
+                if modo == SI.LIXEIRA:
+                    from ipe.automation.rules import StudyStat
+                    st = StudyStat(uid, info.get("patient_name", ""), info.get("description", ""),
+                                   info.get("modalities", ""), "", datetime.now(), None, 0)
+                    retention.trash_study(self.repo, st, self.storage, self.trash_root, motivo)
+                    feito = "mandado para a lixeira"
+                else:
+                    self.repo.delete_study(uid, self.storage)
+                    self.repo.log_deletion(uid, info.get("patient_name", ""), info.get("description", ""), motivo,
+                                           "purge")
+                    feito = "apagado definitivamente"
+                n += 1
+                self.repo.add_job_run("rota_ia", "Rota de IAs", "ok", 1, f"{nome}: {feito}", None, inicio)
+            except Exception as e:  # noqa: BLE001 - cadeado, arquivo preso…
+                log.warning("rota de IAs: não apaguei %s: %s", uid, e)
+                self.repo.add_job_run("rota_ia", "Rota de IAs", "error", 0, f"{nome}: não apaguei — {e}", None, inicio)
+        if n:
+            self.changed.emit()
+        return n
+
     def on_received(self, result, origin: str) -> None:
         if origin != "received":
             return                              # downloads são tratados quando a tarefa termina
         now = time.monotonic()
         for uid in result.new_studies:
             self._arriving[uid] = now
+        for uid in getattr(result, "studies", ()) or ():
+            self._ultima_imagem[uid] = now
 
     def on_job_finished(self, job) -> None:
+        if job.kind == "send":
+            self._rota_envio_terminou(job)
         if job.kind != "retrieve" or job.status != "done":
             self._job_tags.pop(job.id, None)
             return
@@ -438,8 +538,9 @@ class AutomationEngine(QObject):
             if out and out.get("corrigidas"):
                 self.implante_corrigido.emit(study_uid)
                 from ipe.automation import destinos as DEST
-                DEST.enviar(self.net, self.repo, study_uid, out.get("series"),
-                            IMP.config(self.settings, IMP.CHAVE_DESTINOS), f"Sem implante: {nome}", "implante")
+                self.vigiar_rota(study_uid, DEST.enviar(
+                    self.net, self.repo, study_uid, out.get("series"),
+                    IMP.config(self.settings, IMP.CHAVE_DESTINOS), f"Sem implante: {nome}", "implante"))
             self.changed.emit()
 
         self.net.run_async(trabalho, pronto)
@@ -583,8 +684,9 @@ class AutomationEngine(QObject):
                                           f"{nome}: {DCE.resumo(out)}", None, inicio)
                 if out.get("geradas"):
                     from ipe.automation import destinos as DEST
-                    DEST.enviar(self.net, self.repo, study_uid, out.get("series"),
-                                DCE.config(settings, DCE.CHAVE_DESTINOS), f"Dinâmica alinhada: {nome}", "dce")
+                    self.vigiar_rota(study_uid, DEST.enviar(
+                        self.net, self.repo, study_uid, out.get("series"),
+                        DCE.config(settings, DCE.CHAVE_DESTINOS), f"Dinâmica alinhada: {nome}", "dce"))
             self.changed.emit()
 
         self.net.run_async(trabalho, pronto)
@@ -1125,7 +1227,8 @@ class AutomationEngine(QObject):
                 self.repo.add_job_run("segmentacao", titulo, "ok", n_itens, f"{nome}: {resumo}", None, inicio)
                 TA.REGISTRO.mudar(tid, TA.PRONTO, etapa="", mensagem=resumo)
                 from ipe.automation import destinos as DEST
-                DEST.enviar(self.net, self.repo, study_uid, saida.get("series"), destinos, f"{titulo}: {nome}", tipo)
+                self.vigiar_rota(study_uid, DEST.enviar(self.net, self.repo, study_uid, saida.get("series"), destinos,
+                                                        f"{titulo}: {nome}", tipo))
                 self.segmentacao_pronta.emit(study_uid, saida)
             except Exception as e:  # noqa: BLE001
                 if t.cancelado:

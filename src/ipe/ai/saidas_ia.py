@@ -27,7 +27,16 @@ CHAVE_SEG = "ia.saida.seg"
 CHAVE_TABELAS = "ia.saida.tabelas"
 CHAVE_OVERLAY = "ia.saida.overlay"
 CHAVE_DESTINOS = "ia.saida.destinos"
-PADROES = {CHAVE_SEG: True, CHAVE_TABELAS: True, CHAVE_OVERLAY: False, CHAVE_DESTINOS: []}
+#: 0.100.198: rota de IAs — depois que o resultado chegou a todos os destinos, o exame sai do banco deste computador
+CHAVE_APAGAR = "ia.saida.apagar_apos_envio"
+MANTER, LIXEIRA, DEFINITIVO = "manter", "lixeira", "definitivo"
+PADROES = {CHAVE_SEG: True, CHAVE_TABELAS: True, CHAVE_OVERLAY: False, CHAVE_DESTINOS: [], CHAVE_APAGAR: MANTER}
+
+
+def apagar_apos_envio(settings) -> str:
+    """"manter" (padrão), "lixeira" ou "definitivo"."""
+    v = str(config(settings, CHAVE_APAGAR) or MANTER)
+    return v if v in (MANTER, LIXEIRA, DEFINITIVO) else MANTER
 
 MARCA_OVERLAY = "overlay colorido"
 SERIE_OVERLAY = 990

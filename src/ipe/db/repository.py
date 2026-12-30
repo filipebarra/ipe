@@ -746,6 +746,11 @@ class Repository:
             log.info("banco: %d paciente(s) sem exame apagado(s)", n)
         return n
 
+    def study_locked(self, study_uid: str) -> bool:
+        """0.100.198: o exame tem cadeado (a rota de IAs não apaga)."""
+        with self.db.session() as s:
+            return bool(s.scalar(select(Study.locked).where(Study.study_uid == study_uid)))
+
     def set_locked(self, study_uid: str, locked: bool) -> None:
         with self.db.session() as s:
             st = s.scalar(select(Study).where(Study.study_uid == study_uid))

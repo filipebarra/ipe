@@ -3142,7 +3142,7 @@
  "Palavras da descrição da série. Com |, as alternativas em ordem de preferência: a primeira que existir no exame entra.": "Words from the series description. With |, the alternatives in order of preference: the first one that exists in the study goes in.",
  "Palavras-chave na descrição:": "Keywords in the description:",
  "Pan": "Pan",
- "Papel": "Paper",
+ "Papel": "Role",
  "Papel:": "Paper:",
  "Para ANT e POST: a mesma região, espelhada no eixo vertical — é o que mantém as duas com a mesma área.": "For ANT and POST: the same region, mirrored about the vertical axis — that is what keeps both with the same area.",
  "Para a direita da tela": "To the right of the screen",
@@ -13327,5 +13327,10 @@
  "Sem borramento por movimento": "No motion blur",
  "a marcar": "to be marked",
  "marcado pelo médico, olhando a imagem": "marked by the physician, looking at the image",
- "Posicionamento (PGMI)": "Positioning (PGMI)"
+ "Posicionamento (PGMI)": "Positioning (PGMI)",
+ "Depois que o resultado chegou aos destinos (IAs automáticas):": "After the result reached the destinations (automatic AIs):",
+ "Manter o exame no banco": "Keep the study in the database",
+ "Mandar o exame para a lixeira": "Move the study to the trash",
+ "Apagar o exame definitivamente": "Delete the study permanently",
+ "Para usar o Ipê como rota de IAs: recebe o exame, roda as IAs automáticas, devolve o resultado ao PACS e não guarda o exame. Só apaga quando todos os envios terminaram sem erro, nenhuma IA está rodando ou na fila para o exame, não chegam imagens dele há 2 minutos e ele não está aberto. Exame com cadeado, com envio com erro ou sem resultado enviado fica. A lixeira segue o prazo de Automação ▸ Limpeza; apagar definitivamente não tem volta. As IAs rodadas à mão não apagam nada.": "To use Ipê as an AI router: it receives the study, runs the automatic AIs, sends the result back to the PACS and does not keep the study. It only deletes when all sends finished without error, no AI is running or queued for the study, no images of it have arrived for 2 minutes and it is not open. A locked study, one with a failed send or with no result sent stays. The trash follows the period in Automation ▸ Cleanup; permanent deletion cannot be undone. AIs run by hand delete nothing."
 }
