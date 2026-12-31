@@ -329,8 +329,8 @@ def test_fase2_visuais_nota_validacao_achado(env, tmp_path):
     d = J.PosicionamentoJanela(aba)
     try:
         q = d.quadros["R-MLO"]
-        assert set(q.botoes_visuais) == {"sulco", "peitoral_formato", "mamilo_perfil", "dobras", "movimento"}
-        assert set(d.quadros["R-CC"].botoes_visuais) == {"mamilo_perfil", "dobras", "movimento"}
+        assert set(q.botoes_visuais) == {"sulco", "peitoral_formato", "mamilo_perfil", "dobras", "movimento", "peitoral_menor"}
+        assert set(d.quadros["R-CC"].botoes_visuais) == {"mamilo_perfil", "dobras", "movimento", "gordura_posterior", "peitoral_cc"}
         assert d.nota_medico() == d.medida["pgmi"]
         sim, nao = q.botoes_visuais["sulco"]
         nao.click()
@@ -358,3 +358,28 @@ def test_fase2_visuais_nota_validacao_achado(env, tmp_path):
             d.grab().save(os.environ["IPE_FOTO_POS2"])
     finally:
         d.close()
+
+
+def test_cc_mamilo_centrado_e_criterios_novos():
+    """31/12/2026: CC — mamilo centrado (medido), gordura retroglandular (visual, menor), peitoral visível na CC e
+    peitoral menor na MLO (visuais, informativos: não mexem na nota)."""
+    img, _ = fantoma("CC", h=1200, w=950, prof=650)
+    det = P.detectar(img, "CC")
+    assert det.get("base") and det["base"][0] < 600 < det["base"][1]
+    m = P.medir_pontos(det, "CC", (0.1, 0.1))
+    assert m["desvio_mamilo_pct"] <= 5
+    crit = {c["id"]: c for c in P.criterios("CC", m, det, None, {"peitoral_cc": False})}
+    assert crit["mamilo_centrado"]["ok"] is True and crit["peitoral_cc"]["gravidade"] == "info"
+    assert {"gordura_posterior", "peitoral_cc"} <= set(crit)
+    assert P.nota_pgmi(list(crit.values())) == "P"                       # info "não" não conta
+    meia = (det["base"][1] - det["base"][0]) / 2
+    det2 = dict(det, mamilo=[det["mamilo"][0], det["mamilo"][1] - 0.5 * meia])
+    m2 = P.medir_pontos(det2, "CC", (0.1, 0.1))
+    c2 = {c["id"]: c for c in P.criterios("CC", m2, det2, None, {"gordura_posterior": False})}
+    assert c2["mamilo_centrado"]["ok"] is False and 45 <= m2["desvio_mamilo_pct"] <= 55
+    assert P.nota_pgmi(list(c2.values())) == "M"                         # duas menores
+    mlo = {v["id"] for v in P.visuais_da("MLO")}
+    assert "peitoral_menor" in mlo and "gordura_posterior" not in mlo
+    antigo = {k: v for k, v in det.items() if k != "base"}               # medida de antes: "medir de novo"
+    c3 = {c["id"]: c for c in P.criterios("CC", P.medir_pontos(antigo, "CC", (0.1, 0.1)), antigo)}
+    assert c3["mamilo_centrado"]["ok"] is None

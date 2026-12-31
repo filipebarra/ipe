@@ -93,6 +93,14 @@ def marcas(p: QPainter, im: dict, px: float, w: int, h: int) -> None:
             f.setPointSizeF(max(0.5, 10 * px))
             p.setFont(f)
             p.drawText(QPointF((nx + fx) / 2 + 4 * px, (ny + fy) / 2 - 4 * px), f"PNL {med['pnl_mm']:.0f} mm")
+    if det.get("mamilo") and med.get("eixo_cc"):                # CC: o eixo da mama (da base na parede ao mamilo)
+        from PySide6.QtCore import Qt as _Qt
+        pe = caneta("#b0b0b0", 1.5, px)
+        pe.setStyle(_Qt.DashLine)
+        p.setPen(pe)
+        ex, ey = med["eixo_cc"]
+        p.drawLine(QPointF(ex, ey), QPointF(det["mamilo"][0], ey))
+        p.drawLine(QPointF(det["mamilo"][0], ey), QPointF(*det["mamilo"]))
     if det.get("mamilo"):
         nx, ny = det["mamilo"]
         p.setPen(caneta("#ff40ff", 2.5, px))
@@ -199,8 +207,8 @@ class Quadro(QWidget):
         self.grade_visuais.addWidget(cab, 0, 0, 1, 3)
         from PySide6.QtWidgets import QToolButton
         for n, v in enumerate(P.visuais_da(chave.split("-")[-1]), start=1):
-            nome = QLabel(tr(v["nome"]) + ("" if v["gravidade"] == "maior" else
-                                          " <span style='color:gray'>(" + tr("menor") + ")</span>"))
+            extra = {"menor": tr("menor"), "info": tr("informativo, não entra na nota")}.get(v["gravidade"])
+            nome = QLabel(tr(v["nome"]) + (" <span style='color:gray'>(" + extra + ")</span>" if extra else ""))
             nome.setTextFormat(Qt.RichText)
             sim, nao = QToolButton(), QToolButton()
             sim.setText(tr("Sim"))

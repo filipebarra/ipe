@@ -46,6 +46,7 @@ ANGULO_ACEITAVEL = (15.0, 45.0)
 TOLERANCIA_10MM = 10.0
 CORTE_FRACAO = 0.20              # o contorno encostando na borda numa faixa > 20% da profundidade da mama = cortado
 CAIDA_MM = 20.0                  # o ponto mais anterior > 20 mm abaixo do mamilo = possível mama caída
+CENTRO_PCT = 25.0                # CC: o mamilo até 25% da meia-altura da base (parede) fora do eixo = centrado (provisório)
 
 #: fase 2 (0.100.198): critérios que o médico marca olhando (sim/não). Sem resposta, "a marcar" — não conta na nota.
 #: As marcações dele são também o rótulo para treinar os classificadores da fase 4.
@@ -55,8 +56,14 @@ VISUAIS = (
     {"id": "mamilo_perfil", "nome": "Mamilo de perfil", "incidencias": ("MLO", "CC"), "gravidade": "menor"},
     {"id": "dobras", "nome": "Sem dobras de pele", "incidencias": ("MLO", "CC"), "gravidade": "menor"},
     {"id": "movimento", "nome": "Sem borramento por movimento", "incidencias": ("MLO", "CC"), "gravidade": "maior"},
+    # 31/12/2026, pedido do Filipe
+    {"id": "gordura_posterior", "nome": "Gordura retroglandular (posterior) incluída", "incidencias": ("CC",),
+     "gravidade": "menor"},
+    {"id": "peitoral_cc", "nome": "Peitoral visível na CC", "incidencias": ("CC",), "gravidade": "info"},
+    {"id": "peitoral_menor", "nome": "Peitoral menor visível", "incidencias": ("MLO",), "gravidade": "info"},
 )
-GEOMETRICOS = ("peitoral_pnl", "angulo", "corte_baixo", "caida", "regra_10mm", "corte_cima")
+#: "info": registrado e contado na validação, mas não entra na nota PGMI (é desejável, não obrigatório)
+GEOMETRICOS = ("peitoral_pnl", "angulo", "corte_baixo", "caida", "regra_10mm", "corte_cima", "mamilo_centrado")
 PONTOS = ("mamilo", "peitoral_topo", "peitoral_base")
 
 
@@ -239,6 +246,9 @@ def detectar(img8: np.ndarray, view: str, parede: str = "") -> dict:
     if faixa.max() > 0:
         ya = float(np.median(np.nonzero(faixa >= faixa.max() - 1)[0]))
         out["anterior"] = _para_original(p, float(faixa.max()), ya)
+        if view == "CC":                            # a base da mama na parede (para o mamilo centrado)
+            ys = np.nonzero(faixa > 0)[0]
+            out["base"] = [_para_original(p, 0.0, float(ys.min()))[1], _para_original(p, 0.0, float(ys.max()))[1]]
     out["parede"] = "right" if p["inverteu"] else "left"
     return out
 
@@ -273,6 +283,14 @@ def medir_pontos(det: dict, view: str, passo_mm: tuple[float, float]) -> dict:
             parede_x = (forma[1] - 1) * sx
         m["pnl_mm"] = round(abs(nx - parede_x), 1)
         m["pe_pnl"] = [parede_x / sx, ny / sy]
+    base = det.get("base")
+    if view == "CC" and base and base[1] > base[0]:
+        centro, meia = (base[0] + base[1]) / 2, (base[1] - base[0]) / 2
+        desvio = mam[1] - centro
+        m["desvio_mamilo_mm"] = round(abs(desvio) * sy, 1)
+        m["desvio_mamilo_pct"] = round(100 * abs(desvio) / meia, 0)
+        m["eixo_cc"] = [0.0 if det.get("parede", "left") == "left" else float((det.get("forma") or [0, 0])[1] - 1),
+                        centro]
     ant = det.get("anterior")
     if view == "MLO" and ant:
         m["anterior_abaixo_mm"] = round((ant[1] - mam[1]) * sy, 1)
@@ -314,6 +332,14 @@ def criterios(view: str, m: dict, det: dict, pnl_mlo: float | None = None, visua
         else:
             c.append({"id": "regra_10mm", "nome": "Regra dos 10 mm", "gravidade": "maior", "ok": None,
                       "valor": "sem a MLO do mesmo lado", "regra": "PNL da CC ≥ PNL da MLO − 10 mm"})
+        if "desvio_mamilo_pct" in m:
+            c.append({"id": "mamilo_centrado", "nome": "Mamilo centrado", "gravidade": "menor",
+                      "ok": m["desvio_mamilo_pct"] <= CENTRO_PCT,
+                      "valor": f"{m['desvio_mamilo_mm']:.0f} mm do eixo ({m['desvio_mamilo_pct']:.0f}%)",
+                      "regra": f"o mamilo no eixo da mama: até {CENTRO_PCT:.0f}% da meia-altura da base na parede"})
+        elif "mamilo" in det:
+            c.append({"id": "mamilo_centrado", "nome": "Mamilo centrado", "gravidade": "menor", "ok": None,
+                      "valor": "medir de novo", "regra": "medida antiga, sem a base da mama"})
         for borda, nome in (("cima", "Tecido cortado na borda de cima"), ("baixo", "Tecido cortado na borda de baixo")):
             if borda in corte:
                 c.append({"id": f"corte_{borda}", "nome": nome, "gravidade": "maior",
@@ -397,7 +423,7 @@ def avaliar(imagens: list[dict], escolhidas: dict | None = None, excluidas=None)
     falhas: dict[str, int] = {}
     for im in vale:
         for c in im["criterios"]:
-            if c["ok"] is False:
+            if c["ok"] is False and c["gravidade"] in ("maior", "menor"):
                 falhas[c["nome"]] = falhas.get(c["nome"], 0) + 1
     return {"pgmi": pior(im["pgmi"] for im in vale), "falhas": falhas, "regra": REGRA_PGMI,
             "escolhidas": escolhidas, "excluidas": sorted(fora & {im.get("sop", "") for im in imagens})}
@@ -736,7 +762,7 @@ def validacao(conferidas: list[dict]) -> dict:
     nomes = {}
     for txt in ("peitoral_pnl:Peitoral até a altura da PNL", "angulo:Ângulo do peitoral",
                 "corte_baixo:Tecido cortado embaixo", "caida:Possível mama caída", "regra_10mm:Regra dos 10 mm",
-                "corte_cima:Tecido cortado na borda de cima"):
+                "corte_cima:Tecido cortado na borda de cima", "mamilo_centrado:Mamilo centrado"):
         k, n = txt.split(":", 1)
         nomes[k] = n
     return {

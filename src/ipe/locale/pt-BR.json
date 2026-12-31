@@ -10038,7 +10038,15 @@
   "Apagar o exame definitivamente",
   "Para usar o Ipê como rota de IAs: recebe o exame, roda as IAs automáticas, devolve o resultado ao PACS e não guarda o exame. Só apaga quando todos os envios terminaram sem erro, nenhuma IA está rodando ou na fila para o exame, não chegam imagens dele há 2 minutos e ele não está aberto. Exame com cadeado, com envio com erro ou sem resultado enviado fica. A lixeira segue o prazo de Automação ▸ Limpeza; apagar definitivamente não tem volta. As IAs rodadas à mão não apagam nada.",
   "Para usar o Ipê como rota de IAs: recebe o exame, roda as IAs automáticas, devolve o resultado ao PACS e não guarda o exame. Só apaga com a entrega confirmada por cada destino esperado (todos os arquivos aceitos), nenhuma IA rodando ou na fila para o exame, nenhuma imagem dele chegando há 2 minutos e o exame fechado. Exame com cadeado, com envio com erro ou incompleto, ou sem resultado enviado fica. A lixeira segue o prazo de Automação ▸ Limpeza; apagar definitivamente não tem volta. As IAs rodadas à mão não apagam nada.",
-  "selecionados: {} exame(s), {} série(s), {} imagem(ns)"
+  "selecionados: {} exame(s), {} série(s), {} imagem(ns)",
+  "Gordura retroglandular (posterior) incluída",
+  "Peitoral visível na CC",
+  "Peitoral menor visível",
+  "informativo, não entra na nota",
+  "Mamilo centrado",
+  "o mamilo no eixo da mama: até {}% da meia-altura da base na parede",
+  "medir de novo",
+  "medida antiga, sem a base da mama"
  ],
  "patterns": [
   "borda {} mm, centro {} mm (ponto marcado)",
