@@ -365,10 +365,26 @@ class StudyTableModel(QAbstractTableModel):
 
 class TabelaDeExames(QTableView):
     """0.100.144: Home/End vão ao primeiro/último exame da lista e PgUp/PgDn andam uma página (Shift estende a
-    seleção). O padrão do Qt, com a linha inteira selecionada, só mexia na coluna."""
+    seleção). O padrão do Qt, com a linha inteira selecionada, só mexia na coluna.
+
+    0.100.198: Enter abre os exames escolhidos e Delete (no Mac, a tecla delete = Backspace) apaga, com a mesma
+    confirmação do botão da barra. Editando uma célula (altura, peso), as teclas são da célula."""
+
+    abrir_pedido = Signal()
+    apagar_pedido = Signal()
 
     def keyPressEvent(self, e) -> None:  # noqa: N802
         k, mod = e.key(), e.modifiers()
+        if self.state() != QAbstractItemView.EditingState \
+                and not (mod & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)):
+            if k in (Qt.Key_Return, Qt.Key_Enter):
+                self.abrir_pedido.emit()
+                e.accept()
+                return
+            if k in (Qt.Key_Delete, Qt.Key_Backspace):
+                self.apagar_pedido.emit()
+                e.accept()
+                return
         if k in (Qt.Key_Home, Qt.Key_End, Qt.Key_PageUp, Qt.Key_PageDown) \
                 and not (mod & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) and self.model() is not None:
             n = self.model().rowCount()
@@ -530,6 +546,8 @@ class Browser(QWidget):
         self.table.setAlternatingRowColors(True)
         self.table.doubleClicked.connect(self._duplo_clique)
         self.table.selectionModel().selectionChanged.connect(self._selection_changed)
+        self.table.abrir_pedido.connect(self._enter_na_tabela)
+        self.table.apagar_pedido.connect(self._delete_na_tabela)
         self.table.setContextMenuPolicy(Qt.CustomContextMenu)
         self.table.customContextMenuRequested.connect(self._study_menu)
         # 0.100.138: quando uma IA acaba, a coluna IA relê o exame (antes ficava vazia até a próxima atualização)
@@ -611,6 +629,7 @@ class Browser(QWidget):
                 self._painel_mudou(i, True)
 
         self.count_label = QLabel()
+        self.count_label.setTextFormat(Qt.RichText)
         root = QVBoxLayout(self)
         root.addLayout(top)
         root.addWidget(split, 1)
@@ -753,6 +772,33 @@ class Browser(QWidget):
         self.filter_header.adjust_positions()
         self._update_count()
 
+    def _enter_na_tabela(self) -> None:
+        if self.selected_rows():
+            self._open_selected()
+
+    def _delete_na_tabela(self) -> None:
+        rows = self.selected_rows()
+        if rows:
+            self._delete(rows)
+
+    def _texto_da_selecao(self) -> str:
+        """0.100.198: quantos exames, séries e imagens estão escolhidos (só com mais de nada escolhido)."""
+        try:
+            rows = self.selected_rows()
+        except Exception:  # noqa: BLE001
+            return ""
+        if not rows:
+            return ""
+        series = sum(int(r.num_series or 0) for r in rows)
+        imagens = sum(int(r.num_images or 0) for r in rows)
+        return _tr("selecionados: {} exame(s), {} série(s), {} imagem(ns)").format(len(rows), series, imagens)
+
+    def _mostrar_contagem(self) -> None:
+        sel = self._texto_da_selecao()
+        base = getattr(self, "_texto_contagem", "")
+        base = _esc(base)
+        self.count_label.setText(f"{base}  ·  <b>{_esc(sel)}</b>" if sel else base)
+
     def _update_count(self) -> None:
         c = self.repo.counts()
         total = self.model.rowCount()
@@ -763,9 +809,9 @@ class Browser(QWidget):
             what = f"{shown} de {total} estudo(s) exibido(s){where} — filtros de coluna ativos"
         else:
             what = f"{total} estudo(s) exibido(s){where}"
-        self.count_label.setText(
-            f"{what}  ·  banco: {c['patients']} pacientes, "
-            f"{c['studies']} estudos, {c['series']} séries, {c['instances']} imagens")
+        self._texto_contagem = (f"{what}  ·  banco: {c['patients']} pacientes, "
+                                f"{c['studies']} estudos, {c['series']} séries, {c['instances']} imagens")
+        self._mostrar_contagem()
         self.btn_clear_filters.setEnabled(self.proxy.active)
 
     # ------------------------------------------------------------ filtros
@@ -1458,6 +1504,7 @@ class Browser(QWidget):
 
     def _selection_changed(self, *_):
         rows = self.selected_rows()
+        self._mostrar_contagem()
         esvaziar_lista(self.series_list)
         self.comments.clear()
         if len(rows) != 1:

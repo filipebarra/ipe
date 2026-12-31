@@ -339,6 +339,11 @@ def run_gui(external: dict | None = None, minimized: bool = False) -> int:
         from ipe import diag
         return diag.rodar(os.environ["IPE_DIAG"])
     app = QApplication.instance() or QApplication(sys.argv)
+    try:                                                   # 0.100.198: Y/N (S/N) e Enter = Sim nas confirmações
+        from ipe.ui import confirmacao
+        confirmacao.ligar(app)
+    except Exception:  # noqa: BLE001
+        pass
     if sys.platform.startswith("linux"):
         # 0.100.83: no X11 o nome do programa vira o WM_CLASS, que é Latin-1: "Ipê" aparecia como "IpÃª" no aviso
         # "não está respondendo" do GNOME. O nome interno fica sem acento; os títulos e o atalho continuam "Ipê".
