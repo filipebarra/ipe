@@ -59,10 +59,11 @@ VISUAIS = (
     # 31/12/2026, pedido do Filipe
     {"id": "gordura_posterior", "nome": "Gordura retroglandular (posterior) incluída", "incidencias": ("CC",),
      "gravidade": "menor"},
-    {"id": "peitoral_cc", "nome": "Peitoral visível na CC", "incidencias": ("CC",), "gravidade": "info"},
-    {"id": "peitoral_menor", "nome": "Peitoral menor visível", "incidencias": ("MLO",), "gravidade": "info"},
+    {"id": "peitoral_cc", "nome": "Peitoral visível na CC", "incidencias": ("CC",), "gravidade": "menor"},
+    {"id": "peitoral_menor", "nome": "Peitoral menor visível", "incidencias": ("MLO",), "gravidade": "menor"},
 )
-#: "info": registrado e contado na validação, mas não entra na nota PGMI (é desejável, não obrigatório)
+#: "info": registrado e contado na validação, mas não entra na nota PGMI. Os dois de peitoral começaram assim e
+#: passaram a "menor" a pedido do Filipe (31/12/2026).
 GEOMETRICOS = ("peitoral_pnl", "angulo", "corte_baixo", "caida", "regra_10mm", "corte_cima", "mamilo_centrado")
 PONTOS = ("mamilo", "peitoral_topo", "peitoral_base")
 
